@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# 資料與模型（放各主機的 ~/data/can-fl/，不進 git）
+data/
+outputs/
+checkpoints/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.npy
+*.npz
+*.parquet
+*.csv.gz
+
+# 架構圖的中間檔（只留匯出的 PNG，PNG 內含可編輯的圖）
+*.drawio
+
+# 編輯器與系統
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
