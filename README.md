@@ -54,6 +54,15 @@ UV_NO_SYNC=1 uv run pytest -q
 
 在筆電改了相依套件後執行 `uv lock`，把 `uv.lock` 一起提交。
 
+## 資料
+
+在主機一的 WSL 裡（細節見 [資料集](docs/data.md)）：
+
+```bash
+scripts/get_car_hacking.sh                # 下載原始檔到 ~/data/can-fl/raw/car-hacking/（S3）
+uv run python -m canfl.data.preprocess    # 切成每 10 ms 的訊息數，存到 ~/data/can-fl/processed/（S4）
+```
+
 ## 工作方式
 
 - 每個步驟開一個分支（例如 `s04-preprocess`），做完更新步驟表、在 `docs/steps/` 寫紀錄，再合回 `main`。
