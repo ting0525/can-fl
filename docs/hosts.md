@@ -18,20 +18,26 @@ Host fl-carla
 
 | 別名 | 主機名稱 | 系統 | CPU / 記憶體 | GPU | 用途 |
 |---|---|---|---|---|---|
-| fl-cloud（主機一） | DESKTOP-NH25F9D | Windows 11（WSL2 待裝） | Core Ultra 7 265K（20 核）/ 31 GB | RTX 5060 Ti 16 GB | 雲端：老師、協調器、聚合器、模型倉庫；POC 全在這台 |
+| fl-cloud（主機一） | DESKTOP-NH25F9D | Windows 11 25H2＋WSL2 Ubuntu 24.04 | Core Ultra 7 265K（20 核）/ 31 GB | RTX 5060 Ti 16 GB | 雲端：老師、協調器、聚合器、模型倉庫；POC 全在這台 |
 | fl-fleet（主機二） | wmnet-RTX-4060Ti | Ubuntu 22.04 | i5-14400（16 執行緒）/ 31 GB | 3 × RTX 4060 Ti | 模擬車隊（K8s，Pod 只用 CPU） |
 | fl-carla（主機三） | tim-System-Product-Name | Ubuntu 20.04 | i5-13400 / 15 GB | RTX 2080 SUPER 8 GB | CARLA 產生 CAN 資料（第三階段） |
 
-## 目前狀態（2026-10-20）
+## 目前狀態
 
-- **主機一**：使用者的日常桌機。還沒裝 WSL。C 槽約 1.5 TB 可用。
-- **主機二**：
+- **主機一**：使用者的日常桌機，重開機前要先問使用者。C 槽約 1.5 TB 可用。
+  - 2026-10-21 裝好 WSL2：發行版 `Ubuntu-24.04`（預設），使用者 `tim`（sudo 免密碼），systemd 已開，20 核、15 GB 記憶體，看得到 5060 Ti。細節見 `steps/S01-wsl.md`。
+  - 從筆電執行 WSL 裡的指令：`ssh fl-cloud "wsl -d Ubuntu-24.04 -- bash -lc '<指令>'"`；指令複雜時先 base64 編碼。
+- **主機二**（2026-10-20 查看）：
   - `nvidia-smi` 報 Driver/library version mismatch（核心模組 580.173、函式庫 580.178，10/11 自動升級後沒重開機），要重開機才能用 GPU。
   - 根目錄已用 91%（約 43 GB 可用），裝 K8s 和映像前要清空間。
   - K3s v1.36.2 單節點（7/25 由 tim 安裝），上面有 feddronelab 的工作，多數已結束，`feddronelab-dashboard-staging` 還在跑。
   - Docker 有 `registry`、`opsim` 兩個容器在跑。
   - tim 在 sudo 群組，但需要密碼。另一個帳號 wmnet 從 9/1 起登入在桌面。
-- **主機三**：已裝 CARLA 0.9.16（`~/carla-venv`）、openpilot；家目錄有 `AIoTtalk_plus.zip`。約 673 GB 可用。
+- **主機三**（2026-10-20 查看）：已裝 CARLA 0.9.16（`~/carla-venv`）、openpilot；家目錄有 `AIoTtalk_plus.zip`。約 673 GB 可用。
+
+## 網路注意
+
+實驗室網路從 GitHub 下載只有約 64 KB/s，連 Ubuntu 官方伺服器約 330 KB/s（2026-10-21 實測，主機一、主機三都一樣）。大檔案先在筆電下載，再用 `scp` 經 Tailscale 傳過去（約 0.85 MB/s）。Windows 端的 scp 路徑寫成 `fl-cloud:/C:/Users/tim/...`。
 
 ## 外部服務
 
