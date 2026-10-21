@@ -7,10 +7,11 @@ venv/
 .pytest_cache/
 .ruff_cache/
 
-# 資料與模型（放各主機的 ~/data/can-fl/，不進 git）
-data/
-outputs/
-checkpoints/
+# 資料與模型（放各主機的 ~/data/can-fl/，不進 git）。開頭的 / 表示只管 repo 根目錄，
+# 不然 src/canfl/data/ 也會被排除
+/data/
+/outputs/
+/checkpoints/
 *.pt
 *.pth
 *.ckpt
