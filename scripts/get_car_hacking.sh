@@ -13,7 +13,7 @@ DEST=${1:-$HOME/data/can-fl/raw/car-hacking}
 
 mkdir -p "$DEST"
 cd "$DEST"
-if sha256sum --quiet --check "$SUMS" 2>/dev/null; then
+if sha256sum --quiet --check "$SUMS" >/dev/null 2>&1; then
     echo "已經有了，檢查碼都對：$DEST"
     exit 0
 fi
@@ -35,5 +35,6 @@ with zipfile.ZipFile(sys.argv[1]) as z:
 EOF
 rm car-hacking.zip
 
-# 核對解出來的檔案，不核對壓縮檔本身（Dropbox 是下載時才打包資料夾）
+# 核對解出來的檔案，不核對壓縮檔：Dropbox 是下載時才把資料夾打包，不保證每次都一樣
+# （2026-10-21 兩次下載的壓縮檔相同，SHA256 c47c1391…8de9）
 sha256sum --check "$SUMS"
