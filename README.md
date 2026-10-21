@@ -61,6 +61,7 @@ UV_NO_SYNC=1 uv run pytest -q
 ```bash
 scripts/get_car_hacking.sh                # 下載原始檔到 ~/data/can-fl/raw/car-hacking/（S3）
 uv run python -m canfl.data.preprocess    # 切成每 10 ms 的訊息數，存到 ~/data/can-fl/processed/（S4）
+uv run python -m canfl.data.split         # 分成公開、本地（5 台車）、測試（S5）
 ```
 
 ## 工作方式
