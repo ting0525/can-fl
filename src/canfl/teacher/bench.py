@@ -20,8 +20,11 @@ from canfl.data.split import TEACHER_BINS, load_split, make_windows, select
 from canfl.teacher.moment import MODEL_ID, REVISION, encode, load_moment
 
 BATCH_SIZES = (8, 16, 32, 64, 128)
-PRECISIONS = {"fp32": None, "bf16": torch.bfloat16}
+PRECISIONS = {"bf16": torch.bfloat16, "fp32": None}
 GIB = 2**30
+# WSL 上顯存不夠時，驅動不會報錯，而是借系統記憶體來用，速度掉很多，還會擠到桌機的記憶體。
+# 所以用上一個批次的用量推估下一個（批次加倍，模型以外的用量也加倍），超過可用顯存的這個比例就不跑
+VRAM_BUDGET = 0.9
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -56,25 +59,32 @@ def main(argv: list[str] | None = None) -> int:
         "runs": [],
     }
 
+    weights = torch.cuda.memory_allocated()
     feats = {}
     for name, dtype in PRECISIONS.items():
+        reserved = None
         for batch in BATCH_SIZES:
-            try:
-                f, sec, peak, reserved = _run(model, x, batch, dtype)
-            except torch.cuda.OutOfMemoryError:
-                torch.cuda.empty_cache()
-                result["runs"].append({"precision": name, "batch": batch, "oom": True})
+            if reserved is not None and weights + 2 * (reserved - weights) > VRAM_BUDGET * free:
+                run = {"precision": name, "batch": batch, "skipped": "推估會超過顯存"}
+            else:
+                try:
+                    f, sec, peak, reserved = _run(model, x, batch, dtype)
+                except torch.cuda.OutOfMemoryError:
+                    torch.cuda.empty_cache()
+                    run = {"precision": name, "batch": batch, "skipped": "顯存不足"}
+                else:
+                    feats[name] = f
+                    run = {
+                        "precision": name,
+                        "batch": batch,
+                        "windows_per_s": round(args.n / sec, 1),
+                        "peak_allocated_gib": round(peak / GIB, 2),
+                        "peak_reserved_gib": round(reserved / GIB, 2),
+                    }
+            result["runs"].append(run)
+            print(run, flush=True)
+            if "skipped" in run:
                 break
-            feats[name] = f
-            result["runs"].append(
-                {
-                    "precision": name,
-                    "batch": batch,
-                    "windows_per_s": round(args.n / sec, 1),
-                    "peak_allocated_gib": round(peak / GIB, 2),
-                    "peak_reserved_gib": round(reserved / GIB, 2),
-                }
-            )
 
     a, b = feats["fp32"], feats["bf16"]
     cos = torch.nn.functional.cosine_similarity(a, b, dim=1)
@@ -124,8 +134,8 @@ def _print_report(r: dict) -> None:
         "\n| 精度 | 批次 | 窗口/秒 | 顯存峰值（已配置） | 顯存峰值（保留） |\n|---|---|---|---|---|"
     )
     for run in r["runs"]:
-        if run.get("oom"):
-            print(f"| {run['precision']} | {run['batch']} | 顯存不足 | | |")
+        if "skipped" in run:
+            print(f"| {run['precision']} | {run['batch']} | 沒跑：{run['skipped']} | | |")
         else:
             print(
                 f"| {run['precision']} | {run['batch']} | {run['windows_per_s']} "
