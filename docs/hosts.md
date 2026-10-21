@@ -39,7 +39,10 @@ Host fl-carla
 
 ## 網路注意
 
-實驗室網路從 GitHub 下載只有約 64 KB/s，連 Ubuntu 官方伺服器約 330 KB/s（2026-10-21 實測，主機一、主機三都一樣）。大檔案先在筆電下載，再用 `scp` 經 Tailscale 傳過去（約 0.85 MB/s）。Windows 端的 scp 路徑寫成 `fl-cloud:/C:/Users/tim/...`。
+2026-10-21 在主機一實測：
+
+- 慢：GitHub 下載只有 64–490 KB/s，Ubuntu 官方伺服器約 330 KB/s（主機三也一樣）。這類大檔案先在筆電下載，再用 `scp` 經 Tailscale 傳過去（約 0.85 MB/s）。Windows 端的 scp 路徑寫成 `fl-cloud:/C:/Users/tim/...`。
+- 正常：PyPI（uv 同時下載多個檔案，合計 4–7 MB/s）、download.pytorch.org（約 4.7 MB/s）、Hugging Face（約 2.3 MB/s）、Dropbox（約 4.4 MB/s）。直接在主機一下載。
 
 ## 外部服務
 
