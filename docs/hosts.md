@@ -27,6 +27,8 @@ Host fl-carla
 - **主機一**：使用者的日常桌機，重開機前要先問使用者。C 槽約 1.5 TB 可用。
   - 2026-10-21 裝好 WSL2：發行版 `Ubuntu-24.04`（預設），使用者 `tim`（sudo 免密碼），systemd 已開，20 核、15 GB 記憶體，看得到 5060 Ti。細節見 `steps/S01-wsl.md`。
   - 從筆電執行 WSL 裡的指令：`ssh fl-cloud "wsl -d Ubuntu-24.04 -- bash -lc '<指令>'"`；指令複雜時先 base64 編碼。
+  - WSL 裡：程式在 `~/can-fl`（唯讀 deploy key 從 GitHub 拉），資料在 `~/data/can-fl`，長時間工作的輸出在 `~/logs/`。uv 0.13.4 在 `~/.local/bin`。
+  - 長時間工作（安裝、訓練）用 `scripts/host1_job.sh start|status|stop`，SSH 登出後會繼續跑（D15）。
 - **主機二**（2026-10-20 查看）：
   - `nvidia-smi` 報 Driver/library version mismatch（核心模組 580.173、函式庫 580.178，10/11 自動升級後沒重開機），要重開機才能用 GPU。
   - 根目錄已用 91%（約 43 GB 可用），裝 K8s 和映像前要清空間。

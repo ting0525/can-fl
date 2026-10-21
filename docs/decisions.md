@@ -71,3 +71,18 @@ POC 全在主機一，一份安裝手冊加一支腳本就夠。K8s 上的模擬
 ## D13 文件放哪（2026-10-20）
 
 工程文件（步驟表、決策、主機、紀錄）放這個 repo 的 `docs/`，跟程式一起做版本控制。Claude Docs 的論文規劃文件只放論文層級的規劃。
+
+## D14 Python 環境：uv、Python 3.11、torch 2.11（2026-10-21）
+
+- 用 uv 管環境，`uv.lock` 進 git，各主機用 `uv sync --frozen` 裝出一模一樣的版本。
+- Python 3.11：`momentfm` 0.1.4 鎖的 numpy 1.25.2、tokenizers 0.13.3 都沒有 3.12 的 wheel；Flower 1.41 要 3.11 以上。
+- numpy 改成 1.26（覆寫 `momentfm` 的 `numpy==1.25.2`）：Flower 要 1.26 以上，1.26 跟 1.25 相容，是兩邊都能接受的最小改動。`momentfm` 其他鎖定（transformers 4.33.3、huggingface-hub 0.24.0）照舊。
+- torch 2.11：RTX 5060 Ti 是 Blackwell（sm_120），要 CUDA 12.8 以上編譯的 torch；cu128 版本最新到 2.11。舊版 transformers 4.33 搭太新的 torch 風險較高，所以不追 cu130 的 2.14。
+- torch 分兩種裝法，寫成 dependency group：`cu128` 是預設，主機一直接 `uv sync`；CI 和之後的車端用 `--no-group cu128 --group cpu`。
+- 不用 extra：extra 沒有預設值，`uv run` 會把環境同步回「沒選 extra」的組合，悄悄把 torch 換成 PyPI 的版本（S2 踩到，見 `steps/S02-env.md`）。
+- 只支援 Linux x86_64（主機一 WSL、CI、K8s）。Jetson 是 ARM，第二階段再加。
+
+## D15 主機一怎麼拿到程式、怎麼跑長時間工作（2026-10-21）
+
+- 筆電是唯一提交程式的地方；主機一的 WSL 用唯讀的 deploy key 從 GitHub 拉程式。實驗結果先複製回筆電再提交，避免兩邊都在改。
+- WSL 在 SSH 登出後會自己關掉，直接開 tmux 或 nohup 會被砍。長時間工作一律用 `scripts/host1_job.sh`：用 WMI 在主機一開一個不屬於 SSH 連線的 `wsl.exe`，工作結束它就結束，WSL 隨後閒置關閉，不會一直占著桌機的記憶體。

@@ -11,6 +11,7 @@
 | `docs/` | 規劃、決策紀錄、主機資訊、架構圖、每一步的紀錄 | S0 |
 | `src/canfl/` | 共用程式：前處理、老師、學生、本地訓練、聚合、知識包 | S2 |
 | `tests/` | 單元測試，CI 會跑 | S2 |
+| `scripts/` | 操作用的腳本，例如在主機一跑長時間工作 | S2 |
 | `poc/` | Flower 外殼、實驗設定、執行腳本 | S13 |
 | `platform/` | 車端代理、FL 協調器、模型倉庫 | 第二階段 |
 | `deploy/` | K8s 設定、設備安裝 | 第二階段 |
@@ -30,6 +31,27 @@
 - [每一步的紀錄](docs/steps/)：做了什麼、結果、遇到的問題
 
 論文層級的規劃在提案網頁（本機 `Desktop\can-fl-plan.html`）和 Claude Docs 的論文規劃文件；論文本文寫在 Overleaf。
+
+## 環境
+
+用 [uv](https://docs.astral.sh/uv/) 管理，Python 3.11，版本鎖在 `uv.lock`（原因見 D14）。只支援 Linux x86_64。
+
+有 NVIDIA GPU（主機一）：預設就裝 CUDA 12.8 版的 torch。
+
+```bash
+uv sync --frozen
+uv run python -m canfl.envcheck  # 檢查套件和 GPU
+uv run pytest -q
+```
+
+沒有 GPU（CI、之後的車端）：改用 CPU 版的 torch。`uv run` 每次都會照預設把環境同步回 cu128，所以要加 `UV_NO_SYNC=1`。
+
+```bash
+uv sync --frozen --no-group cu128 --group cpu
+UV_NO_SYNC=1 uv run pytest -q
+```
+
+在筆電改了相依套件後執行 `uv lock`，把 `uv.lock` 一起提交。
 
 ## 工作方式
 
