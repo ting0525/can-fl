@@ -16,6 +16,10 @@
 - 主機一還沒裝 WSL（S1）。
 - 主機二的 K3s 是 7/25 由 tim 裝的，上面有 feddronelab 的工作，`feddronelab-dashboard-staging` 還在跑；Docker 有 `registry`、`opsim` 兩個容器。換 K8s 前要先盤點（K1）。
 
-## 還沒做完
+## 推上 GitHub（2026-10-21）
 
-- GitHub 私人 repo 還沒建：`gh` 需要使用者先登入（`gh auth login`）。登入後建 `can-fl` 私人 repo 並推上去，S0 才算完成。
+- 使用者在瀏覽器核准 `gh` 登入（帳號 ting0525，git 走 SSH）。
+- 建立私人 repo https://github.com/ting0525/can-fl ，`main` 已推上去並追蹤 `origin/main`。
+- 加了 `.gitattributes` 統一 LF 換行。筆電的 Git 預設會把換行轉成 CRLF，腳本到 Linux 主機上會壞掉。
+
+S0 完成。
