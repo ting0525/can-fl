@@ -28,6 +28,7 @@
 - [決策紀錄](docs/decisions.md)：定了什麼、為什麼
 - [實驗室主機](docs/hosts.md)：規格、用途、連線方式
 - [平台架構](docs/architecture.md)：架構圖與說明
+- [資料集](docs/data.md)：來源、引用、格式、要注意的地方
 - [每一步的紀錄](docs/steps/)：做了什麼、結果、遇到的問題
 
 論文層級的規劃在提案網頁（本機 `Desktop\can-fl-plan.html`）和 Claude Docs 的論文規劃文件；論文本文寫在 Overleaf。
