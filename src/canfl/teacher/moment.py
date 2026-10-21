@@ -41,15 +41,28 @@ def encode(model: torch.nn.Module, x: torch.Tensor) -> torch.Tensor:
     return torch.cat([per_patch.mean(dim=1), per_patch[:, -last:].mean(dim=1)], dim=1).float()
 
 
-def encode_windows(model: torch.nn.Module, counts: np.ndarray, starts: np.ndarray) -> np.ndarray:
-    """把 counts[起點 : 起點 + 512] 這些窗口轉成特徵，回傳 [窗口, 2 × d_model]。"""
+@torch.no_grad()
+def encode_per_channel(model: torch.nn.Module, x: torch.Tensor) -> torch.Tensor:
+    """跟 encode 一樣，但不對通道平均：每個通道各取最後 64 格的特徵，回傳 [窗口, 通道 × d_model]。
+
+    通道平均會讓「哪個 ID 的訊息數在變」的資訊消失，gear 和 RPM 就分不開（S7 第一輪）。
+    """
+    out = model.embed(x_enc=x.transpose(1, 2).float(), reduction="none").embeddings
+    last = TARGET_BINS // PATCH_LEN
+    return out[:, :, -last:].mean(dim=2).flatten(start_dim=1).float()
+
+
+def encode_windows(
+    model: torch.nn.Module, counts: np.ndarray, starts: np.ndarray, fn=encode
+) -> np.ndarray:
+    """把 counts[起點 : 起點 + 512] 這些窗口用 fn（encode 或 encode_per_channel）轉成特徵。"""
     out = []
     t0 = time.perf_counter()
     for k, i in enumerate(range(0, len(starts), BATCH)):
         idx = starts[i : i + BATCH, None] + np.arange(TEACHER_BINS)
         x = torch.from_numpy(counts[idx].astype(np.float32)).cuda()
         with torch.autocast("cuda", dtype=torch.bfloat16):
-            out.append(encode(model, x).cpu())
+            out.append(fn(model, x).cpu())
         if k % 50 == 49:
             done = i + len(idx)
             print(f"  {done}/{len(starts)} 個窗口，{time.perf_counter() - t0:.0f} 秒", flush=True)

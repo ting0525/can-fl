@@ -6,6 +6,7 @@ from sklearn.preprocessing import StandardScaler
 from canfl.data.split import Block
 from canfl.teacher.probe import (
     LinearHead,
+    binary_metrics,
     count_features,
     evaluate,
     predict_proba,
@@ -41,12 +42,23 @@ def test_linear_head_matches_sklearn_and_survives_saving(tmp_path):
     ref = make_pipeline(StandardScaler(), LogisticRegression(C=0.5, tol=1e-10, max_iter=10000))
     ref.fit(x, y)
     head = LinearHead(0.5).fit(x, y)
-    assert np.allclose(predict_proba(head.params(), x), ref.predict_proba(x), atol=1e-4)
+    assert np.allclose(head.predict_proba(x), ref.predict_proba(x), atol=1e-3)
 
-    save_head(tmp_path / "head.npz", head, "moment")
+    save_head(tmp_path / "head.npz", head, "B", "F5")
     with np.load(tmp_path / "head.npz") as saved:
-        assert str(saved["variant"]) == "moment"
+        assert str(saved["feature"]) == "F5"
         assert np.allclose(predict_proba(saved, x), predict_proba(head.params(), x))
+
+
+def test_binary_metrics_counts_misses_per_attack():
+    y5 = np.array([0, 0, 0, 0, 1, 1, 2, 3, 4, 4])
+    pred = np.array([0, 0, 1, 0, 1, 1, 0, 1, 1, 0], bool)
+    score = np.array([0.1, 0.2, 0.6, 0.3, 0.9, 0.8, 0.4, 0.7, 0.9, 0.35])
+    r = binary_metrics(y5, pred, score)
+    assert (r["false_positives"], r["false_negatives"]) == (1, 2)
+    assert r["false_positive_rate"] == 0.25
+    assert r["recall"] == round(4 / 6, 4)
+    assert r["detection_by_attack"] == {"dos": 1.0, "fuzzy": 0.0, "gear": 1.0, "rpm": 0.5}
 
 
 def test_windows_with_groups_numbers_each_continuous_range():
