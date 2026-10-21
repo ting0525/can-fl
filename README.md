@@ -64,6 +64,15 @@ uv run python -m canfl.data.preprocess    # 切成每 10 ms 的訊息數，存�
 uv run python -m canfl.data.split         # 分成公開、本地（5 台車）、測試（S5）
 ```
 
+## 老師
+
+在主機一的 WSL 裡，要用 GPU（顯存的規則見 D19）：
+
+```bash
+uv run python -m canfl.teacher.bench      # 量 MOMENT 的顯存和速度（S6）
+uv run python -m canfl.teacher.probe      # 線性探測：各類 F1、誤報率（S7）
+```
+
 ## 工作方式
 
 - 每個步驟開一個分支（例如 `s04-preprocess`），做完更新步驟表、在 `docs/steps/` 寫紀錄，再合回 `main`。

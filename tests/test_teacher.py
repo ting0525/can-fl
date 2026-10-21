@@ -2,7 +2,7 @@ from types import SimpleNamespace
 
 import torch
 
-from canfl.teacher.moment import encode
+from canfl.teacher.moment import encode, encode_per_channel
 
 
 class FakeMoment:
@@ -26,3 +26,9 @@ def test_encode_concatenates_all_patches_and_last_64_bins():
     # 64 個 patch（0..63）的平均是 31.5；最後 8 個 patch（56..63）的平均是 59.5
     assert torch.allclose(out[:, :4], torch.full((3, 4), 31.5))
     assert torch.allclose(out[:, 4:], torch.full((3, 4), 59.5))
+
+
+def test_encode_per_channel_keeps_channels_apart():
+    out = encode_per_channel(FakeMoment(), torch.zeros(2, 512, 29))
+    assert out.shape == (2, 29 * 4)
+    assert torch.allclose(out, torch.full((2, 29 * 4), 59.5))
