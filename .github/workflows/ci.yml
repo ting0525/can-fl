@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    env:
+      # uv run 只用下面 sync 好的環境；不設的話它會照預設 group 把 torch 換回 cu128
+      UV_NO_SYNC: "1"
+    steps:
+      - uses: actions/checkout@v7
+      # setup-uv 從 v8 起不再提供 v10 這種只寫主版本的標籤，要寫完整版本
+      - uses: astral-sh/setup-uv@v10.3.0
+        with:
+          version: "0.13.4"
+          enable-cache: true
+      # CI 沒有 GPU，用 CPU 版 torch
+      - run: uv sync --frozen --no-group cu128 --group cpu
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run pytest -q

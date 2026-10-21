@@ -1,0 +1,64 @@
+[project]
+name = "canfl"
+version = "0.1.0"
+description = "Federated learning platform for in-vehicle CAN intrusion detection"
+readme = "README.md"
+# momentfm 鎖的舊版相依（numpy 1.x、tokenizers 0.13）沒有 3.12 的 wheel；Flower 要 3.11 以上
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "momentfm==0.1.4",
+    "flwr==1.41.*",
+    "numpy>=1.26,<2",
+    "pandas>=2.2",
+    "scikit-learn>=1.5",
+    "pyyaml>=6.0",
+]
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.14"]
+# torch 的兩種裝法。用 group 而不用 extra：extra 沒有預設值，`uv run` 會把環境同步回
+# 「沒選 extra」的組合，換成 PyPI 的 torch。cu128 設成預設，CI 和車端改用 cpu
+cu128 = ["torch==2.11.*"]
+cpu = ["torch==2.11.*"]
+
+[build-system]
+requires = ["uv_build>=0.13.4,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.uv]
+# 只在 Linux x86_64 上跑（主機一的 WSL、CI、K8s）；Jetson 等第二階段再加
+environments = ["sys_platform == 'linux' and platform_machine == 'x86_64'"]
+default-groups = ["dev", "cu128"]
+conflicts = [[{ group = "cpu" }, { group = "cu128" }]]
+# momentfm 鎖 numpy==1.25.2，Flower 要 >=1.26；1.26 是兩邊都能接受的最小改動
+override-dependencies = ["numpy>=1.26,<2"]
+# momentfm 允許任何 torch 2.x；統一成 2.11，兩個 group 都不選時也不會拉到別的版本
+constraint-dependencies = ["torch==2.11.*"]
+
+[tool.uv.sources]
+torch = [
+    { index = "pytorch-cpu", group = "cpu" },
+    { index = "pytorch-cu128", group = "cu128" },
+]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+# docs/figures 是畫圖用的腳本，不是專案程式
+extend-exclude = ["docs"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
