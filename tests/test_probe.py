@@ -1,0 +1,57 @@
+import numpy as np
+from sklearn.linear_model import LogisticRegression
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+from canfl.data.split import Block
+from canfl.teacher.probe import (
+    count_features,
+    evaluate,
+    predict_proba,
+    save_head,
+    windows_with_groups,
+)
+
+
+def test_count_features_whole_window_and_last_64_bins():
+    counts = np.zeros((600, 2), np.uint16)
+    counts[:, 0] = 1
+    counts[512 - 64 : 512, 1] = 4  # 第一個窗口的最後 64 格
+    f = count_features(counts, np.array([0]))
+    assert f.shape == (1, 4)
+    assert np.allclose(f[0], [1.0, 0.5, 1.0, 4.0])
+
+
+def test_evaluate_false_positive_and_detection_rate():
+    y_true = np.array([0, 0, 0, 0, 1, 1, 2, 3])
+    y_pred = np.array([0, 0, 0, 1, 1, 0, 3, 3])
+    r = evaluate(y_true, y_pred)
+    assert r["false_positive_rate"] == 0.25  # 4 個正常窗口，1 個被判成攻擊
+    assert r["detection_rate"] == 0.75  # 4 個攻擊窗口，3 個被判成某種攻擊
+    assert r["confusion"][2] == [0, 0, 0, 1, 0]
+
+
+def test_saved_head_gives_same_probabilities_as_sklearn(tmp_path):
+    rng = np.random.default_rng(0)
+    x = rng.normal(size=(200, 6)) * [1, 2, 3, 4, 5, 6] + 10
+    y = rng.integers(0, 5, size=200)
+    pipe = make_pipeline(StandardScaler(), LogisticRegression(C=0.5, max_iter=1000)).fit(x, y)
+    save_head(tmp_path / "head.npz", pipe, "moment")
+    with np.load(tmp_path / "head.npz") as head:
+        assert str(head["variant"]) == "moment"
+        assert np.allclose(predict_proba(head, x), pipe.predict_proba(x))
+
+
+def test_windows_with_groups_numbers_each_continuous_range():
+    blocks = [
+        Block(0, 0, 1000, "public"),
+        Block(0, 1000, 2000, "public"),  # 跟前一塊相連，算同一組
+        Block(0, 2000, 3000, "test"),
+        Block(0, 3000, 4000, "public"),
+    ]
+    injected = np.zeros(4000, np.int64)
+    starts, labels, groups = windows_with_groups(blocks, "public", injected, ["dos"])
+    # 2000 格的範圍可以切 (2000 - 512) // 64 + 1 = 24 個窗口，1000 格的切 8 個
+    assert np.bincount(groups).tolist() == [24, 8]
+    assert starts[groups == 1].min() == 3000
+    assert (labels == 0).all()
