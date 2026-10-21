@@ -4,7 +4,7 @@
 
 1. 公開、測試兩份資料切成老師窗口（512 格，每 64 格一個，標註看最後 64 格，D17），
    用 MOMENT 轉成特徵，存在 ~/data/can-fl/features/，下次直接讀。
-2. 幾種特徵組合各訓練一個邏輯迴歸。正則化強度只在公開資料上用分組交叉驗證挑：
+2. 幾種特徵組合各訓練一個邏輯迴歸（在 GPU 上解）。正則化強度只在公開資料上用分組交叉驗證挑：
    同一段連續時間的窗口放同一組，免得重疊的窗口一邊在訓練、一邊在驗證。
 3. 在測試集上算各類 F1、誤報率，結果存在 ~/data/can-fl/outputs/s07-probe.json。
 4. 含 MOMENT 的組合裡，交叉驗證最好的那組存成老師的分類頭，S11 做知識包時用。
@@ -17,11 +17,9 @@ import time
 from pathlib import Path
 
 import numpy as np
-from sklearn.linear_model import LogisticRegression
+import torch
 from sklearn.metrics import confusion_matrix, f1_score
-from sklearn.model_selection import GroupKFold, cross_val_score
-from sklearn.pipeline import make_pipeline
-from sklearn.preprocessing import StandardScaler
+from sklearn.model_selection import GroupKFold
 
 from canfl.data.preprocess import CLASSES, DATA, load_processed
 from canfl.data.split import TARGET_BINS, TEACHER_BINS, load_split, make_windows, select
@@ -70,30 +68,80 @@ def evaluate(y_true: np.ndarray, y_pred: np.ndarray) -> dict:
     }
 
 
+class LinearHead:
+    """多類邏輯迴歸，先標準化特徵，加 L2 正則化。
+
+    目標函數跟 sklearn 的 LogisticRegression(C) 一樣（截距不正則化），改用 PyTorch 的 L-BFGS
+    在 GPU 上解：sklearn 在 CPU 上解 2000 維的特徵太慢，S7 第一次跑了 16 分鐘只做完一半。
+    """
+
+    def __init__(self, c: float, max_iter: int = 1000):
+        self.c = c
+        self.max_iter = max_iter
+
+    def fit(self, x: np.ndarray, y: np.ndarray) -> "LinearHead":
+        dev = "cuda" if torch.cuda.is_available() else "cpu"
+        self.mean = x.mean(axis=0)
+        self.scale = x.std(axis=0)
+        self.scale[self.scale == 0] = 1.0
+        xs = torch.tensor((x - self.mean) / self.scale, dtype=torch.float64, device=dev)
+        ys = torch.tensor(y, device=dev)
+        w = torch.zeros(
+            len(CLASSES), x.shape[1], dtype=torch.float64, device=dev, requires_grad=True
+        )
+        b = torch.zeros(len(CLASSES), dtype=torch.float64, device=dev, requires_grad=True)
+        opt = torch.optim.LBFGS(
+            [w, b],
+            max_iter=self.max_iter,
+            tolerance_grad=1e-7,
+            tolerance_change=1e-12,
+            history_size=20,
+            line_search_fn="strong_wolfe",
+        )
+
+        # C·Σ交叉熵 + ½‖W‖² 除以樣本數，最佳解不變，數值比較好收斂
+        def closure():
+            opt.zero_grad()
+            ce = torch.nn.functional.cross_entropy(xs @ w.T + b, ys)
+            loss = ce + (w**2).sum() / (2 * self.c * len(ys))
+            loss.backward()
+            return loss
+
+        opt.step(closure)
+        self.coef = w.detach().cpu().numpy()
+        self.intercept = b.detach().cpu().numpy()
+        return self
+
+    def params(self) -> dict:
+        return {
+            "mean": self.mean,
+            "scale": self.scale,
+            "coef": self.coef,
+            "intercept": self.intercept,
+        }
+
+    def predict(self, x: np.ndarray) -> np.ndarray:
+        return predict_proba(self.params(), x).argmax(axis=1)
+
+
 def fit_probe(x: np.ndarray, y: np.ndarray, groups: np.ndarray) -> tuple:
     """用分組交叉驗證挑 C，再用全部公開資料訓練。回傳 (模型, C, 各 C 的交叉驗證分數)。"""
     scores = {}
     for c in CS:
-        pipe = make_pipeline(StandardScaler(), LogisticRegression(C=c, max_iter=3000))
-        cv = cross_val_score(pipe, x, y, groups=groups, cv=GroupKFold(N_FOLDS), scoring="f1_macro")
-        scores[c] = round(float(cv.mean()), 4)
+        f1s = [
+            f1_score(y[va], LinearHead(c).fit(x[tr], y[tr]).predict(x[va]), average="macro")
+            for tr, va in GroupKFold(N_FOLDS).split(x, y, groups)
+        ]
+        scores[c] = round(float(np.mean(f1s)), 4)
+        print(f"  C={c}：交叉驗證 macro F1 {scores[c]}", flush=True)
     best = max(scores, key=scores.get)
-    pipe = make_pipeline(StandardScaler(), LogisticRegression(C=best, max_iter=3000))
-    return pipe.fit(x, y), best, scores
+    return LinearHead(best).fit(x, y), best, scores
 
 
-def save_head(path: Path, pipe, variant: str) -> None:
+def save_head(path: Path, head: LinearHead, variant: str) -> None:
     """存成 npz（不用 pickle），S11 用 predict_proba 讀回來算軟標籤。"""
-    scaler, lr = pipe.named_steps["standardscaler"], pipe.named_steps["logisticregression"]
     path.parent.mkdir(parents=True, exist_ok=True)
-    np.savez(
-        path,
-        mean=scaler.mean_,
-        scale=scaler.scale_,
-        coef=lr.coef_,
-        intercept=lr.intercept_,
-        variant=variant,
-    )
+    np.savez(path, **head.params(), variant=variant)
 
 
 def predict_proba(head, x: np.ndarray) -> np.ndarray:
@@ -107,6 +155,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--processed", type=Path, default=DATA / "processed" / "car-hacking-10ms")
     ap.add_argument("--seed", type=int, default=0)
     args = ap.parse_args(argv)
+    sys.stdout.reconfigure(line_buffering=True)  # 輸出到檔案時也逐行寫出，中途看得到進度
 
     meta, counts, injected = load_processed(args.processed)
     blocks = load_split(args.processed / f"split-seed{args.seed}.json")
@@ -124,15 +173,15 @@ def main(argv: list[str] | None = None) -> int:
     for name, build in VARIANTS.items():
         t0 = time.perf_counter()
         m, c, y, groups = data["public"]
-        pipe, best_c, cv = fit_probe(build(m, c), y, groups)
+        head, best_c, cv = fit_probe(build(m, c), y, groups)
         m, c, y, _ = data["test"]
         r = {"dim": build(m, c).shape[1], "C": best_c, "cv_macro_f1": cv}
-        r["test"] = evaluate(y, pipe.predict(build(m, c)))
+        r["test"] = evaluate(y, head.predict(build(m, c)))
         r["fit_s"] = round(time.perf_counter() - t0, 1)
         results["variants"][name] = r
         print(f"{name}：C={best_c}，交叉驗證 {cv[best_c]}，測試 macro F1 {r['test']['macro_f1']}")
         if name != "counts":
-            r["pipe"] = pipe
+            r["head"] = head
 
     # 老師要用 MOMENT，所以只在含 MOMENT 的組合裡挑；用交叉驗證分數挑，不看測試集
     teacher = max(
@@ -142,11 +191,11 @@ def main(argv: list[str] | None = None) -> int:
     results["teacher"] = teacher
     save_head(
         DATA / "checkpoints" / f"teacher-head-split{args.seed}.npz",
-        results["variants"][teacher]["pipe"],
+        results["variants"][teacher]["head"],
         teacher,
     )
     for r in results["variants"].values():
-        r.pop("pipe", None)
+        r.pop("head", None)
 
     out = DATA / "outputs" / "s07-probe.json"
     out.parent.mkdir(parents=True, exist_ok=True)

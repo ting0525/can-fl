@@ -5,6 +5,7 @@ from sklearn.preprocessing import StandardScaler
 
 from canfl.data.split import Block
 from canfl.teacher.probe import (
+    LinearHead,
     count_features,
     evaluate,
     predict_proba,
@@ -31,15 +32,21 @@ def test_evaluate_false_positive_and_detection_rate():
     assert r["confusion"][2] == [0, 0, 0, 1, 0]
 
 
-def test_saved_head_gives_same_probabilities_as_sklearn(tmp_path):
+def test_linear_head_matches_sklearn_and_survives_saving(tmp_path):
+    # 跟 sklearn 的 LogisticRegression 是同一個目標函數，解出來的機率應該一樣
     rng = np.random.default_rng(0)
-    x = rng.normal(size=(200, 6)) * [1, 2, 3, 4, 5, 6] + 10
-    y = rng.integers(0, 5, size=200)
-    pipe = make_pipeline(StandardScaler(), LogisticRegression(C=0.5, max_iter=1000)).fit(x, y)
-    save_head(tmp_path / "head.npz", pipe, "moment")
-    with np.load(tmp_path / "head.npz") as head:
-        assert str(head["variant"]) == "moment"
-        assert np.allclose(predict_proba(head, x), pipe.predict_proba(x))
+    x = rng.normal(size=(300, 6)) * [1, 2, 3, 4, 5, 6] + 10
+    y = rng.integers(0, 5, size=300)
+    x[y == 2, 0] += 3  # 讓資料有一點可分的訊號
+    ref = make_pipeline(StandardScaler(), LogisticRegression(C=0.5, tol=1e-10, max_iter=10000))
+    ref.fit(x, y)
+    head = LinearHead(0.5).fit(x, y)
+    assert np.allclose(predict_proba(head.params(), x), ref.predict_proba(x), atol=1e-4)
+
+    save_head(tmp_path / "head.npz", head, "moment")
+    with np.load(tmp_path / "head.npz") as saved:
+        assert str(saved["variant"]) == "moment"
+        assert np.allclose(predict_proba(saved, x), predict_proba(head.params(), x))
 
 
 def test_windows_with_groups_numbers_each_continuous_range():
