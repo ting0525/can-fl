@@ -60,7 +60,8 @@ def main(argv: list[str] | None = None) -> int:
     with torch.no_grad():
         for k, i in enumerate(range(0, len(starts), BATCH)):
             idx = starts[i : i + BATCH, None] + np.arange(TEACHER_BINS)
-            x = torch.from_numpy(counts[idx].astype(np.float32)).transpose(1, 2)  # [窗口, 通道, 512]
+            # [窗口, 通道, 512]
+            x = torch.from_numpy(counts[idx].astype(np.float32)).transpose(1, 2)
             b, c, _ = x.shape
             if kind == "bolt":
                 e, _ = pipe.embed(x.reshape(b * c, -1))
@@ -74,8 +75,8 @@ def main(argv: list[str] | None = None) -> int:
             per_channel = e[:, :, -last:].mean(dim=2).flatten(start_dim=1)
             out.append(torch.cat([pooled, per_channel], dim=1).cpu())
             if k % 50 == 49:
-                done = i + len(idx)
-                print(f"  {done}/{len(starts)} 個窗口，{time.perf_counter() - t0:.0f} 秒", flush=True)
+                done, secs = i + len(idx), time.perf_counter() - t0
+                print(f"  {done}/{len(starts)} 個窗口，{secs:.0f} 秒", flush=True)
     feats = torch.cat(out).numpy()
     args.out.parent.mkdir(parents=True, exist_ok=True)
     np.savez(

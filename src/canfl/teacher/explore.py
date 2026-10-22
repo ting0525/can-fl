@@ -415,7 +415,9 @@ def stage_t9(res, store, meta, seed, n_channels, **_):
                 feats = z["features"].astype(np.float32)
             st[part] = {**store[part], "m": feats[:, : 2 * d], "pc": feats[:, 2 * d :]}
         probe_suite("t9", res, st, f"{name}-")
-        anomaly_suite("t9", res, st["public"], st["test"], meta, n_channels, prefix=f"{name}-anomaly-")
+        anomaly_suite(
+            "t9", res, st["public"], st["test"], meta, n_channels, prefix=f"{name}-anomaly-"
+        )
 
 
 def main(argv: list[str] | None = None) -> int:
