@@ -22,11 +22,11 @@ import torch
 
 from canfl.data.preprocess import DATA, load_processed
 from canfl.data.split import load_split
+from canfl.results import Results, headline
+from canfl.results import log as _log
 from canfl.student.data import eval_windows, gather, pooled_local
 from canfl.student.model import StudentLSTM, input_stats, n_params
 from canfl.student.train import BATCH, EPOCHS, LR, StudentHead, cpu_latency, fit_student
-from canfl.results import Results, headline
-from canfl.results import log as _log
 from canfl.teacher.probe import ATTACKS, TASKS, score_held, score_task
 
 RUNS = (("iid", 1.0), ("iid", 0.1), ("noniid", 0.1), ("iid", 0.01), ("noniid", 0.01))
@@ -78,7 +78,8 @@ def main(argv: list[str] | None = None) -> int:
             r.update(windows=len(y), by_class=counts_by_class)
             r["fit_s"] = round(time.perf_counter() - t0, 1)
             res.put("main", key, r)
-            _log(f"{key}（{len(y)} 個窗口）：{headline(r)}，第 {r['chosen']['epoch']} 輪，{r['fit_s']} 秒")
+            epoch = r["chosen"]["epoch"]
+            _log(f"{key}（{len(y)} 個窗口）：{headline(r)}，第 {epoch} 輪，{r['fit_s']} 秒")
 
     starts, y, cars = pooled_local(blocks, injected, attacks, "iid", 1.0)
     x = gather(counts, starts)
@@ -100,8 +101,8 @@ def main(argv: list[str] | None = None) -> int:
         lat = cpu_latency(model, n_channels)
         size = {"params": n_params(model), "bytes_fp32": 4 * n_params(model)}
         res.put("model", "latency", {**lat, **size})
-        _log(f"推論時間（CPU 單執行緒、批次 1）：中位數 {lat['median_ms']} ms，p95 {lat['p95_ms']} ms；"
-             f"參數 {size['params']:,} 個")
+        _log(f"推論時間（CPU 單執行緒、批次 1）：中位數 {lat['median_ms']} ms，p95 {lat['p95_ms']} ms")
+        _log(f"參數 {size['params']:,} 個")
     _log(f"全部完成，結果在 {res.path}")
     return 0
 

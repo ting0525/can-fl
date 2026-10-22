@@ -60,9 +60,7 @@ def fit_student(
         model.train()
         losses = []
         for idx in torch.randperm(len(ys), generator=g).split(BATCH):
-            loss = torch.nn.functional.cross_entropy(
-                model(xs[idx].to(device)), ys[idx].to(device)
-            )
+            loss = torch.nn.functional.cross_entropy(model(xs[idx].to(device)), ys[idx].to(device))
             opt.zero_grad()
             loss.backward()
             opt.step()
