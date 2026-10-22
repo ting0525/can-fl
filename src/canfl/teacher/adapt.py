@@ -26,7 +26,9 @@ from canfl.teacher.probe import N_FOLDS
 LORA_R = 8
 LORA_ALPHA = 16
 MASK_RATIO = 0.3  # MOMENT 預訓練用的遮蔽比例
-VRAM_BUDGET = 9.5 * 2**30  # D19：峰值控制在約 10 GB 以內
+# D19：峰值控制在約 10 GB 以內。試跑時全參數微調的實際峰值比外推多約 0.5 GiB
+# （Adam 更新時的暫存），所以預算抓 8.5 GiB
+VRAM_BUDGET = 8.5 * 2**30
 MAX_BATCH = 8
 # 學習率：LoRA 和分類頭比較大，全參數微調的本體要小
 LR = {"lora": 2e-4, "full": 1e-5, "head": 1e-3}
