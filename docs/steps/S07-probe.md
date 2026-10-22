@@ -38,6 +38,7 @@ MOMENT 的價值不在已知攻擊的準確率，而在**面對沒看過的攻�
   - `uv run python -m canfl.teacher.probe`，2026-10-22 在主機一跑，共 36 分鐘：算「每個通道分開」的特徵 7 分鐘，訓練和評估 29.5 分鐘。
   - 結果在 `~/data/can-fl/outputs/s07-results.json`。
   - 老師的分類頭在 `~/data/can-fl/checkpoints/teacher-head-{binary,5class}-split0.npz`。
+- **結果網頁**：全部表格、混淆矩陣、挑 C 的過程和逐表說明在 `docs/reports/s07-results.html`（線上版 https://claude.ai/artifact/RLwMYu7CCycfxsryGGW4Xo ，私人，要分享給別人得從頁面的 Share 選單）。用 `docs/reports/s07_report.py` 從結果檔產生，說明文字在 `docs/reports/s07-template.html`。
 
 ## 結果
 
