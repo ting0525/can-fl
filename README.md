@@ -72,6 +72,13 @@ uv run python -m canfl.data.split         # 分成公開、本地（5 台車）�
 ```bash
 uv run python -m canfl.teacher.bench      # 量 MOMENT 的顯存和速度（S6）
 uv run python -m canfl.teacher.probe      # 線性探測：各類 F1、誤報率（S7）
+uv run python -m canfl.teacher.explore    # 老師的其他訓練方式：分類頭、異常偵測、微調（S7b）
+```
+
+## 學生
+
+```bash
+uv run python -m canfl.student.s08        # 集中式 LSTM，不蒸餾（S8）；學生很小，加 --device cpu 也只要幾分鐘
 ```
 
 ## 工作方式
