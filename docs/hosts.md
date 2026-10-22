@@ -38,11 +38,22 @@ Host fl-carla
   - tim 在 sudo 群組，但需要密碼。另一個帳號 wmnet 從 9/1 起登入在桌面。
 - **主機三**（2026-10-20 查看）：已裝 CARLA 0.9.16（`~/carla-venv`）、openpilot；家目錄有 `AIoTtalk_plus.zip`。約 673 GB 可用。
 
+## 筆電上的資料副本
+
+- 2026-10-22（S7 完成後）把主機一的 `~/data/can-fl/` 整份複製到筆電的 `C:\Users\asd45\data\can-fl\`，也就是程式預設的 `~/data/can-fl`，共 1.3 GB。主機一的 `~/logs/` 放在裡面的 `logs-host1/`。
+- 主機一的資料不動，實驗照樣在主機一跑。筆電這份是快照，之後在主機一產生的新結果不會自動同步，要再複製一次。
+- 做法：
+  1. 在主機一的 WSL 裡打包：`tar` 加 `xz -T0`，輸出到 `C:\Users\tim\can-fl-transfer\`，同時產生每個檔案的 sha256 清單。
+  2. 從筆電 `scp "fl-cloud:/C:/Users/tim/can-fl-transfer/*" .` 取回，共 385 MB。
+  3. 在家目錄 `tar -xJf` 解開，用清單逐檔驗證（`sha256sum -c`），32 個檔案都相符。
+  4. 刪掉兩邊的壓縮檔。
+
 ## 網路注意
 
 2026-10-21 在主機一實測：
 
 - 慢：GitHub 下載只有 64–490 KB/s，Ubuntu 官方伺服器約 330 KB/s（主機三也一樣）。這類大檔案先在筆電下載，再用 `scp` 經 Tailscale 傳過去（約 0.85 MB/s）。Windows 端的 scp 路徑寫成 `fl-cloud:/C:/Users/tim/...`。
+- 主機一 → 筆電：2026-10-22 用 `scp` 取回 385 MB 花了 60 秒，約 6.4 MB/s，比上面筆電 → 主機一的 0.85 MB/s 快很多。
 - 正常：PyPI（uv 同時下載多個檔案，合計 4–7 MB/s）、download.pytorch.org（約 4.7 MB/s）、Hugging Face（2.3–9 MB/s）、Dropbox（約 4.4 MB/s）。直接在主機一下載。
 
 ## 外部服務
