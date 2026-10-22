@@ -178,18 +178,17 @@ def binary_metrics(y5: np.ndarray, attack_pred: np.ndarray, attack_score: np.nda
     }
 
 
-def run_main(task: str, feature: str, store: dict) -> dict:
-    """一組任務 × 特徵：公開資料上挑 C、訓練，測試集上評估。"""
-    t0 = time.perf_counter()
-    build = FEATURES[feature][1]
-    _, y, groups = store["public"]["meta"]
-    _, y_test, _ = store["test"]["meta"]
-    x, x_test = build(store["public"]), build(store["test"])
+def score_task(task, x, x_test, y, groups, y_test, fit=None) -> dict:
+    """公開資料上訓練、測試集上評估。
+
+    fit(x, 目標, 分組, 類別數) 回傳 (模型, 挑中的超參數, 交叉驗證分數)，預設是線性探測
+    （fit_probe）。S7b 換成其他分類頭或微調，評估方式不變。
+    """
     n_classes = 2 if task == "A" else len(CLASSES)
     target = (y != 0).astype(np.int64) if task == "A" else y
-    head, c, cv = fit_probe(x, target, groups, n_classes)
+    head, chosen, cv = (fit or fit_probe)(x, target, groups, n_classes)
     proba = head.predict_proba(x_test)
-    r = {"task": task, "feature": feature, "dim": x.shape[1], "C": c, "cv": cv}
+    r = {"dim": x.shape[1] if x.ndim > 1 else None, "chosen": chosen, "cv": cv}
     if task == "A":
         r["binary"] = binary_metrics(y_test, proba.argmax(axis=1) == 1, proba[:, 1])
     else:
@@ -199,37 +198,53 @@ def run_main(task: str, feature: str, store: dict) -> dict:
         r["five"]["auroc_ovr"] = round(float(auroc), 5)
         # B→A：五類的結果合併成二分類，不另外訓練
         r["binary"] = binary_metrics(y_test, pred != 0, 1 - proba[:, 0])
-    r["fit_s"] = round(time.perf_counter() - t0, 1)
     return r
 
 
-def run_x1(feature: str, held: str, store: dict) -> dict:
-    """X1：訓練時拿掉 held 這種攻擊（二分類），看測試時它會不會被判成攻擊。"""
-    t0 = time.perf_counter()
-    build = FEATURES[feature][1]
-    _, y, groups = store["public"]["meta"]
-    _, y_test, _ = store["test"]["meta"]
+def score_held(held, x, x_test, y, groups, y_test, fit=None) -> dict:
+    """X1：訓練時拿掉 held 這種攻擊（二分類），看測試時它會不會被判成攻擊。fit 同 score_task。"""
     k = CLASSES.index(held)
     keep = y != k
-    x, x_test = build(store["public"])[keep], build(store["test"])
-    head, c, cv = fit_probe(x, (y[keep] != 0).astype(np.int64), groups[keep], 2)
+    target = (y[keep] != 0).astype(np.int64)
+    head, chosen, cv = (fit or fit_probe)(x[keep], target, groups[keep], 2)
     proba = head.predict_proba(x_test)
     pred = proba[:, 1] > 0.5
     seen = (y_test != 0) & (y_test != k)
     pair = (y_test == 0) | (y_test == k)
     auroc = roc_auc_score(y_test[pair] == k, proba[pair, 1])
     return {
-        "feature": feature,
-        "held_out": held,
-        "C": c,
+        "chosen": chosen,
         "cv": cv,
         "held_out_detection": round(float(pred[y_test == k].mean()), 4),
         "seen_detection": round(float(pred[seen].mean()), 4),
         "false_positive_rate": round(float(pred[y_test == 0].mean()), 4),
         # 只看正常和沒看過的那種攻擊：攻擊分數能不能把兩者排開
         "auroc_normal_vs_held": round(float(auroc), 5),
-        "fit_s": round(time.perf_counter() - t0, 1),
     }
+
+
+def run_main(task: str, feature: str, store: dict) -> dict:
+    """一組任務 × 特徵：公開資料上挑 C、訓練，測試集上評估。"""
+    t0 = time.perf_counter()
+    build = FEATURES[feature][1]
+    _, y, groups = store["public"]["meta"]
+    _, y_test, _ = store["test"]["meta"]
+    s = score_task(task, build(store["public"]), build(store["test"]), y, groups, y_test)
+    r = {"task": task, "feature": feature, "dim": s.pop("dim"), "C": s.pop("chosen"), **s}
+    r["fit_s"] = round(time.perf_counter() - t0, 1)
+    return r
+
+
+def run_x1(feature: str, held: str, store: dict) -> dict:
+    """X1：線性探測版。"""
+    t0 = time.perf_counter()
+    build = FEATURES[feature][1]
+    _, y, groups = store["public"]["meta"]
+    _, y_test, _ = store["test"]["meta"]
+    s = score_held(held, build(store["public"]), build(store["test"]), y, groups, y_test)
+    r = {"feature": feature, "held_out": held, "C": s.pop("chosen"), **s}
+    r["fit_s"] = round(time.perf_counter() - t0, 1)
+    return r
 
 
 def save_head(path: Path, head: LinearHead, task: str, feature: str) -> None:

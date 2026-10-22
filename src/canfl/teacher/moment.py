@@ -13,16 +13,27 @@ from canfl.data.split import TARGET_BINS, TEACHER_BINS
 MODEL_ID = "AutonLab/MOMENT-1-large"
 # 固定版本（2025-03-26），Hugging Face 上的模型之後更新也不影響結果
 REVISION = "ca58581bc7bea2ebed4e80dc0a3e4b8b609c6ecc"
+# 其他大小（S7b T8），同一天發布的版本
+SIZES = {
+    "small": ("AutonLab/MOMENT-1-small", "411e288267f82cce86296dbe4d6c8bc533cc162f"),
+    "base": ("AutonLab/MOMENT-1-base", "5e44b0ea26376a176360f87831124e018f876d96"),
+    "large": (MODEL_ID, REVISION),
+}
 PATCH_LEN = 8  # MOMENT 每 8 格切成一個 patch，512 格是 64 個 patch
 # 推論用 bf16、批次 16：速度跟批次 64 一樣，顯存約 3.2 GiB（S6、D19）
 BATCH = 16
 
 
-def load_moment(device: str = "cuda") -> torch.nn.Module:
+def load_moment(
+    device: str = "cuda", size: str = "large", task: str = "embedding"
+) -> torch.nn.Module:
+    """task 是 "embedding"（只要表示）或 "reconstruction"（連預訓練的重建頭一起載入，
+    S7b 的 T4、T5 用）。"""
     from momentfm import MOMENTPipeline
 
+    model_id, revision = SIZES[size]
     model = MOMENTPipeline.from_pretrained(
-        MODEL_ID, revision=REVISION, model_kwargs={"task_name": "embedding"}
+        model_id, revision=revision, model_kwargs={"task_name": task}
     )
     model.init()
     return model.to(device).eval()
@@ -50,6 +61,19 @@ def encode_per_channel(model: torch.nn.Module, x: torch.Tensor) -> torch.Tensor:
     out = model.embed(x_enc=x.transpose(1, 2).float(), reduction="none").embeddings
     last = TARGET_BINS // PATCH_LEN
     return out[:, :, -last:].mean(dim=2).flatten(start_dim=1).float()
+
+
+@torch.no_grad()
+def encode_both(model: torch.nn.Module, x: torch.Tensor) -> torch.Tensor:
+    """一次前向同時算 encode 和 encode_per_channel，接在一起回傳 [窗口, (2 + 通道) × d_model]。
+
+    S7 分兩次算；S7b 換了模型（微調後、其他大小）要重算特徵，合在一起省一半時間。
+    """
+    out = model.embed(x_enc=x.transpose(1, 2).float(), reduction="none").embeddings
+    last = TARGET_BINS // PATCH_LEN
+    per_patch = out.mean(dim=1)
+    pooled = torch.cat([per_patch.mean(dim=1), per_patch[:, -last:].mean(dim=1)], dim=1)
+    return torch.cat([pooled, out[:, :, -last:].mean(dim=2).flatten(start_dim=1)], dim=1).float()
 
 
 def encode_windows(
