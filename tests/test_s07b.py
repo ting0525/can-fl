@@ -99,7 +99,9 @@ def test_channel_scores_and_calibrated_max_find_the_odd_channel():
     test[:, 0] *= 10
     test[:10, 2] += 5.0  # 前 10 個窗口：第 2 個通道異常
     groups = np.arange(n) // 20
-    norm_ch, test_ch = channel_scores(Gaussian, normal.reshape(n, -1), groups, c, test.reshape(20, -1))
+    norm_ch, test_ch = channel_scores(
+        Gaussian, normal.reshape(n, -1), groups, c, test.reshape(20, -1)
+    )
     assert norm_ch.shape == (n, c) and test_ch.shape == (20, c)
     _, score = calibrated_max(norm_ch, test_ch)
     assert score[:10].min() > score[10:].max()

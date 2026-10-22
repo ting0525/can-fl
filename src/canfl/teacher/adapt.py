@@ -82,7 +82,9 @@ class Classifier(torch.nn.Module):
         super().__init__()
         self.moment = moment
         d = moment.config.d_model
-        self.head = torch.nn.Sequential(torch.nn.LayerNorm(2 * d), torch.nn.Linear(2 * d, n_classes))
+        self.head = torch.nn.Sequential(
+            torch.nn.LayerNorm(2 * d), torch.nn.Linear(2 * d, n_classes)
+        )
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         out = self.moment.embed(x_enc=x.transpose(1, 2).float(), reduction="none").embeddings
@@ -166,7 +168,10 @@ class FinetunedHead:
 
 
 def finetune(counts, starts, y, groups, n_classes: int, mode: str, log, seed: int = 0) -> tuple:
-    """T6（mode="lora"）、T7（mode="full"）。回傳 (FinetunedHead, 挑中的設定, 每個 epoch 的驗證分數)。"""
+    """T6（mode="lora"）、T7（mode="full"）。
+
+    回傳 (FinetunedHead, 挑中的設定, 每個 epoch 的驗證分數)。
+    """
     torch.manual_seed(seed)
     moment = load_moment()
     freeze(moment)
@@ -219,8 +224,10 @@ def finetune(counts, starts, y, groups, n_classes: int, mode: str, log, seed: in
         pred = head.predict_proba(starts[va]).argmax(axis=1)
         score = round(float(f1_score(y[va], pred, average=average, zero_division=0)), 4)
         history.append({"epoch": epoch + 1, "loss": round(float(np.mean(losses)), 4), "val": score})
-        log(f"  第 {epoch + 1} 輪：loss {np.mean(losses):.4f}，驗證 {score}，"
-            f"{time.perf_counter() - t0:.0f} 秒")
+        log(
+            f"  第 {epoch + 1} 輪：loss {np.mean(losses):.4f}，驗證 {score}，"
+            f"{time.perf_counter() - t0:.0f} 秒"
+        )
         if score > best:
             best = score
             best_state = {k: v.detach().to("cpu", copy=True) for k, v in net.state_dict().items()}
@@ -286,8 +293,10 @@ def self_supervise(counts, starts, groups, log, seed: int = 0) -> tuple:
             losses.append(loss.item())
         val = val_loss()
         history.append({"epoch": epoch + 1, "loss": round(float(np.mean(losses)), 4), "val": val})
-        log(f"  第 {epoch + 1} 輪：loss {np.mean(losses):.4f}，驗證 {val}，"
-            f"{time.perf_counter() - t0:.0f} 秒")
+        log(
+            f"  第 {epoch + 1} 輪：loss {np.mean(losses):.4f}，驗證 {val}，"
+            f"{time.perf_counter() - t0:.0f} 秒"
+        )
         if val < best:
             best = val
             best_state = copy.deepcopy({k: t.cpu() for k, t in moment.state_dict().items()})
@@ -295,8 +304,12 @@ def self_supervise(counts, starts, groups, log, seed: int = 0) -> tuple:
         moment.load_state_dict(best_state)
     moment.eval()
     best_epoch = min(history, key=lambda h: h["val"])["epoch"]
-    return moment, {"history": history, "epoch": best_epoch, "batch": batch,
-                    "peak_gib": _peak_gib()}
+    return moment, {
+        "history": history,
+        "epoch": best_epoch,
+        "batch": batch,
+        "peak_gib": _peak_gib(),
+    }
 
 
 def _peak_gib() -> float:

@@ -42,24 +42,30 @@ class Gaussian:
 
 
 class KNN:
-    """分數是到最近 k 個正常窗口的平均餘弦距離。"""
+    """分數是到最近 k 個正常窗口的平均歐氏距離（特徵先用正常資料標準化）。
+
+    不用餘弦距離：餘弦只看方向，整體放大的異常（例如每一維都變大）會被當成正常。
+    """
 
     def __init__(self, k: int = KNN_K):
         self.k = k
 
     def fit(self, x: np.ndarray) -> "KNN":
         dev = "cuda" if torch.cuda.is_available() else "cpu"
-        self.ref = torch.nn.functional.normalize(torch.tensor(x, device=dev).float(), dim=1)
+        self.mean = x.mean(axis=0)
+        self.scale = x.std(axis=0)
+        self.scale[self.scale == 0] = 1.0
+        self.ref = torch.tensor((x - self.mean) / self.scale, device=dev).float()
         return self
 
     @torch.no_grad()
     def score(self, x: np.ndarray) -> np.ndarray:
         out = []
         for i in range(0, len(x), 1024):
-            q = torch.tensor(x[i : i + 1024], device=self.ref.device).float()
-            sim = torch.nn.functional.normalize(q, dim=1) @ self.ref.T
-            k = min(self.k, sim.shape[1])
-            out.append((1 - sim.topk(k, dim=1).values.mean(dim=1)).cpu())
+            q = (x[i : i + 1024] - self.mean) / self.scale
+            d = torch.cdist(torch.tensor(q, device=self.ref.device).float(), self.ref)
+            k = min(self.k, d.shape[1])
+            out.append(d.topk(k, dim=1, largest=False).values.mean(dim=1).cpu())
         return torch.cat(out).numpy()
 
 

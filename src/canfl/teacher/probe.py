@@ -179,8 +179,11 @@ def binary_metrics(y5: np.ndarray, attack_pred: np.ndarray, attack_score: np.nda
 
 
 def score_task(task, x, x_test, y, groups, y_test, fit=None) -> dict:
-    """公開資料上訓練、測試集上評估。fit(x, 目標, 分組, 類別數) 回傳 (模型, 挑中的超參數, 交叉驗證分數)，
-    預設是線性探測（fit_probe）。S7b 換成其他分類頭或微調，評估方式不變。"""
+    """公開資料上訓練、測試集上評估。
+
+    fit(x, 目標, 分組, 類別數) 回傳 (模型, 挑中的超參數, 交叉驗證分數)，預設是線性探測
+    （fit_probe）。S7b 換成其他分類頭或微調，評估方式不變。
+    """
     n_classes = 2 if task == "A" else len(CLASSES)
     target = (y != 0).astype(np.int64) if task == "A" else y
     head, chosen, cv = (fit or fit_probe)(x, target, groups, n_classes)

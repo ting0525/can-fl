@@ -27,7 +27,8 @@ BATCH = 16
 def load_moment(
     device: str = "cuda", size: str = "large", task: str = "embedding"
 ) -> torch.nn.Module:
-    """task 是 "embedding"（只要表示）或 "reconstruction"（連預訓練的重建頭一起載入，S7b T4、T5）。"""
+    """task 是 "embedding"（只要表示）或 "reconstruction"（連預訓練的重建頭一起載入，
+    S7b 的 T4、T5 用）。"""
     from momentfm import MOMENTPipeline
 
     model_id, revision = SIZES[size]

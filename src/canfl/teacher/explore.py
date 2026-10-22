@@ -142,7 +142,8 @@ def stage_t0(res, store, meta, **_):
                 "fit_s": round(time.perf_counter() - t0, 1),
             }
             res.put("t0", key, r)
-            _log(f"t0 {key}：公開資料上抓到 {r['held_out_detection']}，誤報率 {r['false_positive_rate']}")
+            det, fpr = r["held_out_detection"], r["false_positive_rate"]
+            _log(f"t0 {key}：公開資料上抓到 {det}，誤報率 {fpr}")
 
 
 def stage_t1(res, store, meta, **_):
@@ -326,7 +327,7 @@ def stage_t5(res, store, meta, counts, seed, n_channels, **_):
         ckpt.parent.mkdir(parents=True, exist_ok=True)
         torch.save(lora, ckpt)
     st = encoded_store(lambda: model, 1024, counts, store, lambda p: feat_dir / f"{p}-both.npz")
-    del model
+    model = None
     torch.cuda.empty_cache()
     probe_suite("t5", res, st, "")
     anomaly_suite("t5", res, st["public"], st["test"], meta, n_channels, prefix="anomaly-")
