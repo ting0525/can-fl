@@ -12,12 +12,15 @@
   t5  在正常窗口上自監督適應（LoRA），再做探測和異常偵測
   t6  LoRA 監督微調
   t7  全參數微調
+  t9  其他基礎模型（Chronos），在另一個 Python 環境抽特徵（見 chronos_embed）
 
 每做完一組就寫進 ~/data/can-fl/outputs/s07b-results.json，中斷後重跑會跳過做過的組合。
 """
 
 import argparse
 import json
+import os
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -47,7 +50,9 @@ from canfl.teacher.probe import (
     windows_with_groups,
 )
 
-STAGES = ("t0", "t1", "t2", "t3", "t4", "t8", "t5", "t6", "t7")
+STAGES = ("t0", "t1", "t2", "t3", "t4", "t8", "t5", "t6", "t7", "t9")
+# Chronos 要新版 transformers，裝在另一個環境（S7b 紀錄有版本）
+CHRONOS_PYTHON = Path.home() / "envs" / "chronos" / "bin" / "python"
 MLP_FEATURES = ("F0", "F2", "F3", "F4")
 MLP_GRID = {"weight_decay": (1e-4, 1e-2), "hidden": (256,)}
 CHANNEL_GRID = {"pool": ("max", "lse", "mean"), "hidden": (0, 64), "weight_decay": (1e-3,)}
@@ -380,6 +385,37 @@ def stage_t6(**kw):
 
 def stage_t7(**kw):
     stage_finetune("t7", "full", **kw)
+
+
+def stage_t9(res, store, meta, seed, n_channels, **_):
+    import canfl
+    from canfl.teacher.chronos_embed import MODELS
+
+    if not CHRONOS_PYTHON.exists():
+        _log(f"t9：找不到 {CHRONOS_PYTHON}，跳過")
+        return
+    src = Path(canfl.__file__).resolve().parents[1]
+    env = {**os.environ, "PYTHONPATH": str(src)}
+    for name, (_, revision, _) in MODELS.items():
+        feat_dir = DATA / "features" / f"{name}-{revision[:8]}-split{seed}"
+        feat_dir.mkdir(parents=True, exist_ok=True)
+        st = {}
+        for part in ("public", "test"):
+            starts = store[part]["meta"][0]
+            path = feat_dir / f"{part}-both.npz"
+            fresh = path.exists() and np.array_equal(np.load(path)["starts"], starts)
+            if not fresh:
+                _log(f"t9：用 {name} 算 {part} 的 {len(starts)} 個窗口")
+                np.save(feat_dir / f"{part}-starts.npy", starts)
+                cmd = [str(CHRONOS_PYTHON), "-m", "canfl.teacher.chronos_embed", "--model", name]
+                cmd += ["--starts", str(feat_dir / f"{part}-starts.npy"), "--out", str(path)]
+                subprocess.run(cmd, env=env, check=True)
+            with np.load(path) as z:
+                d = int(z["d"])
+                feats = z["features"].astype(np.float32)
+            st[part] = {**store[part], "m": feats[:, : 2 * d], "pc": feats[:, 2 * d :]}
+        probe_suite("t9", res, st, f"{name}-")
+        anomaly_suite("t9", res, st["public"], st["test"], meta, n_channels, prefix=f"{name}-anomaly-")
 
 
 def main(argv: list[str] | None = None) -> int:
