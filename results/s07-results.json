@@ -1,0 +1,1129 @@
+{
+ "config": {
+  "revision": "ca58581bc7bea2ebed4e80dc0a3e4b8b609c6ecc",
+  "split_seed": 0,
+  "Cs": [
+   0.001,
+   0.01,
+   0.1,
+   1.0,
+   10.0,
+   100.0
+  ],
+  "folds": 5
+ },
+ "main": {
+  "A-F0": {
+   "task": "A",
+   "feature": "F0",
+   "dim": 58,
+   "C": 100.0,
+   "cv": {
+    "0.001": 0.9451,
+    "0.01": 0.9623,
+    "0.1": 0.9748,
+    "1.0": 0.9826,
+    "10.0": 0.9878,
+    "100.0": 0.992
+   },
+   "binary": {
+    "f1": 0.9917,
+    "precision": 0.9952,
+    "recall": 0.9882,
+    "false_positive_rate": 0.0072,
+    "false_positives": 8,
+    "false_negatives": 20,
+    "auroc": 0.99828,
+    "detection_by_attack": {
+     "dos": 0.9916,
+     "fuzzy": 0.9907,
+     "gear": 0.9897,
+     "rpm": 0.9796
+    }
+   },
+   "fit_s": 24.5
+  },
+  "A-F1": {
+   "task": "A",
+   "feature": "F1",
+   "dim": 1024,
+   "C": 1.0,
+   "cv": {
+    "0.001": 0.9519,
+    "0.01": 0.9702,
+    "0.1": 0.9778,
+    "1.0": 0.9787,
+    "10.0": 0.9785,
+    "100.0": 0.9785
+   },
+   "binary": {
+    "f1": 0.9801,
+    "precision": 0.9816,
+    "recall": 0.9787,
+    "false_positive_rate": 0.0279,
+    "false_positives": 31,
+    "false_negatives": 36,
+    "auroc": 0.9976,
+    "detection_by_attack": {
+     "dos": 0.9958,
+     "fuzzy": 0.986,
+     "gear": 0.9666,
+     "rpm": 0.9617
+    }
+   },
+   "fit_s": 45.2
+  },
+  "A-F2": {
+   "task": "A",
+   "feature": "F2",
+   "dim": 2048,
+   "C": 10.0,
+   "cv": {
+    "0.001": 0.9728,
+    "0.01": 0.9855,
+    "0.1": 0.9879,
+    "1.0": 0.9875,
+    "10.0": 0.9882,
+    "100.0": 0.9873
+   },
+   "binary": {
+    "f1": 0.9893,
+    "precision": 0.9911,
+    "recall": 0.9876,
+    "false_positive_rate": 0.0135,
+    "false_positives": 15,
+    "false_negatives": 21,
+    "auroc": 0.99858,
+    "detection_by_attack": {
+     "dos": 0.9958,
+     "fuzzy": 0.993,
+     "gear": 0.9794,
+     "rpm": 0.9796
+    }
+   },
+   "fit_s": 51.2
+  },
+  "A-F3": {
+   "task": "A",
+   "feature": "F3",
+   "dim": 2106,
+   "C": 0.1,
+   "cv": {
+    "0.001": 0.9747,
+    "0.01": 0.9875,
+    "0.1": 0.9898,
+    "1.0": 0.9897,
+    "10.0": 0.9888,
+    "100.0": 0.9883
+   },
+   "binary": {
+    "f1": 0.9878,
+    "precision": 0.9911,
+    "recall": 0.9846,
+    "false_positive_rate": 0.0135,
+    "false_positives": 15,
+    "false_negatives": 26,
+    "auroc": 0.99899,
+    "detection_by_attack": {
+     "dos": 0.9937,
+     "fuzzy": 0.9884,
+     "gear": 0.9794,
+     "rpm": 0.9745
+    }
+   },
+   "fit_s": 45.8
+  },
+  "A-F4": {
+   "task": "A",
+   "feature": "F4",
+   "dim": 29696,
+   "C": 0.1,
+   "cv": {
+    "0.001": 0.9847,
+    "0.01": 0.9861,
+    "0.1": 0.9864,
+    "1.0": 0.9864,
+    "10.0": 0.9857,
+    "100.0": 0.9844
+   },
+   "binary": {
+    "f1": 0.9902,
+    "precision": 0.9923,
+    "recall": 0.9882,
+    "false_positive_rate": 0.0117,
+    "false_positives": 13,
+    "false_negatives": 20,
+    "auroc": 0.99911,
+    "detection_by_attack": {
+     "dos": 0.9937,
+     "fuzzy": 0.9884,
+     "gear": 0.9846,
+     "rpm": 0.9847
+    }
+   },
+   "fit_s": 53.3
+  },
+  "A-F5": {
+   "task": "A",
+   "feature": "F5",
+   "dim": 29754,
+   "C": 0.1,
+   "cv": {
+    "0.001": 0.9847,
+    "0.01": 0.9861,
+    "0.1": 0.9864,
+    "1.0": 0.9864,
+    "10.0": 0.9864,
+    "100.0": 0.9844
+   },
+   "binary": {
+    "f1": 0.9902,
+    "precision": 0.9923,
+    "recall": 0.9882,
+    "false_positive_rate": 0.0117,
+    "false_positives": 13,
+    "false_negatives": 20,
+    "auroc": 0.99911,
+    "detection_by_attack": {
+     "dos": 0.9937,
+     "fuzzy": 0.9884,
+     "gear": 0.9846,
+     "rpm": 0.9847
+    }
+   },
+   "fit_s": 52.8
+  },
+  "B-F0": {
+   "task": "B",
+   "feature": "F0",
+   "dim": 58,
+   "C": 10.0,
+   "cv": {
+    "0.001": 0.7468,
+    "0.01": 0.822,
+    "0.1": 0.8639,
+    "1.0": 0.8795,
+    "10.0": 0.8884,
+    "100.0": 0.8883
+   },
+   "five": {
+    "macro_f1": 0.947,
+    "f1": {
+     "normal": 0.9862,
+     "dos": 0.8964,
+     "fuzzy": 0.8746,
+     "gear": 0.9896,
+     "rpm": 0.9884
+    },
+    "accuracy": 0.9547,
+    "false_positive_rate": 0.0054,
+    "detection_rate": 0.9852,
+    "confusion": [
+     [
+      1107,
+      2,
+      3,
+      1,
+      0
+     ],
+     [
+      4,
+      437,
+      37,
+      0,
+      0
+     ],
+     [
+      6,
+      58,
+      366,
+      0,
+      0
+     ],
+     [
+      7,
+      0,
+      0,
+      382,
+      0
+     ],
+     [
+      8,
+      0,
+      1,
+      0,
+      383
+     ]
+    ],
+    "auroc_ovr": 0.99554
+   },
+   "binary": {
+    "f1": 0.9908,
+    "precision": 0.9964,
+    "recall": 0.9852,
+    "false_positive_rate": 0.0054,
+    "false_positives": 6,
+    "false_negatives": 25,
+    "auroc": 0.9987,
+    "detection_by_attack": {
+     "dos": 0.9916,
+     "fuzzy": 0.986,
+     "gear": 0.982,
+     "rpm": 0.9796
+    }
+   },
+   "fit_s": 76.4
+  },
+  "B-F1": {
+   "task": "B",
+   "feature": "F1",
+   "dim": 1024,
+   "C": 0.1,
+   "cv": {
+    "0.001": 0.592,
+    "0.01": 0.622,
+    "0.1": 0.6387,
+    "1.0": 0.6318,
+    "10.0": 0.629,
+    "100.0": 0.6285
+   },
+   "five": {
+    "macro_f1": 0.6806,
+    "f1": {
+     "normal": 0.9562,
+     "dos": 0.6599,
+     "fuzzy": 0.6667,
+     "gear": 0.5376,
+     "rpm": 0.5828
+    },
+    "accuracy": 0.7527,
+    "false_positive_rate": 0.0288,
+    "detection_rate": 0.9603,
+    "confusion": [
+     [
+      1081,
+      8,
+      10,
+      8,
+      6
+     ],
+     [
+      6,
+      291,
+      158,
+      18,
+      5
+     ],
+     [
+      13,
+      100,
+      299,
+      18,
+      0
+     ],
+     [
+      27,
+      2,
+      0,
+      211,
+      149
+     ],
+     [
+      21,
+      3,
+      0,
+      141,
+      227
+     ]
+    ],
+    "auroc_ovr": 0.94375
+   },
+   "binary": {
+    "f1": 0.9704,
+    "precision": 0.9807,
+    "recall": 0.9603,
+    "false_positive_rate": 0.0288,
+    "false_positives": 32,
+    "false_negatives": 67,
+    "auroc": 0.9952,
+    "detection_by_attack": {
+     "dos": 0.9874,
+     "fuzzy": 0.9698,
+     "gear": 0.9306,
+     "rpm": 0.9464
+    }
+   },
+   "fit_s": 138.2
+  },
+  "B-F2": {
+   "task": "B",
+   "feature": "F2",
+   "dim": 2048,
+   "C": 100.0,
+   "cv": {
+    "0.001": 0.6181,
+    "0.01": 0.6369,
+    "0.1": 0.6435,
+    "1.0": 0.6423,
+    "10.0": 0.6429,
+    "100.0": 0.6442
+   },
+   "five": {
+    "macro_f1": 0.7019,
+    "f1": {
+     "normal": 0.9754,
+     "dos": 0.6888,
+     "fuzzy": 0.6847,
+     "gear": 0.5511,
+     "rpm": 0.6095
+    },
+    "accuracy": 0.7723,
+    "false_positive_rate": 0.0189,
+    "detection_rate": 0.9799,
+    "confusion": [
+     [
+      1092,
+      6,
+      6,
+      3,
+      6
+     ],
+     [
+      3,
+      311,
+      143,
+      18,
+      3
+     ],
+     [
+      5,
+      101,
+      303,
+      21,
+      0
+     ],
+     [
+      13,
+      4,
+      1,
+      213,
+      158
+     ],
+     [
+      13,
+      3,
+      2,
+      129,
+      245
+     ]
+    ],
+    "auroc_ovr": 0.94404
+   },
+   "binary": {
+    "f1": 0.9837,
+    "precision": 0.9875,
+    "recall": 0.9799,
+    "false_positive_rate": 0.0189,
+    "false_positives": 21,
+    "false_negatives": 34,
+    "auroc": 0.99708,
+    "detection_by_attack": {
+     "dos": 0.9937,
+     "fuzzy": 0.9884,
+     "gear": 0.9666,
+     "rpm": 0.9668
+    }
+   },
+   "fit_s": 158.7
+  },
+  "B-F3": {
+   "task": "B",
+   "feature": "F3",
+   "dim": 2106,
+   "C": 100.0,
+   "cv": {
+    "0.001": 0.7077,
+    "0.01": 0.7925,
+    "0.1": 0.8212,
+    "1.0": 0.8242,
+    "10.0": 0.8283,
+    "100.0": 0.8297
+   },
+   "five": {
+    "macro_f1": 0.9177,
+    "f1": {
+     "normal": 0.9826,
+     "dos": 0.8463,
+     "fuzzy": 0.8072,
+     "gear": 0.9769,
+     "rpm": 0.9754
+    },
+    "accuracy": 0.9311,
+    "false_positive_rate": 0.0081,
+    "detection_rate": 0.9822,
+    "confusion": [
+     [
+      1104,
+      2,
+      1,
+      2,
+      4
+     ],
+     [
+      3,
+      413,
+      62,
+      0,
+      0
+     ],
+     [
+      8,
+      83,
+      335,
+      4,
+      0
+     ],
+     [
+      9,
+      0,
+      0,
+      380,
+      0
+     ],
+     [
+      10,
+      0,
+      2,
+      3,
+      377
+     ]
+    ],
+    "auroc_ovr": 0.99243
+   },
+   "binary": {
+    "f1": 0.9884,
+    "precision": 0.9946,
+    "recall": 0.9822,
+    "false_positive_rate": 0.0081,
+    "false_positives": 9,
+    "false_negatives": 30,
+    "auroc": 0.99873,
+    "detection_by_attack": {
+     "dos": 0.9937,
+     "fuzzy": 0.9814,
+     "gear": 0.9769,
+     "rpm": 0.9745
+    }
+   },
+   "fit_s": 98.0
+  },
+  "B-F4": {
+   "task": "B",
+   "feature": "F4",
+   "dim": 29696,
+   "C": 1.0,
+   "cv": {
+    "0.001": 0.7466,
+    "0.01": 0.7564,
+    "0.1": 0.7658,
+    "1.0": 0.7711,
+    "10.0": 0.7624,
+    "100.0": 0.7372
+   },
+   "five": {
+    "macro_f1": 0.8657,
+    "f1": {
+     "normal": 0.9826,
+     "dos": 0.7201,
+     "fuzzy": 0.6951,
+     "gear": 0.9658,
+     "rpm": 0.9651
+    },
+    "accuracy": 0.8894,
+    "false_positive_rate": 0.0126,
+    "detection_rate": 0.9852,
+    "confusion": [
+     [
+      1099,
+      4,
+      3,
+      2,
+      5
+     ],
+     [
+      4,
+      337,
+      134,
+      1,
+      2
+     ],
+     [
+      7,
+      117,
+      302,
+      4,
+      0
+     ],
+     [
+      7,
+      0,
+      0,
+      381,
+      1
+     ],
+     [
+      7,
+      0,
+      0,
+      12,
+      373
+     ]
+    ],
+    "auroc_ovr": 0.98125
+   },
+   "binary": {
+    "f1": 0.9884,
+    "precision": 0.9917,
+    "recall": 0.9852,
+    "false_positive_rate": 0.0126,
+    "false_positives": 14,
+    "false_negatives": 25,
+    "auroc": 0.99876,
+    "detection_by_attack": {
+     "dos": 0.9916,
+     "fuzzy": 0.9837,
+     "gear": 0.982,
+     "rpm": 0.9821
+    }
+   },
+   "fit_s": 57.9
+  },
+  "B-F5": {
+   "task": "B",
+   "feature": "F5",
+   "dim": 29754,
+   "C": 1.0,
+   "cv": {
+    "0.001": 0.7467,
+    "0.01": 0.7576,
+    "0.1": 0.7697,
+    "1.0": 0.7752,
+    "10.0": 0.7668,
+    "100.0": 0.7419
+   },
+   "five": {
+    "macro_f1": 0.867,
+    "f1": {
+     "normal": 0.9826,
+     "dos": 0.7236,
+     "fuzzy": 0.6982,
+     "gear": 0.9658,
+     "rpm": 0.9651
+    },
+    "accuracy": 0.8904,
+    "false_positive_rate": 0.0126,
+    "detection_rate": 0.9852,
+    "confusion": [
+     [
+      1099,
+      4,
+      3,
+      2,
+      5
+     ],
+     [
+      4,
+      339,
+      132,
+      1,
+      2
+     ],
+     [
+      7,
+      116,
+      303,
+      4,
+      0
+     ],
+     [
+      7,
+      0,
+      0,
+      381,
+      1
+     ],
+     [
+      7,
+      0,
+      0,
+      12,
+      373
+     ]
+    ],
+    "auroc_ovr": 0.98167
+   },
+   "binary": {
+    "f1": 0.9884,
+    "precision": 0.9917,
+    "recall": 0.9852,
+    "false_positive_rate": 0.0126,
+    "false_positives": 14,
+    "false_negatives": 25,
+    "auroc": 0.99877,
+    "detection_by_attack": {
+     "dos": 0.9916,
+     "fuzzy": 0.9837,
+     "gear": 0.982,
+     "rpm": 0.9821
+    }
+   },
+   "fit_s": 60.1
+  }
+ },
+ "x1": {
+  "F0-dos": {
+   "feature": "F0",
+   "held_out": "dos",
+   "C": 100.0,
+   "cv": {
+    "0.001": 0.9352,
+    "0.01": 0.9546,
+    "0.1": 0.97,
+    "1.0": 0.9804,
+    "10.0": 0.9855,
+    "100.0": 0.9894
+   },
+   "held_out_detection": 0.9895,
+   "seen_detection": 0.986,
+   "false_positive_rate": 0.0063,
+   "auroc_normal_vs_held": 0.99772,
+   "fit_s": 21.1
+  },
+  "F0-fuzzy": {
+   "feature": "F0",
+   "held_out": "fuzzy",
+   "C": 100.0,
+   "cv": {
+    "0.001": 0.9353,
+    "0.01": 0.9577,
+    "0.1": 0.9721,
+    "1.0": 0.9822,
+    "10.0": 0.9892,
+    "100.0": 0.9909
+   },
+   "held_out_detection": 0.9837,
+   "seen_detection": 0.9873,
+   "false_positive_rate": 0.0045,
+   "auroc_normal_vs_held": 0.99799,
+   "fit_s": 24.1
+  },
+  "F0-gear": {
+   "feature": "F0",
+   "held_out": "gear",
+   "C": 100.0,
+   "cv": {
+    "0.001": 0.9399,
+    "0.01": 0.9577,
+    "0.1": 0.9717,
+    "1.0": 0.9821,
+    "10.0": 0.9892,
+    "100.0": 0.9909
+   },
+   "held_out_detection": 0.0026,
+   "seen_detection": 0.9885,
+   "false_positive_rate": 0.0063,
+   "auroc_normal_vs_held": 0.01851,
+   "fit_s": 22.7
+  },
+  "F0-rpm": {
+   "feature": "F0",
+   "held_out": "rpm",
+   "C": 100.0,
+   "cv": {
+    "0.001": 0.943,
+    "0.01": 0.9623,
+    "0.1": 0.9737,
+    "1.0": 0.983,
+    "10.0": 0.9887,
+    "100.0": 0.9922
+   },
+   "held_out_detection": 0.0,
+   "seen_detection": 0.9907,
+   "false_positive_rate": 0.0081,
+   "auroc_normal_vs_held": 0.00261,
+   "fit_s": 23.0
+  },
+  "F1-dos": {
+   "feature": "F1",
+   "held_out": "dos",
+   "C": 1.0,
+   "cv": {
+    "0.001": 0.9373,
+    "0.01": 0.964,
+    "0.1": 0.9725,
+    "1.0": 0.9745,
+    "10.0": 0.973,
+    "100.0": 0.9727
+   },
+   "held_out_detection": 0.9874,
+   "seen_detection": 0.9711,
+   "false_positive_rate": 0.0198,
+   "auroc_normal_vs_held": 0.99858,
+   "fit_s": 42.6
+  },
+  "F1-fuzzy": {
+   "feature": "F1",
+   "held_out": "fuzzy",
+   "C": 1.0,
+   "cv": {
+    "0.001": 0.9351,
+    "0.01": 0.9597,
+    "0.1": 0.9676,
+    "1.0": 0.9707,
+    "10.0": 0.9697,
+    "100.0": 0.9695
+   },
+   "held_out_detection": 0.9674,
+   "seen_detection": 0.9746,
+   "false_positive_rate": 0.0225,
+   "auroc_normal_vs_held": 0.99657,
+   "fit_s": 43.3
+  },
+  "F1-gear": {
+   "feature": "F1",
+   "held_out": "gear",
+   "C": 0.1,
+   "cv": {
+    "0.001": 0.9361,
+    "0.01": 0.9622,
+    "0.1": 0.9758,
+    "1.0": 0.9755,
+    "10.0": 0.9745,
+    "100.0": 0.975
+   },
+   "held_out_detection": 0.9254,
+   "seen_detection": 0.9715,
+   "false_positive_rate": 0.0243,
+   "auroc_normal_vs_held": 0.99298,
+   "fit_s": 39.6
+  },
+  "F1-rpm": {
+   "feature": "F1",
+   "held_out": "rpm",
+   "C": 10.0,
+   "cv": {
+    "0.001": 0.941,
+    "0.01": 0.9651,
+    "0.1": 0.9722,
+    "1.0": 0.9723,
+    "10.0": 0.9727,
+    "100.0": 0.9718
+   },
+   "held_out_detection": 0.8852,
+   "seen_detection": 0.9591,
+   "false_positive_rate": 0.0189,
+   "auroc_normal_vs_held": 0.99153,
+   "fit_s": 40.1
+  },
+  "F2-dos": {
+   "feature": "F2",
+   "held_out": "dos",
+   "C": 0.1,
+   "cv": {
+    "0.001": 0.9684,
+    "0.01": 0.9858,
+    "0.1": 0.9894,
+    "1.0": 0.9873,
+    "10.0": 0.9861,
+    "100.0": 0.9856
+   },
+   "held_out_detection": 0.9916,
+   "seen_detection": 0.9802,
+   "false_positive_rate": 0.0135,
+   "auroc_normal_vs_held": 0.999,
+   "fit_s": 38.9
+  },
+  "F2-fuzzy": {
+   "feature": "F2",
+   "held_out": "fuzzy",
+   "C": 0.1,
+   "cv": {
+    "0.001": 0.9652,
+    "0.01": 0.9788,
+    "0.1": 0.984,
+    "1.0": 0.9832,
+    "10.0": 0.9808,
+    "100.0": 0.9813
+   },
+   "held_out_detection": 0.9744,
+   "seen_detection": 0.9817,
+   "false_positive_rate": 0.0144,
+   "auroc_normal_vs_held": 0.99748,
+   "fit_s": 42.3
+  },
+  "F2-gear": {
+   "feature": "F2",
+   "held_out": "gear",
+   "C": 10.0,
+   "cv": {
+    "0.001": 0.9653,
+    "0.01": 0.9757,
+    "0.1": 0.9791,
+    "1.0": 0.9808,
+    "10.0": 0.9818,
+    "100.0": 0.9809
+   },
+   "held_out_detection": 0.9692,
+   "seen_detection": 0.9831,
+   "false_positive_rate": 0.0144,
+   "auroc_normal_vs_held": 0.9972,
+   "fit_s": 42.1
+  },
+  "F2-rpm": {
+   "feature": "F2",
+   "held_out": "rpm",
+   "C": 1.0,
+   "cv": {
+    "0.001": 0.9683,
+    "0.01": 0.98,
+    "0.1": 0.9809,
+    "1.0": 0.9813,
+    "10.0": 0.9805,
+    "100.0": 0.9809
+   },
+   "held_out_detection": 0.9413,
+   "seen_detection": 0.9815,
+   "false_positive_rate": 0.0144,
+   "auroc_normal_vs_held": 0.99705,
+   "fit_s": 42.2
+  },
+  "F3-dos": {
+   "feature": "F3",
+   "held_out": "dos",
+   "C": 0.1,
+   "cv": {
+    "0.001": 0.9718,
+    "0.01": 0.9861,
+    "0.1": 0.9897,
+    "1.0": 0.9871,
+    "10.0": 0.9865,
+    "100.0": 0.9869
+   },
+   "held_out_detection": 0.9916,
+   "seen_detection": 0.981,
+   "false_positive_rate": 0.0108,
+   "auroc_normal_vs_held": 0.99908,
+   "fit_s": 36.9
+  },
+  "F3-fuzzy": {
+   "feature": "F3",
+   "held_out": "fuzzy",
+   "C": 10.0,
+   "cv": {
+    "0.001": 0.9675,
+    "0.01": 0.9822,
+    "0.1": 0.9845,
+    "1.0": 0.9842,
+    "10.0": 0.9849,
+    "100.0": 0.9843
+   },
+   "held_out_detection": 0.9721,
+   "seen_detection": 0.9849,
+   "false_positive_rate": 0.0135,
+   "auroc_normal_vs_held": 0.99707,
+   "fit_s": 38.3
+  },
+  "F3-gear": {
+   "feature": "F3",
+   "held_out": "gear",
+   "C": 1.0,
+   "cv": {
+    "0.001": 0.9679,
+    "0.01": 0.9816,
+    "0.1": 0.9862,
+    "1.0": 0.9882,
+    "10.0": 0.9878,
+    "100.0": 0.987
+   },
+   "held_out_detection": 0.8201,
+   "seen_detection": 0.9854,
+   "false_positive_rate": 0.0135,
+   "auroc_normal_vs_held": 0.98742,
+   "fit_s": 37.5
+  },
+  "F3-rpm": {
+   "feature": "F3",
+   "held_out": "rpm",
+   "C": 1.0,
+   "cv": {
+    "0.001": 0.9694,
+    "0.01": 0.9846,
+    "0.1": 0.9879,
+    "1.0": 0.9896,
+    "10.0": 0.9889,
+    "100.0": 0.9892
+   },
+   "held_out_detection": 0.7959,
+   "seen_detection": 0.9869,
+   "false_positive_rate": 0.0063,
+   "auroc_normal_vs_held": 0.98594,
+   "fit_s": 36.9
+  },
+  "F4-dos": {
+   "feature": "F4",
+   "held_out": "dos",
+   "C": 10.0,
+   "cv": {
+    "0.001": 0.9825,
+    "0.01": 0.9819,
+    "0.1": 0.9823,
+    "1.0": 0.9824,
+    "10.0": 0.9833,
+    "100.0": 0.9807
+   },
+   "held_out_detection": 0.9812,
+   "seen_detection": 0.9827,
+   "false_positive_rate": 0.0153,
+   "auroc_normal_vs_held": 0.99867,
+   "fit_s": 42.4
+  },
+  "F4-fuzzy": {
+   "feature": "F4",
+   "held_out": "fuzzy",
+   "C": 10.0,
+   "cv": {
+    "0.001": 0.9779,
+    "0.01": 0.9773,
+    "0.1": 0.9758,
+    "1.0": 0.9765,
+    "10.0": 0.9782,
+    "100.0": 0.9755
+   },
+   "held_out_detection": 0.9093,
+   "seen_detection": 0.9841,
+   "false_positive_rate": 0.0117,
+   "auroc_normal_vs_held": 0.98798,
+   "fit_s": 40.9
+  },
+  "F4-gear": {
+   "feature": "F4",
+   "held_out": "gear",
+   "C": 1.0,
+   "cv": {
+    "0.001": 0.9826,
+    "0.01": 0.9853,
+    "0.1": 0.9853,
+    "1.0": 0.9856,
+    "10.0": 0.9852,
+    "100.0": 0.984
+   },
+   "held_out_detection": 0.8869,
+   "seen_detection": 0.9885,
+   "false_positive_rate": 0.0108,
+   "auroc_normal_vs_held": 0.99182,
+   "fit_s": 42.1
+  },
+  "F4-rpm": {
+   "feature": "F4",
+   "held_out": "rpm",
+   "C": 10.0,
+   "cv": {
+    "0.001": 0.9844,
+    "0.01": 0.9855,
+    "0.1": 0.9864,
+    "1.0": 0.9876,
+    "10.0": 0.988,
+    "100.0": 0.9858
+   },
+   "held_out_detection": 0.8827,
+   "seen_detection": 0.9869,
+   "false_positive_rate": 0.0063,
+   "auroc_normal_vs_held": 0.98755,
+   "fit_s": 39.8
+  },
+  "F5-dos": {
+   "feature": "F5",
+   "held_out": "dos",
+   "C": 10.0,
+   "cv": {
+    "0.001": 0.9825,
+    "0.01": 0.9819,
+    "0.1": 0.9823,
+    "1.0": 0.9825,
+    "10.0": 0.9832,
+    "100.0": 0.9811
+   },
+   "held_out_detection": 0.9812,
+   "seen_detection": 0.9835,
+   "false_positive_rate": 0.0144,
+   "auroc_normal_vs_held": 0.99858,
+   "fit_s": 43.8
+  },
+  "F5-fuzzy": {
+   "feature": "F5",
+   "held_out": "fuzzy",
+   "C": 10.0,
+   "cv": {
+    "0.001": 0.9779,
+    "0.01": 0.9773,
+    "0.1": 0.9758,
+    "1.0": 0.9765,
+    "10.0": 0.978,
+    "100.0": 0.9749
+   },
+   "held_out_detection": 0.9093,
+   "seen_detection": 0.9833,
+   "false_positive_rate": 0.0108,
+   "auroc_normal_vs_held": 0.98847,
+   "fit_s": 42.9
+  },
+  "F5-gear": {
+   "feature": "F5",
+   "held_out": "gear",
+   "C": 10.0,
+   "cv": {
+    "0.001": 0.9826,
+    "0.01": 0.9853,
+    "0.1": 0.9853,
+    "1.0": 0.9856,
+    "10.0": 0.986,
+    "100.0": 0.984
+   },
+   "held_out_detection": 0.8843,
+   "seen_detection": 0.9846,
+   "false_positive_rate": 0.0153,
+   "auroc_normal_vs_held": 0.98975,
+   "fit_s": 40.4
+  },
+  "F5-rpm": {
+   "feature": "F5",
+   "held_out": "rpm",
+   "C": 1.0,
+   "cv": {
+    "0.001": 0.9844,
+    "0.01": 0.9855,
+    "0.1": 0.9864,
+    "1.0": 0.9876,
+    "10.0": 0.9876,
+    "100.0": 0.9856
+   },
+   "held_out_detection": 0.8878,
+   "seen_detection": 0.9884,
+   "false_positive_rate": 0.0072,
+   "auroc_normal_vs_held": 0.98927,
+   "fit_s": 41.9
+  }
+ },
+ "teachers": {
+  "A": {
+   "feature": "F3",
+   "C": 0.1,
+   "head": "/home/tim/data/can-fl/checkpoints/teacher-head-binary-split0.npz"
+  },
+  "B": {
+   "feature": "F3",
+   "C": 100.0,
+   "head": "/home/tim/data/can-fl/checkpoints/teacher-head-5class-split0.npz"
+  }
+ }
+}

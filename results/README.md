@@ -1,0 +1,9 @@
+# 實驗結果檔
+
+從主機一的 `~/data/can-fl/outputs/` 複製過來，`scripts/sync_laptop.sh` 每次都會更新（D21）。說明和表格在 `docs/steps/` 各步的紀錄。
+
+| 檔案 | 步驟 | 內容 |
+|---|---|---|
+| `s06-bench.json` | S6 | MOMENT 在 5060 Ti 上各精度、批次的速度和顯存 |
+| `s07-probe.json` | S7 第一輪 | 只有五類、F0–F3，已被 `s07-results.json` 取代，留著當紀錄 |
+| `s07-results.json` | S7 | 二分類、五類 × F0–F5 和 X1 的全部數字；`docs/reports/s07-results.html` 從這裡產生 |
