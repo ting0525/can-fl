@@ -1,8 +1,7 @@
 """把 s07-results.json 做成 S7 結果網頁（表格的數字從結果檔算，說明文字在 s07-template.html）。
 
-用法（在筆電上，只用標準函式庫）：
-    ssh fl-cloud "wsl -d Ubuntu-24.04 -- cat /home/tim/data/can-fl/outputs/s07-results.json" > s07-results.json
-    python docs/reports/s07_report.py s07-results.json docs/reports/s07-results.html
+用法（在 repo 根目錄，只用標準函式庫）：
+    python docs/reports/s07_report.py results/s07-results.json docs/reports/s07-results.html
 """
 
 import json
@@ -207,5 +206,5 @@ html = TEMPLATE.read_text(encoding="utf-8")
 for k, v in V.items():
     html = html.replace("{{" + k + "}}", v)
 assert "{{" not in html, html[html.index("{{") : html.index("{{") + 40]
-open(sys.argv[2], "w", encoding="utf-8").write(html)
+open(sys.argv[2], "w", encoding="utf-8", newline="\n").write(html)
 print("ok", len(html))
