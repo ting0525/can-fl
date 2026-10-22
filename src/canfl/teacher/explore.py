@@ -31,6 +31,7 @@ from sklearn.model_selection import GroupKFold
 
 from canfl.data.preprocess import CLASSES, DATA, load_processed
 from canfl.data.split import load_split
+from canfl.results import Results, headline
 from canfl.teacher import anomaly
 from canfl.teacher.heads import ChannelHead, MLPHead, fit_cv
 from canfl.teacher.moment import BATCH, REVISION, SIZES, encode_both, load_moment
@@ -60,44 +61,11 @@ CHANNEL_GRID = {"pool": ("max", "lse", "mean"), "hidden": (0, 64), "weight_decay
 FINETUNE_HELD = ("gear", "rpm", "dos", "fuzzy")
 
 
-class Results:
-    """結果檔：分階段存，每次寫入就存檔。設定一樣時接著上次的結果做。"""
-
-    def __init__(self, path: Path, config: dict):
-        self.path = path
-        self.data = {"config": config}
-        if path.exists():
-            old = json.loads(path.read_text(encoding="utf-8"))
-            if old.get("config") == config:
-                self.data = old
-                done = {k: len(v) for k, v in old.items() if k != "config"}
-                _log(f"接著上次的結果做：{done}")
-
-    def has(self, stage: str, key: str) -> bool:
-        return key in self.data.get(stage, {})
-
-    def put(self, stage: str, key: str, value) -> None:
-        self.data.setdefault(stage, {})[key] = value
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        text = json.dumps(self.data, indent=1, ensure_ascii=False) + "\n"
-        self.path.write_text(text, encoding="utf-8")
-
-
 def timed(fn, *args, **kw) -> dict:
     t0 = time.perf_counter()
     r = fn(*args, **kw)
     r["fit_s"] = round(time.perf_counter() - t0, 1)
     return r
-
-
-def headline(r: dict) -> str:
-    if "held_out_detection" in r:
-        return f"沒看過的攻擊抓到 {r['held_out_detection']}，誤報率 {r['false_positive_rate']}"
-    if "five" in r:
-        return f"五類 macro F1 {r['five']['macro_f1']}"
-    if "binary" in r:
-        return f"二分類 F1 {r['binary']['f1']}，誤報率 {r['binary']['false_positive_rate']}"
-    return f"AUROC {r['auroc']}，F1 {r['f1']}，誤報率 {r['false_positive_rate']}"
 
 
 def run_heads(stage: str, res: Results, x, x_test, meta, fit, prefix: str = "") -> None:
