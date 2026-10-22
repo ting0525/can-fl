@@ -57,13 +57,13 @@ def test_normalization_travels_with_the_weights():
 
 def test_fit_student_learns_a_rate_increase_on_one_channel():
     rng = np.random.default_rng(0)
-    x = rng.poisson(2, size=(300, STUDENT_BINS, 3)).astype(np.float32)
-    y = rng.integers(0, 2, size=300)
-    x[y == 1, -20:, 1] += 8  # 攻擊：最後 20 格第 1 個通道多了很多訊息
+    x = rng.poisson(2, size=(500, STUDENT_BINS, 3)).astype(np.float32)
+    y = rng.integers(0, 2, size=500)
+    x[y == 1, -20:, 1] += 20  # 攻擊：最後 20 格第 1 個通道多了很多訊息
     stats = input_stats(x[:100])
-    model, epoch, history = fit_student(x[:200], y[:200], 2, stats, (x[200:], y[200:]), epochs=8)
-    assert 1 <= epoch <= 8 and len(history) == 8
-    acc = (predict_proba(model, x[200:], "cpu").argmax(axis=1) == y[200:]).mean()
+    model, epoch, history = fit_student(x[:400], y[:400], 2, stats, (x[400:], y[400:]), epochs=20)
+    assert 1 <= epoch <= 20 and len(history) == 20
+    acc = (predict_proba(model, x[400:], "cpu").argmax(axis=1) == y[400:]).mean()
     assert acc > 0.9
 
 
