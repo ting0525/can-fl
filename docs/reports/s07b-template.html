@@ -1,3 +1,8 @@
+<title>S7b 老師訓練方式比較</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
 <style>
 /* 版面：單欄研究紀錄，文字約 65 字寬，表格可以比文字寬並各自橫向捲動；藍色深淺只用來表示數值大小 */
 :root {
@@ -102,3 +107,71 @@ table.main th[scope="row"] { position: static; }
 .chip.ano { border-color: var(--muted); color: var(--muted); }
 td.na { color: var(--muted); text-align: center; }
 </style>
+<main>
+<header>
+  <div class="meta"><span>S7b · 老師的其他訓練方式</span><span>2026-10-22 主機一</span><span>切分種子 0</span><span>D22</span></div>
+  <h1>S7b 老師訓練方式比較</h1>
+  <p class="lede">S7 只做了線性探測。這一步把老師能做的訓練和微調都試了一遍（T0–T9），評估跟 S7 一樣：二分類、五類，以及訓練時沒看過的攻擊。每一列的數字都從結果檔算出來。</p>
+  <nav aria-label="目錄"><ol>
+    <li><a href="#answers">結論</a></li><li><a href="#main">總表</a></li><li><a href="#t0">T0 挑老師</a></li>
+    <li><a href="#anomaly">異常偵測</a></li><li><a href="#finetune">微調</a></li><li><a href="#ssl">自監督</a></li><li><a href="#caveats">限制</a></li>
+  </ol></nav>
+</header>
+
+<section id="answers">
+  <h2>結論</h2>
+  <div class="answers">
+    <div class="answer key"><span class="q">最適合抓沒看過的攻擊的老師</span><span class="a">T2 通道共用分類頭</span><span class="n">gear 99.0%、RPM 96.7%，誤報 1.6%</span><span class="muted">本體不動；代價是分不出攻擊種類（五類 0.687）。</span></div>
+    <div class="answer"><span class="q">讓 MOMENT 適應 CAN 有用嗎</span><span class="a">沒有比較好</span><span class="n">LoRA 誤報 10.7%；全參數微調誤報 3.8%</span><span class="muted">自監督適應（T5）下游幾乎不變；零樣本（T4）抓不到偽造 ID。</span></div>
+    <div class="answer"><span class="q">不用基礎模型做得到嗎</span><span class="a">簡單統計就做得到</span><span class="n">訊息數＋高斯：94–99%，誤報 0.36%</span><span class="muted">不用攻擊標籤。Car-Hacking 的攻擊都改變訊息數，太容易。</span></div>
+  </div>
+  <p>{{T9_LINE}}</p>
+</section>
+
+<section id="main">
+  <h2><span class="no">表 1</span>所有做法的總表</h2>
+  <p>監督式的做法：二分類、五類照 S7 的方式訓練，「沒看過」是 X1（訓練時拿掉那種攻擊）。異常偵測（標「無攻擊標籤」）只用公開資料的正常窗口建模，門檻是正常分數的 99 百分位，所以每種攻擊都算沒看過。</p>
+  {{MAIN}}
+  <p class="legend">顏色：<span class="ramp" aria-hidden="true"></span>越深越好（二分類從 0.95、五類從 0.5、沒看過從 0% 起算）</p>
+</section>
+
+<section id="t0">
+  <h2><span class="no">表 2</span>T0：只用公開資料挑老師的特徵</h2>
+  <p>S7 的 X1 是在測試集上量的，不能拿來挑老師。這裡在公開資料上做 5 折分組交叉驗證：每一折的訓練部分拿掉某種攻擊再訓練，看驗證部分那種攻擊抓到多少。</p>
+  {{T0}}
+  <p>結論跟測試集一致：F2 對沒看過的偽造攻擊最好，F3（加回訊息數）變差。</p>
+</section>
+
+<section id="anomaly">
+  <h2><span class="no">表 3</span>異常偵測的細節</h2>
+  <p>AUROC 不受門檻影響；各種攻擊的 AUROC 只看「正常 vs 那種攻擊」。T3 用高斯模型（Ledoit-Wolf 共變異數）或 kNN；每個通道分開的版本先換成 z 分數再取最不正常的通道。T4 是 MOMENT 預訓練的重建頭，完全不訓練。</p>
+  {{ANO}}
+</section>
+
+<section id="finetune">
+  <h2><span class="no">表 4</span>微調的細節（T6 LoRA、T7 全參數）</h2>
+  <p>池化跟 S7 的 F2 一樣，只差在本體有沒有跟著訓練。公開資料按時間分組切 80/20，80% 每隔一個窗口取一個訓練、20% 挑第幾輪；3 輪、bf16、AdamW（LoRA 2e-4、全參數 1e-5、分類頭 1e-3）。批次由顯存量測決定（D19）。</p>
+  {{FT}}
+</section>
+
+<section id="ssl">
+  <h2><span class="no">表 5</span>T5 自監督適應</h2>
+  <p>只用公開資料的正常窗口，用 MOMENT 預訓練的目標（遮住 30% 的 patch 再補回）在 q、v 加 LoRA 繼續訓練 5 輪。驗證的重建誤差下降，代表 MOMENT 學到了 CAN 訊號的樣子，但下游的探測幾乎沒變（表 1）。</p>
+  {{SSL}}
+</section>
+
+<section id="caveats">
+  <h2>解讀時要注意</h2>
+  <ol>
+    <li><strong>只用一個切分種子、訓練一次。</strong>幾個百分點以內的差距不一定可靠。</li>
+    <li><strong>微調沒有調超參數。</strong>固定 3 輪、固定學習率、一半的訓練窗口，可能低估了微調。</li>
+    <li><strong>這些都是老師本身的表現。</strong>學生能不能從老師學到推廣能力，要到 S11、S12 才知道。</li>
+    <li><strong>Car-Hacking 的攻擊都會改變訊息數。</strong>只看訊息數的統計就抓得到，要證明基礎模型的價值需要偽裝攻擊（見 docs/dataset-survey.md）。</li>
+  </ol>
+</section>
+
+<footer>
+  <span>資料來源：repo 的 <code>results/s07b-results.json</code>、<code>results/s07-results.json</code>；紀錄 <code>docs/steps/S07b-teacher.md</code>。</span>
+  <span>產生方式：<code>python docs/reports/s07b_report.py results/s07-results.json results/s07b-results.json docs/reports/s07b-results.html</code></span>
+</footer>
+</main>

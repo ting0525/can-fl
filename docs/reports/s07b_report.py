@@ -211,8 +211,21 @@ if ssl:
     )
     SSL = table(["", "訓練 loss", "驗證的重建誤差"], [cells], "narrow")
 
+def unseen(key):
+    x = g("t9", key)
+    return pct(x["held_out_detection"]) if x else "—"
+
+
+T9_LINE = (
+    "換成另一個基礎模型家族也一樣：Chronos-2 的通道平均特徵抓到沒看過的 gear "
+    f"{unseen('chronos-2-x1-F2-gear')}、RPM {unseen('chronos-2-x1-F2-rpm')}；Chronos-Bolt-base 是 "
+    f"{unseen('chronos-bolt-base-x1-F2-gear')}、{unseen('chronos-bolt-base-x1-F2-rpm')}。"
+    "推廣能力是時間序列基礎模型共有的特性，不是 MOMENT 獨有。"
+)
+
 html = TEMPLATE.read_text(encoding="utf-8")
-for k, v in {"MAIN": MAIN, "T0": T0, "ANO": ANO, "FT": FT, "SSL": SSL}.items():
+parts = {"MAIN": MAIN, "T0": T0, "ANO": ANO, "FT": FT, "SSL": SSL, "T9_LINE": T9_LINE}
+for k, v in parts.items():
     html = html.replace("{{" + k + "}}", v)
 assert "{{" not in html, html[html.index("{{") : html.index("{{") + 40]
 open(sys.argv[3], "w", encoding="utf-8", newline="\n").write(html)
