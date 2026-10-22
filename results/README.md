@@ -7,3 +7,4 @@
 | `s06-bench.json` | S6 | MOMENT 在 5060 Ti 上各精度、批次的速度和顯存 |
 | `s07-probe.json` | S7 第一輪 | 只有五類、F0–F3，已被 `s07-results.json` 取代，留著當紀錄 |
 | `s07-results.json` | S7 | 二分類、五類 × F0–F5 和 X1 的全部數字；`docs/reports/s07-results.html` 從這裡產生 |
+| `s07b-results.json` | S7b | 老師的其他訓練方式 T0–T9：各分類頭、異常偵測、零樣本、自監督、LoRA、全參數微調、其他大小與 Chronos；`docs/reports/s07b-results.html` 從這裡產生 |
