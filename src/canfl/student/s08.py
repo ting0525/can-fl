@@ -101,7 +101,8 @@ def main(argv: list[str] | None = None) -> int:
         lat = cpu_latency(model, n_channels)
         size = {"params": n_params(model), "bytes_fp32": 4 * n_params(model)}
         res.put("model", "latency", {**lat, **size})
-        _log(f"推論時間（CPU 單執行緒、批次 1）：中位數 {lat['median_ms']} ms，p95 {lat['p95_ms']} ms")
+        med, p95 = lat["median_ms"], lat["p95_ms"]
+        _log(f"推論時間（CPU 單執行緒、批次 1）：中位數 {med} ms，p95 {p95} ms")
         _log(f"參數 {size['params']:,} 個")
     _log(f"全部完成，結果在 {res.path}")
     return 0
