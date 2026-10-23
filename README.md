@@ -97,6 +97,17 @@ uv run python -m canfl.show teacher       # 老師：S7 線性探測、沒看過
 - `data --attack dos`（或 `fuzzy`、`rpm`）：換訊息範例和熱圖的攻擊，預設 gear。
 - terminal 視窗先放到最大（至少約 110 欄），表格和熱圖才不會被擠壓。
 
+現場重跑幾項訓練，進度和結果印在 terminal，最後跟之前報告的數字並排比。設定跟原本的步驟一樣，數字應該一樣或只差一點點。結果只寫進 `~/data/can-fl/demo-runs/<時間>/`，不動原本的結果和模型。
+
+```bash
+uv run python -m canfl.demo --list           # 列出會跑什麼、大概多久
+uv run python -m canfl.demo                  # 老師（MOMENT 抽特徵、S7、T2、知識包）＋學生（S8）＋蒸餾（S12），約 18 分鐘
+uv run python -m canfl.demo --only student   # 只跑某幾段：teacher、student、distill
+uv run python -m canfl.demo --finetune lora  # 另外微調 MOMENT 一次（lora 或 full），多約 25 分鐘
+```
+
+有其他工作在跑、或 GPU 顯存不夠時不會開始（D19），確定沒問題再加 `--force`。
+
 ## 工作方式
 
 - 每個步驟開一個分支（例如 `s04-preprocess`），做完更新步驟表、在 `docs/steps/` 寫紀錄，再合回 `main`。
