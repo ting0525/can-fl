@@ -81,6 +81,22 @@ uv run python -m canfl.teacher.explore    # 老師的其他訓練方式：分類
 uv run python -m canfl.student.s08        # 集中式 LSTM，不蒸餾（S8）；學生很小，加 --device cpu 也只要幾分鐘
 ```
 
+## 展示
+
+在 terminal 顯示資料集和老師的訓練結果。只讀現有的檔案，不重算、不用 GPU，實驗在跑時也能用。
+
+```bash
+ssh fl-cloud                              # 進主機一（Windows）
+wsl                                       # 進 WSL
+cd ~/can-fl
+uv run python -m canfl.show data          # 資料集：原始檔、訊息範例、前處理、切分、熱圖
+uv run python -m canfl.show teacher       # 老師：S7 線性探測、沒看過的攻擊、S7b、訓練過程
+```
+
+- 加 `--step`：每一段停下來，按 Enter 再往下，適合邊講邊翻。
+- `data --attack dos`（或 `fuzzy`、`rpm`）：換訊息範例和熱圖的攻擊，預設 gear。
+- terminal 視窗先放到最大（至少約 110 欄），表格和熱圖才不會被擠壓。
+
 ## 工作方式
 
 - 每個步驟開一個分支（例如 `s04-preprocess`），做完更新步驟表、在 `docs/steps/` 寫紀錄，再合回 `main`。
