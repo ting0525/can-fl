@@ -42,7 +42,8 @@ def test_student_windows_are_the_last_64_bins():
     assert (w[1] == counts[100 + TEACHER_BINS - TARGET_BINS : 100 + TEACHER_BINS]).all()
 
 
-def _toy(n=200, c=3, d=2, seed=0):
+def _toy(n=2000, c=3, d=2, seed=0):
+    # 分類頭固定訓練 60 輪、每批 256 個：窗口太少的話總步數不夠，會停在隨機起點附近
     rng = np.random.default_rng(seed)
     counts = rng.integers(0, 5, size=(n * 10 + TEACHER_BINS, c))
     starts = np.arange(n) * 10
