@@ -657,5 +657,159 @@
    "auroc_normal_vs_held": 0.3899,
    "fit_s": 9.9
   }
+ },
+ "attribution": {
+  "gear": {
+   "top_channels_attack": [
+    [
+     "43f",
+     86
+    ],
+    [
+     "153",
+     28
+    ],
+    [
+     "370",
+     26
+    ],
+    [
+     "440",
+     26
+    ],
+    [
+     "350",
+     25
+    ],
+    [
+     "2c0",
+     23
+    ],
+    [
+     "002",
+     22
+    ],
+    [
+     "545",
+     22
+    ]
+   ],
+   "top_channels_normal": [
+    [
+     "unknown",
+     334
+    ],
+    [
+     "316",
+     219
+    ],
+    [
+     "43f",
+     199
+    ],
+    [
+     "0a0",
+     71
+    ],
+    [
+     "total",
+     66
+    ],
+    [
+     "690",
+     47
+    ],
+    [
+     "0a1",
+     45
+    ],
+    [
+     "5a0",
+     17
+    ]
+   ],
+   "forged_channel": "43f",
+   "forged_rank_median": 18.0,
+   "forged_top_share": 0.2211,
+   "others_max_median_attack": 22.965,
+   "others_max_median_normal": 5.127,
+   "windows": 389
+  },
+  "rpm": {
+   "top_channels_attack": [
+    [
+     "316",
+     93
+    ],
+    [
+     "350",
+     32
+    ],
+    [
+     "140",
+     32
+    ],
+    [
+     "43f",
+     25
+    ],
+    [
+     "2c0",
+     23
+    ],
+    [
+     "545",
+     22
+    ],
+    [
+     "440",
+     19
+    ],
+    [
+     "131",
+     18
+    ]
+   ],
+   "top_channels_normal": [
+    [
+     "unknown",
+     247
+    ],
+    [
+     "2b0",
+     147
+    ],
+    [
+     "316",
+     126
+    ],
+    [
+     "5a0",
+     117
+    ],
+    [
+     "43f",
+     117
+    ],
+    [
+     "2c0",
+     52
+    ],
+    [
+     "002",
+     49
+    ],
+    [
+     "5a2",
+     42
+    ]
+   ],
+   "forged_channel": "316",
+   "forged_rank_median": 16.0,
+   "forged_top_share": 0.2372,
+   "others_max_median_attack": 18.361,
+   "others_max_median_normal": -2.521,
+   "windows": 392
+  }
  }
 }
