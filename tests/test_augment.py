@@ -61,3 +61,19 @@ def test_augmented_windows_come_only_from_the_training_part():
     pub, val = public_and_augmented(pack, aug, None)
     assert len(pub["x"]) + len(val[0]) == 40
     assert len(pub["x_aug"]) == 2 * len(pub["x"])  # 只有 80% 那份的來源窗口
+
+
+def test_channel_scores_point_at_the_odd_channel():
+    from canfl.teacher.attribution import channel_scores
+    from canfl.teacher.heads import ChannelHead
+
+    rng = np.random.default_rng(0)
+    n, c, d = 2000, 4, 2
+    x = rng.normal(size=(n, c, d)).astype(np.float32)
+    y = rng.integers(0, 2, size=n)
+    odd = rng.integers(0, c, size=n)
+    x[y == 1, odd[y == 1], :] += 6.0  # 攻擊：隨機一個通道異常
+    head = ChannelHead(2, 1e-3, n_channels=c, pool="lse", hidden=64).fit(x.reshape(n, -1), y)
+    s = channel_scores(head, x.reshape(n, -1))
+    assert s.shape == (n, c)
+    assert (s[y == 1].argmax(axis=1) == odd[y == 1]).mean() > 0.9
