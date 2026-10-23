@@ -54,7 +54,8 @@ def _toy(n=2000, c=3, d=2, seed=0):
     return counts, starts, y, groups, x.reshape(n, -1)
 
 
-GRID = {"pool": ("max",), "hidden": (0,), "weight_decay": (1e-3,)}
+# T2 在 S7b 挑到的設定。線性的通道頭（hidden 0）在固定的學習率和輪數下學得很慢，假資料上學不起來
+GRID = {"pool": ("lse",), "hidden": (64,), "weight_decay": (1e-3,)}
 
 
 def test_build_pack_drops_the_held_attack_and_learns_the_task():
@@ -64,7 +65,7 @@ def test_build_pack_drops_the_held_attack_and_learns_the_task():
     n = int((y != 3).sum())
     assert len(pack["x"]) == len(pack["logits"]) == len(pack["logits_seen"]) == n
     assert (pack["x"][0] == student_windows(counts, starts[:1])[0]).all()
-    assert chosen == {"pool": "max", "hidden": 0, "weight_decay": 1e-3} and len(cv) == 1
+    assert chosen == {"pool": "lse", "hidden": 64, "weight_decay": 1e-3} and len(cv) == 1
     # 交叉擬合的分數也要把攻擊排在正常前面（老師真的學到了，不是全部猜同一類）
     assert roc_auc_score(pack["label"] != 0, attack_prob(pack["logits"])) > 0.9
 
