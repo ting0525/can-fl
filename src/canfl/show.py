@@ -600,7 +600,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--attack", choices=ATTACKS, default="gear", help="data：範例和熱圖用哪種攻擊")
     ap.add_argument("--step", action="store_true", help="每一段停下來，按 Enter 再往下")
     args = ap.parse_args(argv)
-    console = Console(highlight=False)
+    # 經 SSH 進 WSL 時沒有 COLORTERM，rich 會降成 256 色；Windows Terminal 支援全彩，熱圖才分得清楚
+    color = "truecolor" if sys.stdout.isatty() else None
+    console = Console(highlight=False, color_system=color)
     sections = data_sections(args.attack) if args.what == "data" else teacher_sections()
     for i, (title, parts) in enumerate(sections):
         if args.step and i > 0:
