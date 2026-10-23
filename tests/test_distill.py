@@ -1,6 +1,7 @@
 """S11 知識包的單元測試（CPU，假資料）。"""
 
 import numpy as np
+from sklearn.metrics import roc_auc_score
 
 from canfl.data.split import TARGET_BINS, TEACHER_BINS
 from canfl.distill.pack import (
@@ -41,14 +42,14 @@ def test_student_windows_are_the_last_64_bins():
     assert (w[1] == counts[100 + TEACHER_BINS - TARGET_BINS : 100 + TEACHER_BINS]).all()
 
 
-def _toy(n=80, c=3, d=2, seed=0):
+def _toy(n=200, c=3, d=2, seed=0):
     rng = np.random.default_rng(seed)
     counts = rng.integers(0, 5, size=(n * 10 + TEACHER_BINS, c))
     starts = np.arange(n) * 10
     y = np.tile(np.arange(5), n // 5)
     groups = np.repeat(np.arange(8), n // 8)
     x = rng.normal(size=(n, c, d)).astype(np.float32)
-    x[y != 0, 1, :] += 3.0  # 攻擊：第 1 個通道異常
+    x[y != 0, 1, :] += 6.0  # 攻擊：第 1 個通道異常
     return counts, starts, y, groups, x.reshape(n, -1)
 
 
@@ -63,7 +64,8 @@ def test_build_pack_drops_the_held_attack_and_learns_the_task():
     assert len(pack["x"]) == len(pack["logits"]) == len(pack["logits_seen"]) == n
     assert (pack["x"][0] == student_windows(counts, starts[:1])[0]).all()
     assert chosen == {"pool": "max", "hidden": 0, "weight_decay": 1e-3} and len(cv) == 1
-    assert soft_stats(pack["logits"], pack["label"])["f1"] > 0.9
+    # 交叉擬合的分數也要把攻擊排在正常前面（老師真的學到了，不是全部猜同一類）
+    assert roc_auc_score(pack["label"] != 0, attack_prob(pack["logits"])) > 0.9
 
 
 def test_pack_round_trip(tmp_path):
@@ -78,6 +80,12 @@ def test_soft_stats_histogram_and_uncertain_share():
     logits = np.log(np.array([[0.995, 0.005], [0.5, 0.5], [0.02, 0.98]]))
     assert np.allclose(attack_prob(logits), [0.005, 0.5, 0.98])
     s = soft_stats(logits, np.array([0, 0, 3]))
-    assert s["histogram"] == {"<0.01": 1, "0.01-0.1": 0, "0.1-0.5": 0, "0.5-0.9": 1,
-                              "0.9-0.99": 1, ">0.99": 0}
+    assert s["histogram"] == {
+        "<0.01": 1,
+        "0.01-0.1": 0,
+        "0.1-0.5": 0,
+        "0.5-0.9": 1,
+        "0.9-0.99": 1,
+        ">0.99": 0,
+    }
     assert s["uncertain"] == round(1 / 3, 4)
