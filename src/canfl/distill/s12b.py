@@ -61,9 +61,11 @@ def public_and_augmented(pack: dict, aug: dict, held) -> tuple:
 
 def make_fit(group: str, pub: dict, val: tuple, stats: tuple, device: str, seed: int):
     x_extra = np.concatenate([pub["x"], pub["x_aug"]])
-    grid = [(t, lam) for t in GRID_T for lam in GRID_LAM] if group == "aug_kd" else [
-        (1.0, lam) for lam in GRID_LAM
-    ]
+    grid = (
+        [(t, lam) for t in GRID_T for lam in GRID_LAM]
+        if group == "aug_kd"
+        else [(1.0, lam) for lam in GRID_LAM]
+    )
 
     def fit(x, target, groups, n_classes):
         best, scores = None, {}

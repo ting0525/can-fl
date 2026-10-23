@@ -88,8 +88,10 @@ def judge(p: np.ndarray, aug: dict) -> dict:
     """老師把擾動窗口判成攻擊的比例：全部、依 λ、依最後 64 格裡擾動了幾格。"""
     inside = np.minimum(TEACHER_BINS - aug["start"], TARGET_BINS)
     r = {"attack_share": round(float((p > 0.5).mean()), 4), "mean_prob": round(float(p.mean()), 4)}
-    for name, values, edges in (("by_rate", aug["rate"], (3, 4.5, 6, 8.01)),
-                                ("by_bins_in_last_64", inside, (12, 24, 48, 64, 65))):
+    for name, values, edges in (
+        ("by_rate", aug["rate"], (3, 4.5, 6, 8.01)),
+        ("by_bins_in_last_64", inside, (12, 24, 48, 64, 65)),
+    ):
         r[name] = {}
         for lo, hi in zip(edges[:-1], edges[1:], strict=True):
             m = (values >= lo) & (values < hi)
@@ -128,8 +130,14 @@ def main(argv: list[str] | None = None) -> int:
     _log(f"  完成，{time.perf_counter() - t0:.0f} 秒")
 
     s11 = json.loads((DATA / "outputs" / "s11-results.json").read_text(encoding="utf-8"))
-    config = {"split_seed": args.seed, "per_window": PER_WINDOW, "start_range": list(START_RANGE),
-              "rate_range": list(RATE_RANGE), "forbidden": list(FORBIDDEN), "version": 1}
+    config = {
+        "split_seed": args.seed,
+        "per_window": PER_WINDOW,
+        "start_range": list(START_RANGE),
+        "rate_range": list(RATE_RANGE),
+        "forbidden": list(FORBIDDEN),
+        "version": 1,
+    }
     res = Results(DATA / "outputs" / "s12b-results.json", config)
     out = {
         "x": aug["windows"][:, TEACHER_BINS - TARGET_BINS :],
@@ -147,15 +155,28 @@ def main(argv: list[str] | None = None) -> int:
         )
         logits = head.predict_logits(feats).astype(np.float32)
         out[f"logits_{key}"] = logits
-        r = {"teacher": chosen, "judge": judge(attack_prob(logits), aug),
-             "test": test_metrics(head, x_test, y_test, held)}
+        r = {
+            "teacher": chosen,
+            "judge": judge(attack_prob(logits), aug),
+            "test": test_metrics(head, x_test, y_test, held),
+        }
         res.put("teachers", key, r)
-        _log(f"老師 {key}：擾動窗口判成攻擊 {r['judge']['attack_share']}，"
-             f"依 λ {r['judge']['by_rate']}；測試 {r['test'].get('held_out_detection', r['test'].get('f1'))}")
+        test = r["test"].get("held_out_detection", r["test"].get("f1"))
+        _log(
+            f"老師 {key}：擾動窗口判成攻擊 {r['judge']['attack_share']}，"
+            f"依 λ {r['judge']['by_rate']}；測試 {test}"
+        )
     path = DATA / "knowledge" / f"aug-split{args.seed}.npz"
     np.savez_compressed(path, **out)
-    res.put("augment", "file", {"path": str(path.relative_to(DATA)), "windows": len(out["x"]),
-                                "bytes": path.stat().st_size})
+    res.put(
+        "augment",
+        "file",
+        {
+            "path": str(path.relative_to(DATA)),
+            "windows": len(out["x"]),
+            "bytes": path.stat().st_size,
+        },
+    )
     _log(f"全部完成，擾動窗口在 {path}")
     return 0
 
