@@ -12,6 +12,7 @@ dependencies = [
     "pandas>=2.2",
     "scikit-learn>=1.5",
     "pyyaml>=6.0",
+    "rich>=14",
 ]
 
 [dependency-groups]
