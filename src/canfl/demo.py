@@ -22,6 +22,7 @@ import os
 import socket
 import sys
 import time
+import warnings
 from pathlib import Path
 
 import numpy as np
@@ -398,6 +399,14 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--threads", type=int, default=4, help="學生用 CPU 訓練的執行緒數（S8 是 4）")
     args = ap.parse_args(argv)
     sys.stdout.reconfigure(line_buffering=True)
+    # 第三方套件的提醒，不影響結果，展示時只是雜訊：transformers 的舊介面、momentfm 提醒分類頭
+    # 要自己訓練（本來就是）、PyTorch 的 checkpoint 參數（微調時每一步都印）
+    for msg in (
+        "`torch.utils._pytree",
+        "Only reconstruction head",
+        "torch.utils.checkpoint: the use_reentrant",
+    ):
+        warnings.filterwarnings("ignore", message=msg)
     stages = [s for s in STAGES if s in args.only.split(",")]
     unknown = set(args.only.split(",")) - set(STAGES)
     if unknown:
