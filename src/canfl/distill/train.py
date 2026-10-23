@@ -56,10 +56,11 @@ def fit_mixed(
     T: float = 1.0,
     lam: float = 1.0,
 ) -> tuple:
-    """從頭訓練一個學生：本地和公開窗口混在一起打亂分批。
+    """從頭訓練一個學生：本地和公開窗口混在一起打亂分批。x_pub 是空的就只用本地資料。
 
-    val=(x, y)：每輪打分數（二分類看攻擊類的 F1，多類看 macro F1），留下最好的那輪。
-    回傳 (模型, 挑中的輪數, 每輪紀錄)，跟 student.train.fit_student 一樣。
+    val=(x, y)：每輪打分數（二分類看攻擊類的 F1，多類看 macro F1），留下最好的那輪；分數一樣
+    時挑驗證損失最低的。驗證集很容易，F1 常常很早就到 1，只看 F1 會停在太早的那輪。
+    回傳 (模型, 挑中的輪數, 每輪紀錄)。
     """
     torch.manual_seed(seed)
     model = StudentLSTM(x_local.shape[2], n_classes, mean=stats[0], std=stats[1]).to(device)
@@ -70,7 +71,7 @@ def fit_mixed(
     is_pub[len(x_local) :] = True
     g = torch.Generator().manual_seed(seed)
     average = "binary" if n_classes == 2 else "macro"
-    history, best, best_state = [], -1.0, None
+    history, best, best_state = [], None, None
     for epoch in range(epochs):
         model.train()
         losses = []
@@ -81,12 +82,25 @@ def fit_mixed(
             loss.backward()
             opt.step()
             losses.append(loss.item())
-        pred = predict_proba(model, val[0], device).argmax(axis=1)
-        score = round(float(f1_score(val[1], pred, average=average, zero_division=0)), 4)
-        history.append({"epoch": epoch + 1, "loss": round(float(np.mean(losses)), 4), "val": score})
-        if score > best:
-            best = score
+        h = {"epoch": epoch + 1, "loss": round(float(np.mean(losses)), 4)}
+        h.update(evaluate(model, val, device, average))
+        history.append(h)
+        if best is None or rank(h) > rank(best):
+            best = h
             best_state = {k: v.detach().clone() for k, v in model.state_dict().items()}
     model.load_state_dict(best_state)
-    chosen = max(history, key=lambda h: h["val"])["epoch"]
-    return model, chosen, history
+    return model, best["epoch"], history
+
+
+def evaluate(model, val: tuple, device: str, average: str) -> dict:
+    """驗證集的 F1 和平均交叉熵。"""
+    proba = predict_proba(model, val[0], device)
+    pred = proba.argmax(axis=1)
+    loss = -np.log(np.clip(proba[np.arange(len(pred)), val[1]], 1e-12, None)).mean()
+    f1 = f1_score(val[1], pred, average=average, zero_division=0)
+    return {"val": round(float(f1), 4), "val_loss": round(float(loss), 5)}
+
+
+def rank(h: dict) -> tuple:
+    """挑輪數和超參數的順序：先比驗證 F1，一樣時比驗證損失（越低越好）。"""
+    return (h["val"], -h["val_loss"])

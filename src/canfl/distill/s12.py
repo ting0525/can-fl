@@ -10,7 +10,7 @@
   kd_seen 改用老師看過答案的分數，只在 100% 和 1% Non-IID 跑。
 
 - 公開資料按連續時間切 80/20（GroupKFold 的第一折）：80% 給 hard、kd 當額外資料，20% 當驗證集
-  挑輪數和 T、λ。三組都用同一個 20%。
+  挑輪數和 T、λ。三組都用同一個 20%、同一個訓練函式（fit_mixed），先比驗證 F1，一樣時比驗證損失。
 - kd 挑 T ∈ {1, 2, 4}、λ ∈ {0.5, 1, 2}；hard 只挑 λ。
 - 本地資料跟 S8 一樣 5 組。零日攻擊（X1）在 100% 和 1% Non-IID 各做 4 種：用拿掉那種攻擊的
   知識包，本地資料和驗證集也拿掉同一種。
@@ -30,13 +30,13 @@ import torch
 from canfl.data.preprocess import DATA, load_processed
 from canfl.data.split import load_split
 from canfl.distill.pack import NAME, load_pack
-from canfl.distill.train import fit_mixed, one_hot, soft_targets
+from canfl.distill.train import fit_mixed, one_hot, rank, soft_targets
 from canfl.results import Results, headline
 from canfl.results import log as _log
 from canfl.student.data import eval_windows, gather, pooled_local
 from canfl.student.model import input_stats
 from canfl.student.s08 import RUNS
-from canfl.student.train import BATCH, EPOCHS, LR, StudentHead, fit_student
+from canfl.student.train import BATCH, EPOCHS, LR, StudentHead
 from canfl.teacher.adapt import val_split
 from canfl.teacher.probe import ATTACKS, score_held, score_task
 
@@ -65,21 +65,25 @@ def make_fit(group: str, pack: dict, stats: tuple, device: str, seed: int):
     def fit(x, target, groups, n_classes):
         best, scores = None, {}
         for c in combos(group):
-            if c is None:
-                model, epoch, hist = fit_student(x, target, n_classes, stats, val, device, seed)
-                chosen = {"epoch": epoch}
+            if c is None:  # 只用本地：公開窗口給空的
+                t, lam = 1.0, 1.0
+                xp, q = x_pub[:0], np.zeros((0, n_classes), np.float32)
             else:
                 t, lam = c
+                xp = x_pub
                 q = one_hot(y_pub, n_classes) if group == "hard" else soft_targets(logits, t)
-                model, epoch, hist = fit_mixed(
-                    x, target, x_pub, q, n_classes, stats, val, device, seed, T=t, lam=lam
-                )
-                chosen = {"T": t, "lam": lam, "epoch": epoch}
-            score = max(h["val"] for h in hist)
-            scores[",".join(f"{k}={v:g}" for k, v in chosen.items() if k != "epoch")] = score
-            if best is None or score > best[0]:
-                best = (score, model, chosen)
-        return StudentHead(best[1], device), {**best[2], "val": best[0]}, scores
+            model, epoch, hist = fit_mixed(
+                x, target, xp, q, n_classes, stats, val, device, seed, T=t, lam=lam
+            )
+            h = hist[epoch - 1]
+            chosen = {"epoch": epoch} if c is None else {"T": t, "lam": lam, "epoch": epoch}
+            label = ",".join(f"{k}={v:g}" for k, v in chosen.items() if k != "epoch") or "local"
+            scores[label] = {"val": h["val"], "val_loss": h["val_loss"], "epoch": epoch}
+            if best is None or rank(h) > rank(best[0]):
+                best = (h, model, chosen)
+        h = best[0]
+        chosen = {**best[2], "val": h["val"], "val_loss": h["val_loss"]}
+        return StudentHead(best[1], device), chosen, scores
 
     return fit
 
@@ -112,7 +116,8 @@ def main(argv: list[str] | None = None) -> int:
         "lr": LR,
         "grid_t": list(GRID_T),
         "grid_lam": list(GRID_LAM),
-        "version": 1,
+        "selection": "驗證 F1 最高，一樣時驗證損失最低",
+        "version": 2,
     }
     res = Results(DATA / "outputs" / "s12-results.json", config)
 

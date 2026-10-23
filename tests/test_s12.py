@@ -4,7 +4,7 @@ import numpy as np
 import torch
 
 from canfl.distill.s12 import combos
-from canfl.distill.train import fit_mixed, mixed_loss, one_hot, soft_targets
+from canfl.distill.train import fit_mixed, mixed_loss, one_hot, rank, soft_targets
 from canfl.student.data import STUDENT_BINS
 from canfl.student.model import input_stats
 from canfl.student.train import predict_proba
@@ -60,6 +60,26 @@ def test_student_learns_attacks_only_from_public_soft_labels():
     assert 1 <= epoch <= 15 and len(hist) == 15
     acc = (predict_proba(model, x[700:], "cpu").argmax(axis=1) == y[700:]).mean()
     assert acc > 0.9
+
+
+def test_rank_prefers_lower_validation_loss_when_f1_ties():
+    a = {"val": 1.0, "val_loss": 0.05}
+    b = {"val": 1.0, "val_loss": 0.01}
+    c = {"val": 0.99, "val_loss": 0.001}
+    assert max([a, b, c], key=rank) is b
+
+
+def test_fit_mixed_without_public_windows_trains_on_local_only():
+    rng = np.random.default_rng(1)
+    x = rng.poisson(2, size=(500, STUDENT_BINS, 3)).astype(np.float32)
+    y = rng.integers(0, 2, size=500)
+    x[y == 1, -20:, 1] += 20
+    empty_x, empty_q = x[:0], np.zeros((0, 2), np.float32)
+    model, epoch, hist = fit_mixed(
+        x[:400], y[:400], empty_x, empty_q, 2, input_stats(x[:100]), (x[400:], y[400:]), epochs=10
+    )
+    assert hist[epoch - 1]["val"] == max(h["val"] for h in hist)
+    assert (predict_proba(model, x[400:], "cpu").argmax(axis=1) == y[400:]).mean() > 0.9
 
 
 def test_hyperparameter_grids():
