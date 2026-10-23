@@ -10,3 +10,4 @@
 | `s07b-results.json` | S7b | 老師的其他訓練方式 T0–T9：各分類頭、異常偵測、零樣本、自監督、LoRA、全參數微調、其他大小與 Chronos；`docs/reports/s07b-results.html` 從這裡產生 |
 | `s08-results.json` | S8 | 集中式 LSTM 學生（不蒸餾）：本地資料 100%、10%、1% 的任務 A、B，X1，以及 CPU 推論時間 |
 | `s11-results.json` | S11 | 知識包：老師（T2）在公開資料上的交叉驗證、軟標籤的分布（交叉擬合／看過）、測試集表現、知識包大小；主包和拿掉一種攻擊的 4 包 |
+| `s12-results.json` | S12 | 集中式蒸餾：local／hard／kd（和 kd_seen）在 5 組本地資料上的二分類，以及 100%、1% Non-IID 的零日攻擊 |
