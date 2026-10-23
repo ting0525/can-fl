@@ -64,13 +64,17 @@ class TorchHead:
         return self
 
     @torch.no_grad()
-    def predict_proba(self, x: np.ndarray) -> np.ndarray:
+    def predict_logits(self, x: np.ndarray) -> np.ndarray:
+        """softmax 之前的分數。S11 的知識包存這個，學生端可以自己調溫度。"""
         dev = _device()
         out = []
         for i in range(0, len(x), 1024):
             xs = torch.tensor((x[i : i + 1024] - self.mean) / self.scale, device=dev)
-            out.append(torch.softmax(self.net(xs.float()), dim=1).cpu())
+            out.append(self.net(xs.float()).cpu())
         return torch.cat(out).numpy()
+
+    def predict_proba(self, x: np.ndarray) -> np.ndarray:
+        return torch.softmax(torch.from_numpy(self.predict_logits(x)), dim=1).numpy()
 
 
 class MLPHead(TorchHead):
