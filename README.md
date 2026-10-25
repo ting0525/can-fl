@@ -91,6 +91,7 @@ wsl                                       # 進 WSL
 cd ~/can-fl
 uv run python -m canfl.show data          # 資料集：原始檔、訊息範例、前處理、切分、熱圖
 uv run python -m canfl.show teacher       # 老師：S7 線性探測、沒看過的攻擊、S7b、訓練過程
+uv run python -m canfl.show best          # 最好的老師（T2）vs 最好的學生（S8）：成果、大小、速度
 ```
 
 - 加 `--step`：每一段停下來，按 Enter 再往下，適合邊講邊翻。

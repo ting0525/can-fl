@@ -5,6 +5,7 @@
 用法（主機一 WSL 的 ~/can-fl）：
     uv run python -m canfl.show data       資料集：原始檔、訊息範例、前處理、切分、熱圖
     uv run python -m canfl.show teacher    老師：S7 線性探測、沒看過的攻擊、S7b、訓練過程
+    uv run python -m canfl.show best       最好的老師（T2）vs 最好的學生（S8）：成果、大小、速度
 加 --step 每一段停下來，按 Enter 再往下；data 加 --attack dos|fuzzy|gear|rpm 換範例和熱圖的攻擊。
 """
 
@@ -594,16 +595,225 @@ def teacher_sections() -> list:
     ]
 
 
+# ---------------------------------------------------------------- 最好的老師 vs 學生
+
+PATCH = 8  # MOMENT 每 8 格切一個 patch
+HELD = ("gear", "rpm")  # 只用訊息數抓不到、MOMENT 抓得到的兩種（S7 X1）
+
+
+def head_params(d: int, hidden: int, n_classes: int) -> int:
+    """T2 每個通道共用的分類頭：d → hidden → n_classes（hidden=0 時直接 d → n_classes）。"""
+    if hidden:
+        return d * hidden + hidden + hidden * n_classes + n_classes
+    return d * n_classes + n_classes
+
+
+def lstm_params(c: int, h: int, n_classes: int) -> int:
+    """單層 LSTM（PyTorch 有兩組偏差）＋最後的全連接層。"""
+    return 4 * (h * (c + h) + 2 * h) + h * n_classes + n_classes
+
+
+def lstm_flops(c: int, h: int, steps: int) -> int:
+    """每一格 4 個閘各做一次 (c + h) → h 的矩陣乘法，乘加算 2 次浮點運算；全連接層忽略。"""
+    return 2 * 4 * h * (c + h) * steps
+
+
+def moment_flops(params: float, patches: int, channels: int) -> float:
+    """估算：每個通道各跑一次編碼器，約 2 × 參數 × patch 數。"""
+    return 2 * params * patches * channels
+
+
+def best_numbers(bench: dict, s07b: dict, s08: dict, hidden: int) -> dict:
+    """第 13 頁那張表的數字：老師 T2、學生 S8（全部本地資料）。"""
+    t2, main, x1 = s07b["t2"], s08["main"], s08["x1"]
+    ch = bench["channels"]
+    d = t2["F4-A"]["dim"] // ch
+    head = head_params(d, t2["F4-A"]["chosen"]["hidden"], 2)
+    t_params = bench["params_m"] * 1e6 + head
+    s_params = s08["model"]["latency"]["params"]
+    assert s_params == lstm_params(ch, hidden, 2), "S8 記的參數量跟 LSTM 的公式對不上"
+
+    def fastest(precision: str) -> dict:
+        runs = [r for r in bench["runs"] if r["precision"] == precision and "windows_per_s" in r]
+        return max(runs, key=lambda r: r["windows_per_s"])
+
+    b16, b32 = fastest("bf16"), fastest("fp32")
+    small = min((r for r in bench["runs"] if "peak_allocated_gib" in r), key=lambda r: r["batch"])
+    lat = s08["model"]["latency"]
+    return {
+        "f1": (t2["F4-A"]["binary"]["f1"], main["iid-1-A"]["binary"]["f1"]),
+        "fpr": (
+            t2["F4-A"]["binary"]["false_positive_rate"],
+            main["iid-1-A"]["binary"]["false_positive_rate"],
+        ),
+        "macro_f1": (t2["F4-B"]["five"]["macro_f1"], main["iid-1-B"]["five"]["macro_f1"]),
+        **{
+            f"x1-{a}": (t2[f"F4-x1-{a}"]["held_out_detection"], x1[f"x1-{a}"]["held_out_detection"])
+            for a in HELD
+        },
+        "params": (t_params, s_params),
+        "head_params": head,
+        "hidden": (t2["F4-A"]["chosen"]["hidden"], hidden),
+        "bytes": (4 * t_params, 4 * s_params),
+        "body_bytes": 4 * bench["params_m"] * 1e6,
+        "flops": (
+            moment_flops(t_params, TEACHER_BINS // PATCH, ch),
+            lstm_flops(ch, hidden, TARGET_BINS),
+        ),
+        "ms": (1000 / b16["windows_per_s"], lat["median_ms"]),
+        "ms_fp32": 1000 / b32["windows_per_s"],
+        "p95_ms": lat["p95_ms"],
+        "vram_gib": small["peak_allocated_gib"],
+        "vram_batch": small["batch"],
+        "fit_s": (t2["F4-A"]["fit_s"], main["iid-1-A"]["fit_s"]),
+        "windows": main["iid-1-A"]["windows"],
+        "channels": ch,
+        "d": d,
+        "gpu": bench["gpu"],
+    }
+
+
+def size(n: float) -> str:
+    """bytes，十進位單位（1 GB = 10⁹ bytes）。"""
+    for unit, k in (("GB", 1e9), ("MB", 1e6), ("KB", 1e3)):
+        if n >= k:
+            return f"{n / k:.2f} {unit}" if unit == "GB" else f"{n / k:.1f} {unit}"
+    return f"{n:.0f} B"
+
+
+def flops(n: float) -> str:
+    for unit, k in (("TFLOPs", 1e12), ("GFLOPs", 1e9), ("MFLOPs", 1e6)):
+        if n >= k:
+            return f"{n / k:.2f} {unit}"
+    return f"{n:.0f} FLOPs"
+
+
+def times(a: float, b: float) -> str:
+    r = a / b
+    return f"約 {r / 1e4:.1f} 萬倍" if r >= 1e4 else f"約 {r:,.0f} 倍"
+
+
+def best_view(n: dict) -> list:
+    t = table(["指標", "MOMENT 老師（T2）", "LSTM 學生（全部本地資料）", "比較"])
+    t.columns[-1].justify = "left"
+
+    def winner(teacher: float, student: float, lower_better: bool = False) -> Text:
+        better = (teacher < student) if lower_better else (teacher > student)
+        return Text("老師較好", style="bold yellow") if better else Text("學生較好", style="green")
+
+    f1, fp, mf1 = n["f1"], n["fpr"], n["macro_f1"]
+    t.add_row("二分類 F1", num(f1[0], 4), num(f1[1], 4), winner(*f1))
+    t.add_row("誤報率", fpr(fp[0]), fpr(fp[1]), winner(*fp, lower_better=True))
+    t.add_row("五類 macro F1", num(mf1[0]), num(mf1[1]), winner(*mf1))
+    for a in HELD:
+        x = n[f"x1-{a}"]
+        t.add_row(f"訓練時沒看過 {NAME[a]}", det(x[0]), det(x[1]), winner(*x))
+    t.add_section()
+    p, b, fl, ms = n["params"], n["bytes"], n["flops"], n["ms"]
+    t.add_row("參數量", f"{p[0]:,.0f}", f"{p[1]:,}", times(*p))
+    t.add_row(
+        "權重大小（fp32）",
+        f"{size(n['body_bytes'])}＋{size(4 * n['head_params'])}（分類頭）",
+        size(b[1]),
+        times(*b),
+    )
+    t.add_row("每個窗口的運算量（估算）", flops(fl[0]), flops(fl[1]), times(*fl))
+    t.add_row(
+        "每個窗口的推論時間",
+        f"{ms[0]:.0f} ms（GPU bf16）",
+        f"{ms[1]:.2f} ms（CPU 單執行緒）",
+        Text(f"{times(*ms)}；老師超過 10 ms 標準", style="bold yellow"),
+    )
+    t.add_row(
+        "需要的硬體",
+        f"GPU，顯存 {n['vram_gib']:.1f} GiB",
+        "一般 CPU",
+        "",
+    )
+    return [
+        t,
+        note(
+            "看過的攻擊：小學生就夠準。沒看過的攻擊：只有老師抓得到"
+            " → 蒸餾要把這個能力傳給學生（RQ2）。",
+            f"老師的參數是學生的{times(*p)[1:]}，連桌機 GPU 每個窗口都要約 {ms[0]:.0f} ms，"
+            "只能留在雲端。",
+        ),
+    ]
+
+
+def anatomy_view(n: dict) -> list:
+    t = table(["", "MOMENT 老師（T2）", "LSTM 學生"])
+    t.columns[1].justify = t.columns[2].justify = "left"
+    ch, d = n["channels"], n["d"]
+    th, sh = n["hidden"]
+    rows = (
+        (
+            "組成",
+            f"MOMENT-1-large 編碼器（本體不動）\n＋每個通道共用的分類頭 {d}→{th}→2"
+            f"（{n['head_params']:,} 個參數），{ch} 個通道再取平滑最大值",
+            f"LSTM（{ch} → {sh}）＋全連接 {sh} → 2",
+        ),
+        (
+            "輸入",
+            f"{TEACHER_BINS} 格（5.12 秒）× {ch} 個通道，每 8 格一個 patch",
+            f"{TARGET_BINS} 格（0.64 秒）× {ch} 個通道",
+        ),
+        (
+            "訓練什麼、多久",
+            f"只訓練分類頭，{n['fit_s'][0]:.0f} 秒（特徵事先用 GPU 抽好）",
+            f"整個模型，{n['fit_s'][1]:.0f} 秒（CPU）",
+        ),
+        ("訓練資料", "公開資料", f"全部本地資料，{n['windows']:,} 個窗口"),
+        (
+            "速度怎麼量",
+            f"{n['gpu']}；bf16 每個窗口 {n['ms'][0]:.0f} ms，fp32 {n['ms_fp32']:.0f} ms（S6）",
+            f"CPU 單執行緒、一次一個窗口：中位數 {n['ms'][1]:.2f} ms，"
+            f"p95 {n['p95_ms']:.2f} ms（S8）",
+        ),
+    )
+    for r in rows:
+        t.add_row(Text(r[0], style="bold cyan"), *r[1:])
+    return [
+        t,
+        note(
+            f"運算量是估算：老師每個通道約 2 × 參數 × {TEACHER_BINS // PATCH} 個 patch，"
+            f"一個窗口 {ch} 個通道各跑一次；"
+            f"學生 2 × 4 個閘 × {sh} ×（{ch}＋{sh}）× {TARGET_BINS} 格。",
+            "權重大小 = 參數 × 4 bytes（fp32），1 GB = 10⁹ bytes。",
+            "推論時間的硬體不同：老師用 GPU、學生用 CPU，條件對老師比較有利。",
+            "都是 Car-Hacking 測試集、切分種子 0 的單次結果（S6、S7b 的 T2、S8）。",
+        ),
+    ]
+
+
+def best_sections() -> list:
+    from canfl.student.model import HIDDEN  # 會載入 torch，只有這一段需要
+
+    n = best_numbers(
+        load_results("s06-bench.json"),
+        load_results("s07b-results.json"),
+        load_results("s08-results.json"),
+        HIDDEN,
+    )
+    return [
+        ("1. 最好的老師 vs 最好的學生：成果、大小、速度", best_view(n)),
+        ("2. 兩個模型長什麼樣子、怎麼量的", anatomy_view(n)),
+    ]
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="在 terminal 顯示資料集和老師的訓練結果")
-    ap.add_argument("what", choices=["data", "teacher"])
+    ap.add_argument("what", choices=["data", "teacher", "best"])
     ap.add_argument("--attack", choices=ATTACKS, default="gear", help="data：範例和熱圖用哪種攻擊")
     ap.add_argument("--step", action="store_true", help="每一段停下來，按 Enter 再往下")
     args = ap.parse_args(argv)
     # 經 SSH 進 WSL 時沒有 COLORTERM，rich 會降成 256 色；Windows Terminal 支援全彩，熱圖才分得清楚
     color = "truecolor" if sys.stdout.isatty() else None
     console = Console(highlight=False, color_system=color)
-    sections = data_sections(args.attack) if args.what == "data" else teacher_sections()
+    if args.what == "data":
+        sections = data_sections(args.attack)
+    else:
+        sections = teacher_sections() if args.what == "teacher" else best_sections()
     for i, (title, parts) in enumerate(sections):
         if args.step and i > 0:
             console.input("[dim]按 Enter 看下一段…[/]")
