@@ -11,6 +11,32 @@ def test_s07b_rows_match_the_step_record():
     assert (round(fpr, 4), macro, unlabeled) == (0.0036, None, True)
 
 
+def test_best_numbers_match_the_slide():
+    # 跟提案簡報第 13 頁「目前最好的老師與學生」對得上
+    from canfl.student.model import HIDDEN
+
+    n = show.best_numbers(
+        show.load_results("s06-bench.json"),
+        show.load_results("s07b-results.json"),
+        show.load_results("s08-results.json"),
+        HIDDEN,
+    )
+    assert n["f1"] == (0.9932, 0.9976)
+    assert (round(n["x1-gear"][0], 3), round(n["x1-gear"][1], 3)) == (0.990, 0.028)
+    assert (n["head_params"], n["params"][1]) == (65_730, 24_450)
+    assert show.size(n["body_bytes"]) == "1.36 GB"
+    assert show.flops(n["flops"][0]) == "1.27 TFLOPs" and n["flops"][1] == 3_047_424
+    assert round(n["ms"][0]) == 75 and n["ms"][1] == 0.12
+
+
+def test_lstm_params_formula_matches_pytorch():
+    import torch
+
+    lstm, fc = torch.nn.LSTM(29, 64, batch_first=True), torch.nn.Linear(64, 2)
+    count = sum(p.numel() for m in (lstm, fc) for p in m.parameters())
+    assert show.lstm_params(29, 64, 2) == count
+
+
 def test_heat_color_saturates_at_8_messages():
     assert show.heat_color(0) == "#26262c"
     assert show.heat_color(8) == show.heat_color(40) == "#ff6040"
