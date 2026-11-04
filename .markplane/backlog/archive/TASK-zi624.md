@@ -1,7 +1,7 @@
 ---
 id: TASK-zi624
 title: 2.2 模型倉庫
-status: backlog
+status: cancelled
 priority: high
 type: feature
 effort: medium
@@ -18,6 +18,8 @@ updated: 2026-11-04
 ---
 
 # 2.2 模型倉庫
+
+> 2026-11-04 併入 4.1 模型倉庫與協調器。
 
 ## Description
 

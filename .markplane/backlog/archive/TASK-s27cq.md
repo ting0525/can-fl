@@ -1,7 +1,7 @@
 ---
 id: TASK-s27cq
 title: 2.5 偵測與換模型
-status: backlog
+status: cancelled
 priority: medium
 type: feature
 effort: medium
@@ -18,6 +18,8 @@ updated: 2026-11-04
 ---
 
 # 2.5 偵測與換模型
+
+> 2026-11-04 併入 4.2 車端代理與偵測。
 
 ## Description
 

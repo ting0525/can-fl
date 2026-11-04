@@ -1,7 +1,7 @@
 ---
 id: EPIC-mbbyf
-title: 5 實驗
-status: next
+title: 6 RQ1、RQ3 實驗
+status: later
 priority: high
 started: null
 target: null
@@ -11,27 +11,27 @@ created: 2026-11-04
 updated: 2026-11-04
 ---
 
-# 5 實驗
+# 6 RQ1、RQ3 實驗
 
 ## 做什麼
 
-2、3、4 都能用之後，先串接，再跑三個研究問題的實驗。
+把平台搬上車隊，跑斷線情境（RQ1）和車端延遲（RQ3）。
 
 ## 交出什麼
 
-三張結果表
+RQ1、RQ3 結果表
 
 ## 要先完成
 
-2 平台、3 偵測模型、4 車隊與故障環境
+4 FL 平台、5 車隊環境
 
 ## 小項
 
-- 5.1 串接
-- 5.2 RQ1 平台實驗
-- 5.3 RQ2 老師的知識
-- 5.4 RQ3 車端
+- 6.1 上車隊串接
+- 6.2 RQ1 平台實驗
+- 6.3 RQ3 車端
 
 ## 參考
 
-- `docs/proposal.md`
+- `docs/proposal.md` 第 5 節
+- `docs/interfaces.md`

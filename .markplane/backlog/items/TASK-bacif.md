@@ -1,6 +1,6 @@
 ---
 id: TASK-bacif
-title: 5.1 串接
+title: 6.1 上車隊串接
 status: backlog
 priority: high
 type: feature
@@ -10,29 +10,26 @@ plan: null
 depends_on: []
 blocks:
 - TASK-ndrem
-- TASK-ph3mh
-- TASK-5kfqc
 related: []
 assignee: null
 tags: []
-position: aH
+position: a0
 created: 2026-11-04
 updated: 2026-11-04
 ---
 
-# 5.1 串接
+# 6.1 上車隊串接
 
 ## Description
 
-把模組接起來。要用到 2.1–2.6、3.1、3.4、4.2、4.4。
+把 Part 4 的平台搬到 Part 5 的車隊上。
 
 ## Acceptance Criteria
 
-- [ ] 平台用真的學生，在 10 台模擬車上跑完多輪
-- [ ] 聯邦和集中式訓練的 F1 差不超過 2 個百分點
-- [ ] 紀錄能產生結果表
+- [ ] 主機二 10 台 Pod 跑 S0，紀錄完整
+- [ ] 實測三級算力訓練一輪要多久，定截止時間、每輪 epoch、上傳預留秒數、實驗長度（寫成決策，D26）
+- [ ] S2 平台組試跑一次，用 4.5 產生結果表
 
 ## References
 
-- `docs/proposal.md`
-- `docs/interfaces.md`（1.3 完成後）
+- `docs/proposal.md` 3.2

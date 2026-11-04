@@ -1,6 +1,6 @@
 ---
 id: TASK-hnjb3
-title: 4.0 使用者提供主機二 sudo 密碼
+title: 5.0 使用者提供主機二 sudo 密碼
 status: planned
 priority: high
 type: chore
@@ -14,12 +14,12 @@ related: []
 assignee: 使用者
 tags:
 - user
-position: aC
+position: a0
 created: 2026-11-04
 updated: 2026-11-04
 ---
 
-# 4.0 使用者提供主機二 sudo 密碼
+# 5.0 使用者提供主機二 sudo 密碼
 
 ## Description
 

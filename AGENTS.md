@@ -2,7 +2,7 @@
 
 這份給接手這個 repo 的代理（Codex、Claude 等）看。詳細內容都在 `docs/`，這裡只放規則、現況和該去哪裡找。2026-10-24 由 Claude 寫，進度以 `docs/poc-plan.md` 為準，這份的「現況」一節可能過時。
 
-> **2026-11-04 更新：先讀 `docs/proposal.md`（完整規劃：7 大項、小項、模組和介面、要讀的論文），再讀 `docs/handover.md`（交接摘要）。** 進度和任務看 Markplane（`.markplane/`；筆電 `& "$env:LOCALAPPDATA\markplane\markplane.exe" ls`）。`docs/poc-plan.md`、`docs/blocks.md`、`docs/milestones.md`、`docs/experiments.md` 都是被取代的舊規劃，留作歷史。下面「先讀這些」和「現況」兩節還是 10/24 的內容，跟 proposal 衝突時以 proposal 為準。下面的規則（合作方式、主機、不能做的事）仍然有效。
+> **2026-11-04 更新：先讀 `docs/proposal.md`（完整規劃：6 個 Part、小項、模組和介面、要讀的論文；11/04 改成先練模型再接平台，見 D27），再讀 `docs/handover.md`（交接摘要和閱讀順序）、`docs/implementation-plan.md`（執行順序、每一步要做什麼）。** 進度和任務看 Markplane（`.markplane/`；筆電 `& "$env:LOCALAPPDATA\markplane\markplane.exe" ls`）。`docs/poc-plan.md`、`docs/blocks.md`、`docs/milestones.md`、`docs/experiments.md` 都是被取代的舊規劃，留作歷史。下面「先讀這些」和「現況」兩節還是 10/24 的內容，跟 proposal 衝突時以 proposal 為準。下面的規則（合作方式、主機、不能做的事）仍然有效。
 
 ## 專案一句話
 
