@@ -19,14 +19,14 @@
 - **先等使用者交代**要做哪個小項；沒指定就不要自己開工。
 - **開工前**照 `docs/implementation-plan.md` 那個小項的步驟列成表給使用者確認；**做完一步回報**，確認後才做下一步。
 - **不要改規劃**：D25–D30、Markplane 的結構和順序、老師的做法、資料集角色都是使用者定的；有意見寫給使用者，不要直接改。
-- **規劃的改動還沒提交**（`docs/`、`.markplane/`、`AGENTS.md` 有 50 多個檔案）：不要把它們混進自己的提交。自己的工作開新分支；**提交、推送都要使用者明確說**。
+- **規劃已經合回 main**（2026-11-04，`d0ae2af`）。自己的工作開新分支；**提交、推送、合回 main 都要使用者明確說**。
 - **Claude 可能同時在動這個 repo**：用自己的分支，不要切換別人正在用的分支；開工前 `git status`、`git branch -a` 看一下。
 - 文件裡的「使用者」指 repo 的主人。
 
-## 現在的規劃（2026-11-04，D27、D28）
+## 現在的規劃（2026-11-04，D27–D31）
 
 - **6 個 Part**（Markplane 的 Epic），**照順序一項做完再做下一項**：1.1 → 1.2 資料 → 2.1 指標 → 2.2 老師 → 2.3 學生 → 2.4 單機聯邦（含蒸餾）→ 3.1、3.2 RQ2 → 4.1–4.5 平台 → 6.1–6.3 RQ1、RQ3。5 車隊環境是旁線，拿到 sudo 密碼就做。順序表在 `docs/proposal.md` 第 5 節。
-- **資料集和老師暫定照 D30**：ROAD 是 RQ2 主力、Car-Hacking 是 RQ1 主力；車端沒有攻擊標籤；老師是 MOMENT 在正常資料上自監督的異常分數老師，學生學它的分數排序。根據在 `docs/lit-survey-20261104.md`。使用者看完論文、跟指導教授確認後可能改，不要自己改這些決定。老師比學生早做（D29）。
+- **資料集和老師暫定照 D30**：ROAD 是 RQ2 主力、Car-Hacking 是 RQ1 主力；車端沒有攻擊標籤；老師是 MOMENT 在正常資料上自監督的異常分數老師，學生學它的分數排序。根據在 `docs/lit-survey-20261104.md`。D31 補充：車上只放正常流量（Non-IID 依時間或駕駛情境）、ROAD 按 60 秒塊配對切、沒看過的攻擊＝雲端公開資料裡沒有的種類。使用者看完論文、跟指導教授確認後可能改，不要自己改這些決定。老師比學生早做（D29）。
 - **研究設計不放進規劃**：研究問題、對照組、指標定義在對話裡討論，記在 `docs/proposal.md` 第 3 節和 D25、D26。
 - **Markplane 保持簡單**：依賴照順序串在同一個 Part 裡（13 條）；跨 Part 寫在 Epic 的「要先完成」；只有現在這一批是 planned。**不要再加跨 Part 的依賴線。**
 - **不排時程、先不規劃論文寫作。** 之前的 7 大項已取代，卡片在 Markplane 的 Archive。
@@ -48,17 +48,22 @@
 
 ## Codex 工作階段
 
-- **工作階段 ID**：`01a1a2b8-544d-7951-bb83-425b17294f0f`（2026-11-04 由 Claude 用 `codex exec` 開，唯讀同步）
-- **怎麼打開**（在 PowerShell 或命令提示字元）：
+**2026-11-04 晚上起改成開新的對話**：在 repo 資料夾開 Codex，它會自動讀 `AGENTS.md`，再照「先讀這些」讀文件。所有決定都在 repo 裡（D25–D31、這份交接、`docs/implementation-plan.md`、`docs/lit-survey-20261104.md`），不需要舊對話的記憶。
 
-  ```
-  codex resume 01a1a2b8-544d-7951-bb83-425b17294f0f -C "C:\Users\asd45\Desktop\can-fl" -s workspace-write
-  ```
+| 要做什麼 | 怎麼做 |
+|---|---|
+| 開新的對話 | 桌面 `CAN-FL 碩論\5 工具\開新的 Codex.cmd`；或在 PowerShell：`cd C:\Users\asd45\Desktop\can-fl`，再 `codex -s workspace-write` |
+| 接續之前的對話 | 桌面 `CAN-FL 碩論\5 工具\繼續 Codex 對話.cmd`；或在 repo 資料夾 `codex resume -s workspace-write`，從清單挑（在 Codex 裡打 `/resume` 也可以） |
+| 第一句話 | 「先照 AGENTS.md 讀交接文件和實作規畫，讀完簡短說你的理解，等我交代再開始。」 |
 
-  `-s workspace-write` 讓它能改 repo 裡的檔案；要它只讀不改，改成 `-s read-only`。找不到時用 `codex resume --all --include-non-interactive` 從清單挑。
-- 桌面 `CAN-FL 碩論\5 工具\` 裡有 `打開 Codex 工作階段.cmd`，點兩下就是上面那行指令。
-- **repo 搬家了**：2026-11-04 晚上從 `C:\Users\asd45\thesis\can-fl` 搬到 `C:\Users\asd45\Desktop\can-fl`。對話紀錄裡出現的舊路徑，一律換成新路徑。
-- 這個工作階段是 `codex exec` 開的（非互動式），記錄的資料夾又是舊路徑，所以 `/resume` 清單預設找不到它；用上面那行指令（指定 ID）最穩。想讓新資料夾的 `/resume` 找得到，在新資料夾執行一次 `codex fork 01a1a2b8-544d-7951-bb83-425b17294f0f -s workspace-write`，會複製成一個新的互動式工作階段。
+- `-s workspace-write` 讓它能改 repo 裡的檔案；要它只讀不改，改成 `-s read-only`。
+- 一定要在 repo 資料夾開：在別的資料夾開，它讀不到 `AGENTS.md`，`docs/...` 這種路徑也找不到。
+
+### 舊的工作階段（不再使用）
+
+- ID `01a1a2b8-544d-7951-bb83-425b17294f0f`：2026-11-04 由 Claude 用 `codex exec` 開，做過兩次唯讀同步（紀錄在下面）。
+- 不再使用的原因：對話裡留著作廢的規劃（7 大項、先做 1.3）和舊路徑 `C:\Users\asd45\thesis\can-fl`；歷史已經大約 43 萬 token，每問一句都要重送；它是非互動式的，`/resume` 清單預設找不到。
+- 真的要打開：`codex resume 01a1a2b8-544d-7951-bb83-425b17294f0f -C "C:\Users\asd45\Desktop\can-fl" -s workspace-write`。
 
 ### 第二次同步（2026-11-04 晚上，唯讀）
 
