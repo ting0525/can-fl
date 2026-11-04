@@ -30,12 +30,15 @@ Host fl-carla
   - WSL 裡：程式在 `~/can-fl`（唯讀 deploy key 從 GitHub 拉），資料在 `~/data/can-fl`，長時間工作的輸出在 `~/logs/`。uv 0.13.4 在 `~/.local/bin`。
   - 長時間工作（安裝、訓練）用 `scripts/host1_job.sh start|status|stop`，SSH 登出後會繼續跑（D15）。
   - GPU：桌面平常占約 1.5 GB 顯存。顯存不夠時 WSL 不會報錯，而是借系統記憶體，會拖慢整台桌機，工作的顯存峰值控制在約 10 GB 以內（D19）。
-- **主機二**（2026-10-20 查看）：
-  - `nvidia-smi` 報 Driver/library version mismatch（核心模組 580.173、函式庫 580.178，10/11 自動升級後沒重開機），要重開機才能用 GPU。
-  - 根目錄已用 91%（約 43 GB 可用），裝 K8s 和映像前要清空間。
-  - K3s v1.36.2 單節點（7/25 由 tim 安裝），上面有 feddronelab 的工作，多數已結束，`feddronelab-dashboard-staging` 還在跑。
-  - Docker 有 `registry`、`opsim` 兩個容器在跑。
-  - tim 在 sudo 群組，但需要密碼。另一個帳號 wmnet 從 9/1 起登入在桌面。
+- **主機二**（2026-11-03 查看，還沒動手清除）：
+  - **是共用的機器**：帳號有 tim、wmnet、leeho，後兩者都有程序在跑。`opsim` 容器掛載 `/home/wmnet/opsim`；`joy211`、`joychang` 的 `rtp-env` 等映像看來是別人的。這些都不要動。
+  - GPU 驅動已正常（三張都是 580.178.04，10/31 有人重開機）。
+  - 根目錄已用 85%（約 67 GB 可用）。
+  - K3s v1.36.2（7/25 由 tim 安裝）已壞，重啟超過 2 萬次，API 連不上。
+  - `kubelet` 從 2025-06 起是另一個叢集的工作節點，連到 `140.114.77.72:6443`（同學 OFL 伺服器那台），節點名稱 `wmnet-rtx-4060ti`。使用者已同意退出；退出後同學那邊要刪掉這個節點。
+  - Docker 的 `registry` 容器（port 5000，22 GB，111 個 feddronelab 映像）保留給 K8s 用。
+  - kubeadm、kubelet、kubectl 1.33.2 已裝且 hold，swap 關閉，containerd 已開 `SystemdCgroup`。
+  - tim 在 sudo 群組，但需要密碼（向使用者索取）。步驟見 Markplane 區塊 7 的 7.1–7.4。
 - **主機三**（2026-10-20 查看）：已裝 CARLA 0.9.16（`~/carla-venv`）、openpilot；家目錄有 `AIoTtalk_plus.zip`。約 673 GB 可用。
 
 ## 筆電上的資料副本

@@ -2,6 +2,8 @@
 
 這份給接手這個 repo 的代理（Codex、Claude 等）看。詳細內容都在 `docs/`，這裡只放規則、現況和該去哪裡找。2026-10-24 由 Claude 寫，進度以 `docs/poc-plan.md` 為準，這份的「現況」一節可能過時。
 
+> **2026-11-04 更新：先讀 `docs/proposal.md`（完整規劃：7 大項、小項、模組和介面、要讀的論文），再讀 `docs/handover.md`（交接摘要）。** 進度和任務看 Markplane（`.markplane/`；筆電 `& "$env:LOCALAPPDATA\markplane\markplane.exe" ls`）。`docs/poc-plan.md`、`docs/blocks.md`、`docs/milestones.md`、`docs/experiments.md` 都是被取代的舊規劃，留作歷史。下面「先讀這些」和「現況」兩節還是 10/24 的內容，跟 proposal 衝突時以 proposal 為準。下面的規則（合作方式、主機、不能做的事）仍然有效。
+
 ## 專案一句話
 
 碩士論文：在實驗室的 IoTtalk 上做車用 CAN 入侵偵測的聯邦學習平台。雲端的時間序列基礎模型 MOMENT 當老師，透過知識蒸餾教車端的 LSTM 學生，各車本地訓練、FedAvg 聚合，原始 CAN 資料不出車。主線是平台優先（D01）：論文要證明平台能把雲端基礎模型的知識穩定送到車端，蒸餾只是平台上的工作負載。POC 期限 2026-12-31。
