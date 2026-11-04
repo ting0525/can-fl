@@ -1,6 +1,6 @@
 ---
 id: TASK-5kfqc
-title: 5.4 RQ3 車端
+title: 6.3 RQ3 車端
 status: backlog
 priority: medium
 type: research
@@ -8,7 +8,7 @@ effort: medium
 epic: EPIC-mbbyf
 plan: null
 depends_on:
-- TASK-bacif
+- TASK-ndrem
 blocks: []
 related: []
 assignee: null
@@ -18,7 +18,7 @@ created: 2026-11-04
 updated: 2026-11-04
 ---
 
-# 5.4 RQ3 車端
+# 6.3 RQ3 車端
 
 ## Description
 
@@ -26,7 +26,8 @@ updated: 2026-11-04
 
 ## Acceptance Criteria
 
-- [ ] 推論 p50／p99，目標 p99 ≤ 10 ms；記憶體
+- [ ] 推論 p50／p99，目標 p99 ≤ 10 ms（從一格結束算到判斷完成，前處理、推論、排隊都算，D26）；記憶體
+- [ ] 限制 CPU 的結果標明是模擬，不是樹莓派實測
 - [ ] 背景訓練對偵測延遲的影響
 - [ ] 換模型漏掉的窗口數，目標 0
 - [ ] 攻擊開始到第一次警報的時間

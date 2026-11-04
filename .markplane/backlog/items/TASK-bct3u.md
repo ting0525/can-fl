@@ -1,6 +1,6 @@
 ---
 id: TASK-bct3u
-title: 2.6 傳輸層（HTTP 版）
+title: 4.1 傳輸層（HTTP 版）
 status: backlog
 priority: high
 type: feature
@@ -8,20 +8,21 @@ effort: small
 epic: EPIC-7etga
 plan: null
 depends_on: []
-blocks: []
+blocks:
+- TASK-zhk6y
 related: []
 assignee: null
 tags: []
-position: a7
+position: a0
 created: 2026-11-04
 updated: 2026-11-04
 ---
 
-# 2.6 傳輸層（HTTP 版）
+# 4.1 傳輸層（HTTP 版）
 
 ## Description
 
-控制訊息（輪次狀態、心跳、警報）統一走這一層；模型和知識包這種大檔案走 HTTP 下載。之後換 IoTtalk 只要多做一個版本。
+控制訊息（輪次狀態、心跳、警報）統一走這一層；模型和知識包這種大檔案走 HTTP 下載。之後換 IoTtalk（4.6）只要多做一個版本。
 
 ## Acceptance Criteria
 

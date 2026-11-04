@@ -1,6 +1,6 @@
 ---
 id: EPIC-rzx2t
-title: 3 偵測模型
+title: 2 模型訓練
 status: now
 priority: high
 started: null
@@ -11,27 +11,28 @@ created: 2026-11-04
 updated: 2026-11-04
 ---
 
-# 3 偵測模型
+# 2 模型訓練
 
 ## 做什麼
 
-資料、老師知識包、學生。POC 的程式（canfl.data、canfl.teacher、canfl.student、canfl.distill）大多能沿用，改成照介面輸出。老師固定 T2、學生固定 LSTM，不做架構比較。
+不碰網路，先在單機把訓練做對。照順序：模型的指標和簡單基準 → 老師（D30 暫定：正常資料上自監督的異常分數老師）→ 學生（車端沒有攻擊標籤）→ 單機聯邦模擬（含蒸餾）。老師比學生早做（D29）。
 
 ## 交出什麼
 
-能放上平台的資料、老師知識包和學生
+老師和知識包；能用的 `train_local`、`score`、`aggregate`；單機聯邦模擬跟集中式的 F1 差 ≤ 2 個百分點
 
 ## 要先完成
 
-1 研究設計（1.3 介面規格）
+1 資料（1.1、1.2 都要）
 
 ## 小項
 
-- 3.1 Car-Hacking 資料
-- 3.2 ROAD 資料
-- 3.3 老師知識包
-- 3.4 學生
+- 2.1 模型的指標和結果表
+- 2.2 老師
+- 2.3 學生
+- 2.4 單機聯邦模擬
 
 ## 參考
 
-- `docs/proposal.md`
+- `docs/proposal.md` 第 5 節
+- `docs/interfaces.md`

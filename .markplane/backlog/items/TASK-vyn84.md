@@ -1,6 +1,6 @@
 ---
 id: TASK-vyn84
-title: 4.5 樹莓派（擱置）
+title: 5.4 樹莓派（擱置）
 status: draft
 priority: low
 type: chore
@@ -13,12 +13,12 @@ related: []
 assignee: null
 tags:
 - parked
-position: a0
+position: a4
 created: 2026-11-04
 updated: 2026-11-04
 ---
 
-# 4.5 樹莓派（擱置）
+# 5.4 樹莓派（擱置）
 
 ## Description
 

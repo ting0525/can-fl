@@ -3,8 +3,8 @@
 
 用法：python scripts/plan_dashboard.py [--out docs/plan-dashboard.html] [--open]
 
-內容：等使用者處理的事、7 大項的關係圖和各自的小項、可以展開的小項依賴圖。
-大項＝Markplane 的 Epic（標題「1 研究設計」這種格式），小項＝任務（標題「1.3 介面規格」這種格式）。
+內容：等使用者處理的事、各 Part 的關係圖和各自的小項、可以展開的小項依賴圖。
+大項（Part）＝Markplane 的 Epic（標題「1 資料」這種格式），小項＝任務（標題「2.3 單機聯邦模擬」這種格式）。
 只讀 .markplane/，任務有變動就重跑一次。
 """
 
@@ -379,7 +379,7 @@ def build(repo: Path) -> str:
     ready = [tid for tid in tasks if st[tid] == "ready"]
     users = by_code(tid for tid in tasks if "user" in tasks[tid]["tags"] and not closed(tasks[tid]))
     tiles = [
-        ("大項", f"{len(groups)}<small> 項</small>", "見下面的關係圖"),
+        ("Part", f"{len(groups)}<small> 個</small>", "見下面的關係圖"),
         (
             "小項",
             f"{sum(closed(t) for t in tasks.values())}<small> / {len(tasks)} 完成</small>",
@@ -564,9 +564,9 @@ code{font-family:Consolas,"Cascadia Mono",monospace;font-size:12.5px;background:
 <header><h1>CAN-FL 碩論規劃</h1><span class="meta">產生於 __GENERATED__・資料來源 Markplane（<code>.markplane/</code>）・<a href="__MP__/roadmap" target="_blank" rel="noopener">開啟 Markplane</a>・提案見 <code>docs/proposal.md</code></span></header>
 <div class="tiles">__TILES__</div>
 <section id="user"><h2>等你處理</h2><p class="lead">這些事要你決定或提供；卡住的小項寫在最右欄。</p>__USER__</section>
-<section id="road"><h2>__NG__ 大項</h2><p class="lead">由左到右，同一欄可以同時做；箭頭表示前一項做完，後一項才開始（寫在每個大項的「要先完成」）。滑過大項看它要做什麼。1.3 介面規格定好之後，2、3、4 的小項都可以同時做。</p>
+<section id="road"><h2>__NG__ 個 Part</h2><p class="lead">由左到右，同一欄可以同時做；箭頭表示前一項做完，後一項才開始（寫在每個大項的「要先完成」）。滑過大項看它要做什麼。先在單機把模型練對（1、2），再接平台（4）；5 車隊環境有空就做。</p>
 <div class="legend">__LEGEND__</div><div class="scroll">__ROAD__</div></section>
-<details id="graph"><summary>展開 __NT__ 個小項的依賴圖（按大項分欄）</summary>
+<details id="graph"><summary>展開 __NT__ 個小項的依賴圖（按 Part 分欄）</summary>
 <p class="lead">滑過或用 Tab 選一個小項，會標出它的上下游；點一下在 Markplane 打開（要先開 Markplane）。</p>
 <div class="legend">__LEGEND__</div><div class="graph-wrap">__GRAPH__</div></details>
 <footer>任務有變動時，在 repo 資料夾執行 <code>python scripts/plan_dashboard.py --open</code> 重新產生。狀態以 Markplane 為準，這頁不會自動更新。</footer>

@@ -1,6 +1,6 @@
 ---
 id: TASK-g2x3w
-title: 4.1 主機二 K8s
+title: 5.1 主機二 K8s
 status: in-progress
 priority: high
 type: chore
@@ -14,12 +14,12 @@ blocks:
 related: []
 assignee: null
 tags: []
-position: aD
+position: a1
 created: 2026-11-04
 updated: 2026-11-04
 ---
 
-# 4.1 主機二 K8s
+# 5.1 主機二 K8s
 
 ## Description
 

@@ -1,6 +1,6 @@
 ---
 id: TASK-9284j
-title: 4.3 故障注入
+title: 5.3 故障注入
 status: backlog
 priority: high
 type: feature
@@ -13,21 +13,21 @@ blocks: []
 related: []
 assignee: null
 tags: []
-position: aF
+position: a3
 created: 2026-11-04
 updated: 2026-11-04
 ---
 
-# 4.3 故障注入
+# 5.3 故障注入
 
 ## Description
 
-製造 RQ1 要的情境，參數照 1.2。
+製造 RQ1 要的情境，參數照 `docs/proposal.md` 3.2（D26）。
 
 ## Acceptance Criteria
 
 - [ ] 斷線、晚到、中途加入、限 CPU、限速（tc）
-- [ ] 用設定檔描述情境
+- [ ] 用設定檔描述情境，做出 S0–S9（proposal 3.2，D26）；所有組別用同一份按秒排的排程，「離線 k 輪」＝k × 截止時間（D31）
 - [ ] 同一個種子結果可重現
 
 ## References
