@@ -29,3 +29,6 @@ venv/
 .idea/
 .DS_Store
 Thumbs.db
+
+# 規劃儀表板（scripts/plan_dashboard.py 產生，每次重跑）
+/docs/plan-dashboard.html
