@@ -1,0 +1,351 @@
+{
+ "window": 128,
+ "windows_sampled_per_file": 200,
+ "files": {
+  "normal": {
+   "messages": 988871,
+   "ids": 27,
+   "dlc_lt_8_share": 0.0614,
+   "windows": 7725,
+   "gaps_normal_msgs": {
+    "n": 988871,
+    "new_share": 0.0,
+    "gap_ms_p10_p50_p90": [
+     9.0,
+     10.0,
+     20.0
+    ],
+    "gap_le_1ms_share": 0.0
+   },
+   "ModernBERT-base": {
+    "per_message": {
+     "mean": 12.5,
+     "p99": 16.0,
+     "max": 18
+    },
+    "per_window_128": {
+     "mean": 1727.1,
+     "p99": 1783.01,
+     "max": 1795
+    },
+    "windows_over_limit": 0
+   },
+   "bert-base-uncased": {
+    "per_message": {
+     "mean": 12.5,
+     "p99": 16.0,
+     "max": 18
+    },
+    "per_window_128": {
+     "mean": 1603.1,
+     "p99": 1656.04,
+     "max": 1674
+    },
+    "windows_over_limit": 200,
+    "per_segment_32": {
+     "mean": 402.3,
+     "p99": 420.0,
+     "max": 432
+    },
+    "segments_over_512": 0
+   },
+   "ModernBERT-base (0.1 ms)": {
+    "per_message": {
+     "mean": 14.5,
+     "p99": 18.0,
+     "max": 20
+    },
+    "per_window_128": {
+     "mean": 1982.8,
+     "p99": 2039.01,
+     "max": 2051
+    },
+    "windows_over_limit": 0
+   }
+  },
+  "dos": {
+   "messages": 3665771,
+   "ids": 27,
+   "dlc_lt_8_share": 0.0085,
+   "windows": 28638,
+   "gaps_normal_msgs": {
+    "n": 3078250,
+    "new_share": 0.0,
+    "gap_ms_p10_p50_p90": [
+     9.0,
+     10.0,
+     39.0
+    ],
+    "gap_le_1ms_share": 0.0001
+   },
+   "gaps_injected_msgs": {
+    "n": 587521,
+    "new_share": 0.0,
+    "gap_ms_p10_p50_p90": [
+     0.0,
+     0.0,
+     6.0
+    ],
+    "gap_le_1ms_share": 0.7594
+   },
+   "ModernBERT-base": {
+    "per_message": {
+     "mean": 12.0,
+     "p99": 15.0,
+     "max": 17
+    },
+    "per_window_128": {
+     "mean": 1669.3,
+     "p99": 1739.03,
+     "max": 1747
+    },
+    "windows_over_limit": 0
+   },
+   "bert-base-uncased": {
+    "per_message": {
+     "mean": 12.2,
+     "p99": 15.0,
+     "max": 17
+    },
+    "per_window_128": {
+     "mean": 1570.0,
+     "p99": 1625.0,
+     "max": 1634
+    },
+    "windows_over_limit": 200,
+    "per_segment_32": {
+     "mean": 394.0,
+     "p99": 414.0,
+     "max": 418
+    },
+    "segments_over_512": 0
+   },
+   "ModernBERT-base (0.1 ms)": {
+    "per_message": {
+     "mean": 14.0,
+     "p99": 17.0,
+     "max": 19
+    },
+    "per_window_128": {
+     "mean": 1925.1,
+     "p99": 1995.03,
+     "max": 2003
+    },
+    "windows_over_limit": 0
+   }
+  },
+  "fuzzy": {
+   "messages": 3838860,
+   "ids": 2048,
+   "dlc_lt_8_share": 0.0229,
+   "windows": 29991,
+   "gaps_normal_msgs": {
+    "n": 3347013,
+    "new_share": 0.0,
+    "gap_ms_p10_p50_p90": [
+     9.0,
+     10.0,
+     33.0
+    ],
+    "gap_le_1ms_share": 0.0001
+   },
+   "gaps_injected_msgs": {
+    "n": 491847,
+    "new_share": 0.0041,
+    "gap_ms_p10_p50_p90": [
+     463.0,
+     6103.0,
+     24740.0
+    ],
+    "gap_le_1ms_share": 0.0013
+   },
+   "ModernBERT-base": {
+    "per_message": {
+     "mean": 12.7,
+     "p99": 18.0,
+     "max": 21
+    },
+    "per_window_128": {
+     "mean": 1760.0,
+     "p99": 1928.02,
+     "max": 1933
+    },
+    "windows_over_limit": 0
+   },
+   "bert-base-uncased": {
+    "per_message": {
+     "mean": 12.9,
+     "p99": 18.0099999999984,
+     "max": 21
+    },
+    "per_window_128": {
+     "mean": 1647.1,
+     "p99": 1833.02,
+     "max": 1837
+    },
+    "windows_over_limit": 200,
+    "per_segment_32": {
+     "mean": 413.3,
+     "p99": 469.01,
+     "max": 487
+    },
+    "segments_over_512": 0
+   },
+   "ModernBERT-base (0.1 ms)": {
+    "per_message": {
+     "mean": 14.7,
+     "p99": 20.0,
+     "max": 23
+    },
+    "per_window_128": {
+     "mean": 2015.7,
+     "p99": 2184.0299999999997,
+     "max": 2188
+    },
+    "windows_over_limit": 0
+   }
+  },
+  "gear": {
+   "messages": 4443142,
+   "ids": 26,
+   "dlc_lt_8_share": 0.009,
+   "windows": 34712,
+   "gaps_normal_msgs": {
+    "n": 3845890,
+    "new_share": 0.0,
+    "gap_ms_p10_p50_p90": [
+     9.0,
+     10.0,
+     20.0
+    ],
+    "gap_le_1ms_share": 0.0161
+   },
+   "gaps_injected_msgs": {
+    "n": 597252,
+    "new_share": 0.0,
+    "gap_ms_p10_p50_p90": [
+     0.0,
+     1.0,
+     3.0
+    ],
+    "gap_le_1ms_share": 0.7754
+   },
+   "ModernBERT-base": {
+    "per_message": {
+     "mean": 12.3,
+     "p99": 16.0,
+     "max": 17
+    },
+    "per_window_128": {
+     "mean": 1702.9,
+     "p99": 1738.02,
+     "max": 1741
+    },
+    "windows_over_limit": 0
+   },
+   "bert-base-uncased": {
+    "per_message": {
+     "mean": 12.5,
+     "p99": 16.0,
+     "max": 17
+    },
+    "per_window_128": {
+     "mean": 1600.9,
+     "p99": 1644.01,
+     "max": 1653
+    },
+    "windows_over_limit": 200,
+    "per_segment_32": {
+     "mean": 401.7,
+     "p99": 419.0,
+     "max": 426
+    },
+    "segments_over_512": 0
+   },
+   "ModernBERT-base (0.1 ms)": {
+    "per_message": {
+     "mean": 14.3,
+     "p99": 18.0,
+     "max": 19
+    },
+    "per_window_128": {
+     "mean": 1958.7,
+     "p99": 1994.02,
+     "max": 1997
+    },
+    "windows_over_limit": 0
+   }
+  },
+  "rpm": {
+   "messages": 4621702,
+   "ids": 26,
+   "dlc_lt_8_share": 0.009,
+   "windows": 36107,
+   "gaps_normal_msgs": {
+    "n": 3966805,
+    "new_share": 0.0,
+    "gap_ms_p10_p50_p90": [
+     9.0,
+     10.0,
+     20.0
+    ],
+    "gap_le_1ms_share": 0.0186
+   },
+   "gaps_injected_msgs": {
+    "n": 654897,
+    "new_share": 0.0,
+    "gap_ms_p10_p50_p90": [
+     1.0,
+     1.0,
+     2.0
+    ],
+    "gap_le_1ms_share": 0.8372
+   },
+   "ModernBERT-base": {
+    "per_message": {
+     "mean": 12.1,
+     "p99": 15.0,
+     "max": 17
+    },
+    "per_window_128": {
+     "mean": 1673.9,
+     "p99": 1730.05,
+     "max": 1736
+    },
+    "windows_over_limit": 0
+   },
+   "bert-base-uncased": {
+    "per_message": {
+     "mean": 12.2,
+     "p99": 15.0,
+     "max": 17
+    },
+    "per_window_128": {
+     "mean": 1557.9,
+     "p99": 1617.03,
+     "max": 1621
+    },
+    "windows_over_limit": 200,
+    "per_segment_32": {
+     "mean": 391.0,
+     "p99": 412.0,
+     "max": 416
+    },
+    "segments_over_512": 0
+   },
+   "ModernBERT-base (0.1 ms)": {
+    "per_message": {
+     "mean": 14.1,
+     "p99": 17.0,
+     "max": 19
+    },
+    "per_window_128": {
+     "mean": 1929.7,
+     "p99": 1986.05,
+     "max": 1992
+    },
+    "windows_over_limit": 0
+   }
+  }
+ }
+}
