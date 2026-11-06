@@ -45,7 +45,8 @@ for spec in "s-w128 128 0 3000 4 4" "s-w64 64 0 6000 8 4" "s-w256 256 0 1500 2 4
         --epochs 1 --lr "$LR" --batch "$5" --accum "$6" --max-minutes "$SM" --eval-every 50
     run $R score --name "$1" --scale 0.4
 done
-run $R train --name scratch-lr5e-4 --scratch --ratio "$RATIO" --epochs "$E" --lr "$LRS" \n    --max-minutes "$MM"
+run $R train --name scratch-lr5e-4 --scratch --ratio "$RATIO" --epochs "$E" --lr "$LRS" \
+    --max-minutes "$MM"
 run $R score --name scratch-lr5e-4
 run $R table
 echo "=== all done $(date '+%H:%M:%S')"

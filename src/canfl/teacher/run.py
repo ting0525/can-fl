@@ -150,6 +150,9 @@ def _score_run(name, kind, window, decimals, idx, segs, wins, t=None):
     t0 = time.time()
     msg = mlm.score_grouped(t, seqs, len(idx), window, seqs_per_batch=2 if seg == 1 else 8)
     sec = (time.time() - t0) / len(idx)
+    n_nan = int(np.isnan(msg).all(1).sum())
+    if n_nan:
+        log(f"warning: {n_nan} windows have no frame score")
     return np.nanmean(msg, 1), np.nanmax(msg, 1), sec, t, top_k(msg)
 
 
@@ -179,7 +182,18 @@ def cmd_score(a):
         ("top5", v_top, s_top, a_top),
     )
     for agg, vs, ss, vas in aggs:
-        res[agg] = metrics.evaluate(ss, wins["label"][test], metrics.threshold(vs))
+        thr = metrics.threshold(vs)
+        res[agg] = metrics.evaluate(ss, wins["label"][test], thr)
+        # 驗證組沒有 normal-0、dos-1 的塊（每段只有 9 塊，5% 四捨五入成 0），誤報率按來源分開看
+        src = np.array([segs[int(w["seg"])].name for w in wins[test]])
+        normal = wins["label"][test] == 0
+        res[agg]["fpr_by_source"] = {
+            name: {
+                "n": int((normal & (src == name)).sum()),
+                "fpr": float((ss[normal & (src == name)] > thr).mean()),
+            }
+            for name in np.unique(src[normal])
+        }
         res[agg]["val_auc"] = metrics.evaluate(
             np.concatenate([vs, vas]), vlab, metrics.threshold(vs)
         )["auc"]

@@ -65,7 +65,9 @@ def encode(tok, windows: list[list[str]], kind: str, segments: int = 1) -> list[
             texts.append("\n".join(part))
             owners.append(w)
             offsets_msg.append((p * k, char_msg_map(part)))
-    enc = tok(texts, return_offsets_mapping=True, add_special_tokens=True)
+    # BERT 上限 512 個詞元：32 條一段實測最多 509 個，保險起見截斷（被截掉的報文分數是 NaN）
+    limit = {"truncation": True, "max_length": 512} if kind == "bert" else {}
+    enc = tok(texts, return_offsets_mapping=True, add_special_tokens=True, **limit)
     seqs = []
     for i, ids in enumerate(enc["input_ids"]):
         base, cmap = offsets_msg[i]
@@ -208,6 +210,8 @@ def train(
     def checkpoint(minutes):
         nonlocal best, run_loss, run_n
         v = val_loss()
+        if not np.isfinite(v):
+            raise FloatingPointError(f"驗證損失變成 {v}（step {step}），停止訓練")
         tr = run_loss / run_n if run_n else None
         hist["step"].append(step), hist["train"].append(tr)
         hist["val"].append(v), hist["minutes"].append(round(minutes, 1))
@@ -251,6 +255,7 @@ def train(
         checkpoint((time.time() - t0) / 60)
     hist["best_val"] = best
     hist["updates"] = step
+    hist["total_updates"] = total
     hist["stopped_by_time"] = bool(stop)
     hist["peak_gpu_gib"] = round(torch.cuda.max_memory_allocated() / 2**30, 2)
     return hist
