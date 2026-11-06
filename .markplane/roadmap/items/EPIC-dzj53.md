@@ -8,7 +8,7 @@ target: null
 related: []
 tags: []
 created: 2026-11-04
-updated: 2026-11-04
+updated: 2026-11-06
 ---
 
 # 3 RQ2 實驗
@@ -19,7 +19,7 @@ updated: 2026-11-04
 
 ## 交出什麼
 
-RQ2 結果表（ROAD 主力、Car-Hacking 對照，D30）
+RQ2 結果表（ROAD 主力、Car-Hacking 對照，D30；含 D32 的預訓練對比從零訓練）
 
 ## 要先完成
 

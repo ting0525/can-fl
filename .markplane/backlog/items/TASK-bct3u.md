@@ -15,7 +15,7 @@ assignee: null
 tags: []
 position: a0
 created: 2026-11-04
-updated: 2026-11-04
+updated: 2026-11-06
 ---
 
 # 4.1 傳輸層（HTTP 版）
@@ -34,4 +34,4 @@ updated: 2026-11-04
 ## References
 
 - `docs/proposal.md`
-- `docs/interfaces.md`（1.3 完成後）
+- `docs/interfaces.md`（參考初稿，用到時在各小項定稿）

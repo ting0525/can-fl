@@ -15,7 +15,7 @@ assignee: null
 tags: []
 position: a3
 created: 2026-11-04
-updated: 2026-11-04
+updated: 2026-11-06
 ---
 
 # 5.3 故障注入
@@ -33,4 +33,4 @@ updated: 2026-11-04
 ## References
 
 - `docs/proposal.md`
-- `docs/interfaces.md`（1.3 完成後）
+- `docs/interfaces.md`（參考初稿，用到時在各小項定稿）

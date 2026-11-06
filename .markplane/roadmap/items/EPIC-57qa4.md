@@ -8,14 +8,14 @@ target: null
 related: []
 tags: []
 created: 2026-11-04
-updated: 2026-11-04
+updated: 2026-11-06
 ---
 
 # 1 資料
 
 ## 做什麼
 
-準備訓練用的資料：Car-Hacking 切成 10 台車、加驗證組；接著 ROAD 下載、加訊號值、切分（老師要用，D30）。檔案格式照 `docs/interfaces.md` 第 1 節，做 1.1 時一起定稿。
+準備訓練用的資料：Car-Hacking 讀成報文序列（D32）、切成 10 台車、加驗證組；接著 ROAD 下載、讀成報文、配對切（D30、D31），不解碼訊號。檔案格式照 `docs/interfaces.md` 第 1 節，做 1.1 時一起定稿。
 
 ## 交出什麼
 
