@@ -3,7 +3,9 @@
 #   scripts/host1_job.sh start teacher-night 'bash scripts/teacher_overnight.sh'
 # 照優先順序跑：主力老師（遮 15%、30%）→ 評估、簡單基準、分組遮檢查、知識包 → 從零訓練 →
 # BERT 基準 → 監督式上限 → 窗口和間隔的敏感度。一個階段失敗就記下來、接著跑下一個。
-# 參數可以用環境變數覆蓋：E（epoch）、LR、LRS（從零訓練的學習率）、MM（每次訓練的分鐘上限）。
+# 參數可以用環境變數覆蓋：E（epoch）、LR、MM（每次訓練的分鐘上限）。
+# 從零訓練用跟主力一樣的超參數（El Boukkouri 2022 兩邊完全一樣）；另外在最後補一組
+# 從零訓練常用的較高學習率 LRS（ModernBERT 預訓練 8e-4、RoBERTa 6e-4），當敏感度。
 set -u
 R="uv run python -m canfl.teacher.run"
 E=${E:-1.5}
@@ -28,7 +30,7 @@ echo "=== chosen: $BEST (ratio $RATIO)"
 run $R baselines
 run $R pll --name "$BEST" --n 40
 run $R pack --name "$BEST"
-run $R train --name scratch --scratch --ratio "$RATIO" --epochs "$E" --lr "$LRS" --max-minutes "$MM"
+run $R train --name scratch --scratch --ratio "$RATIO" --epochs "$E" --lr "$LR" --max-minutes "$MM"
 run $R score --name scratch
 run $R train --name bert --kind bert --ratio "$RATIO" --epochs "$E" --lr "$LR" \
     --batch 16 --accum 4 --max-minutes "$MM"
@@ -43,5 +45,7 @@ for spec in "s-w128 128 0 3000 4 4" "s-w64 64 0 6000 8 4" "s-w256 256 0 1500 2 4
         --epochs 1 --lr "$LR" --batch "$5" --accum "$6" --max-minutes "$SM" --eval-every 50
     run $R score --name "$1" --scale 0.4
 done
+run $R train --name scratch-lr5e-4 --scratch --ratio "$RATIO" --epochs "$E" --lr "$LRS" \n    --max-minutes "$MM"
+run $R score --name scratch-lr5e-4
 run $R table
 echo "=== all done $(date '+%H:%M:%S')"

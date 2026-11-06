@@ -150,7 +150,13 @@ def _score_run(name, kind, window, decimals, idx, segs, wins, t=None):
     t0 = time.time()
     msg = mlm.score_grouped(t, seqs, len(idx), window, seqs_per_batch=2 if seg == 1 else 8)
     sec = (time.time() - t0) / len(idx)
-    return np.nanmean(msg, 1), np.nanmax(msg, 1), sec, t
+    return np.nanmean(msg, 1), np.nanmax(msg, 1), sec, t, top_k(msg)
+
+
+def top_k(msg: np.ndarray, k: int = 5) -> np.ndarray:
+    """窗口裡分數最高的 k 條報文的平均（LAnoBERT 2023 用前 5 名的誤差當分數）。"""
+    m = np.where(np.isnan(msg), -np.inf, msg)
+    return np.sort(m, axis=1)[:, -k:].mean(1)
 
 
 def cmd_score(a):
@@ -161,13 +167,18 @@ def cmd_score(a):
     k = a.scale
     val, test = eval_sets(wins, int(1000 * k), int(1000 * k), int(400 * k))
     log(f"score {a.name}: {len(val)} val + {len(test)} test windows")
-    v_mean, v_max, _, t = _score_run(a.name, kind, window, decimals, val, segs, wins)
-    s_mean, s_max, sec, _ = _score_run(a.name, kind, window, decimals, test, segs, wins, t)
+    v_mean, v_max, _, t, v_top = _score_run(a.name, kind, window, decimals, val, segs, wins)
+    s_mean, s_max, sec, _, s_top = _score_run(a.name, kind, window, decimals, test, segs, wins, t)
     va = val_attacks(wins, int(150 * k))
-    a_mean, a_max, _, _ = _score_run(a.name, kind, window, decimals, va, segs, wins, t)
+    a_mean, a_max, _, _, a_top = _score_run(a.name, kind, window, decimals, va, segs, wins, t)
     res = {"name": a.name, "config": cfg, "sec_per_window": sec}
     vlab = np.concatenate([np.zeros(len(val), np.int8), wins["label"][va]])
-    for agg, vs, ss, vas in (("mean", v_mean, s_mean, a_mean), ("max", v_max, s_max, a_max)):
+    aggs = (
+        ("mean", v_mean, s_mean, a_mean),
+        ("max", v_max, s_max, a_max),
+        ("top5", v_top, s_top, a_top),
+    )
+    for agg, vs, ss, vas in aggs:
         res[agg] = metrics.evaluate(ss, wins["label"][test], metrics.threshold(vs))
         res[agg]["val_auc"] = metrics.evaluate(
             np.concatenate([vs, vas]), vlab, metrics.threshold(vs)
@@ -180,6 +191,8 @@ def cmd_score(a):
         v_max=v_max,
         s_mean=s_mean,
         s_max=s_max,
+        v_top=v_top,
+        s_top=s_top,
         labels=wins["label"][test],
     )
     write_json(RUNS / a.name / "metrics.json", res)
@@ -362,8 +375,8 @@ def cmd_pack(a):
         pub.append(np.sort(rng.choice(idx, size=min(cap, len(idx)), replace=False)))
     idx = np.concatenate(pub)
     val, _ = eval_sets(wins)
-    v_mean, _, _, t = _score_run(a.name, cfg["kind"], WINDOW, 0, val, segs, wins)
-    s_mean, s_max, sec, _ = _score_run(a.name, cfg["kind"], WINDOW, 0, idx, segs, wins, t)
+    v_mean, _, _, t, _ = _score_run(a.name, cfg["kind"], WINDOW, 0, val, segs, wins)
+    s_mean, s_max, sec, _, _ = _score_run(a.name, cfg["kind"], WINDOW, 0, idx, segs, wins, t)
     ref = np.sort(v_mean)
     pct = np.searchsorted(ref, s_mean, side="right") / len(ref) * 100
     fr = [dataset.window_frames(segs, int(w["seg"]), int(w["start"])) for w in wins[idx]]
