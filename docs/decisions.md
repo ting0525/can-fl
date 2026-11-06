@@ -383,3 +383,13 @@ Codex 第二次同步時指出 10 個問題。1–3 由使用者決定（都照 
 - 「知識包只送一次」改成平台的事（4.2、4.3a），不擋老師；老師把每個窗口的原始分數和百分位都存下來。
 - 「窗口和延遲」改成「判斷頻率和延遲」：窗口定了，判斷頻率和 RQ3 延遲目標還沒定（擋 4.3b）。
 - 順帶找到相關研究 Foundation CAN LM（arXiv 2602.00866，IEEE IV 2026，解碼訊號後預訓練），還沒讀。學生參考的 CANBERT+ 11/07 搜不到，學生討論前再確認。
+
+## D35 環境：POC 和老師的相依分成兩個互斥的組（2026-11-07）
+
+使用者選 A（另兩個選項：老師另開一個環境、直接拿掉 momentfm）。改 D14 的環境。
+
+- **問題**：POC 的 momentfm 0.1.4 鎖 `transformers` 4.33.3；新規劃的老師用 ModernBERT，要 4.48 以上（2.2-2 開始需要）。
+- **做法**：`momentfm` 從專案相依移到 `poc` 組；新增 `teacher` 組（`transformers>=4.48,<5`，鎖到 4.57.6、`tokenizers` 0.22.2）；兩組在 `[tool.uv] conflicts` 設成互斥，`uv.lock` 兩組各解一份。
+- **預設**：`default-groups` 加 `teacher`，平常的 `uv run`、CI 都是老師的環境。跑 POC 的 MOMENT（`canfl.demo`、S6–S12 的指令）改成 `uv run --no-group teacher --group poc …`；切換組別時 uv 會重新同步 `.venv`。
+- `canfl.envcheck` 看裝的是哪一組：poc 組檢查 momentfm，teacher 組檢查 ModernBERT 載得進來。
+- numpy 仍鎖 1.x（`numpy>=1.26,<2`），兩組一樣。

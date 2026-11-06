@@ -55,6 +55,14 @@ UV_NO_SYNC=1 uv run pytest -q
 
 在筆電改了相依套件後執行 `uv lock`，把 `uv.lock` 一起提交。
 
+預設裝 `teacher` 組（新版 transformers，給 ModernBERT 老師用）。POC 的 MOMENT 要的 momentfm 鎖舊版 transformers，放在互斥的 `poc` 組（D35）：跑 POC 的訓練、`canfl.demo`、`envcheck` 的 MOMENT 檢查時改用
+
+```bash
+uv run --no-group teacher --group poc python -m canfl.demo
+```
+
+切換組別時 uv 會重新同步 `.venv`，換回來時再用一般的 `uv run`。
+
 ## 資料
 
 在主機一的 WSL 裡（細節見 [資料集](docs/data.md)）：
@@ -99,6 +107,8 @@ uv run python -m canfl.show best          # 最好的老師（T2）vs 最好的�
 - terminal 視窗先放到最大（至少約 110 欄），表格和熱圖才不會被擠壓。
 
 現場重跑幾項訓練，進度和結果印在 terminal，最後跟之前報告的數字並排比。設定跟原本的步驟一樣，數字應該一樣或只差一點點。結果只寫進 `~/data/can-fl/demo-runs/<時間>/`，不動原本的結果和模型。
+
+下面的 `canfl.demo` 要用 poc 組：每行的 `uv run` 換成 `uv run --no-group teacher --group poc`（D35）。
 
 ```bash
 uv run python -m canfl.demo --list           # 列出會跑什麼、大概多久

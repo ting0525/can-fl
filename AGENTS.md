@@ -97,7 +97,7 @@
 ## 展示用的指令（主機一 `~/can-fl`，POC）
 
 - `uv run python -m canfl.show data|teacher|best`：在 terminal 顯示資料集、老師的結果、最好的老師 vs 學生（成果、大小、速度），只讀檔案。
-- `uv run python -m canfl.demo`：現場重跑老師、學生、蒸餾約 16 分鐘，最後跟報告的數字並排比對（2026-10-23 實測 19 項完全一樣）。
+- `uv run --no-group teacher --group poc python -m canfl.demo`：現場重跑老師、學生、蒸餾約 16 分鐘（POC 的 MOMENT 要 poc 組，D35），最後跟報告的數字並排比對（2026-10-23 實測 19 項完全一樣）。
 
 ## repo 外的東西
 

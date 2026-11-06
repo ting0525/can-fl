@@ -9,7 +9,7 @@ def test_package_imports():
 
 
 def test_numpy_is_1x():
-    # momentfm 依賴的 transformers 4.33 不支援 numpy 2
+    # 專案鎖 numpy 1.x（poc 組的 momentfm 不支援 numpy 2）
     assert numpy.__version__.startswith("1.")
 
 
@@ -21,5 +21,6 @@ def test_torch_comes_from_pytorch_index():
 
 
 def test_envcheck_passes_without_requiring_gpu():
-    # 會實際載入 torch、momentfm、flwr；CI 沒有 GPU，所以不加 --require-gpu
+    # 會實際載入 torch、flwr，和 momentfm 或 ModernBERT（看裝哪一組）；
+    # CI 沒有 GPU，所以不加 --require-gpu
     assert envcheck.main([]) == 0

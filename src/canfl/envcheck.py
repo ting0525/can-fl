@@ -6,7 +6,7 @@
 import argparse
 import platform
 import sys
-from importlib.metadata import version
+from importlib.metadata import PackageNotFoundError, version
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -21,12 +21,18 @@ def main(argv: list[str] | None = None) -> int:
     print(f"numpy       {numpy.__version__}")
     print(f"torch       {torch.__version__} (cuda build {torch.version.cuda})")
     print(f"transformers {version('transformers')}")
-    print(f"momentfm    {version('momentfm')}")
     print(f"flwr        {version('flwr')}")
 
-    # 只確認載得進來，不下載權重
+    # 只確認載得進來，不下載權重。poc 組和 teacher 組互斥（D35），看裝的是哪一組
     import flwr  # noqa: F401
-    from momentfm import MOMENTPipeline  # noqa: F401
+
+    try:
+        print(f"momentfm    {version('momentfm')}（poc 組）")
+        from momentfm import MOMENTPipeline  # noqa: F401
+    except PackageNotFoundError:
+        from transformers import ModernBertForMaskedLM  # noqa: F401
+
+        print("ModernBERT  可以載入（teacher 組）")
 
     if torch.cuda.is_available():
         name = torch.cuda.get_device_name(0)
