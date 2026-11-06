@@ -105,11 +105,15 @@ class Teacher:
         name = path or MODELS[kind]
         self.kind = kind
         self.tok = AutoTokenizer.from_pretrained(name)
+        # ModernBERT 預設用 torch.compile 編譯部分層，主機一沒有 C 編譯器；關掉只影響速度
+        extra = {"reference_compile": False} if kind == "modernbert" else {}
         if scratch:
-            cfg = AutoConfig.from_pretrained(name)
+            cfg = AutoConfig.from_pretrained(name, **extra)
             self.model = AutoModelForMaskedLM.from_config(cfg, attn_implementation="sdpa")
         else:
-            self.model = AutoModelForMaskedLM.from_pretrained(name, attn_implementation="sdpa")
+            self.model = AutoModelForMaskedLM.from_pretrained(
+                name, attn_implementation="sdpa", **extra
+            )
         self.model.to(device)
         self.device = device
         self.mask_id = self.tok.mask_token_id

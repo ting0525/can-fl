@@ -73,6 +73,16 @@ def eval_sets(wins, n_val=1000, n_norm=1000, n_att=500, seed=7):
     return val, np.concatenate(test)
 
 
+def val_attacks(wins, n_att=200, seed=8):
+    """驗證組的攻擊窗口，每種 200 個：只拿來挑設定（例如遮 15% 還是 30%），不碰測試組。"""
+    rng = np.random.default_rng(seed)
+    out = []
+    for lab in metrics.ATTACKS:
+        idx = np.nonzero((wins["part"] == "val") & (wins["label"] == lab))[0]
+        out.append(np.sort(rng.choice(idx, size=min(n_att, len(idx)), replace=False)))
+    return np.concatenate(out)
+
+
 def texts(segs, wins, idx, window, decimals):
     return [
         dataset.window_lines(segs, int(w["seg"]), int(w["start"]), window, decimals)
@@ -152,9 +162,15 @@ def cmd_score(a):
     log(f"score {a.name}: {len(val)} val + {len(test)} test windows")
     v_mean, v_max, _, t = _score_run(a.name, kind, window, decimals, val, segs, wins)
     s_mean, s_max, sec, _ = _score_run(a.name, kind, window, decimals, test, segs, wins, t)
+    va = val_attacks(wins)
+    a_mean, a_max, _, _ = _score_run(a.name, kind, window, decimals, va, segs, wins, t)
     res = {"name": a.name, "config": cfg, "sec_per_window": sec}
-    for agg, vs, ss in (("mean", v_mean, s_mean), ("max", v_max, s_max)):
+    vlab = np.concatenate([np.zeros(len(val), np.int8), wins["label"][va]])
+    for agg, vs, ss, vas in (("mean", v_mean, s_mean, a_mean), ("max", v_max, s_max, a_max)):
         res[agg] = metrics.evaluate(ss, wins["label"][test], metrics.threshold(vs))
+        res[agg]["val_auc"] = metrics.evaluate(
+            np.concatenate([vs, vas]), vlab, metrics.threshold(vs)
+        )["auc"]
     np.savez(
         RUNS / a.name / "scores.npz",
         val=val,
@@ -232,7 +248,7 @@ def cmd_supervised(a):
     name = mlm.MODELS["modernbert"]
     tok = AutoTokenizer.from_pretrained(name)
     model = AutoModelForSequenceClassification.from_pretrained(
-        name, num_labels=5, attn_implementation="sdpa"
+        name, num_labels=5, attn_implementation="sdpa", reference_compile=False
     ).cuda()
     write_json(
         out / "config.json",
@@ -386,6 +402,20 @@ def cmd_pack(a):
     log(f"pack: {len(idx)} windows -> {out}")
 
 
+def cmd_choose(a):
+    """印出驗證組 AUC 比較高的 run 名稱（遮 15% 或 30%，D34：用驗證組挑）。"""
+    best, best_auc = None, -1.0
+    for name in a.names:
+        m = RUNS / name / "metrics.json"
+        if not m.exists():
+            continue
+        auc = json.loads(m.read_text(encoding="utf-8"))["mean"]["val_auc"]
+        if auc > best_auc:
+            best, best_auc = name, auc
+    write_json(OUT / "chosen.json", {"chosen": best, "val_auc": best_auc, "candidates": a.names})
+    print(best)
+
+
 def cmd_table(a):
     rows = {}
     for p in sorted(RUNS.glob("*/metrics.json")):
@@ -441,6 +471,8 @@ def main(argv=None):
     s.add_argument("--accum", type=int, default=4)
     s = sub.add_parser("baselines")
     s.add_argument("--max-train", type=int, default=8000)
+    s = sub.add_parser("choose")
+    s.add_argument("names", nargs="+")
     sub.add_parser("table")
     a = p.parse_args(argv)
     {
@@ -452,6 +484,7 @@ def main(argv=None):
         "baselines": cmd_baselines,
         "pack": cmd_pack,
         "table": cmd_table,
+        "choose": cmd_choose,
     }[a.cmd](a)
 
 
