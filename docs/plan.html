@@ -1,0 +1,4314 @@
+<title>CAN-FL 規劃與進度</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style id="app-css">
+/* Layout：頂端是標題和分頁列（固定在上方），下面一次顯示一個分頁；模組詳情從右邊滑出；有修改時底部出現儲存列。 */
+:root {
+  --bg: #f3f5f2;
+  --surface: #ffffff;
+  --sunk: #e9ece7;
+  --ink: #1a201e;
+  --muted: #58635e;
+  --line: #d8ddd6;
+  --accent: #2c6a6e;
+  --accent-soft: #dcebea;
+  --info-bg: #e3ecf7; --info-ink: #24508c;
+  --ok-bg: #dcefe2; --ok-ink: #1e6a3c;
+  --q-bg: #fbf1d4; --q-ink: #6f4a00;
+  --gap-bg: #f8e3de; --gap-ink: #9a2d1b;
+  --merged-bg: #1f3d3f; --merged-ink: #eef5f4;
+  --shadow: 0 10px 30px rgba(20, 30, 28, 0.16);
+  --focus: #2a5a9c;
+  --font-sans: "IBM Plex Sans", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111513; --surface: #191e1c; --sunk: #222826; --ink: #e5eae7; --muted: #9ba6a1; --line: #2f3734;
+    --accent: #7cc3c7; --accent-soft: #1b3436;
+    --info-bg: #1c2a3d; --info-ink: #9cbcec; --ok-bg: #173323; --ok-ink: #8fd3a8;
+    --q-bg: #352b12; --q-ink: #f0c56b; --gap-bg: #3a1f1a; --gap-ink: #f3a497;
+    --merged-bg: #a9d8da; --merged-ink: #0f2324; --shadow: 0 10px 30px rgba(0, 0, 0, 0.5); --focus: #85aae6;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111513; --surface: #191e1c; --sunk: #222826; --ink: #e5eae7; --muted: #9ba6a1; --line: #2f3734;
+  --accent: #7cc3c7; --accent-soft: #1b3436;
+  --info-bg: #1c2a3d; --info-ink: #9cbcec; --ok-bg: #173323; --ok-ink: #8fd3a8;
+  --q-bg: #352b12; --q-ink: #f0c56b; --gap-bg: #3a1f1a; --gap-ink: #f3a497;
+  --merged-bg: #a9d8da; --merged-ink: #0f2324; --shadow: 0 10px 30px rgba(0, 0, 0, 0.5); --focus: #85aae6;
+  color-scheme: dark;
+}
+
+body { background: var(--bg); color: var(--ink); font-family: var(--font-sans); font-size: 15px; line-height: 1.65; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface); }
+h1, h2, h3, h4 { margin: 0; text-wrap: balance; }
+p { margin: 0; }
+a { color: inherit; }
+code { font-family: var(--font-mono); font-size: 0.86em; background: var(--sunk); padding: 0.05em 0.35em; border-radius: 4px; overflow-wrap: anywhere; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted); }
+.gutter { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.inner { max-width: 1280px; margin: 0 auto; }
+
+/* 頂端 */
+#top-host { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; }
+.top { background: var(--surface); border-bottom: 1px solid var(--line); }
+.top .inner { display: grid; gap: 8px; padding-block: 14px 0; }
+.title-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; }
+.title-row h1 { font-size: 21px; font-weight: 700; letter-spacing: 0.01em; }
+.title-row .sub { font-size: 13px; color: var(--muted); }
+.save-state { margin-left: auto; font-size: 12.5px; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; }
+.save-state i { width: 8px; height: 8px; border-radius: 50%; background: var(--line); display: inline-block; }
+.save-state.on i { background: var(--ok-ink); }
+.save-state.dirty i { background: var(--q-ink); }
+.tabs { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; margin: 0 -4px; }
+.tabs::-webkit-scrollbar { display: none; }
+.tabs a { text-decoration: none; padding: 8px 12px 10px; font-size: 14.5px; color: var(--muted); border-bottom: 2.5px solid transparent; white-space: nowrap; display: inline-flex; gap: 6px; align-items: center; }
+.tabs a:hover { color: var(--ink); }
+.tabs a[aria-current="page"] { color: var(--ink); font-weight: 600; border-bottom-color: var(--accent); }
+.tabs .n { font-family: var(--font-mono); font-size: 11.5px; background: var(--sunk); border-radius: 999px; padding: 0 7px; color: var(--muted); font-weight: 500; }
+
+main.inner { padding-block: 22px 120px; display: grid; gap: 28px; }
+.sec { display: grid; gap: 12px; min-width: 0; }
+.sec > h2 { font-size: 18px; font-weight: 700; }
+.lead { color: var(--muted); max-width: 80ch; font-size: 14.5px; }
+.row2 { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 960px) { .row2 { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); } }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; min-width: 0; display: grid; gap: 10px; align-content: start; }
+.panel > h3 { font-size: 15.5px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+
+/* 狀態 */
+.pill { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 500; padding: 1px 9px; border-radius: 999px; white-space: nowrap; letter-spacing: 0.02em; border: 1px solid transparent; line-height: 1.6; }
+.s-hold { background: var(--sunk); color: var(--muted); border-color: var(--line); border-style: dashed; }
+.s-ready { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+.s-doing { background: var(--info-bg); color: var(--info-ink); }
+.s-done { background: var(--ok-bg); color: var(--ok-ink); }
+.s-merged { background: var(--merged-bg); color: var(--merged-ink); }
+.h-discuss { background: var(--q-bg); color: var(--q-ink); }
+.h-user { background: var(--gap-bg); color: var(--gap-ink); }
+.h-wait, .h-parked { background: var(--sunk); color: var(--muted); }
+.k-decide { background: var(--q-bg); color: var(--q-ink); }
+.k-sugg { background: var(--ok-bg); color: var(--ok-ink); }
+.k-measure { background: var(--info-bg); color: var(--info-ink); }
+.k-ask { background: var(--gap-bg); color: var(--gap-ink); }
+.k-tidy { background: var(--sunk); color: var(--muted); }
+.i-ok { background: var(--ok-bg); color: var(--ok-ink); }
+.i-update { background: var(--q-bg); color: var(--q-ink); }
+.i-hold { background: var(--sunk); color: var(--muted); }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 8px; border-radius: 7px; background: var(--sunk); border: 1px solid transparent; font-size: 13.5px; cursor: pointer; text-align: left; }
+.chip:hover { border-color: var(--line); background: var(--surface); }
+.chip .mono { font-size: 12.5px; font-weight: 500; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* 四個問題 */
+.answers { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+.ans { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px 14px; display: grid; gap: 8px; align-content: start; min-width: 0; position: relative; }
+.ans .q { font-size: 13px; color: var(--muted); letter-spacing: 0.03em; }
+.ans .a { font-size: 21px; font-weight: 700; line-height: 1.3; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ans .a .big { font-family: var(--font-mono); font-weight: 500; font-variant-numeric: tabular-nums; }
+.ans .detail { font-size: 13.5px; display: grid; gap: 4px; }
+.ans .go { font-size: 13px; color: var(--accent); text-decoration: none; font-weight: 500; justify-self: start; }
+.ans .go:hover { text-decoration: underline; }
+.mark { width: 22px; height: 22px; border-radius: 50%; display: inline-grid; place-items: center; font-size: 13px; font-weight: 700; flex: none; }
+.mark.yes { background: var(--ok-bg); color: var(--ok-ink); }
+.mark.part { background: var(--q-bg); color: var(--q-ink); }
+.mark.no { background: var(--sunk); color: var(--muted); }
+.bar { height: 7px; border-radius: 4px; background: var(--sunk); overflow: hidden; display: flex; }
+.bar i { display: block; height: 100%; background: var(--accent); border-radius: 4px; }
+.bar i.done { background: var(--ok-ink); }
+
+.list { display: grid; gap: 0; }
+.list > div, .list > button { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: baseline; padding: 7px 2px; border-bottom: 1px solid var(--line); font-size: 14px; text-align: left; background: none; border-left: 0; border-right: 0; border-top: 0; }
+.list > button { cursor: pointer; }
+.list > button:hover { background: var(--sunk); }
+.list > :last-child { border-bottom: 0; }
+.list .mono { font-size: 12.5px; }
+
+.combo-row { display: grid; grid-template-columns: 74px minmax(0, 1fr) auto; gap: 10px; align-items: center; font-size: 14px; }
+.combo-row b { font-weight: 600; }
+.dots { display: flex; flex-wrap: wrap; gap: 4px; }
+.dot { width: 12px; height: 12px; border-radius: 3px; border: 1px solid var(--line); background: var(--sunk); }
+.dot.ready { background: var(--accent-soft); border-color: var(--accent); }
+.dot.doing { background: var(--info-ink); border-color: var(--info-ink); }
+.dot.done { background: var(--ok-ink); border-color: var(--ok-ink); }
+.dot.merged { background: var(--merged-bg); border-color: var(--merged-bg); }
+
+/* 看板 */
+.filters { display: flex; flex-wrap: wrap; gap: 6px; }
+.filters button { font-size: 13.5px; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; }
+.filters button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.board-wrap { overflow-x: auto; padding-bottom: 6px; }
+.board { display: grid; grid-template-columns: repeat(5, minmax(220px, 1fr)); gap: 12px; min-width: 1150px; }
+@media (max-width: 720px) { .board-wrap { overflow: visible; } .board { grid-template-columns: minmax(0, 1fr); min-width: 0; } }
+.col { background: var(--sunk); border-radius: 12px; padding: 10px; display: grid; gap: 8px; align-content: start; min-width: 0; }
+.col > header { display: flex; align-items: center; justify-content: space-between; padding: 2px 4px 4px; }
+.col > header h3 { font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 7px; }
+.col .count { font-family: var(--font-mono); font-size: 12.5px; color: var(--muted); }
+.col .empty { font-size: 13px; color: var(--muted); padding: 6px 4px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; display: grid; gap: 6px; text-align: left; cursor: pointer; min-width: 0; }
+.card:hover { border-color: var(--muted); }
+.card.st-hold { border-style: dashed; }
+.card.st-ready { border-color: var(--accent); }
+.card.st-merged { background: var(--merged-bg); color: var(--merged-ink); border-color: var(--merged-bg); }
+.card.st-merged .muted { color: inherit; opacity: 0.75; }
+.card-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.card-id { font-family: var(--font-mono); font-size: 13px; font-weight: 500; }
+.card-grp { font-size: 12px; color: var(--muted); }
+.card-name { font-size: 15px; font-weight: 600; line-height: 1.35; }
+.card-meta { font-size: 12.5px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 2px 10px; }
+.card-prog { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; font-size: 12px; }
+
+/* 抽屜 */
+.scrim { position: fixed; inset: 0; background: rgba(10, 16, 14, 0.38); z-index: 20; }
+.drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(620px, 100%); background: var(--bg); z-index: 21; box-shadow: var(--shadow); display: grid; grid-template-rows: auto minmax(0, 1fr); padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); padding-right: env(safe-area-inset-right, 0px); }
+.drawer > header { background: var(--surface); border-bottom: 1px solid var(--line); padding: 14px 18px 12px; display: grid; gap: 8px; }
+.drawer .dh { display: flex; align-items: flex-start; gap: 10px; }
+.drawer .dh h2 { font-size: 19px; font-weight: 700; flex: 1; min-width: 0; }
+.drawer .dh .mono { font-size: 15px; color: var(--muted); font-weight: 500; margin-right: 6px; }
+.x { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; width: 34px; height: 34px; cursor: pointer; font-size: 18px; line-height: 1; flex: none; }
+.drawer .body { overflow-y: auto; padding: 16px 18px 40px; display: grid; gap: 18px; align-content: start; }
+.seg { display: flex; flex-wrap: wrap; gap: 4px; }
+.seg button { font-size: 13px; padding: 4px 11px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; color: var(--ink); }
+.seg button[aria-pressed="true"] { font-weight: 600; }
+.seg button.s-hold[aria-pressed="true"] { background: var(--sunk); border-style: dashed; border-color: var(--muted); }
+.seg button.s-ready[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+.seg button.s-doing[aria-pressed="true"] { background: var(--info-bg); color: var(--info-ink); border-color: var(--info-ink); }
+.seg button.s-done[aria-pressed="true"] { background: var(--ok-bg); color: var(--ok-ink); border-color: var(--ok-ink); }
+.seg button.s-merged[aria-pressed="true"] { background: var(--merged-bg); color: var(--merged-ink); border-color: var(--merged-bg); }
+.ctl { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; font-size: 13.5px; }
+.ctl label { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+.ctl select, .ctl input[type="date"] { border: 1px solid var(--line); background: var(--surface); border-radius: 7px; padding: 3px 7px; font-size: 13.5px; }
+.facts { display: grid; grid-template-columns: 7.5em minmax(0, 1fr); gap: 7px 12px; font-size: 14px; margin: 0; }
+.facts dt { color: var(--muted); font-size: 13px; padding-top: 1px; }
+.facts dd { margin: 0; min-width: 0; }
+.hint { font-size: 13.5px; padding: 8px 12px; border-radius: 8px; background: var(--q-bg); color: var(--q-ink); }
+.hint.ok { background: var(--ok-bg); color: var(--ok-ink); }
+.sub-h { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; border-top: 1px solid var(--line); }
+.step { border-bottom: 1px solid var(--line); padding: 8px 0; display: grid; gap: 4px; }
+.step-h { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; gap: 8px; align-items: baseline; font-size: 14.5px; }
+.step-h input { width: 17px; height: 17px; accent-color: var(--accent); transform: translateY(3px); }
+.step-h .mono { font-size: 12.5px; color: var(--muted); }
+.step-h .t { font-weight: 600; }
+.step.done .t { text-decoration: line-through; color: var(--muted); }
+.step details { padding-left: 25px; font-size: 13.5px; }
+.step summary { cursor: pointer; color: var(--muted); font-size: 12.5px; }
+.step .sd { display: grid; gap: 4px; padding: 6px 0 2px; max-width: 72ch; }
+.qbox { border-radius: 8px; padding: 7px 10px; font-size: 13.5px; }
+.qbox.decide { background: var(--q-bg); }
+.qbox.gap { background: var(--gap-bg); }
+.qbox.detail { background: var(--info-bg); }
+textarea { width: 100%; box-sizing: border-box; min-height: 64px; border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 7px 10px; font-size: 14px; resize: vertical; }
+
+/* 拓樸 */
+.topo-bar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+.topo-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px; }
+.topo { color: var(--ink); font-family: var(--font-sans); }
+svg.topo { display: block; }
+svg.topo.main { width: 100%; min-width: 980px; height: auto; }
+.topo marker path { fill: currentColor; }
+.topo .ah-update path { fill: var(--q-ink); }
+.topo .ah-hold path { fill: var(--muted); }
+.topo .zone { fill: var(--sunk); }
+.topo .zone-t { font-size: 12px; fill: var(--muted); }
+.topo .car { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 6 4; }
+.topo .car-t { font-size: 11.5px; fill: var(--muted); }
+.topo .edge { fill: none; stroke: currentColor; stroke-width: 1.4; }
+.topo .edge.update { stroke: var(--q-ink); stroke-dasharray: 6 4; }
+.topo .edge.hold { stroke: var(--muted); stroke-dasharray: 2 4; }
+.topo .elab { font-size: 11.5px; fill: var(--muted); paint-order: stroke; stroke: var(--sunk); stroke-width: 4px; stroke-linejoin: round; }
+.topo .node { cursor: pointer; }
+.topo .node rect.box { stroke-width: 1.3; }
+.topo .node.st-hold rect.box { fill: var(--sunk); stroke: var(--muted); stroke-dasharray: 5 3; }
+.topo .node.st-ready rect.box { fill: var(--surface); stroke: var(--accent); stroke-width: 2; }
+.topo .node.st-doing rect.box { fill: var(--info-bg); stroke: var(--info-ink); stroke-width: 2; }
+.topo .node.st-done rect.box { fill: var(--ok-bg); stroke: var(--ok-ink); stroke-width: 2; }
+.topo .node.st-merged rect.box { fill: var(--merged-bg); stroke: var(--merged-bg); }
+.topo .node text { fill: var(--ink); }
+.topo .node.st-merged text { fill: var(--merged-ink); }
+.topo .node .nid { font-family: var(--font-mono); font-size: 11.5px; font-weight: 500; }
+.topo .node .nname { font-size: 13.5px; font-weight: 700; }
+.topo .node .nst { font-size: 11.5px; fill: var(--muted); }
+.topo .node .nprog-bg { fill: var(--line); }
+.topo .node .nprog { fill: var(--accent); }
+.topo .node:hover rect.box, .topo .node:focus-visible rect.box { stroke-width: 2.6; }
+.topo .node:focus { outline: none; }
+.topo .dim { opacity: 0.22; }
+.topo .node.pick rect.box { stroke: var(--ink); stroke-width: 2.6; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); align-items: center; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend svg { display: block; }
+.swap { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 4px 10px; font-size: 13.5px; align-items: baseline; }
+.swap .arrow { color: var(--muted); }
+
+/* 圖表 */
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+.kpi { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; display: grid; gap: 2px; }
+.kpi .l { font-size: 12.5px; color: var(--muted); letter-spacing: 0.03em; }
+.kpi .v { font-family: var(--font-mono); font-size: 24px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.kpi .v small { font-size: 14px; color: var(--muted); }
+.gbars { display: grid; gap: 10px; }
+.gbar { display: grid; grid-template-columns: 6.5em minmax(0, 1fr) 4.8em; gap: 10px; align-items: center; font-size: 13.5px; }
+.gbar .bar { height: 12px; border-radius: 6px; }
+.gbar .num { font-family: var(--font-mono); font-size: 12.5px; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+.chart-wrap { overflow-x: auto; }
+svg.chart { display: block; width: 100%; height: auto; font-family: var(--font-sans); color: var(--ink); }
+.chart .grid { stroke: var(--line); stroke-width: 1; }
+.chart .axis-t { font-size: 11.5px; fill: var(--muted); }
+.chart .lbl { font-size: 12.5px; fill: var(--ink); }
+.chart .lbl.m { fill: var(--muted); }
+.chart .line { fill: none; stroke: var(--accent); stroke-width: 2; }
+.chart .area { fill: var(--accent-soft); }
+.chart .pt { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
+.chart .today { stroke: var(--gap-ink); stroke-width: 1.4; stroke-dasharray: 4 3; }
+.chart .today-t { font-size: 11.5px; fill: var(--gap-ink); font-weight: 600; }
+.chart .gp { fill: var(--surface); stroke: var(--accent); stroke-width: 1.4; }
+.chart .gp.est { stroke-dasharray: 5 3; }
+.chart .gf { fill: var(--accent); }
+.chart .gf.done { fill: var(--ok-ink); }
+.chart .phase { fill: var(--muted); opacity: 0.55; }
+.chart .phase.cur { fill: var(--info-ink); opacity: 0.8; }
+.chart .grow { fill: var(--sunk); }
+.chart .hit { fill: transparent; cursor: pointer; }
+.chart .hit:hover { fill: var(--accent-soft); opacity: 0.5; }
+
+/* 表格 */
+.table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+table { border-collapse: collapse; width: 100%; min-width: 620px; font-size: 14px; }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+th { font-size: 12.5px; letter-spacing: 0.04em; color: var(--muted); font-weight: 500; background: var(--sunk); }
+tr:last-child td { border-bottom: 0; }
+td.nw { white-space: nowrap; }
+.toc { display: flex; flex-wrap: wrap; gap: 6px; }
+.toc a { font-size: 13.5px; text-decoration: none; padding: 3px 10px; border-radius: 999px; background: var(--sunk); }
+.toc a:hover { background: var(--line); }
+
+/* 討論、教授 */
+.topic { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: grid; gap: 8px; min-width: 0; }
+.topic.done { background: var(--sunk); }
+.topic-h { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.topic-h h3 { font-size: 15.5px; font-weight: 700; }
+.topic .d { font-size: 14px; max-width: 80ch; }
+.topic .r { font-size: 14px; max-width: 80ch; }
+.topic .r b { font-weight: 600; margin-right: 6px; }
+.topic-f { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; font-size: 13.5px; }
+.check { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; font-weight: 500; }
+.check input { width: 17px; height: 17px; accent-color: var(--ok-ink); }
+.topics { display: grid; gap: 10px; }
+.kind-h { font-size: 14px; font-weight: 700; margin-top: 6px; display: flex; gap: 8px; align-items: center; }
+.meet { display: grid; gap: 6px; border-bottom: 1px solid var(--line); padding: 10px 0; }
+.meet:last-child { border-bottom: 0; }
+.meet-h { display: flex; gap: 10px; align-items: baseline; justify-content: space-between; }
+.btn { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 5px 14px; font-size: 13.5px; cursor: pointer; font-weight: 500; }
+.btn.primary { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.btn.ghost { background: transparent; }
+.btn:disabled { opacity: 0.55; cursor: default; }
+.form { display: grid; gap: 8px; }
+.form input[type="date"] { border: 1px solid var(--line); background: var(--surface); border-radius: 7px; padding: 3px 7px; justify-self: start; }
+
+/* 儲存列 */
+.savebar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); padding-top: 12px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; justify-content: center; pointer-events: none; }
+.savebar > div { pointer-events: auto; background: var(--ink); color: var(--bg); border-radius: 12px; box-shadow: var(--shadow); padding: 10px 12px 10px 16px; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; max-width: 760px; font-size: 14px; }
+.savebar .btn { background: transparent; color: var(--bg); border-color: color-mix(in srgb, var(--bg) 40%, transparent); }
+.savebar .btn.primary { background: var(--bg); color: var(--ink); border-color: var(--bg); }
+.foot { font-size: 13px; color: var(--muted); max-width: 90ch; }
+@media (prefers-reduced-motion: no-preference) { .drawer { animation: slide 0.18s ease-out; } @keyframes slide { from { transform: translateX(24px); opacity: 0.6; } } }
+</style>
+<div id="app"></div>
+<script type="application/json" id="plan-data">
+{
+ "META": {
+  "updated": "2026-11-07",
+  "decisions": "D00–D34"
+ },
+ "STATUS": {
+  "hold": "先放著",
+  "ready": "可以開工",
+  "doing": "進行中",
+  "done": "完成",
+  "merged": "已組合"
+ },
+ "HOLD": {
+  "discuss": "待討論",
+  "user": "等你",
+  "wait": "等前面",
+  "parked": "擱置"
+ },
+ "GROUPS": [
+  {
+   "id": "data",
+   "name": "資料"
+  },
+  {
+   "id": "model",
+   "name": "模型"
+  },
+  {
+   "id": "fl",
+   "name": "聯邦"
+  },
+  {
+   "id": "platform",
+   "name": "平台"
+  },
+  {
+   "id": "fleet",
+   "name": "車隊環境"
+  },
+  {
+   "id": "exp",
+   "name": "組合與實驗"
+  }
+ ],
+ "TKIND": {
+  "decide": "要討論",
+  "sugg": "建議・待你確認",
+  "measure": "要實測",
+  "ask": "要問別人",
+  "tidy": "整理"
+ },
+ "QKIND": {
+  "decide": "要你決定",
+  "gap": "介面要補（已先照建議寫）",
+  "detail": "細節（有建議值）"
+ },
+ "MODULES": [
+  {
+   "id": "1.1",
+   "name": "Car-Hacking 資料",
+   "short": "Car-Hacking 資料",
+   "group": "data",
+   "status": "ready",
+   "hold": "",
+   "holdNote": "",
+   "who": "Claude",
+   "where": "主機一",
+   "ins": [],
+   "outs": [
+    "§1"
+   ],
+   "inText": "Car-Hacking 原始檔（主機一）",
+   "outText": "§1 報文檔：各車（只有正常）、公開、驗證、測試、重播檔",
+   "fake": "不需要",
+   "accept": "各份資料不重疊、1% 包含在 10% 裡、車上沒有注入的報文，測試通過",
+   "combo": "A",
+   "note": "D32：輸入改成報文序列（CAN ID＋位元組＋時間），不再用 POC 的 10 ms × 29 通道。D30：RQ1 主力和文獻對照；車上只有正常流量（D31）。",
+   "plan": {
+    "s": "2026-11-09",
+    "e": "2026-11-15",
+    "est": true
+   },
+   "act": {},
+   "memo": "",
+   "steps": [
+    {
+     "t": "截掉攻擊後的空白",
+     "d": "依 Verma 2024（p.16 給了各檔要截的時間點），截掉每段攻擊後面很長的空白。",
+     "out": "截好的片段",
+     "done": false
+    },
+    {
+     "t": "讀成報文序列",
+     "d": "把 4 個攻擊檔和正常檔讀成同一種內部格式：時間戳、CAN ID、DLC、8 個位元組、是不是注入的。這就是平台的統一資料轉換模組，1.2 的 ROAD 也轉成這個格式。順便算每條報文跟同一個 ID 上一次的間隔（11/06 實測中位數 10 ms）。窗口和時間間隔怎麼餵給模型，留給 2.2、2.3 決定。",
+     "out": "\u003ccode>canfl.data\u003c/code> 的報文讀取",
+     "done": false,
+     "q": {
+      "k": "detail",
+      "t": "報文檔用什麼格式存",
+      "r": "npz：\u003ccode>ts\u003c/code> float64、\u003ccode>can_id\u003c/code> uint16、\u003ccode>dlc\u003c/code> uint8、\u003ccode>data\u003c/code> [N, 8] uint8、\u003ccode>injected\u003c/code> uint8，加 meta.json；跟 POC 重播檔同一套欄位"
+     }
+    },
+    {
+     "t": "切分加驗證組",
+     "d": "\u003ccode>make_split\u003c/code> 照 15／5／60／20，把每個片段的 60 秒塊分給公開、驗證、本地、測試（D18 的做法不變，只是多一份驗證）；老師完全不用驗證組，從切分上避開 POC 的驗證洩漏。",
+     "out": "新的 \u003ccode>split-seed{s}.json\u003c/code>",
+     "done": false
+    },
+    {
+     "t": "切 10 台車",
+     "d": "IID 照時間輪流發給 10 台。Non-IID：正常流量依時間切 10 段（參考 DCANFL、RDFL-IDS 依時間取連續片段）。車上只有正常流量，攻擊只放在公開資料和測試集（D31）。",
+     "out": "分法和每台車的統計表",
+     "done": false
+    },
+    {
+     "t": "匯出",
+     "d": "\u003ccode>canfl.data.export\u003c/code> 產生 \u003ccode>cars/\u003c/code>（各車的正常報文）、\u003ccode>eval/\u003c/code>（公開、驗證、測試）、\u003ccode>replay/\u003c/code>（測試塊的原始報文，含 payload）：3 個種子 × IID／Non-IID × 本地 100%／10%／1%。窗口在讀的時候才切，匯出檔不綁窗口長度。每個檔都記來源的 commit。格式寫回 \u003ccode>docs/interfaces.md\u003c/code> 第 1 節。",
+     "out": "主機一 \u003ccode>~/data/can-fl/fl/car-hacking/\u003c/code>",
+     "done": false
+    },
+    {
+     "t": "統計和測試",
+     "d": "每台車的報文數、ID 數、時段；測試各份資料不重疊、1% 包含在 10% 裡、10% 包含在 100% 裡、驗證和測試沒有共用的塊、車上沒有注入的報文。",
+     "out": "統計表、\u003ccode>tests/test_export.py\u003c/code>",
+     "done": false
+    }
+   ]
+  },
+  {
+   "id": "1.2",
+   "name": "ROAD 資料",
+   "short": "ROAD 資料",
+   "group": "data",
+   "status": "ready",
+   "hold": "",
+   "holdNote": "",
+   "who": "Claude",
+   "where": "主機一",
+   "ins": [],
+   "outs": [
+    "§1"
+   ],
+   "inText": "ROAD 原始檔（要下載）",
+   "outText": "§1 報文檔，格式跟 1.1 一樣",
+   "fake": "不需要",
+   "accept": "跟 1.1 同一套測試通過",
+   "combo": "A",
+   "note": "D30：RQ2 主力。D32：不解碼訊號、不需要 DBC，偽裝攻擊改掉的位元組直接看得到。",
+   "plan": {
+    "s": "2026-11-16",
+    "e": "2026-11-22",
+    "est": true
+   },
+   "act": {},
+   "memo": "",
+   "steps": [
+    {
+     "t": "下載和盤點",
+     "d": "下載到主機一 \u003ccode>~/data/can-fl/raw/road/\u003c/code>（約 557 MB），記來源、版本、sha256。盤點：Fuzzing 3 個、注入 13 個、偽裝 13 個、Accelerator 4 個；每個檔的長度、ID 數、攻擊時段。只用原始 CAN 紀錄，訊號 CSV 和 DBC 不用（D32）。",
+     "out": "盤點表",
+     "done": false
+    },
+    {
+     "t": "讀成報文序列",
+     "d": "用 1.1 的讀取轉成同一種內部格式，標出每條報文是不是攻擊（偽裝版是被替換掉的報文）。順便量 ROAD 一條報文切成幾個詞元（Car-Hacking 約 11–14 個），給窗口長度的討論用。",
+     "out": "報文檔、詞元數",
+     "done": false
+    },
+    {
+     "t": "切分和匯出",
+     "d": "按 60 秒塊配對切：同一段錄影的第 k 塊，注入版和偽裝版放同一邊，公開和測試都有兩種攻擊（D31）。12 段正常資料依駕駛情境分給 10 台車，車上只有正常報文。偽裝攻擊很短（合計約 311 秒），切完各有多少先給使用者看。重播檔含 payload。用 1.1 的 \u003ccode>export\u003c/code> 輸出。",
+     "out": "\u003ccode>~/data/can-fl/fl/road/\u003c/code>",
+     "done": false
+    },
+    {
+     "t": "文件",
+     "d": "\u003ccode>docs/data.md\u003c/code> 記格式、攻擊怎麼分組、遇到的坑。",
+     "out": "\u003ccode>docs/data.md\u003c/code>",
+     "done": false
+    }
+   ]
+  },
+  {
+   "id": "2.1",
+   "name": "模型的指標和結果表",
+   "short": "指標和結果表",
+   "group": "model",
+   "status": "ready",
+   "hold": "",
+   "holdNote": "",
+   "who": "Claude",
+   "where": "主機一",
+   "ins": [],
+   "outs": [],
+   "inText": "分數和標籤",
+   "outText": "評估函式、簡單基準、結果表工具；老師、學生、實驗都用",
+   "fake": "假分數（照標籤加雜訊）",
+   "accept": "假分數算出的 F1、AUC 跟手算一樣，測試通過",
+   "combo": "A",
+   "note": "",
+   "plan": {
+    "s": "2026-11-09",
+    "e": "2026-11-20",
+    "est": true
+   },
+   "act": {},
+   "memo": "",
+   "steps": [
+    {
+     "t": "評估一個模型",
+     "d": "在驗證或測試集上算二分類 F1、誤報率、平衡準確率、AUC，每種攻擊分開報（D30；平衡準確率照 Koltai 2026 的跨資料集評估）。",
+     "out": "\u003ccode>canfl/metrics.py\u003c/code> 的模型評估",
+     "done": false
+    },
+    {
+     "t": "零日和偽裝",
+     "d": "沒看過的攻擊抓到多少、看過的攻擊抓到多少、誤報率；ROAD 的偽裝攻擊另外列，同一組攻擊的注入版對偽裝版。",
+     "out": "零日、偽裝指標",
+     "done": false
+    },
+    {
+     "t": "門檻",
+     "d": "只用正常的驗證資料決定門檻（例如正常分數的 99 百分位），沒看過的攻擊完全不能拿來調。",
+     "out": "門檻規則",
+     "done": false,
+     "q": {
+      "k": "detail",
+      "t": "門檻用第幾百分位",
+      "r": "第 99 起步；每台車用自己的正常驗證資料定，資料不出車（Claude 的建議，待確認）"
+     }
+    },
+    {
+     "t": "簡單基準",
+     "d": "訊息數高斯（POC 已有，訊息數改從報文算）、每個 ID 的統計殘差（PIRD 2026）、滑動視窗變異數（ICLR 2026 說基礎模型跟它差不多）、OCSVM。老師和學生都要跟它們比。",
+     "out": "簡單基準",
+     "done": false,
+     "q": {
+      "k": "detail",
+      "t": "簡單基準要做幾個",
+      "r": "四個都做，都很輕；它們是 RQ2 站不站得住的關鍵"
+     }
+    },
+    {
+     "t": "每個版本只評估一次",
+     "d": "評估結果的快取鍵是「模型檢查碼＋資料切分＋門檻＋評估設定」，同樣的組合不重算（D31）。老師、學生、2.4 的每一輪、Part 4 平台的每個版本都用這個。",
+     "out": "評估快取",
+     "done": false
+    },
+    {
+     "t": "結果表",
+     "d": "每次實驗一列：設定、種子、指標、程式版本、成功或失敗；同一組 3 個種子算平均和標準差；每台車的 F1 報平均、最差、標準差。輸出 CSV 和 Markdown。",
+     "out": "結果表",
+     "done": false
+    },
+    {
+     "t": "測試",
+     "d": "用答案已知的小例子檢查每個指標和基準。",
+     "out": "\u003ccode>tests/test_metrics.py\u003c/code>",
+     "done": false
+    }
+   ]
+  },
+  {
+   "id": "2.2",
+   "name": "老師",
+   "short": "老師",
+   "group": "model",
+   "status": "ready",
+   "hold": "",
+   "holdNote": "",
+   "who": "Claude",
+   "where": "主機一 GPU",
+   "ins": [
+    "§1"
+   ],
+   "outs": [
+    "§2"
+   ],
+   "inText": "§1 公開的正常報文（1.1 好之前先讀 POC 的 Car-Hacking 原始檔）",
+   "outText": "§2 知識包；老師品質表；從零訓練、BERT、監督式上限三個對照",
+   "fake": "1.1 還沒好就把 POC 的 Car-Hacking 原始檔讀成報文",
+   "accept": "Car-Hacking 老師：分數跟 2.1 的簡單基準比過（輸了照實記）；分組遮跟逐個遮的一致性、窗口和間隔的敏感度都量好；三個對照跑完；知識包照 §2 產生。ROAD 老師等 1.2 好了再做",
+   "combo": "A",
+   "note": "做法照 D32、D34：ModernBERT-base 主力、BERT-base 基準；Car-Hacking 先、ROAD 後，各練一個老師；老師先開工，1.1、2.1 同時做。",
+   "plan": {
+    "s": "2026-11-09",
+    "e": "2026-11-29",
+    "est": true
+   },
+   "act": {},
+   "memo": "",
+   "steps": [
+    {
+     "t": "報文寫成文字",
+     "done": false,
+     "d": "每條報文寫成 ID、8 個位元組、時間間隔的十六進位文字，例如 \u003ccode>0350 05 28 84 66 6d 00 00 a2 10\u003c/code>。時間間隔是同一個 ID 跟上一次的間隔，取整數毫秒，第一次出現寫 \u003ccode>new\u003c/code>（D34）。用 ModernBERT、BERT 原本的詞表和斷詞器，不加新詞元（D32）。窗口 128 條報文。1.1 還沒好時，先直接讀 POC 的 Car-Hacking 原始檔。先量這種寫法一條報文、一個窗口各幾個詞元（11/06 估 12–14 個、1,450–1,950 個）。",
+     "out": "\u003ccode>canfl/teacher/text.py\u003c/code>、詞元數"
+    },
+    {
+     "t": "遮蓋填空訓練",
+     "done": false,
+     "d": "從預訓練的 ModernBERT-base 繼續訓練，只用 Car-Hacking 公開資料的正常報文，不用攻擊標籤。整條報文一起遮（ID、位元組、間隔的詞元全部遮），先遮 15% 的報文、再試 30%，用驗證組的損失挑（D34）。顯存 ≤ 10 GB（D19），不夠就用梯度累積。 比例的依據：ModernBERT 原文用 30%；Wettig 2023 發現較大的模型遮比 15% 多更好。整條報文一起遮類比 SpanBERT 的遮片段。",
+     "out": "老師的權重"
+    },
+    {
+     "t": "異常分數",
+     "done": false,
+     "d": "分組遮：一個窗口每次遮 1/8 的報文（16 條），跑 8 次，每條報文都被遮到一次；報文分數＝被遮時那些詞元的平均損失，窗口分數取報文分數的平均，也記最大值（D34）。用遮蓋損失當異常分數有論文（LAnoBERT 2023）；分組輪流遮的想法借自影像異常偵測的 RIAD（2021）。先在主機一量一個窗口要幾毫秒（粗估不到 1 秒）。標準的逐個詞元遮（Salazar 2020）一個窗口要跑上千次，只拿來做下一步的檢查。",
+     "out": "老師的異常分數"
+    },
+    {
+     "t": "檢查：分組遮對照逐個遮",
+     "done": false,
+     "d": "挑約 100 個公開窗口（正常和攻擊都有），用分組遮和標準的逐個詞元遮（Salazar 2020）各算一次分數，算兩者排序的 Spearman 相關和 AUC 的差。一致就代表分組遮可以替代標準做法，寫進論文；不一致就增加分組數或改用 CAN-BERT 的做法，回來討論。",
+     "out": "一致性結果（論文的一段）"
+    },
+    {
+     "t": "檢查：窗口和間隔的敏感度",
+     "done": false,
+     "d": "小規模（訓練步數少）各練一次：窗口 64、128、256 條；時間間隔取整數毫秒、0.1 毫秒。看 AUC 會不會大幅改變：沒有就維持 128 條、整數毫秒；有就回來討論。這兩個設定是依 11/06 實測推算的，不是論文給的，所以要這個檢查。",
+     "out": "敏感度表"
+    },
+    {
+     "t": "對照組",
+     "done": false,
+     "d": "(1) 從零訓練：同架構、同輸入、同訓練步數，權重隨機初始化，畫兩者的學習曲線；(2) BERT-base 基準：128 條切成 4 段、每段 32 條（約 380–450 個詞元），各段用同樣的分組遮打分，再合成整個窗口的分數（D34）；(3) 監督式上限：用公開資料的攻擊標籤微調，可做多類別，只在雲端。選做：ModernBERT 也切成 32 條一段（拆開模型和長度的影響）、ModernBERT-large、1B、7B。",
+     "out": "對照組的權重和分數"
+    },
+    {
+     "t": "跟簡單基準比",
+     "done": false,
+     "d": "用 2.1 的評估和簡單基準做 Car-Hacking 的老師品質表：AUC、F1、誤報率，每種攻擊分開列；2.1 還沒好就先記 AUC。贏不了簡單方法也照實寫（D01）。",
+     "out": "老師品質表（Car-Hacking）"
+    },
+    {
+     "t": "做知識包",
+     "done": false,
+     "d": "公開窗口（原始報文）＋老師的異常分數，原始分數和正常資料裡的百分位都存（學生學數值還是排序之後再定）；只用公開資料、不含驗證組，帶版本和來源；另做攻擊標籤版（上限對照）和零日包（每包從公開資料拿掉一種攻擊，D31）。格式寫回 \u003ccode>docs/interfaces.md\u003c/code> 第 2 節。",
+     "out": "\u003ccode>knowledge/\u003c/code> 的新檔、§2 定稿"
+    },
+    {
+     "t": "ROAD 的老師",
+     "done": false,
+     "d": "1.2 好了之後，用同樣的做法練 ROAD 的老師，做 ROAD 的品質表和知識包；偽裝攻擊另外列。",
+     "out": "ROAD 的老師、品質表、知識包"
+    }
+   ]
+  },
+  {
+   "id": "2.3",
+   "name": "學生",
+   "short": "學生",
+   "group": "model",
+   "status": "hold",
+   "hold": "discuss",
+   "holdNote": "",
+   "who": "Claude",
+   "where": "主機一（測試在 CI）",
+   "ins": [
+    "§1",
+    "§2"
+   ],
+   "outs": [
+    "§3"
+   ],
+   "inText": "§1 各車的正常報文、§2 知識包",
+   "outText": "§3 三個函式：init_weights、train_local、score",
+   "fake": "不給知識包也能跑；用 POC 的報文",
+   "accept": "三個函式照 §3；參數量和 CPU 推論時間量好",
+   "combo": "A",
+   "note": "D32（暫定）：自己搭小 Transformer，一條報文一個詞元；車上只有正常報文。開工前要先討論：學老師的數值還是排序、LSTM 的練法、最後用哪個分數。",
+   "plan": {},
+   "act": {},
+   "memo": "",
+   "steps": [
+    {
+     "t": "一條報文一個詞元",
+     "d": "CAN ID、8 個位元組、時間間隔（分箱）各查一個小嵌入表，加起來變成一個向量；128 條報文的窗口只有 128 個詞元（參考 CANBERT+）。學生跟老師讀法不同沒關係：知識包給的是原始窗口加分數，學生對同一個窗口打出接近老師的分數就好。",
+     "out": "學生的輸入",
+     "done": false,
+     "q": {
+      "k": "gap",
+      "t": "ID 對照表",
+      "r": "每台車用同一份（從公開資料建），外加一格「未知 ID」：聯邦平均是把各車同一個位置的權重相加，同一列要代表同一個 ID；模糊攻擊會出現隨機 ID"
+     }
+    },
+    {
+     "t": "模型",
+     "d": "小 Transformer 編碼器（PyTorch 內建模組），起始 2 層、寬度 64、4 個注意力頭，參數估計 10–40 萬。\u003ccode>init_weights(vocab, seed)\u003c/code> 建初始模型；\u003ccode>state_dict\u003c/code> 和 \u003ccode>Weights\u003c/code>（numpy 陣列的字典）互轉，鍵名固定。量參數量、檔案大小、CPU 單執行緒每個窗口的推論時間，再依車端速度調整。",
+     "out": "\u003ccode>canfl/student/\u003c/code>、大小和速度表",
+     "done": false
+    },
+    {
+     "t": "本地訓練",
+     "d": "\u003ccode>train_local\u003c/code> 從給的權重建模型，同時學兩件事：(1) 在自己車上的正常報文遮住幾條、猜回 ID 和位元組；(2) 用一個小輸出頭，模仿知識包裡老師的分數。每批結束檢查時間上限和停止回呼；回傳持有數、實際訓練數、完成比例（D25）。",
+     "out": "\u003ccode>train_local()\u003c/code>",
+     "done": false,
+     "q": {
+      "k": "decide",
+      "t": "模仿老師：學數值還是排序",
+      "r": "老師的分數沒有固定範圍，少數窗口特別大，直接學數值會被它們帶走。建議學排序（D30 原本的做法），或先換成正常資料裡的百分位再學"
+     }
+    },
+    {
+     "t": "訓練設定",
+     "d": "優化器、兩個損失的權重、每輪抽多少公開窗口、每輪幾個 epoch 的預設值，放進 \u003ccode>TrainConfig\u003c/code>。",
+     "out": "\u003ccode>TrainConfig\u003c/code> 的預設值",
+     "done": false,
+     "q": {
+      "k": "detail",
+      "t": "本地訓練的設定",
+      "r": "Adam、學習率 1e-3–1e-4、批次 64–256（聯邦入侵偵測文獻的範圍）；公開窗口每輪抽一部分，不然弱設備一輪做不完；epoch 在 2.4 試跑後定"
+     }
+    },
+    {
+     "t": "LSTM 對照",
+     "d": "同樣的輸入嵌入，換成 LSTM（CAN 入侵偵測文獻常用、口試委員熟）。車端速度吃緊再換 GRU，程式幾乎只改一行。",
+     "out": "LSTM 版",
+     "done": false,
+     "q": {
+      "k": "decide",
+      "t": "LSTM 用什麼練法",
+      "r": "猜下一條，或自編碼器（壓縮再還原）；要能跟 Transformer 的遮蓋填空公平比"
+     }
+    },
+    {
+     "t": "判斷",
+     "d": "\u003ccode>score\u003c/code> 對每個窗口回傳一個異常分數，超過門檻（2.1）就判定異常。單一窗口的路徑要快：模型重用、不建 DataLoader、CPU 單執行緒。",
+     "out": "\u003ccode>score()\u003c/code>",
+     "done": false,
+     "q": {
+      "k": "decide",
+      "t": "最後用哪個分數",
+      "r": "(a) 自己填空猜不回來的程度、(b) 模仿老師的輸出頭、(c) 兩者合併。會影響 RQ2 怎麼解讀老師的貢獻；建議三種都報，主力等實測"
+     }
+    },
+    {
+     "t": "跟基準比",
+     "d": "跟 2.1 的簡單基準比，確認沒寫錯、表現合理。",
+     "out": "對照表",
+     "done": false
+    },
+    {
+     "t": "測試",
+     "d": "在 CI 用 CPU：時間上限會提早停、停止回呼有效、完成比例正確、權重來回轉換一致、同一個種子結果一樣。",
+     "out": "\u003ccode>tests/test_student_api.py\u003c/code>",
+     "done": false
+    }
+   ]
+  },
+  {
+   "id": "2.4",
+   "name": "聚合與單機聯邦模擬",
+   "short": "聚合、聯邦模擬",
+   "group": "fl",
+   "status": "ready",
+   "hold": "",
+   "holdNote": "",
+   "who": "Claude",
+   "where": "主機一",
+   "ins": [
+    "§3"
+   ],
+   "outs": [
+    "§4"
+   ],
+   "inText": "§3 學生的函式",
+   "outText": "§4 聚合函式；單機聯邦模擬迴圈",
+   "fake": "隨機權重、假的學生（一個很小的模型）",
+   "accept": "用假學生跑完多輪、aggregate 測試通過；換成真的學生後跟集中式 F1 差 ≤ 2 個百分點（組合 A）",
+   "combo": "A",
+   "note": "",
+   "plan": {
+    "s": "2026-11-23",
+    "e": "2026-11-29",
+    "est": true
+   },
+   "act": {},
+   "memo": "",
+   "steps": [
+    {
+     "t": "寫 aggregate",
+     "d": "\u003ccode>canfl/fl/aggregate.py\u003c/code>：每個權重鍵算 Σ(n\u003csub>k\u003c/sub>·w\u003csub>k\u003c/sub>) ÷ Σn\u003csub>k\u003c/sub>，n\u003csub>k\u003c/sub> 是各車持有的本地窗口數（D25）；float64 累加再轉回 float32。各車的鍵和形狀要一樣、n 要大於 0，空清單報錯。只用 numpy。",
+     "out": "\u003ccode>aggregate()\u003c/code>",
+     "done": false
+    },
+    {
+     "t": "測試 aggregate",
+     "d": "兩台車 n=1 和 n=3 手算對得上；只有一台車時原樣回傳；\u003ccode>mean\u003c/code>、\u003ccode>std\u003c/code> 平均後不變；格式不合會報錯。",
+     "out": "\u003ccode>tests/test_aggregate.py\u003c/code>",
+     "done": false
+    },
+    {
+     "t": "模擬迴圈",
+     "d": "\u003ccode>canfl.fl.simulate\u003c/code>：每一輪 10 台車都從同一個全域模型開始呼叫 \u003ccode>train_local\u003c/code>（各車只有自己的正常資料，加上老師的知識包），再用 \u003ccode>aggregate\u003c/code> 合併成下一版。每台車每輪的種子由「實驗種子、車號、輪次」決定，同一個種子結果完全一樣。每一版都存下來給 2.1 評估。",
+     "out": "模擬程式",
+     "done": false
+    },
+    {
+     "t": "對照集中式",
+     "d": "Car-Hacking IID 100%，跟一台車拿全部資料的集中式訓練比，F1 差 ≤ 2 個百分點。差太多先查聚合和資料切分。",
+     "out": "第一個聯邦結果",
+     "done": false,
+     "combo": "A"
+    },
+    {
+     "t": "其他設定跑得動",
+     "d": "加蒸餾（2.2 的知識包）、Non-IID、本地 10% 各跑一次，確認沒錯、時間合理（RQ2 要跑很多次）。",
+     "out": "試跑紀錄",
+     "done": false,
+     "combo": "A"
+    }
+   ]
+  },
+  {
+   "id": "3.1",
+   "name": "RQ2 ROAD（主力）",
+   "short": "RQ2 ROAD（主力）",
+   "group": "exp",
+   "status": "hold",
+   "hold": "wait",
+   "holdNote": "等組合 A",
+   "who": "Claude",
+   "where": "主機一 GPU",
+   "ins": [],
+   "outs": [],
+   "inText": "組合 A 接好的單機版",
+   "outText": "RQ2 結果表（ROAD）",
+   "fake": "—",
+   "accept": "RQ2 結果表（ROAD）",
+   "combo": "",
+   "note": "",
+   "plan": {},
+   "act": {},
+   "memo": "",
+   "steps": [
+    {
+     "t": "列條件和次數",
+     "d": "條件（資料少 10%、1%，依駕駛情境的 Non-IID，沒看過的攻擊＝公開資料裡沒有的種類，用 2.2 的零日包）× 五組對照 × 3 個種子，算出總次數。",
+     "out": "條件表",
+     "done": false,
+     "q": {
+      "k": "decide",
+      "t": "RQ2 的條件和次數",
+      "r": "到時候列給你確認"
+     }
+    },
+    {
+     "t": "跑模擬",
+     "d": "用 2.4，不斷線（D26）。五組對照：只用本地（各車只用自己的正常資料）、FedAvg（不蒸餾）、FedAvg＋蒸餾（老師的異常分數）、FedAvg＋公開資料的攻擊標籤（上限）、簡單基準（D30）。另外三組（D32）：老師預訓練對比從零訓練、遮蓋填空老師對比監督式老師（上限）、學生小 Transformer 對比 LSTM。",
+     "out": "模擬結果",
+     "done": false
+    },
+    {
+     "t": "偽裝攻擊另外列",
+     "d": "同一組攻擊的注入版對偽裝版：偽裝攻擊的訊息數不變，只看訊息數的方法會失敗，最能看出老師有沒有用。",
+     "out": "偽裝攻擊的結果",
+     "done": false
+    },
+    {
+     "t": "挑超參數",
+     "d": "只看驗證集挑。",
+     "out": "挑選紀錄",
+     "done": false
+    },
+    {
+     "t": "最後用測試集",
+     "d": "挑定之後才用測試集；結果表列出跟上限的差距。負面結果照實寫。",
+     "out": "RQ2 結果表（ROAD）",
+     "done": false
+    }
+   ]
+  },
+  {
+   "id": "3.2",
+   "name": "RQ2 Car-Hacking（對照）",
+   "short": "RQ2 Car-Hacking（對照）",
+   "group": "exp",
+   "status": "hold",
+   "hold": "wait",
+   "holdNote": "等 3.1",
+   "who": "Claude",
+   "where": "主機一 GPU",
+   "ins": [],
+   "outs": [],
+   "inText": "組合 A 接好的單機版",
+   "outText": "RQ2 結果表（Car-Hacking）",
+   "fake": "—",
+   "accept": "RQ2 結果表（Car-Hacking）",
+   "combo": "",
+   "note": "",
+   "plan": {},
+   "act": {},
+   "memo": "",
+   "steps": [
+    {
+     "t": "跑同樣的條件",
+     "d": "條件和對照跟 3.1 一樣，換成 Car-Hacking。",
+     "out": "模擬結果",
+     "done": false
+    },
+    {
+     "t": "結果表",
+     "d": "跟 3.1 同格式。Car-Hacking 有捷徑，簡單基準就很強（Lazeski 2026），主要當對照和跟文獻比較。",
+     "out": "RQ2 結果表（Car-Hacking）",
+     "done": false
+    }
+   ]
+  },
+  {
+   "id": "4.1",
+   "name": "傳輸層（HTTP 版）",
+   "short": "傳輸層",
+   "group": "platform",
+   "status": "ready",
+   "hold": "",
+   "holdNote": "",
+   "who": "Codex",
+   "where": "筆電",
+   "ins": [],
+   "outs": [
+    "§5"
+   ],
+   "inText": "—",
+   "outText": "§5 傳輸層：記憶體版和 HTTP 版",
+   "fake": "記憶體版傳輸本身就是測試用的",
+   "accept": "記憶體版和 HTTP 版通過同一組測試",
+   "combo": "B",
+   "note": "協調器（4.2）和車端（4.3）的測試都要用它的記憶體版，所以排第一。",
+   "plan": {
+    "s": "2026-11-09",
+    "e": "2026-11-14",
+    "est": true
+   },
+   "act": {},
+   "memo": "",
+   "steps": [
+    {
+     "t": "介面和記憶體版",
+     "d": "\u003ccode>canfl/transport/base.py\u003c/code> 定 \u003ccode>Transport\u003c/code>（心跳、上傳、下載、警報）；\u003ccode>memory.py\u003c/code> 直接呼叫同一個程序裡的伺服器物件。",
+     "out": "\u003ccode>Transport\u003c/code>、\u003ccode>MemoryTransport\u003c/code>",
+     "done": false
+    },
+    {
+     "t": "HTTP 伺服器",
+     "d": "Python 內建的 \u003ccode>ThreadingHTTPServer\u003c/code>：\u003ccode>POST /heartbeat\u003c/code>、\u003ccode>/updates\u003c/code>、\u003ccode>/alerts\u003c/code> 轉給協調器；\u003ccode>GET /models/{v}\u003c/code>、\u003ccode>/packs/{id}\u003c/code> 從倉庫讀檔。",
+     "out": "伺服器端",
+     "done": false,
+     "q": {
+      "k": "detail",
+      "t": "要不要用 FastAPI 之類的框架",
+      "r": "不用。內建套件就夠，少一個相依，之後樹莓派也好裝"
+     }
+    },
+    {
+     "t": "HTTP 客戶端",
+     "d": "\u003ccode>HttpTransport\u003c/code> 用 \u003ccode>urllib\u003c/code>。連不上、逾時、伺服器錯誤一律丟 \u003ccode>ConnectionError\u003c/code>，車端代理只要處理這一種。",
+     "out": "\u003ccode>HttpTransport\u003c/code>",
+     "done": false
+    },
+    {
+     "t": "測試",
+     "d": "在 localhost 隨機 port 開伺服器，2 台假車跑完一輪；伺服器關掉時客戶端丟 \u003ccode>ConnectionError\u003c/code>。",
+     "out": "\u003ccode>tests/test_transport.py\u003c/code>",
+     "done": false
+    }
+   ]
+  },
+  {
+   "id": "4.2",
+   "name": "模型倉庫與協調器",
+   "short": "模型倉庫、協調器",
+   "group": "platform",
+   "status": "ready",
+   "hold": "",
+   "holdNote": "",
+   "who": "Codex",
+   "where": "筆電",
+   "ins": [
+    "§4",
+    "§5",
+    "§6"
+   ],
+   "outs": [
+    "§5",
+    "§7"
+   ],
+   "inText": "§4 聚合函式、§5 傳輸層、§6 實驗設定",
+   "outText": "平台 API、模型版本、§7 事件紀錄",
+   "fake": "假車：用記憶體傳輸上傳隨機權重，可以設定晚到、重複上傳",
+   "accept": "用假車跑完多輪，五組實驗設定都能切換",
+   "combo": "B",
+   "note": "",
+   "plan": {
+    "s": "2026-11-16",
+    "e": "2026-11-27",
+    "est": true
+   },
+   "act": {},
+   "memo": "",
+   "steps": [
+    {
+     "t": "定平台 API",
+     "d": "照 \u003ccode>docs/interfaces.md\u003c/code> 第 5 節定稿：心跳回傳狀態、下載模型和知識包、上傳更新、警報。指令是「狀態」不是「事件」，斷線回來的車讀一次狀態就能跟上。",
+     "out": "定稿的平台 API",
+     "done": false,
+     "q": {
+      "k": "decide",
+      "t": "FedAvg＋截止時間＝兩個機制都沒有",
+      "r": "照這樣：截止前收到什麼就聚合什麼（包括舊版本訓練的），每台車做一樣多。五組剛好是兩個機制有／沒有的四種組合加參考組；晚到的更新如果其實有用，消融看得出來"
+     }
+    },
+    {
+     "t": "模型倉庫",
+     "d": "每次實驗一個 \u003ccode>runs/&lt;run&gt;/\u003c/code>：每個版本的模型都留、各車的更新、設定檔。存的時候算 sha256；先寫暫存檔再改名，車不會下載到寫一半的檔；版本寫入後不能覆蓋。",
+     "out": "\u003ccode>canfl/fl/store.py\u003c/code>",
+     "done": false
+    },
+    {
+     "t": "狀態和心跳",
+     "d": "\u003ccode>Coordinator(config, store, aggregate, clock)\u003c/code> 記住輪次、版本、截止時間、本輪收到的更新、每台車最後一次心跳；超過 3 個心跳間隔沒消息就算離線。\u003ccode>clock\u003c/code> 可以換成假時鐘。",
+     "out": "\u003ccode>canfl/fl/coordinator.py\u003c/code>",
+     "done": false
+    },
+    {
+     "t": "收更新",
+     "d": "依序檢查：實驗結束了回 \u003ccode>finished\u003c/code>；有開版本檢查、輪次不是目前這輪回 \u003ccode>stale\u003c/code>；同一台車這輪交過了回 \u003ccode>duplicate\u003c/code>；其他收下、存進倉庫。",
+     "out": "\u003ccode>upload()\u003c/code>",
+     "done": false
+    },
+    {
+     "t": "結束一輪",
+     "d": "截止時間到了，或所有在線的車都交了（等全部到齊模式：所有加入過的車都交了），就結束這一輪。有更新就用 2.4 的 \u003ccode>aggregate\u003c/code> 合併出新版本；一筆都沒有就版本不變，直接開下一輪。",
+     "out": "新版本",
+     "done": false
+    },
+    {
+     "t": "開始和結束",
+     "d": "開始時用 2.3 的 \u003ccode>init_weights\u003c/code> 建初始模型；到 \u003ccode>max_time_s\u003c/code> 狀態變成 \u003ccode>finished\u003c/code>。",
+     "out": "初始模型、實驗結束",
+     "done": false
+    },
+    {
+     "t": "測試",
+     "d": "介面第 5 節規則表每一列一個測試：舊版本、重複上傳、空的一輪、提早結束、等全部到齊被離線的車卡住、在線判斷。五組設定各跑一次，全部用假時鐘。",
+     "out": "\u003ccode>tests/test_coordinator.py\u003c/code>",
+     "done": false
+    }
+   ]
+  },
+  {
+   "id": "4.3a",
+   "name": "車端代理",
+   "short": "車端代理",
+   "group": "platform",
+   "status": "ready",
+   "hold": "",
+   "holdNote": "",
+   "who": "Codex",
+   "where": "—",
+   "ins": [
+    "§3",
+    "§5",
+    "§6"
+   ],
+   "outs": [
+    "§5",
+    "§7"
+   ],
+   "inText": "§3 train_local、§5 平台 API、§6 設定",
+   "outText": "心跳、上傳權重、換模型、§7 紀錄",
+   "fake": "假協調器（回固定的狀態）、假 train_local（睡幾秒、回傳加了雜訊的權重）",
+   "accept": "用假協調器跑完多輪：正常一輪、斷線回來、輪次換了會放棄",
+   "combo": "B",
+   "note": "2026-11-07 從「4.3 車端代理與偵測」拆出來（D33）。",
+   "plan": {
+    "s": "2026-11-16",
+    "e": "2026-11-25",
+    "est": true
+   },
+   "act": {},
+   "memo": "",
+   "steps": [
+    {
+     "t": "主迴圈",
+     "d": "每 \u003ccode>heartbeat_s\u003c/code> 秒送一次心跳、拿狀態；所有決定都看最新的狀態。狀態變成 \u003ccode>finished\u003c/code> 就收尾離開。",
+     "out": "\u003ccode>canfl/car/agent.py\u003c/code>",
+     "done": false
+    },
+    {
+     "t": "換模型",
+     "d": "狀態的版本比手上新：下載、核對 sha256、交給偵測器切換；知識包依編號快取，只下載一次。",
+     "out": "換模型的紀錄",
+     "done": false
+    },
+    {
+     "t": "背景訓練",
+     "d": "開一條執行緒呼叫 2.3 的 \u003ccode>train_local\u003c/code>，從狀態的版本開始。弱設備少做開著時，時間上限＝剩下秒數－上傳預留；關著就做完。訓練時心跳照常。",
+     "out": "訓練完成的紀錄",
+     "done": false
+    },
+    {
+     "t": "輪次換了就放棄",
+     "d": "有開版本檢查、而且輪次已經換了：用停止回呼叫訓練停下，丟掉結果。沒開版本檢查就照樣做完上傳。",
+     "out": "放棄的邏輯",
+     "done": false
+    },
+    {
+     "t": "上傳和重試",
+     "d": "權重和說明（持有和實際訓練的樣本數）包成一個 npz 上傳；連不上就下次心跳再試；連回來時記一筆，這是算追上時間的起點。",
+     "out": "上傳、重連的紀錄",
+     "done": false
+    },
+    {
+     "t": "測試",
+     "d": "假協調器加假訓練：正常一輪、斷線回來、輪次換了會放棄。",
+     "out": "\u003ccode>tests/test_agent.py\u003c/code>",
+     "done": false
+    }
+   ]
+  },
+  {
+   "id": "4.3b",
+   "name": "偵測",
+   "short": "偵測",
+   "group": "platform",
+   "status": "hold",
+   "hold": "discuss",
+   "holdNote": "",
+   "who": "Codex",
+   "where": "—",
+   "ins": [
+    "§1",
+    "§3"
+   ],
+   "outs": [
+    "§7"
+   ],
+   "inText": "§1 重播檔、§3 score",
+   "outText": "每個窗口的判斷、警報、§7 延遲紀錄",
+   "fake": "隨機權重的學生；POC 的 Car-Hacking 原始檔重播",
+   "accept": "重播時中途換模型，漏掉 0 個窗口",
+   "combo": "B",
+   "note": "2026-11-07 從「4.3 車端代理與偵測」拆出來（D33）。窗口長度和判斷頻率等「窗口和延遲」定了才能做。",
+   "plan": {},
+   "act": {},
+   "memo": "",
+   "steps": [
+    {
+     "t": "重播和切窗口",
+     "d": "照時間戳重播 CAN；照 2.3 定的窗口長度和判斷頻率切窗口，跟 \u003ccode>canfl.data\u003c/code> 共用程式，線上和離線切出來要一模一樣。不解碼訊號（D32）。",
+     "out": "線上切窗口",
+     "done": false
+    },
+    {
+     "t": "判斷和計時",
+     "d": "每個窗口呼叫一次 \u003ccode>score\u003c/code>；量最後一條報文到齊到判斷完成的時間（切窗口、推論、排隊都算）。延遲目標待討論：原本「每 10 ms、p99 ≤ 10 ms」是照時間格定的。",
+     "out": "\u003ccode>canfl/car/detector.py\u003c/code>",
+     "done": false
+    },
+    {
+     "t": "背景換模型",
+     "d": "新模型在背景執行緒建好，兩個窗口之間一次換掉，不擋住判斷；換的期間另外記窗口數和漏掉數。",
+     "out": "換模型不漏窗口",
+     "done": false
+    },
+    {
+     "t": "偵測紀錄",
+     "d": "每 10 秒記一次延遲直方圖和漏掉的窗口；分數超過門檻時記警報，門檻照 2.1 用正常驗證資料定的（D31）。",
+     "out": "偵測紀錄",
+     "done": false,
+     "q": {
+      "k": "detail",
+      "t": "警報多久送一次",
+      "r": "從正常變成攻擊時送一次，不要每個窗口送一筆；4.5 用第一筆算警報延遲"
+     }
+    },
+    {
+     "t": "測試",
+     "d": "用 POC 原始檔一小段最快速度重播，中途換模型漏掉 0 個窗口。",
+     "out": "\u003ccode>tests/test_detector.py\u003c/code>",
+     "done": false
+    }
+   ]
+  },
+  {
+   "id": "4.4",
+   "name": "平台版對照單機版",
+   "short": "平台版對照單機版",
+   "group": "exp",
+   "status": "hold",
+   "hold": "wait",
+   "holdNote": "等組合 B",
+   "who": "Claude",
+   "where": "主機一",
+   "ins": [],
+   "outs": [],
+   "inText": "組合 B 接好的平台",
+   "outText": "平台版跟單機版的對照",
+   "fake": "—",
+   "accept": "同一個種子、不斷線時，平台版跟單機版 F1 一樣",
+   "combo": "",
+   "note": "",
+   "plan": {},
+   "act": {},
+   "memo": "",
+   "steps": [
+    {
+     "t": "單一程序",
+     "d": "主機一一個程序裡跑協調器和 10 個車端代理，用記憶體版傳輸和真的學生。",
+     "out": "平台第一次跑通",
+     "done": false
+    },
+    {
+     "t": "改走 HTTP",
+     "d": "協調器開 HTTP，10 個代理各自一個程序。",
+     "out": "HTTP 版跑通",
+     "done": false
+    },
+    {
+     "t": "跟單機版比",
+     "d": "用等全部到齊模式、不斷線，每台車每輪的種子跟 2.4 一樣；逐輪比全域模型的權重和 F1，應該一模一樣。對不上就找出是哪一步不一樣。",
+     "out": "對照紀錄",
+     "done": false
+    }
+   ]
+  },
+  {
+   "id": "4.5",
+   "name": "平台的指標和紀錄",
+   "short": "平台指標、紀錄",
+   "group": "platform",
+   "status": "ready",
+   "hold": "",
+   "holdNote": "",
+   "who": "Codex",
+   "where": "筆電（評估在主機一）",
+   "ins": [
+    "§7"
+   ],
+   "outs": [],
+   "inText": "§7 紀錄",
+   "outText": "RQ1、RQ3 的指標和結果表",
+   "fake": "腳本產生的假紀錄",
+   "accept": "用假紀錄產生 RQ1、RQ3 的結果表",
+   "combo": "B",
+   "note": "",
+   "plan": {
+    "s": "2026-11-23",
+    "e": "2026-12-02",
+    "est": true
+   },
+   "act": {},
+   "memo": "",
+   "steps": [
+    {
+     "t": "紀錄格式",
+     "d": "照 \u003ccode>docs/interfaces.md\u003c/code> 第 7 節定稿：每行一筆事件（時間、實驗、誰寫的、事件種類），協調器和車端代理都照這個寫。",
+     "out": "紀錄格式",
+     "done": false
+    },
+    {
+     "t": "讀紀錄",
+     "d": "合併協調器和各車的紀錄，依時間排序、按實驗分組；檔案缺漏或實驗沒跑完要標出來。",
+     "out": "\u003ccode>canfl/metrics.py\u003c/code> 的平台部分",
+     "done": false
+    },
+    {
+     "t": "RQ1 指標",
+     "d": "達到目標 F1 的時間和輪數（目標＝同資料、同種子的參考組 S0 最終 F1 的 95%）、斷線的車回來追上最新模型的時間、車隊平均 F1。每個版本的 F1 用 2.1 評估一次。",
+     "out": "RQ1 指標",
+     "done": false
+    },
+    {
+     "t": "RQ3 指標",
+     "d": "p50、p99、記憶體、換模型漏掉的窗口；用警報和重播裡攻擊開始的時間，算第一次警報的延遲。",
+     "out": "RQ3 指標",
+     "done": false,
+     "q": {
+      "k": "gap",
+      "t": "p99 不能用每 10 秒的 p99 合併",
+      "r": "偵測紀錄改存固定區間的延遲直方圖（例如 0.1 ms 一格、到 20 ms），整段的 p99 才算得準。卡片已先照這樣寫"
+     }
+    },
+    {
+     "t": "結果表",
+     "d": "沿用 2.1 的結果表格式，加上 RQ1、RQ3 的欄位。",
+     "out": "結果表",
+     "done": false
+    },
+    {
+     "t": "測試",
+     "d": "用腳本產生答案已知的假紀錄，檢查每個指標都算對。",
+     "out": "測試",
+     "done": false
+    }
+   ]
+  },
+  {
+   "id": "4.6",
+   "name": "IoTtalk（擱置）",
+   "short": "IoTtalk（擱置）",
+   "group": "platform",
+   "status": "hold",
+   "hold": "parked",
+   "holdNote": "",
+   "who": "未定",
+   "where": "實驗室 IoTtalk",
+   "ins": [],
+   "outs": [],
+   "inText": "—",
+   "outText": "IoTtalk 版傳輸層",
+   "fake": "—",
+   "accept": "你說要做時再排",
+   "combo": "",
+   "note": "",
+   "plan": {},
+   "act": {},
+   "memo": "",
+   "steps": [
+    {
+     "t": "要權限、註冊",
+     "d": "向管理者要權限，在實驗室共用的 IoTtalk（140.114.77.93:9999）註冊 device model；帳號密碼不寫進文件。",
+     "out": "測試用裝置",
+     "done": false
+    },
+    {
+     "t": "測會不會互相蓋掉",
+     "d": "10 台假車同時送心跳，記收到比例、延遲；IoTtalk 每個功能只留最新一筆，要看會不會互相蓋掉。測完刪掉測試裝置。",
+     "out": "測試紀錄",
+     "done": false
+    },
+    {
+     "t": "IoTtalk 版傳輸層",
+     "d": "照 4.1 的介面多做一個版本，只換控制訊息，大檔案照走 HTTP；其他模組不用改。",
+     "out": "\u003ccode>IoTtalkTransport\u003c/code>",
+     "done": false
+    }
+   ]
+  },
+  {
+   "id": "5.0",
+   "name": "提供主機二 sudo 密碼",
+   "short": "sudo 密碼",
+   "group": "fleet",
+   "status": "hold",
+   "hold": "user",
+   "holdNote": "",
+   "who": "你",
+   "where": "—",
+   "ins": [],
+   "outs": [],
+   "inText": "—",
+   "outText": "5.1 才能開始",
+   "fake": "—",
+   "accept": "密碼交給 Claude（不寫進任何檔案）",
+   "combo": "C",
+   "note": "",
+   "plan": {},
+   "act": {},
+   "memo": "",
+   "steps": [
+    {
+     "t": "提供密碼",
+     "d": "上次給的驗證失敗。密碼只用在當下的指令，不會寫進任何檔案。",
+     "out": "—",
+     "done": false
+    }
+   ]
+  },
+  {
+   "id": "5.1",
+   "name": "主機二 K8s",
+   "short": "K8s",
+   "group": "fleet",
+   "status": "hold",
+   "hold": "wait",
+   "holdNote": "等 5.0",
+   "who": "Claude",
+   "where": "主機二",
+   "ins": [],
+   "outs": [],
+   "inText": "主機二 sudo",
+   "outText": "K8s 叢集",
+   "fake": "—",
+   "accept": "節點 Ready",
+   "combo": "C",
+   "note": "",
+   "plan": {},
+   "act": {},
+   "memo": "",
+   "steps": [
+    {
+     "t": "備份",
+     "d": "用 sudo 把 \u003ccode>/etc/kubernetes\u003c/code>、kubelet 和 containerd 的設定、K3s 資料庫備份到 \u003ccode>~/backup-k8s-20261103/\u003c/code>。",
+     "out": "備份資料夾",
+     "done": false
+    },
+    {
+     "t": "清掉舊的",
+     "d": "跑 \u003ccode>k3s-uninstall.sh\u003c/code>；\u003ccode>kubeadm reset\u003c/code> 退出同學 140.114.77.72 的叢集。",
+     "out": "乾淨的環境",
+     "done": false
+    },
+    {
+     "t": "重裝",
+     "d": "\u003ccode>kubeadm init\u003c/code>（1.33.2 已裝）、裝網路套件（CNI），讓單一節點也能跑 Pod。",
+     "out": "單節點叢集",
+     "done": false
+    },
+    {
+     "t": "驗證",
+     "d": "測試 Pod 跑得起來、拉得到 \u003ccode>localhost:5000\u003c/code> 的映像；opsim、registry 容器、\u003ccode>/home/wmnet\u003c/code>、\u003ccode>/home/leeho\u003c/code>、joy211／joychang 的映像都沒動。",
+     "out": "節點 Ready",
+     "done": false
+    },
+    {
+     "t": "收尾",
+     "d": "寫安裝手冊、更新 \u003ccode>docs/hosts.md\u003c/code>；請你通知同學刪掉節點 \u003ccode>wmnet-rtx-4060ti\u003c/code>。",
+     "out": "手冊",
+     "done": false
+    }
+   ]
+  },
+  {
+   "id": "5.2",
+   "name": "車隊部署",
+   "short": "車隊部署",
+   "group": "fleet",
+   "status": "hold",
+   "hold": "wait",
+   "holdNote": "等 5.1",
+   "who": "Claude",
+   "where": "主機二",
+   "ins": [],
+   "outs": [
+    "§6"
+   ],
+   "inText": "K8s 叢集、車端映像",
+   "outText": "§6 部署設定；10 台車跑起來",
+   "fake": "空容器：只印出設定、睡覺",
+   "accept": "10 台空容器跑起來、讀得到設定",
+   "combo": "C",
+   "note": "",
+   "plan": {},
+   "act": {},
+   "memo": "",
+   "steps": [
+    {
+     "t": "車端映像",
+     "d": "Dockerfile：Python 3.11、CPU 版 torch、canfl。在主機二建好，推到 \u003ccode>localhost:5000\u003c/code>。",
+     "out": "車端映像",
+     "done": false
+    },
+    {
+     "t": "連線測試",
+     "d": "確認主機二的 Pod 連得到主機一 WSL 裡的服務：經 Tailscale，WSL 那邊要設 portproxy 或 mirrored 網路。",
+     "out": "連線結果",
+     "done": false,
+     "q": {
+      "k": "decide",
+      "t": "連不到主機一時，協調器放哪",
+      "r": "放主機二（協調器不需要 GPU）。論文裡照樣叫「雲端服務」，實驗結果不受影響"
+     }
+    },
+    {
+     "t": "產生 K8s 設定",
+     "d": "照 \u003ccode>docs/interfaces.md\u003c/code> 第 6 節，從實驗設定產生 10 台車的 Pod 和各自的設定；CPU 上限 4 台 1、3 台 0.5、3 台 0.25（D26）。",
+     "out": "\u003ccode>deploy/k8s/\u003c/code>",
+     "done": false
+    },
+    {
+     "t": "資料分發",
+     "d": "每台車只複製自己的資料檔，模擬「原始資料不出車」；實驗做完就清掉。",
+     "out": "分發腳本",
+     "done": false
+    },
+    {
+     "t": "空容器測試",
+     "d": "10 台空容器起來、印出自己的設定、寫得出紀錄；可以加減車。",
+     "out": "驗收紀錄",
+     "done": false
+    }
+   ]
+  },
+  {
+   "id": "5.3",
+   "name": "故障注入",
+   "short": "故障注入",
+   "group": "fleet",
+   "status": "ready",
+   "hold": "",
+   "holdNote": "",
+   "who": "Claude",
+   "where": "筆電＋主機二",
+   "ins": [
+    "§5"
+   ],
+   "outs": [],
+   "inText": "§5 傳輸層",
+   "outText": "斷線、晚到的排程和故障傳輸層",
+   "fake": "包住記憶體版傳輸",
+   "accept": "同一個種子產生同一份排程，斷線期間呼叫都失敗",
+   "combo": "C",
+   "note": "第 1–3 步是純程式，不必等 5.2。",
+   "plan": {
+    "s": "2026-11-30",
+    "e": "2026-12-05",
+    "est": true
+   },
+   "act": {},
+   "memo": "",
+   "steps": [
+    {
+     "t": "排程產生器",
+     "d": "輸入情境（S0–S9）、種子、截止時間、車數，輸出按秒排的故障排程，只有離線和晚到兩種。所有組別用同一份排程；「離線 k 輪」＝k × 截止時間（6.1 定，D31）。同一個種子產生同一份。",
+     "out": "\u003ccode>canfl.fleet.faults\u003c/code>",
+     "done": false
+    },
+    {
+     "t": "在傳輸層製造故障",
+     "d": "包在別的傳輸層外面：離線期間所有呼叫都失敗；晚到期間的上傳延後幾秒才送。車端程式不知道自己被注入故障。",
+     "out": "\u003ccode>canfl/transport/faulty.py\u003c/code>",
+     "done": false,
+     "q": {
+      "k": "decide",
+      "t": "卡片上的 tc 限速要不要做",
+      "r": "拿掉，S0–S9 都用不到"
+     }
+    },
+    {
+     "t": "測試",
+     "d": "排程可重現；包住記憶體版傳輸，確認斷線和延遲照時間生效。",
+     "out": "\u003ccode>tests/test_faults.py\u003c/code>",
+     "done": false
+    },
+    {
+     "t": "在車隊上試",
+     "d": "S2 的排程在 10 台 Pod 上跑一次，對照紀錄確認斷線真的發生。",
+     "out": "試跑紀錄",
+     "done": false,
+     "combo": "C"
+    }
+   ]
+  },
+  {
+   "id": "5.4",
+   "name": "樹莓派（擱置）",
+   "short": "樹莓派（擱置）",
+   "group": "fleet",
+   "status": "hold",
+   "hold": "parked",
+   "holdNote": "",
+   "who": "未定",
+   "where": "樹莓派",
+   "ins": [],
+   "outs": [],
+   "inText": "—",
+   "outText": "樹莓派加入車隊",
+   "fake": "—",
+   "accept": "你說要做時再排",
+   "combo": "",
+   "note": "",
+   "plan": {},
+   "act": {},
+   "memo": "",
+   "steps": [
+    {
+     "t": "加入車隊",
+     "d": "硬體到了再加入；鎖 1.0 GHz、單核、512 MB，跟 S32G 閘道器對位（同為 Cortex-A53），跑同一份車端程式。",
+     "out": "—",
+     "done": false
+    }
+   ]
+  },
+  {
+   "id": "6.1",
+   "name": "上車隊串接",
+   "short": "上車隊串接",
+   "group": "exp",
+   "status": "hold",
+   "hold": "wait",
+   "holdNote": "等組合 C",
+   "who": "Claude",
+   "where": "主機一＋主機二",
+   "ins": [],
+   "outs": [],
+   "inText": "組合 C 接好的車隊",
+   "outText": "第一張車隊上的結果表",
+   "fake": "—",
+   "accept": "第一張車隊上的結果表",
+   "combo": "",
+   "note": "",
+   "plan": {},
+   "act": {},
+   "memo": "",
+   "steps": [
+    {
+     "t": "上車隊跑 S0",
+     "d": "平台搬到主機二的 10 台 Pod，跑沒有斷線的 S0，紀錄完整。",
+     "out": "車隊版跑通",
+     "done": false
+    },
+    {
+     "t": "實測定參數",
+     "d": "量三級算力訓練一輪要多久，定截止時間、每輪 epoch、上傳預留秒數、實驗長度，寫成決策。",
+     "out": "新決策",
+     "done": false
+    },
+    {
+     "t": "試跑",
+     "d": "S2 平台組、種子 0 跑一次，用 4.5 產生結果表，確認每個指標都算得出來。",
+     "out": "第一張結果表",
+     "done": false
+    }
+   ]
+  },
+  {
+   "id": "6.2",
+   "name": "RQ1 平台實驗",
+   "short": "RQ1 平台實驗",
+   "group": "exp",
+   "status": "hold",
+   "hold": "wait",
+   "holdNote": "等 6.1",
+   "who": "Claude",
+   "where": "主機一＋主機二",
+   "ins": [],
+   "outs": [],
+   "inText": "車隊",
+   "outText": "RQ1 結果表",
+   "fake": "—",
+   "accept": "RQ1 結果表",
+   "combo": "",
+   "note": "",
+   "plan": {},
+   "act": {},
+   "memo": "",
+   "steps": [
+    {
+     "t": "排程器",
+     "d": "117 次實驗排隊，一次跑一個（主機二是共用機器）；做過的跳過、中斷能接著跑、失敗的記下來。",
+     "out": "排程腳本",
+     "done": false,
+     "q": {
+      "k": "decide",
+      "t": "RQ1 的車要不要帶知識包",
+      "r": "帶。平台要證明的就是把老師的知識送到車上；不帶的話 RQ1 就跟老師無關"
+     }
+    },
+    {
+     "t": "先跑 S0",
+     "d": "參考、FedAvg＋截止時間、平台 × 3 個種子，定出各種子的目標 F1。",
+     "out": "目標 F1",
+     "done": false
+    },
+    {
+     "t": "S1–S9 和消融",
+     "d": "主要三組跑 S1–S9；兩組消融跑 S2、S9。",
+     "out": "Car-Hacking 結果",
+     "done": false
+    },
+    {
+     "t": "ROAD 驗證",
+     "d": "五組在 ROAD 的 S9 各跑 3 個種子（等 1.2）。",
+     "out": "ROAD 結果",
+     "done": false
+    },
+    {
+     "t": "結果表和圖",
+     "d": "每個情境的三個指標；F1 隨時間的曲線。",
+     "out": "RQ1 結果表",
+     "done": false
+    }
+   ]
+  },
+  {
+   "id": "6.3",
+   "name": "RQ3 車端",
+   "short": "RQ3 車端",
+   "group": "exp",
+   "status": "hold",
+   "hold": "wait",
+   "holdNote": "等 6.2",
+   "who": "Claude",
+   "where": "主機二",
+   "ins": [],
+   "outs": [],
+   "inText": "車隊",
+   "outText": "RQ3 結果表",
+   "fake": "—",
+   "accept": "RQ3 結果表",
+   "combo": "",
+   "note": "",
+   "plan": {},
+   "act": {},
+   "memo": "",
+   "steps": [
+    {
+     "t": "量測容器",
+     "d": "在限制 CPU 的容器（1、0.5、0.25）裡跑 4.3 的偵測，用實際速度重播。",
+     "out": "量測環境",
+     "done": false
+    },
+    {
+     "t": "三種狀態",
+     "d": "只偵測；偵測加背景訓練；偵測時每隔一段時間換一次模型。",
+     "out": "延遲紀錄",
+     "done": false
+    },
+    {
+     "t": "攻擊到警報",
+     "d": "用含攻擊的重播，算攻擊開始到第一次警報的時間。",
+     "out": "警報延遲",
+     "done": false
+    },
+    {
+     "t": "結果表",
+     "d": "p50、p99、記憶體、漏掉的窗口；標明是限制 CPU 的模擬，不是樹莓派實測。",
+     "out": "RQ3 結果表",
+     "done": false
+    }
+   ]
+  }
+ ],
+ "INTERFACES": [
+  {
+   "id": "§1",
+   "name": "報文檔",
+   "from": [
+    "1.1",
+    "1.2"
+   ],
+   "to": [
+    "2.2",
+    "2.3",
+    "2.4",
+    "4.3b"
+   ],
+   "status": "update",
+   "note": "還是 POC 每 10 ms 訊息數的寫法；1.1 定稿成報文序列（時間戳、CAN ID、DLC、8 個位元組、是不是注入的）"
+  },
+  {
+   "id": "§2",
+   "name": "知識包",
+   "from": [
+    "2.2"
+   ],
+   "to": [
+    "2.3",
+    "4.2"
+   ],
+   "status": "hold",
+   "note": "跟著老師的做法，2.2 定稿；對平台來說只是一個檔案"
+  },
+  {
+   "id": "§3",
+   "name": "學生的函式",
+   "from": [
+    "2.3"
+   ],
+   "to": [
+    "2.4",
+    "4.3a",
+    "4.3b"
+   ],
+   "status": "update",
+   "note": "init_weights、train_local、score 三個名字沿用，內容跟著學生的做法；之前用假的學生"
+  },
+  {
+   "id": "§4",
+   "name": "聚合",
+   "from": [
+    "2.4"
+   ],
+   "to": [
+    "4.2"
+   ],
+   "status": "ok",
+   "note": "FedAvg，D32 沒影響"
+  },
+  {
+   "id": "§5",
+   "name": "平台 API",
+   "from": [
+    "4.1",
+    "4.2"
+   ],
+   "to": [
+    "4.3a",
+    "5.3"
+   ],
+   "status": "ok",
+   "note": "協調器 ↔ 車端代理，走傳輸層；D32 沒影響"
+  },
+  {
+   "id": "§6",
+   "name": "部署和實驗設定",
+   "from": [
+    "5.2"
+   ],
+   "to": [
+    "4.2",
+    "4.3a"
+   ],
+   "status": "ok",
+   "note": "D32 沒影響"
+  },
+  {
+   "id": "§7",
+   "name": "紀錄",
+   "from": [
+    "4.2",
+    "4.3a",
+    "4.3b"
+   ],
+   "to": [
+    "4.5"
+   ],
+   "status": "ok",
+   "note": "事件格式不受影響；偵測延遲的欄位等「窗口和延遲」"
+  }
+ ],
+ "COMBOS": [
+  {
+   "id": "A",
+   "name": "單機",
+   "needs": [],
+   "mods": [
+    "1.1",
+    "1.2",
+    "2.1",
+    "2.2",
+    "2.3",
+    "2.4"
+   ],
+   "task": "2.4 的最後兩步：換成真的學生，跟集中式比",
+   "means": "模型這條線跑通，可以跑 RQ2",
+   "then": [
+    "3.1",
+    "3.2"
+   ],
+   "swaps": [
+    [
+     "2.4 的隨機權重和假學生",
+     "2.3 的學生"
+    ],
+    [
+     "2.1 的假分數",
+     "2.2、2.3 算出的分數"
+    ],
+    [
+     "2.3 沒有知識包",
+     "2.2 的知識包（§2）"
+    ],
+    [
+     "2.2、2.3 用的 POC 報文",
+     "1.1、1.2 匯出的報文檔（§1）"
+    ]
+   ]
+  },
+  {
+   "id": "B",
+   "name": "平台",
+   "needs": [
+    "A"
+   ],
+   "mods": [
+    "4.1",
+    "4.2",
+    "4.3a",
+    "4.3b",
+    "4.5"
+   ],
+   "task": "4.4 平台版對照單機版",
+   "means": "平台版跑出跟單機版一樣的結果",
+   "then": [
+    "4.4"
+   ],
+   "swaps": [
+    [
+     "4.2 的假車",
+     "4.3a 車端代理"
+    ],
+    [
+     "4.3a 的假協調器",
+     "4.2 協調器"
+    ],
+    [
+     "4.3a 的假 train_local",
+     "2.3 的 train_local（§3）"
+    ],
+    [
+     "4.3b 的隨機權重學生",
+     "2.3 練好的學生（§3）"
+    ],
+    [
+     "4.5 的假紀錄",
+     "4.2、4.3 寫的真紀錄（§7）"
+    ]
+   ]
+  },
+  {
+   "id": "C",
+   "name": "車隊",
+   "needs": [
+    "B"
+   ],
+   "mods": [
+    "5.0",
+    "5.1",
+    "5.2",
+    "5.3"
+   ],
+   "task": "6.1 上車隊串接",
+   "means": "可以在車隊上跑 RQ1、RQ3",
+   "then": [
+    "6.1",
+    "6.2",
+    "6.3"
+   ],
+   "swaps": [
+    [
+     "5.2 的空容器",
+     "真的車端映像（4.3a、4.3b、2.3）"
+    ],
+    [
+     "5.3 包住記憶體傳輸",
+     "包住 HTTP 傳輸，在車隊上試"
+    ],
+    [
+     "平台全部在主機一",
+     "協調器在主機一、10 台車在主機二"
+    ]
+   ]
+  }
+ ],
+ "TOPO": {
+  "w": 1160,
+  "h": 600,
+  "nw": 150,
+  "nh": 60,
+  "nodes": {
+   "1.1": [
+    24,
+    60
+   ],
+   "1.2": [
+    24,
+    150
+   ],
+   "2.2": [
+    264,
+    60
+   ],
+   "2.1": [
+    264,
+    150
+   ],
+   "2.3": [
+    504,
+    60
+   ],
+   "2.4": [
+    744,
+    60
+   ],
+   "4.3a": [
+    504,
+    316
+   ],
+   "4.3b": [
+    504,
+    398
+   ],
+   "4.1": [
+    744,
+    316
+   ],
+   "4.2": [
+    984,
+    316
+   ],
+   "5.3": [
+    744,
+    398
+   ],
+   "4.5": [
+    984,
+    398
+   ],
+   "5.0": [
+    24,
+    520
+   ],
+   "5.1": [
+    264,
+    520
+   ],
+   "5.2": [
+    504,
+    520
+   ]
+  },
+  "car": [
+   488,
+   290,
+   182,
+   180,
+   "一台車（共 10 台）"
+  ],
+  "zones": [
+   [
+    8,
+    12,
+    1144,
+    214,
+    "單機：資料、模型、聯邦模擬（主機一）",
+    1140,
+    216,
+    "end"
+   ],
+   [
+    8,
+    240,
+    1144,
+    256,
+    "平台：協調器在主機一，車端在車上",
+    280,
+    270,
+    "start"
+   ],
+   [
+    8,
+    506,
+    1144,
+    86,
+    "車隊環境（主機二）",
+    1140,
+    584,
+    "end"
+   ]
+  ],
+  "edges": [
+   {
+    "ifc": "§1",
+    "pts": [
+     [
+      174,
+      90
+     ],
+     [
+      264,
+      90
+     ]
+    ],
+    "lab": "§1 報文",
+    "lx": 219,
+    "ly": 82,
+    "ends": [
+     "1.1",
+     "2.2"
+    ]
+   },
+   {
+    "ifc": "§1",
+    "pts": [
+     [
+      174,
+      180
+     ],
+     [
+      194,
+      180
+     ],
+     [
+      194,
+      90
+     ]
+    ],
+    "noarrow": true,
+    "ends": [
+     "1.2",
+     "2.2"
+    ]
+   },
+   {
+    "ifc": "§1",
+    "pts": [
+     [
+      194,
+      90
+     ],
+     [
+      194,
+      34
+     ],
+     [
+      579,
+      34
+     ],
+     [
+      579,
+      60
+     ]
+    ],
+    "lab": "§1 各車的正常報文",
+    "lx": 386,
+    "ly": 28,
+    "ends": [
+     "1.1",
+     "2.3"
+    ]
+   },
+   {
+    "ifc": "§2",
+    "pts": [
+     [
+      414,
+      90
+     ],
+     [
+      504,
+      90
+     ]
+    ],
+    "lab": "§2 知識包",
+    "lx": 459,
+    "ly": 82,
+    "ends": [
+     "2.2",
+     "2.3"
+    ]
+   },
+   {
+    "ifc": "§3",
+    "pts": [
+     [
+      654,
+      90
+     ],
+     [
+      744,
+      90
+     ]
+    ],
+    "lab": "§3 學生",
+    "lx": 699,
+    "ly": 82,
+    "ends": [
+     "2.3",
+     "2.4"
+    ]
+   },
+   {
+    "ifc": "§3",
+    "pts": [
+     [
+      579,
+      120
+     ],
+     [
+      579,
+      290
+     ]
+    ],
+    "lab": "§3 學生",
+    "lx": 587,
+    "ly": 252,
+    "anchor": "start",
+    "ends": [
+     "2.3",
+     "4.3a"
+    ]
+   },
+   {
+    "ifc": "§4",
+    "pts": [
+     [
+      819,
+      120
+     ],
+     [
+      819,
+      260
+     ],
+     [
+      1059,
+      260
+     ],
+     [
+      1059,
+      316
+     ]
+    ],
+    "lab": "§4 聚合",
+    "lx": 939,
+    "ly": 254,
+    "ends": [
+     "2.4",
+     "4.2"
+    ]
+   },
+   {
+    "ifc": "§5",
+    "pts": [
+     [
+      894,
+      346
+     ],
+     [
+      984,
+      346
+     ]
+    ],
+    "both": true,
+    "lab": "§5 平台 API",
+    "lx": 939,
+    "ly": 338,
+    "ends": [
+     "4.1",
+     "4.2"
+    ]
+   },
+   {
+    "ifc": "§5",
+    "pts": [
+     [
+      670,
+      346
+     ],
+     [
+      744,
+      346
+     ]
+    ],
+    "both": true,
+    "lab": "§5",
+    "lx": 707,
+    "ly": 338,
+    "ends": [
+     "4.3a",
+     "4.1"
+    ]
+   },
+   {
+    "ifc": "",
+    "pts": [
+     [
+      819,
+      398
+     ],
+     [
+      819,
+      376
+     ]
+    ],
+    "lab": "包住",
+    "lx": 827,
+    "ly": 392,
+    "anchor": "start",
+    "ends": [
+     "5.3",
+     "4.1"
+    ]
+   },
+   {
+    "ifc": "§7",
+    "pts": [
+     [
+      1059,
+      376
+     ],
+     [
+      1059,
+      398
+     ]
+    ],
+    "lab": "§7 紀錄",
+    "lx": 1067,
+    "ly": 392,
+    "anchor": "start",
+    "ends": [
+     "4.2",
+     "4.5"
+    ]
+   },
+   {
+    "ifc": "§7",
+    "pts": [
+     [
+      650,
+      470
+     ],
+     [
+      650,
+      482
+     ],
+     [
+      1100,
+      482
+     ],
+     [
+      1100,
+      458
+     ]
+    ],
+    "lab": "§7 紀錄",
+    "lx": 875,
+    "ly": 476,
+    "ends": [
+     "4.3b",
+     "4.5"
+    ]
+   },
+   {
+    "ifc": "",
+    "pts": [
+     [
+      579,
+      376
+     ],
+     [
+      579,
+      398
+     ]
+    ],
+    "lab": "新模型",
+    "lx": 587,
+    "ly": 392,
+    "anchor": "start",
+    "ends": [
+     "4.3a",
+     "4.3b"
+    ]
+   },
+   {
+    "ifc": "§1",
+    "pts": [
+     [
+      99,
+      210
+     ],
+     [
+      99,
+      428
+     ],
+     [
+      504,
+      428
+     ]
+    ],
+    "lab": "§1 重播檔",
+    "lx": 300,
+    "ly": 420,
+    "ends": [
+     "1.2",
+     "4.3b"
+    ]
+   },
+   {
+    "ifc": "",
+    "pts": [
+     [
+      174,
+      550
+     ],
+     [
+      264,
+      550
+     ]
+    ],
+    "lab": "密碼",
+    "lx": 219,
+    "ly": 542,
+    "ends": [
+     "5.0",
+     "5.1"
+    ]
+   },
+   {
+    "ifc": "",
+    "pts": [
+     [
+      414,
+      550
+     ],
+     [
+      504,
+      550
+     ]
+    ],
+    "lab": "叢集",
+    "lx": 459,
+    "ly": 542,
+    "ends": [
+     "5.1",
+     "5.2"
+    ]
+   },
+   {
+    "ifc": "§6",
+    "pts": [
+     [
+      579,
+      520
+     ],
+     [
+      579,
+      470
+     ]
+    ],
+    "lab": "§6 部署",
+    "lx": 587,
+    "ly": 500,
+    "anchor": "start",
+    "ends": [
+     "5.2",
+     "4.3a"
+    ]
+   }
+  ]
+ },
+ "TOPICS": [
+  {
+   "id": "t1",
+   "k": "decide",
+   "t": "判斷頻率和延遲",
+   "d": "窗口 11/07 定成 128 條（D34）。還沒定：每來幾條報文判斷一次、RQ3 的延遲目標（原本「每 10 ms 判斷一次、p99 ≤ 10 ms」是照時間格定的）。",
+   "r": "先量學生在車上判斷一個 128 條窗口要多久，再定判斷頻率和延遲目標",
+   "mods": [
+    "4.3b"
+   ],
+   "step": "4.3b-2",
+   "blocks": true,
+   "next": true,
+   "advisorFirst": false,
+   "done": false,
+   "concl": "窗口 128 條（D34）；判斷頻率和延遲目標還沒定",
+   "date": ""
+  },
+  {
+   "id": "t2",
+   "k": "decide",
+   "t": "時間間隔怎麼表示",
+   "d": "老師寫成文字、學生分箱；用相鄰報文的間隔，還是同一個 ID 的間隔？",
+   "r": "同一個 ID 的間隔。相鄰報文的間隔 79% 四捨五入成 0 ms；同一個 ID 的間隔中位數 10 ms，注入攻擊會讓它變短（Song 2016，憑記憶）",
+   "mods": [
+    "2.2"
+   ],
+   "step": "2.2-1",
+   "blocks": true,
+   "next": false,
+   "advisorFirst": false,
+   "done": true,
+   "concl": "同一個 ID 跟上一次的間隔，取整數毫秒寫成文字；第一次出現寫 new（D34）",
+   "date": "2026-11-07"
+  },
+  {
+   "id": "t3",
+   "k": "decide",
+   "t": "老師的分數怎麼算",
+   "d": "標準做法一次遮一個詞元（Salazar 2020），一個窗口要跑上千次，知識包算不完。",
+   "r": "分組遮（每次遮 1/8 報文，8 次遮完）或 CAN-BERT 的做法；先在主機一量時間",
+   "mods": [
+    "2.2"
+   ],
+   "step": "2.2-3",
+   "blocks": true,
+   "next": false,
+   "advisorFirst": false,
+   "done": true,
+   "concl": "分組遮：每次遮 1/8 的報文（16 條），跑 8 次，每條報文都打到分；窗口分數取平均，也記最大值（D34）；加檢查：約 100 個窗口跟逐個遮比排序",
+   "date": "2026-11-07"
+  },
+  {
+   "id": "t4",
+   "k": "decide",
+   "t": "BERT 基準怎麼讀 128 條的窗口",
+   "d": "BERT 基準照做（D32）；但 BERT 最多 512 個詞元，只讀得下約 35–45 條報文（11/06 實測），窗口是 128 條。",
+   "r": "切成 4 段、每段 32 條，各段打分再合起來",
+   "mods": [
+    "2.2"
+   ],
+   "step": "2.2-4",
+   "blocks": true,
+   "next": false,
+   "advisorFirst": false,
+   "done": true,
+   "concl": "BERT-base 照做（D32）。128 條切成 4 段、每段 32 條（約 380–450 個詞元），各段打分再合成整個窗口的分數（D34）。選做：ModernBERT 也切 32 條一段，拆開模型和長度的影響",
+   "date": "2026-11-07"
+  },
+  {
+   "id": "t5",
+   "k": "decide",
+   "t": "學生學老師的數值還是排序",
+   "d": "老師的分數沒有固定範圍，少數窗口特別大。",
+   "r": "學排序（D30 原本的做法），或先換成百分位",
+   "mods": [
+    "2.3"
+   ],
+   "step": "2.3-3",
+   "blocks": true,
+   "next": false,
+   "advisorFirst": false,
+   "done": false,
+   "concl": "",
+   "date": ""
+  },
+  {
+   "id": "t6",
+   "k": "decide",
+   "t": "學生最後用哪個分數",
+   "d": "自己填空猜不回來的程度、模仿老師的輸出頭、兩者合併。會影響 RQ2 怎麼解讀老師的貢獻。",
+   "r": "三種都報，主力等實測",
+   "mods": [
+    "2.3"
+   ],
+   "step": "2.3-6",
+   "blocks": true,
+   "next": false,
+   "advisorFirst": false,
+   "done": false,
+   "concl": "",
+   "date": ""
+  },
+  {
+   "id": "t7",
+   "k": "decide",
+   "t": "LSTM 對照用什麼練法",
+   "d": "猜下一條，或自編碼器；要能跟 Transformer 的遮蓋填空公平比。",
+   "r": "—",
+   "mods": [
+    "2.3"
+   ],
+   "step": "2.3-5",
+   "blocks": true,
+   "next": false,
+   "advisorFirst": false,
+   "done": false,
+   "concl": "",
+   "date": ""
+  },
+  {
+   "id": "t8",
+   "k": "decide",
+   "t": "門檻用第幾百分位",
+   "d": "只用正常驗證資料定。",
+   "r": "第 99 起步；每台車用自己的正常驗證資料定",
+   "mods": [
+    "2.1"
+   ],
+   "step": "2.1-3",
+   "blocks": false,
+   "next": false,
+   "advisorFirst": false,
+   "done": false,
+   "concl": "",
+   "date": ""
+  },
+  {
+   "id": "t9",
+   "k": "decide",
+   "t": "要不要加非同步聯邦對照",
+   "d": "FedBuff 這類，依過時程度降權重。",
+   "r": "加一組，只跑主要的斷線情境",
+   "mods": [
+    "4.2",
+    "6.2"
+   ],
+   "step": "",
+   "blocks": false,
+   "next": false,
+   "advisorFirst": false,
+   "done": false,
+   "concl": "",
+   "date": ""
+  },
+  {
+   "id": "t10",
+   "k": "decide",
+   "t": "主要創新點",
+   "d": "斷線＋蒸餾（RQ1）、跨車型、車端沒有標籤。「時間序列模型沒人用在 CAN」那條不能用了。",
+   "r": "斷線（RQ1）",
+   "mods": [],
+   "step": "",
+   "blocks": false,
+   "next": false,
+   "advisorFirst": true,
+   "done": false,
+   "concl": "",
+   "date": ""
+  },
+  {
+   "id": "t11",
+   "k": "sugg",
+   "t": "遮蓋單位",
+   "d": "\u003ccode>3f\u003c/code> 會被切成 \u003ccode>3\u003c/code>、\u003ccode>f\u003c/code>，只遮一半太好猜。",
+   "r": "整個位元組或整條報文一起遮",
+   "mods": [
+    "2.2"
+   ],
+   "step": "2.2-2",
+   "blocks": true,
+   "next": false,
+   "advisorFirst": false,
+   "done": true,
+   "concl": "整條報文一起遮（ID、位元組、間隔），先遮 15% 的報文、再試 30%，用驗證組挑（D34）",
+   "date": "2026-11-07"
+  },
+  {
+   "id": "t12",
+   "k": "sugg",
+   "t": "ID 對照表各車共用",
+   "d": "聯邦平均時，各車嵌入表的同一列要代表同一個 ID；模糊攻擊會出現隨機 ID。",
+   "r": "從公開資料建一份，外加「未知 ID」",
+   "mods": [
+    "2.3"
+   ],
+   "step": "2.3-1",
+   "blocks": true,
+   "next": false,
+   "advisorFirst": false,
+   "done": false,
+   "concl": "",
+   "date": ""
+  },
+  {
+   "id": "t13",
+   "k": "sugg",
+   "t": "知識包只送一次",
+   "d": "老師沒換時每輪內容一樣。 這是平台的事；老師這邊把每個窗口的原始分數和百分位都存下來就好。",
+   "r": "只送一次、車上快取，每輪指定用哪一批",
+   "mods": [
+    "4.2",
+    "4.3a"
+   ],
+   "step": "",
+   "blocks": false,
+   "next": false,
+   "advisorFirst": false,
+   "done": false,
+   "concl": "",
+   "date": ""
+  },
+  {
+   "id": "t14",
+   "k": "sugg",
+   "t": "RQ1 看得出斷線的影響嗎",
+   "d": "Car-Hacking 太容易，每組都 0.99 就看不出差別。",
+   "r": "也看「幾輪達到目標」；保留 ROAD 跑 S9",
+   "mods": [
+    "6.2"
+   ],
+   "step": "6.2-4",
+   "blocks": false,
+   "next": false,
+   "advisorFirst": false,
+   "done": false,
+   "concl": "",
+   "date": ""
+  },
+  {
+   "id": "t15",
+   "k": "measure",
+   "t": "學生的大小和速度",
+   "d": "參數量、檔案大小、CPU 每個窗口的推論時間。",
+   "r": "2.3 搭出來量",
+   "mods": [
+    "2.3"
+   ],
+   "step": "2.3-2",
+   "blocks": false,
+   "next": false,
+   "advisorFirst": false,
+   "done": false,
+   "concl": "",
+   "date": ""
+  },
+  {
+   "id": "t16",
+   "k": "measure",
+   "t": "ROAD 的斷詞長度",
+   "d": "Car-Hacking 量過了（一條約 11–14 個詞元），ROAD 還沒。",
+   "r": "1.2 做完量",
+   "mods": [
+    "1.2"
+   ],
+   "step": "1.2-2",
+   "blocks": false,
+   "next": false,
+   "advisorFirst": false,
+   "done": false,
+   "concl": "",
+   "date": ""
+  },
+  {
+   "id": "t17",
+   "k": "ask",
+   "t": "電腦二的 GPU 能不能用",
+   "d": "共用機器，wmnet、leeho 也在用。",
+   "r": "問實驗室",
+   "mods": [
+    "5.1"
+   ],
+   "step": "",
+   "blocks": false,
+   "next": false,
+   "advisorFirst": false,
+   "done": false,
+   "concl": "",
+   "date": ""
+  },
+  {
+   "id": "t18",
+   "k": "ask",
+   "t": "要不要買樹莓派",
+   "d": "現在擱置，用限制 CPU 模擬。",
+   "r": "使用者或指導教授決定",
+   "mods": [
+    "5.4"
+   ],
+   "step": "5.4-1",
+   "blocks": false,
+   "next": false,
+   "advisorFirst": false,
+   "done": false,
+   "concl": "",
+   "date": ""
+  },
+  {
+   "id": "t19",
+   "k": "ask",
+   "t": "跟指導教授確認",
+   "d": "ROAD 當主力、車上沒有攻擊標籤、拿掉時間序列模型、主要創新點、標題放 foundation model 但結果可能是「預訓練幫助有限」。",
+   "r": "—",
+   "mods": [],
+   "step": "",
+   "blocks": false,
+   "next": false,
+   "advisorFirst": false,
+   "done": false,
+   "concl": "",
+   "date": ""
+  },
+  {
+   "id": "t20",
+   "k": "tidy",
+   "t": "實驗量要砍哪些",
+   "d": "這次多了三組對照：預訓練對比從零、監督式上限、Transformer 對比 LSTM。",
+   "r": "其他問題定了再一起算",
+   "mods": [
+    "3.1",
+    "6.2"
+   ],
+   "step": "",
+   "blocks": false,
+   "next": false,
+   "advisorFirst": false,
+   "done": false,
+   "concl": "",
+   "date": ""
+  },
+  {
+   "id": "t21",
+   "k": "decide",
+   "t": "平台的模組交給誰寫",
+   "d": "4.1、4.2、4.3a、4.5 是純程式，用假的對方就能測，不用連主機。",
+   "r": "Codex；要連主機一、主機二的模組由 Claude 做",
+   "mods": [
+    "4.1",
+    "4.2",
+    "4.3a",
+    "4.5"
+   ],
+   "step": "",
+   "blocks": false,
+   "next": false,
+   "advisorFirst": false,
+   "done": false,
+   "concl": "",
+   "date": ""
+  }
+ ],
+ "REPORT": {
+  "ready": [
+   {
+    "t": "研究問題和對照組",
+    "d": "RQ1 斷線時平台能不能持續收斂（核心）、RQ2 老師的知識有沒有幫助、RQ3 車端夠不夠快",
+    "basis": "D25、D26"
+   },
+   {
+    "t": "新方向：老師、學生、輸入",
+    "d": "ModernBERT 在正常報文上做遮蓋填空，填不回去的程度當異常分數；車上是小 Transformer 學生；輸入是報文序列，不解碼訊號",
+    "basis": "D32；CAN-BERT、CANBERT+、Li & Fu 已讀"
+   },
+   {
+    "t": "資料集分工",
+    "d": "Car-Hacking 考平台（RQ1）、ROAD 考模型（RQ2）；車上只有正常流量",
+    "basis": "D30、D31；文獻調查"
+   },
+   {
+    "t": "11/06 實測數字",
+    "d": "一條報文約 11–14 個詞元；128 條報文約 1,450–1,950 個詞元，ModernBERT 放得下、BERT 放不下",
+    "basis": "Car-Hacking 正常資料前 5 萬條"
+   },
+   {
+    "t": "模組化的做法和拓樸圖",
+    "d": "各模組用假的對方各自開發，透過 7 個介面組合成單機、平台、車隊三條線",
+    "basis": "D33；docs/interfaces.md"
+   },
+   {
+    "t": "老師的設計",
+    "d": "ModernBERT-base 在正常報文上遮整條報文練填空，分組遮打分數；窗口 128 條；對照是從零訓練、BERT-base（切 4 段）、監督式上限",
+    "basis": "D32、D34；CAN-BERT、Salazar 2020 已讀"
+   }
+  ],
+  "confirm": [
+   {
+    "t": "ROAD 當 RQ2 的主力資料集",
+    "done": false,
+    "ans": ""
+   },
+   {
+    "t": "車上沒有攻擊標籤，只有正常流量",
+    "done": false,
+    "ans": ""
+   },
+   {
+    "t": "拿掉時間序列基礎模型，老師改用 BERT 系列",
+    "done": false,
+    "ans": ""
+   },
+   {
+    "t": "標題放 foundation model，但結果可能是「預訓練幫助有限」",
+    "done": false,
+    "ans": ""
+   }
+  ],
+  "meetings": []
+ },
+ "HISTORY": [
+  {
+   "d": "2026-11-07",
+   "steps": 0,
+   "topics": 0,
+   "mods": 0
+  }
+ ],
+ "STAGES": [
+  {
+   "t": "POC",
+   "when": "10/20–10/23",
+   "s": "done",
+   "l": "完成",
+   "d": "S0–S12b，只用 Car-Hacking；MOMENT 老師、LSTM 學生。學到：訊息數抓不到偽裝攻擊，Car-Hacking 太容易。"
+  },
+  {
+   "t": "規劃",
+   "when": "11/03 起",
+   "s": "tent",
+   "l": "進行中",
+   "cur": true,
+   "d": "D25–D34。研究問題、資料集、老師、學生的大方向都定了；11/07 改成模組化（D33），定了老師的做法（D34）。學生和判斷頻率還要討論。"
+  },
+  {
+   "t": "實作（Part 1–6）",
+   "when": "還沒開始",
+   "s": "",
+   "l": "可以開工",
+   "d": "9 個模組可以開工（用假的對方）；老師、學生、偵測等討論完再做。"
+  },
+  {
+   "t": "論文",
+   "when": "—",
+   "s": "",
+   "l": "還沒規劃",
+   "d": "標題要有 foundation model；本文寫在 Overleaf。"
+  }
+ ],
+ "TIMELINE": [
+  [
+   "10/20–10/23",
+   "POC S0–S12b：MOMENT 老師、LSTM 學生、只用 Car-Hacking。訊息數抓不到偽裝攻擊；Car-Hacking 太容易，簡單高斯就抓得到",
+   "D01–D24"
+  ],
+  [
+   "11/03",
+   "重新規劃：12 個區塊，改用 Markplane 管卡片",
+   "—"
+  ],
+  [
+   "11/04",
+   "研究設計（RQ 的對照組、指標、S0–S9）、6 個 Part、照編號做、老師比學生早做",
+   "D25–D29"
+  ],
+  [
+   "11/04",
+   "文獻調查：ROAD 考模型、Car-Hacking 考平台、車上沒有攻擊標籤（當時老師是 MOMENT）；Codex 審查後補充",
+   "D30、D31"
+  ],
+  [
+   "11/04 晚上",
+   "repo 搬到桌面；改成每次在 repo 開新的 Codex，讓它讀 AGENTS.md",
+   "—"
+  ],
+  [
+   "11/05",
+   "決定不做時間序列基礎模型；跟另一個 AI 討論 BERT 老師；整理出 15 個待討論問題",
+   "—"
+  ],
+  [
+   "11/06",
+   "定了老師（ModernBERT 遮蓋填空）、輸入（報文序列）、學生（小 Transformer）；實測斷詞長度和時間間隔；這一頁取代「CAN-FL 實作規畫」",
+   "D32"
+  ],
+  [
+   "11/07",
+   "改成模組化：各模組用假的對方各自開發，透過介面組合；規劃頁改成看板，加拓樸圖和甘特圖，可以直接在頁面上改",
+   "D33"
+  ],
+  [
+   "11/07",
+   "定了老師的做法：Car-Hacking 先、時間間隔用同一個 ID 的整數毫秒、窗口 128 條、遮整條報文、分組遮打分、BERT 切 4 段、base 大小；老師可以開工",
+   "D34"
+  ]
+ ],
+ "DECISIONS": [
+  {
+   "id": "D00",
+   "t": "基本架構",
+   "date": "2026-10-18"
+  },
+  {
+   "id": "D01",
+   "t": "主線：平台優先",
+   "date": "2026-10-20"
+  },
+  {
+   "id": "D02",
+   "t": "雲端服務全放主機一",
+   "date": "2026-10-20"
+  },
+  {
+   "id": "D03",
+   "t": "車端怎麼接 IoTtalk",
+   "date": "2026-10-20"
+  },
+  {
+   "id": "D04",
+   "t": "IoTtalk 用實驗室共用的伺服器",
+   "date": "2026-10-20"
+  },
+  {
+   "id": "D05",
+   "t": "POC 加 IoTtalk 寫入互蓋的小測試",
+   "date": "2026-10-20"
+  },
+  {
+   "id": "D06",
+   "t": "輸入表示：以 CAN ID 為通道，按時間切格",
+   "date": "2026-10-20"
+  },
+  {
+   "id": "D07",
+   "t": "POC 加「本地資料很少」的設定",
+   "date": "2026-10-20"
+  },
+  {
+   "id": "D08",
+   "t": "主機一裝 WSL2",
+   "date": "2026-10-20"
+  },
+  {
+   "id": "D09",
+   "t": "Git：GitHub 私人 repo，程式和文件放一起",
+   "date": "2026-10-20"
+  },
+  {
+   "id": "D10",
+   "t": "Ansible：POC 不用，實體設備到了再引入",
+   "date": "2026-10-20"
+  },
+  {
+   "id": "D11",
+   "t": "CI 做小的，CD 不做自動化",
+   "date": "2026-10-20"
+  },
+  {
+   "id": "D12",
+   "t": "主機二從 K3s 換成原生 K8s",
+   "date": "2026-10-20"
+  },
+  {
+   "id": "D13",
+   "t": "文件放哪",
+   "date": "2026-10-20"
+  },
+  {
+   "id": "D14",
+   "t": "Python 環境：uv、Python 3.11、torch 2.11",
+   "date": "2026-10-21"
+  },
+  {
+   "id": "D15",
+   "t": "主機一怎麼拿到程式、怎麼跑長時間工作",
+   "date": "2026-10-21"
+  },
+  {
+   "id": "D16",
+   "t": "通道清單用正常行駛檔裡的 27 個 ID",
+   "date": "2026-10-21"
+  },
+  {
+   "id": "D17",
+   "t": "窗口標註：老師看 512 格，只標最後 64 格",
+   "date": "2026-10-21"
+  },
+  {
+   "id": "D18",
+   "t": "資料切分：60 秒一塊，各片段各自隨機分配",
+   "date": "2026-10-21"
+  },
+  {
+   "id": "D19",
+   "t": "主機一跑 GPU 工作的規則",
+   "date": "2026-10-22"
+  },
+  {
+   "id": "D20",
+   "t": "老師兩種任務都做，加測沒看過的攻擊",
+   "date": "2026-10-22"
+  },
+  {
+   "id": "D21",
+   "t": "每一步做完同步資料到筆電，結果檔進 git",
+   "date": "2026-10-22"
+  },
+  {
+   "id": "D22",
+   "t": "先試完老師所有的訓練方式，再決定學生",
+   "date": "S7b，2026-10-22"
+  },
+  {
+   "id": "D23",
+   "t": "老師用 T2、軟標籤蒸餾、學二分類；軟標籤用交叉擬合",
+   "date": "S11，2026-10-23"
+  },
+  {
+   "id": "D24",
+   "t": "S12b：用擾動窗口把老師的推廣能力表現在資料上",
+   "date": "2026-10-23"
+  },
+  {
+   "id": "D25",
+   "t": "研究問題與對照組定案",
+   "date": "新規劃 1.1，2026-11-04"
+  },
+  {
+   "id": "D26",
+   "t": "指標和實驗情境定案",
+   "date": "新規劃 1.2，2026-11-04"
+  },
+  {
+   "id": "D27",
+   "t": "規劃改成 6 個 Part：先練模型、再接平台",
+   "date": "2026-11-04"
+  },
+  {
+   "id": "D28",
+   "t": "執行順序，編號跟順序一致",
+   "date": "2026-11-04"
+  },
+  {
+   "id": "D29",
+   "t": "老師比學生早做",
+   "date": "2026-11-04"
+  },
+  {
+   "id": "D30",
+   "t": "資料集角色、車端沒有攻擊標籤、異常分數老師",
+   "date": "暫定，2026-11-04"
+  },
+  {
+   "id": "D31",
+   "t": "D30 的補充：車上只有正常流量、ROAD 配對切、沒看過的攻擊",
+   "date": "2026-11-04 晚上"
+  },
+  {
+   "id": "D32",
+   "t": "老師改用 BERT 系列、輸入改成報文序列、學生改用小 Transformer",
+   "date": "2026-11-06"
+  },
+  {
+   "id": "D33",
+   "t": "模組化：各模組用假的對方各自開發，最後再組合",
+   "date": "2026-11-07"
+  },
+  {
+   "id": "D34",
+   "t": "老師的做法：輸入寫法、窗口、遮蓋、打分數、BERT 基準、模型大小",
+   "date": "2026-11-07"
+  }
+ ],
+ "PLAN": [
+  {
+   "id": "p-thesis",
+   "title": "論文是什麼",
+   "cols": [
+    "項目",
+    "內容"
+   ],
+   "rows": [
+    {
+     "c": [
+      "一句話",
+      "雲端用預訓練的 BERT 系列當老師，透過知識蒸餾和聯邦學習，把 CAN 入侵偵測的知識送到車上的小模型；原始資料不出車，斷線或晚到時平台照樣運作"
+     ],
+     "s": "done"
+    },
+    {
+     "c": [
+      "定位",
+      "平台類論文（D01）：平台能跑、穩定、省資源最重要，準確率夠用就好；老師沒幫上忙也照實寫"
+     ],
+     "s": "done"
+    },
+    {
+     "c": [
+      "標題",
+      "要有 foundation model。寫「實際檢驗預訓練對 CAN 有沒有幫助」，不寫「用了基礎模型所以比較好」（D32）"
+     ],
+     "s": "done"
+    },
+    {
+     "c": [
+      "基礎模型的定義",
+      "Bommasani 2021，摘要舉的例子就是 BERT（已查證）"
+     ],
+     "s": "done"
+    },
+    {
+     "c": [
+      "不用的模型",
+      "時間序列基礎模型（11/05）、中國的模型"
+     ],
+     "s": "done"
+    },
+    {
+     "c": [
+      "隱私",
+      "只主張原始 CAN 資料不出車；沒做差分隱私和安全聚合（D25）"
+     ],
+     "s": "done"
+    }
+   ]
+  },
+  {
+   "id": "p-rq",
+   "title": "研究問題",
+   "cols": [
+    "",
+    "問題",
+    "對照組",
+    "判斷標準"
+   ],
+   "rows": [
+    {
+     "c": [
+      "\u003cb>RQ1\u003c/b>（核心）",
+      "車輛隨機斷線、連續離線、晚到、中途加入，算力又不一時，平台能不能持續收斂",
+      "等全部到齊（參考）、FedAvg＋截止時間、平台（加版本檢查、弱設備少做）；兩個機制各拿掉一次",
+      "達到目標 F1（參考組的 95%）的時間、回來後追上最新模型的時間、車隊平均 F1"
+     ],
+     "s": "done",
+     "n": "非同步對照待討論"
+    },
+    {
+     "c": [
+      "\u003cb>RQ2\u003c/b>",
+      "本地資料少、Non-IID、遇到沒看過的攻擊時，老師的知識有沒有幫助",
+      "只用本地、FedAvg、FedAvg＋蒸餾、上限（攻擊標籤監督式）、簡單基準；\u003cb>新增\u003c/b>預訓練對比從零訓練、學生 Transformer 對比 LSTM",
+      "蒸餾要贏過 FedAvg 和簡單基準；報跟上限差多少；負面結果照實寫"
+     ],
+     "s": "done"
+    },
+    {
+     "c": [
+      "\u003cb>RQ3\u003c/b>",
+      "學生在邊緣裝置上判斷得夠不夠快；背景訓練、換模型時會不會中斷",
+      "—",
+      "換模型時漏掉 0 個窗口；延遲目標要重定"
+     ],
+     "s": "tent",
+     "l": "部分已決定"
+    }
+   ]
+  },
+  {
+   "id": "p-teacher",
+   "title": "老師（2.2）",
+   "cols": [
+    "項目",
+    "內容"
+   ],
+   "rows": [
+    {
+     "c": [
+      "模型",
+      "ModernBERT-base 主力、BERT-base 基準（D34）"
+     ],
+     "s": "done"
+    },
+    {
+     "c": [
+      "做的順序",
+      "Car-Hacking 先、ROAD 後，各練一個老師；老師先讀 POC 原始檔開工，1.1、2.1 同時做（D34）"
+     ],
+     "s": "done"
+    },
+    {
+     "c": [
+      "訓練",
+      "在公開資料的\u003cb>正常報文\u003c/b>上做遮蓋填空，不用攻擊標籤；填不回去的程度＝異常分數"
+     ],
+     "s": "done"
+    },
+    {
+     "c": [
+      "輸入寫法",
+      "十六進位寫成文字，用原本的詞表和斷詞器，不加新詞元；時間間隔是同一個 ID 的間隔，取整數毫秒（D34）"
+     ],
+     "s": "done"
+    },
+    {
+     "c": [
+      "遮蓋單位",
+      "整條報文一起遮，先 15%、再試 30%（D34）"
+     ],
+     "s": "done"
+    },
+    {
+     "c": [
+      "分數怎麼算",
+      "分組遮：每次遮 1/8 的報文、跑 8 次；窗口取平均，也記最大值（D34）"
+     ],
+     "s": "done"
+    },
+    {
+     "c": [
+      "從零訓練對照",
+      "同架構、同輸入、權重隨機"
+     ],
+     "s": "done"
+    },
+    {
+     "c": [
+      "上限對照",
+      "用攻擊標籤做監督式微調，只在雲端，可做多類別"
+     ],
+     "s": "done"
+    },
+    {
+     "c": [
+      "1B、7B 老師",
+      "選做"
+     ],
+     "s": "tent"
+    },
+    {
+     "c": [
+      "知識包",
+      "公開窗口＋老師分數；只用公開資料、不含驗證組；零日包每包拿掉一種攻擊"
+     ],
+     "s": "done"
+    }
+   ]
+  },
+  {
+   "id": "p-student",
+   "title": "學生和車端（2.3）",
+   "cols": [
+    "項目",
+    "內容"
+   ],
+   "rows": [
+    {
+     "c": [
+      "架構",
+      "自己搭的小 Transformer，一條報文一個詞元（參考 CANBERT+），起始 2 層、寬度 64；LSTM 當對照"
+     ],
+     "s": "tent"
+    },
+    {
+     "c": [
+      "大小",
+      "估計 10–40 萬參數"
+     ],
+     "s": "open",
+     "l": "要實測"
+    },
+    {
+     "c": [
+      "車上學什麼",
+      "(1) 在自己的正常報文上練遮蓋填空；(2) 模仿知識包裡老師的分數"
+     ],
+     "s": "tent"
+    },
+    {
+     "c": [
+      "模仿的方式",
+      "學數值，還是學排序"
+     ],
+     "s": "open"
+    },
+    {
+     "c": [
+      "最後用哪個分數",
+      "自己填空的、模仿老師的、兩者合併"
+     ],
+     "s": "open"
+    },
+    {
+     "c": [
+      "ID 對照表",
+      "每台車共用，外加「未知 ID」"
+     ],
+     "s": "sugg"
+    },
+    {
+     "c": [
+      "蒸餾接聯邦",
+      "每輪送知識包，各車本地學，只上傳學生參數"
+     ],
+     "s": "done"
+    },
+    {
+     "c": [
+      "判斷",
+      "只分正常和異常；門檻只用正常驗證資料定"
+     ],
+     "s": "done",
+     "n": "百分位待定"
+    },
+    {
+     "c": [
+      "車上的資料",
+      "只有正常報文、沒有攻擊標籤（D31）"
+     ],
+     "s": "done"
+    }
+   ]
+  },
+  {
+   "id": "p-data",
+   "title": "資料（1.1、1.2）",
+   "cols": [
+    "項目",
+    "內容"
+   ],
+   "rows": [
+    {
+     "c": [
+      "分工",
+      "\u003cb>Car-Hacking 考平台（RQ1），ROAD 考模型（RQ2）\u003c/b>；ROAD 也跑一組 RQ1 驗證（S9）"
+     ],
+     "s": "tent",
+     "n": "ROAD 當主力要跟指導教授確認"
+    },
+    {
+     "c": [
+      "其他資料集",
+      "CrySyS 選配；口試委員在意跨車型時，用 can-train-and-test 補小實驗；SynCAN 不用"
+     ],
+     "s": "done"
+    },
+    {
+     "c": [
+      "輸入",
+      "每條報文的 CAN ID＋位元組＋時間間隔；\u003cb>不解碼訊號，不需要 DBC\u003c/b>"
+     ],
+     "s": "done"
+    },
+    {
+     "c": [
+      "時間間隔",
+      "同一個 ID 的間隔，取整數毫秒；第一次出現寫 new（D34）"
+     ],
+     "s": "done"
+    },
+    {
+     "c": [
+      "窗口",
+      "128 條報文（D34）；多久判斷一次還沒定"
+     ],
+     "s": "open",
+     "l": "部分已決定"
+    },
+    {
+     "c": [
+      "切分",
+      "60 秒一塊，公開／驗證／本地／測試＝15／5／60／20；ROAD 注入版和偽裝版配對切"
+     ],
+     "s": "done"
+    },
+    {
+     "c": [
+      "分給 10 台車",
+      "只有正常報文；Non-IID 依時間（Car-Hacking）或駕駛情境（ROAD）"
+     ],
+     "s": "done"
+    },
+    {
+     "c": [
+      "沒看過的攻擊",
+      "雲端公開資料裡沒有的攻擊種類（零日包）"
+     ],
+     "s": "done"
+    },
+    {
+     "c": [
+      "研究限制",
+      "兩個資料集都只有一台車；Non-IID 比真實車隊溫和"
+     ],
+     "s": "done"
+    }
+   ]
+  },
+  {
+   "id": "p-exp",
+   "title": "實驗（Part 3、6）",
+   "cols": [
+    "項目",
+    "內容"
+   ],
+   "rows": [
+    {
+     "c": [
+      "RQ1 情境",
+      "10 台車、三級算力（4 台 1 CPU、3 台 0.5、3 台 0.25）；S0 無斷線、S1–S3 隨機斷線 10／30／50%、S4–S6 連續離線 1／3／5 輪、S7 晚到、S8 中途加入、S9 綜合；共 117 次"
+     ],
+     "s": "done"
+    },
+    {
+     "c": [
+      "RQ1 也看幾輪達到目標",
+      "避免 Car-Hacking 太容易、每組都 0.99 看不出斷線的影響"
+     ],
+     "s": "sugg"
+    },
+    {
+     "c": [
+      "RQ2 條件和次數",
+      "對照組定了，次數等砍實驗量時一起算"
+     ],
+     "s": "open"
+    },
+    {
+     "c": [
+      "指標",
+      "F1、誤報率、平衡準確率、AUC，每種攻擊分開報；每台車的平均、最差、標準差；每輪通訊量"
+     ],
+     "s": "done"
+    },
+    {
+     "c": [
+      "簡單基準",
+      "訊息數高斯、每個 ID 的統計殘差、滑動視窗變異數、OCSVM"
+     ],
+     "s": "done"
+    },
+    {
+     "c": [
+      "種子",
+      "每組 3 個，同時固定資料切分和斷線順序"
+     ],
+     "s": "done"
+    }
+   ]
+  },
+  {
+   "id": "p-res",
+   "title": "資源",
+   "cols": [
+    "機器",
+    "用途"
+   ],
+   "rows": [
+    {
+     "c": [
+      "電腦一",
+      "RTX 5060 Ti 16 GB（WSL）：資料、老師、單機模擬、協調器；顯存峰值約 10 GB（D19）"
+     ],
+     "s": "done"
+    },
+    {
+     "c": [
+      "電腦二",
+      "K8s 模擬 10 台車，Pod 只用 CPU"
+     ],
+     "s": "open",
+     "l": "卡住",
+     "n": "sudo 密碼還沒拿到（5.0）"
+    },
+    {
+     "c": [
+      "電腦二的 GPU",
+      "共用機器，wmnet、leeho 也在用"
+     ],
+     "s": "open",
+     "n": "問實驗室"
+    },
+    {
+     "c": [
+      "樹莓派",
+      "擱置，先用限制 CPU 模擬"
+     ],
+     "s": "open"
+    }
+   ]
+  }
+ ],
+ "NOTDO": [
+  [
+   "時間序列基礎模型、解碼訊號",
+   "只吃連續數值，會丟掉 ID 和位元組；DBC 是車廠保密的（D32）"
+  ],
+  [
+   "自訂詞元",
+   "預訓練的詞表就用不上了（D32）"
+  ],
+  [
+   "軟標籤＋溫度；先蒸餾再聯邦（方案 A）、FedDF（方案 B）當主線",
+   "老師給的是連續分數；每輪送知識包才是「平台把知識送上車」（D32）"
+  ],
+  [
+   "依攻擊種類分 Non-IID",
+   "車上沒有攻擊資料（D31）"
+  ],
+  [
+   "延續 POC 的學生",
+   "輸入改了（D32）"
+  ],
+  [
+   "CARLA、Flower、監控儀表板",
+   "研究問題用不到"
+  ],
+  [
+   "差分隱私、安全聚合、惡意車",
+   "列為研究限制"
+  ]
+ ],
+ "MEASURE": [
+  [
+   "一條報文切成幾個詞元",
+   "只有 ID＋位元組約 11 個；加時間間隔約 12–14 個（BERT、ModernBERT 差不多）",
+   "比討論時估的 20–30 少一半"
+  ],
+  [
+   "128 條報文的窗口",
+   "約 1,450–1,950 個詞元",
+   "ModernBERT（上限 8192）放得下約 580–720 條；BERT（上限 512）只放得下約 35–45 條"
+  ],
+  [
+   "斷詞一不一致",
+   "\u003ccode>00\u003c/code>、\u003ccode>ff\u003c/code> 是一個詞元；\u003ccode>3f\u003c/code>、\u003ccode>7c\u003c/code> 切成兩個",
+   "遮蓋時要整個位元組一起遮"
+  ],
+  [
+   "相鄰兩條報文的間隔",
+   "中位數 0.24 ms；79% 四捨五入成 0 ms",
+   "四捨五入到毫秒就沒有資訊了"
+  ],
+  [
+   "同一個 ID 兩次出現的間隔",
+   "中位數 10 ms；大部分 ID 每 10 ms 一次",
+   "很規律，注入攻擊會讓它變短"
+  ],
+  [
+   "正常資料裡的 ID 數",
+   "27 個",
+   "學生的 ID 對照表很小"
+  ]
+ ],
+ "EVIDENCE": [
+  [
+   "老師在正常報文上做遮蓋填空",
+   "CAN-BERT（Alkhatib 等，arXiv 2210.09439，2022）：詞表是 CAN ID，只用正常序列；真實 ID 不在預測的候選裡就判異常；沒提預訓練權重",
+   "已讀內文節錄"
+  ],
+  [
+   "學生一條報文一個詞元",
+   "CANBERT+（Won、Ahmed、Lin，USENIX VehicleSec '26）：ID、長度、位元組的多層嵌入；精簡版小最多 205 倍",
+   "已讀摘要頁"
+  ],
+  [
+   "用預訓練模型原本的斷詞器讀 CAN",
+   "Li & Fu，SecureBERT and LLAMA 2 Empowered CAN IDS（arXiv 2311.12074，2023；監督式）",
+   "已讀內文節錄"
+  ],
+  [
+   "從零訓練對照（預訓練可能幫助有限）",
+   "El Boukkouri 等，Re-train or Train from Scratch?（LREC 2022）：醫學領域，繼續預訓練後初始語料影響很弱",
+   "已讀摘要"
+  ],
+  [
+   "語言預訓練可能幫到非語言任務",
+   "Lu、Grover、Abbeel、Mordatch，Pretrained Transformers as Universal Computation Engines（arXiv 2103.05247，2021）：數值計算、影像、蛋白質",
+   "已讀摘要"
+  ],
+  [
+   "基礎模型的定義",
+   "Bommasani 等，On the Opportunities and Risks of Foundation Models（arXiv 2108.07258，2021）：摘要舉 BERT、DALL-E、GPT-3",
+   "已讀摘要"
+  ],
+  [
+   "遮蓋語言模型怎麼打分數",
+   "Salazar 等，Masked Language Model Scoring（ACL 2020）：一次遮一個詞元",
+   "已讀摘要"
+  ],
+  [
+   "知識蒸餾",
+   "Hinton 等 2015",
+   "憑記憶"
+  ],
+  [
+   "聯邦＋公開資料傳知識",
+   "FedMD（Li & Wang 2019）、FedDF（Lin 等 2020）",
+   "憑記憶"
+  ],
+  [
+   "老師學生做異常偵測",
+   "Uninformed Students（Bergmann 等，CVPR 2020）",
+   "憑記憶"
+  ],
+  [
+   "LSTM 對 GRU 表現相近",
+   "Chung 等 2014",
+   "憑記憶"
+  ],
+  [
+   "整詞遮蓋（Claude 的建議）",
+   "Google BERT Whole Word Masking 2019",
+   "憑記憶"
+  ],
+  [
+   "用同一個 ID 的間隔做偵測（D34）",
+   "Song、Kim、Kim，ICOIN 2016：同一個 ID 兩條報文的間隔比正常短，就判定是注入",
+   "已讀摘要（11/07 查證）"
+  ],
+  [
+   "學生學老師分數的排序",
+   "AnoMix（NeurIPS 2026，一般時間序列）",
+   "網路找到，要核對"
+  ],
+  [
+   "遮蓋比例先 15% 再試 30%（D34）",
+   "ModernBERT 原文（arXiv 2412.13663）：用 30%，原本的 15% 已被證明不是最好；Wettig 等，EACL 2023：BERT-large 大小遮 40% 比 15% 好",
+   "已讀原文段落、摘要（11/07）"
+  ],
+  [
+   "整條報文一起遮（D34，類比）",
+   "SpanBERT（Joshi 等，TACL 2020）：遮連續片段比隨機遮詞元好；Wettig 2023：隨機遮需要比遮片段更高的比例",
+   "已讀摘要（11/07）；把片段換成一條報文是 Claude 的延伸"
+  ],
+  [
+   "遮蓋填空的損失當異常分數",
+   "LAnoBERT（Lee、Kim、Kang，Applied Soft Computing 2023）：系統日誌，推論時用遮蓋填空的損失當異常分數",
+   "已讀摘要（11/07）"
+  ],
+  [
+   "分組遮打分數（D34，借影像領域）",
+   "RIAD（Zavrtanik、Kristan、Skočaj，Pattern Recognition 2021）：影像格子分成互不重疊的幾組，輪流遮住再補回，用重建誤差當異常分數",
+   "已讀摘要、公開程式和導讀（11/07）；原文細節沒讀；用在 BERT 和 CAN 上是 Claude 的組合，靠 2.2-4 檢查"
+  ],
+  [
+   "BERT 切成 4 段（D34）",
+   "Sun 等 2019（How to Fine-Tune BERT for Text Classification?）討論長文的處理；切段再合併是常見做法",
+   "已讀摘要（11/07）；可以直接引用的切段論文還要找"
+  ],
+  [
+   "模型大小 base（D34）",
+   "ModernBERT 原文：base 1.49 億、large 3.95 億參數，原生 8,192 個詞元",
+   "已讀原文（11/07）"
+  ],
+  [
+   "窗口 128 條、間隔取整數毫秒（D34）",
+   "沒有論文直接給；依 11/06 實測推算（每個 ID 在窗口裡出現 3–5 次）。CAN-BERT 試過不同長度，判斷時間 0.8–3 ms",
+   "實測推算；靠 2.2-5 敏感度檢查"
+  ],
+  [
+   "相關研究：CAN 的預訓練語言模型",
+   "Foundation CAN LM（arXiv 2602.00866，IEEE IV 2026）：把位元組解碼成訊號後做遮蓋填空預訓練，跟本研究不解碼不同",
+   "網路找到（11/07），還沒讀"
+  ]
+ ],
+ "RISKS": [
+  [
+   "一直拿不到主機二的 sudo 密碼（5.0）",
+   "Part 1–4 都不用主機二；平台在主機一先跑（4.4），只有第 8 步要等"
+  ],
+  [
+   "老師贏不了簡單基準",
+   "基礎模型做異常偵測常常如此（ICLR 2026、TSB-AD）；照實寫，平台優先（D01）讓 RQ1、RQ3 照樣成立"
+  ],
+  [
+   "預訓練對 CAN 沒幫助，從零訓練一樣好",
+   "照實寫：論文本來就寫成「檢驗預訓練有沒有幫助」（D32）；El Boukkouri 2022 也發現初始權重影響很弱"
+  ],
+  [
+   "老師的分數算太久",
+   "2.2-3 先量每個窗口幾毫秒；分組遮；知識包老師沒換就只算一次"
+  ],
+  [
+   "長窗口讓老師的顯存超過 10 GB",
+   "梯度累積、縮短窗口；先量再定窗口"
+  ],
+  [
+   "Car-Hacking 太容易，RQ1 每組都 0.99",
+   "也看幾輪達到目標；ROAD 跑 S9"
+  ],
+  [
+   "單機版和平台版的結果對不上",
+   "4.4-3 用等全部到齊模式、每台車每輪同一個種子，逐輪比權重，找出哪一步不一樣"
+  ],
+  [
+   "主機二的車連不到主機一 WSL 裡的協調器",
+   "5.2-2 先測；連不到就把協調器放到主機二"
+  ],
+  [
+   "ROAD 的格式比預期麻煩",
+   "1.2 先盤點；RQ1 主要用 Car-Hacking，不受影響"
+  ]
+ ]
+}
+</script>
+<script id="app-js">
+(function () {
+'use strict';
+// 頁面的 head 內容和發布時的外框；儲存時用它們重組整份頁面（不序列化畫面上的 DOM）。
+const HEAD = "<title>CAN-FL 規劃與進度</title>\n<meta name=\"claude:viewport-fit-sides\" content=\"cover\">\n<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">\n<link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>\n<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap\">\n";
+const RESET = ':root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}';
+const SKEL = '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>' + RESET + '</style></head><body>\n';
+const SC = '</' + 'script>';
+const SO = '<scr' + 'ipt';
+
+const ORIG = document.getElementById('plan-data').textContent;
+let S = JSON.parse(ORIG);
+let MM = {};
+const changed = new Set();
+let ART = null;
+let artState = 'wait';
+const ui = { tab: 'overview', mod: null, combo: '', grp: 'all', tf: 'open', saving: false, msg: '', delMeet: -1 };
+const TABS = [['overview', '總覽'], ['modules', '模組'], ['topology', '拓樸'], ['discuss', '討論'], ['progress', '進度'], ['advisor', '教授'], ['basis', '依據']];
+const WHO = ['Claude', 'Codex', '你', '未定'];
+const PLANST = { done: ['已決定', 'i-ok'], tent: ['暫定', 's-doing'], sugg: ['建議', 'i-update'], open: ['待討論', 'h-user'] };
+const QSHORT = { decide: ['要你決定', 'k-decide'], gap: ['介面要補', 'k-ask'], detail: ['細節', 'k-measure'] };
+
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const byId = (a, b) => a.id.localeCompare(b.id, undefined, { numeric: true });
+function today() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+const md = (s) => (s ? Number(s.slice(5, 7)) + '/' + s.slice(8, 10) : '');
+const toDate = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const days = (a, b) => Math.round((toDate(b) - toDate(a)) / 864e5);
+const addDays = (s, n) => { const d = toDate(s); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const GN = () => Object.fromEntries(S.GROUPS.map((g) => [g.id, g.name]));
+const isParked = (m) => m.status === 'hold' && m.hold === 'parked';
+function prog(m) { const t = m.steps.length; const d = m.steps.filter((s) => s.done).length; return { t, d, p: t ? d / t : 0 }; }
+const blocking = (m) => S.TOPICS.filter((t) => !t.done && t.blocks && t.mods.includes(m.id));
+function holdText(m) {
+  if (m.hold === 'discuss') { const n = blocking(m).length; return n ? '待討論（' + n + ' 個主題）' : '討論完了，可以改成可以開工'; }
+  if (m.hold === 'user') return '等你';
+  if (m.hold === 'parked') return '擱置';
+  return m.holdNote || '等前面';
+}
+const stText = (m) => (m.status === 'hold' ? '先放著・' + holdText(m) : S.STATUS[m.status]);
+
+function comboState(c) {
+  const ms = c.mods.map((id) => MM[id]);
+  const fin = ms.filter((m) => m.status === 'done' || m.status === 'merged').length;
+  const merged = ms.every((m) => m.status === 'merged');
+  const needsOk = c.needs.every((n) => comboState(S.COMBOS.find((x) => x.id === n)).merged);
+  return { c, ms, fin, n: ms.length, merged, needsOk };
+}
+function totals() {
+  const mods = S.MODULES.filter((m) => !isParked(m));
+  let st = 0; let sd = 0;
+  mods.forEach((m) => { const p = prog(m); st += p.t; sd += p.d; });
+  const by = (s) => mods.filter((m) => m.status === s).sort(byId);
+  const td = S.TOPICS.filter((t) => t.done).length;
+  return { mods, st, sd, ready: by('ready'), doing: by('doing'), done: by('done'), merged: by('merged'), hold: by('hold'), td, nt: S.TOPICS.length, combos: S.COMBOS.map(comboState) };
+}
+
+/* ---------- 共用小元件 ---------- */
+const bar = (p, done) => '<div class="bar" aria-hidden="true"><i class="' + (done ? 'done' : '') + '" style="width:' + Math.round(p * 100) + '%"></i></div>';
+const pill = (cls, text) => '<span class="pill ' + cls + '">' + text + '</span>';
+const stPill = (m) => (m.status === 'hold' ? pill('h-' + m.hold, esc(holdText(m))) : pill('s-' + m.status, S.STATUS[m.status]));
+const modChip = (id) => { const m = MM[id]; return m ? '<button class="chip" data-open="' + id + '"><span class="mono">' + id + '</span>' + esc(m.short || m.name) + '</button>' : ''; };
+const mark = (k, t) => '<span class="mark ' + k + '" aria-hidden="true">' + t + '</span>';
+function table(cols, rows) {
+  return '<div class="table-wrap"><table><thead><tr>' + cols.map((c) => '<th>' + c + '</th>').join('') + '</tr></thead><tbody>' + rows.map((r) => '<tr>' + r.map((c, i) => '<td' + (i === 0 ? ' class="nw"' : '') + '>' + c + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
+}
+
+/* ---------- 頂端 ---------- */
+function saveState() {
+  if (changed.size) return '<span class="save-state dirty" id="save-state"><i></i>' + changed.size + ' 項修改還沒儲存</span>';
+  if (artState === 'on') return '<span class="save-state on" id="save-state"><i></i>可以在頁面上修改，按儲存就存進這一頁</span>';
+  if (artState === 'wait') return '<span class="save-state" id="save-state"><i></i>連線中</span>';
+  if (artState === 'ro') return '<span class="save-state" id="save-state"><i></i>唯讀</span>';
+  return '<span class="save-state" id="save-state"><i></i>唯讀：在 claude.ai 開這個連結才能儲存</span>';
+}
+function header() {
+  const t = totals();
+  const n = { modules: t.ready.length + t.doing.length, discuss: t.nt - t.td };
+  return '<header class="top gutter"><div class="inner"><div class="title-row"><h1>CAN-FL 規劃與進度</h1><span class="sub">最後儲存 ' + S.META.updated + ' · 決策 ' + S.META.decisions + '</span>' + saveState() + '</div>'
+    + '<nav class="tabs" aria-label="分頁">' + TABS.map(([id, l]) => '<a href="#' + id + '"' + (ui.tab === id ? ' aria-current="page"' : '') + '>' + l + (n[id] != null ? '<span class="n">' + n[id] + '</span>' : '') + '</a>').join('') + '</nav></div></header>';
+}
+
+/* ---------- 總覽 ---------- */
+function ans(q, a, detail, href, go) {
+  return '<article class="ans"><div class="q">' + q + '</div><div class="a">' + a + '</div><div class="detail">' + detail + '</div><a class="go" href="' + href + '">' + go + ' →</a></article>';
+}
+function vOverview() {
+  const t = totals();
+  const next = S.TOPICS.find((x) => x.next && !x.done) || S.TOPICS.find((x) => !x.done && x.blocks);
+  const held = S.MODULES.filter((m) => m.status === 'hold' && m.hold === 'discuss' && blocking(m).length);
+  const c1 = ans('討論到哪了', mark(t.td === t.nt ? 'yes' : 'part', t.td === t.nt ? '✓' : '…') + '<span class="big">' + t.td + '／' + t.nt + '</span>個主題定了',
+    bar(t.td / t.nt) + (next ? '<div>下一個：<b>' + esc(next.t) + '</b></div>' : '')
+    + (held.length ? '<div class="muted">還沒討論、先放著：' + held.map((m) => m.id + ' ' + esc(m.name) + '（' + blocking(m).length + ' 個）').join('、') + '</div>' : '')
+    + '<div class="muted">大方向 D25–D33 已經定了；沒討論好的模組先放著，不擋別的模組</div>', '#discuss', '看討論');
+  const canStart = t.ready.length;
+  const c2 = ans('可以開始實作了嗎', canStart ? mark('yes', '✓') + '可以，<span class="big">' + canStart + '</span>個模組' : (t.doing.length ? mark('part', '…') + '都在做了' : mark('no', '–') + '還不行'),
+    '<div class="chips">' + t.ready.map((m) => modChip(m.id)).join('') + '</div>'
+    + '<div class="muted">各自用「假的對方」開發，不用等別的模組' + (t.doing.length ? '；進行中 ' + t.doing.length + ' 個' : '') + '</div>', '#modules', '看模組');
+  const pct = t.st ? Math.round((t.sd / t.st) * 100) : 0;
+  const nfin = t.done.length + t.merged.length;
+  const nmerged = t.combos.filter((c) => c.merged).length;
+  const c3 = ans('實作進度', mark(pct === 100 ? 'yes' : (pct ? 'part' : 'no'), pct === 100 ? '✓' : (pct ? '…' : '–')) + '<span class="big">' + t.sd + '／' + t.st + '</span>步（' + pct + '%）',
+    bar(t.sd / (t.st || 1)) + '<div>完成 ' + nfin + '／' + t.mods.length + ' 個模組 · 組合 ' + nmerged + '／' + S.COMBOS.length + '</div>'
+    + '<div class="muted">進行中 ' + t.doing.length + ' · 可以開工 ' + t.ready.length + ' · 先放著 ' + t.hold.length + '</div>', '#progress', '看進度和甘特圖');
+  const R = S.REPORT; const conf = R.confirm.filter((c) => c.done).length;
+  const results = t.done.length + t.merged.length;
+  const c4 = ans('可以跟教授報告了嗎', R.ready.length ? mark('yes', '✓') + '方向可以報告' : mark('no', '–') + '還沒有可以報告的',
+    '<div>可以報告 ' + R.ready.length + ' 項 · 要請教授確認 ' + R.confirm.length + ' 件（' + conf + ' 件確認了）</div>'
+    + '<div class="muted">實驗結果：' + (results ? results + ' 個模組做完了，可以報告成果' : '還沒有') + '</div>', '#advisor', '看報告清單');
+
+  const reasons = Object.entries(S.HOLD).map(([k, l]) => {
+    const ms = S.MODULES.filter((m) => m.status === 'hold' && m.hold === k).sort(byId);
+    if (!ms.length) return '';
+    return '<div class="sub-h">' + pill('h-' + k, l) + '<span class="mono muted">' + ms.length + '</span></div><div class="list">'
+      + ms.map((m) => '<button data-open="' + m.id + '"><span class="mono">' + m.id + '</span><span>' + esc(m.name) + '</span><span class="muted" style="font-size:12.5px">' + esc(k === 'discuss' ? blocking(m).length + ' 個主題' : (m.holdNote || '')) + '</span></button>').join('') + '</div>';
+  }).join('');
+  const combos = t.combos.map((s) => {
+    const c = s.c; const status = s.merged ? '接好了' : (s.fin === s.n ? (s.needsOk ? '可以組合' : '等組合 ' + c.needs.join('、')) : '完成 ' + s.fin + '／' + s.n);
+    return '<div class="combo-row"><b>組合 ' + c.id + '</b><div style="display:grid;gap:4px;min-width:0"><div>' + esc(c.name) + '：' + esc(c.means) + '</div><div class="dots">' + s.ms.map((m) => '<span class="dot ' + m.status + '" title="' + m.id + ' ' + esc(m.name) + '：' + esc(stText(m)) + '"></span>').join('') + '</div></div><span class="muted" style="font-size:13px">' + status + '</span></div>';
+  }).join('');
+  const recent = S.TIMELINE.slice(-4).reverse().map((r) => '<div><span class="mono">' + esc(r[0]) + '</span><span>' + esc(r[1]) + '</span><span class="muted mono">' + esc(r[2]) + '</span></div>').join('');
+  return '<section class="answers" aria-label="四個問題">' + c1 + c2 + c3 + c4 + '</section>'
+    + '<div class="row2"><section class="panel"><h3>先放著的模組</h3><p class="lead">原因解決了，打開模組把狀態改成「可以開工」。</p>' + reasons + '</section>'
+    + '<div style="display:grid;gap:20px;align-content:start"><section class="panel"><h3>組合</h3><p class="lead">每個方塊是一個模組；全部完成才能組合。<a href="#topology">看拓樸圖</a></p>' + combos + '</section>'
+    + '<section class="panel"><h3>最近的紀錄</h3><div class="list">' + recent + '</div></section></div></div>';
+}
+
+/* ---------- 模組看板 ---------- */
+function card(m) {
+  const p = prog(m); const g = GN();
+  const io = (m.ins.length ? '吃 ' + m.ins.join(' ') : '') + (m.ins.length && m.outs.length ? ' → ' : '') + (m.outs.length ? '交 ' + m.outs.join(' ') : '');
+  return '<button class="card st-' + m.status + '" id="card-' + m.id + '" data-open="' + m.id + '"><div class="card-top"><span class="card-id">' + m.id + '</span><span class="card-grp">' + g[m.group] + (m.combo ? ' · 組合 ' + m.combo : '') + '</span></div>'
+    + '<div class="card-name">' + esc(m.name) + '</div>' + (m.status === 'hold' ? '<div>' + stPill(m) + '</div>' : '')
+    + '<div class="card-meta">' + (io ? '<span>' + io + '</span>' : '') + '<span>' + esc(m.who) + '</span>' + (m.plan && m.plan.s ? '<span>' + md(m.plan.s) + '–' + md(m.plan.e) + '</span>' : '') + '</div>'
+    + '<div class="card-prog">' + bar(p.p, m.status === 'done' || m.status === 'merged') + '<span class="mono">' + p.d + '/' + p.t + '</span></div></button>';
+}
+function vModules() {
+  const ms = S.MODULES.filter((m) => ui.grp === 'all' || m.group === ui.grp);
+  const filt = '<div class="filters" role="group" aria-label="篩選">' + [['all', '全部']].concat(S.GROUPS.map((g) => [g.id, g.name])).map(([k, l]) => '<button data-grp="' + k + '" aria-pressed="' + (ui.grp === k) + '">' + l + '</button>').join('') + '</div>';
+  const cols = Object.entries(S.STATUS).map(([k, l]) => {
+    let list = ms.filter((m) => m.status === k).sort(byId);
+    if (k === 'hold') list = list.filter((m) => !isParked(m)).concat(list.filter(isParked));
+    return '<section class="col" aria-label="' + l + '"><header><h3>' + pill('s-' + k, l) + '</h3><span class="count">' + list.length + '</span></header>'
+      + (list.length ? list.map(card).join('') : '<div class="empty">' + (k === 'ready' ? '沒有' : '還沒有') + '</div>') + '</section>';
+  }).join('');
+  return '<section class="sec"><h2>模組</h2><p class="lead">每個模組只靠介面（§1–§7）跟別人溝通，開發時用「假的對方」，不用等別的模組。點卡片看細節、勾步驟、改狀態。</p>' + filt
+    + '<div class="board-wrap"><div class="board">' + cols + '</div></div></section>';
+}
+
+/* ---------- 模組詳情 ---------- */
+function drawer() {
+  const m = ui.mod && MM[ui.mod];
+  if (!m) return '';
+  const p = prog(m);
+  const opts = (o, v) => Object.entries(o).map(([k, l]) => '<option value="' + k + '"' + (k === v ? ' selected' : '') + '>' + l + '</option>').join('');
+  const who = WHO.includes(m.who) ? WHO : WHO.concat([m.who]);
+  const tps = S.TOPICS.filter((t) => t.mods.includes(m.id));
+  const hints = [];
+  if (m.status === 'hold' && m.hold === 'discuss' && !blocking(m).length) hints.push(['ok', '要先討論的主題都定了，可以改成「可以開工」。']);
+  if (m.status === 'ready') hints.push(['ok', '可以開工：用「假的對方」先做，不用等別的模組。勾第一步就會變成「進行中」。']);
+  if (m.status === 'doing' && p.d === p.t && p.t) hints.push(['', '步驟都勾完了；驗收通過就按「完成」。']);
+  if (m.status === 'done' && m.combo) hints.push(['', '做完了，等組合 ' + m.combo + ' 時接起來；接好後改成「已組合」。']);
+  const facts = [
+    ['吃進', esc(m.inText)], ['交出', esc(m.outText)], ['假的對方', esc(m.fake)], ['驗收', esc(m.accept)],
+    ['組合', m.combo ? '組合 ' + m.combo + '（' + esc(S.COMBOS.find((c) => c.id === m.combo).name) + '）' : '—'],
+    ['在哪做', esc(m.where)],
+    ['要先討論', tps.length ? '<div class="chips">' + tps.map((t) => '<a class="chip" href="#discuss" data-topicnav="' + t.id + '">' + (t.done ? '✓ ' : '') + esc(t.t) + '</a>').join('') + '</div>' : '—'],
+    ['實際', (m.act.s ? '開始 ' + m.act.s : '還沒開始') + (m.act.e ? '，完成 ' + m.act.e : '')],
+  ];
+  const steps = m.steps.map((s, i) => {
+    const ref = m.id + '-' + (i + 1);
+    const tp = S.TOPICS.find((t) => t.step === ref);
+    const q = s.q ? QSHORT[s.q.k] : null;
+    return '<li class="step' + (s.done ? ' done' : '') + '"><div class="step-h"><input type="checkbox" id="ck-' + i + '" data-step="' + i + '"' + (s.done ? ' checked' : '') + ' aria-label="' + ref + ' 完成"><span class="mono">' + ref + '</span><span class="t">' + s.t + '</span><span>'
+      + (s.combo ? pill('s-hold', '組合 ' + s.combo + ' 時做') : '') + (tp ? pill(tp.done ? 'i-ok' : 'k-decide', (tp.done ? '定了：' : '主題：') + esc(tp.t)) : (q ? pill(q[1], q[0]) : '')) + '</span></div>'
+      + '<details><summary>內容</summary><div class="sd"><p>' + s.d + '</p><p class="muted">產出：' + s.out + '</p>' + (s.q ? '<div class="qbox ' + s.q.k + '"><b>' + esc(S.QKIND[s.q.k]) + '：</b>' + s.q.t + '。建議：' + s.q.r + '</div>' : '') + '</div></details></li>';
+  }).join('');
+  return '<div class="scrim" data-close></div><aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="dr-title"><header><div class="dh"><h2 id="dr-title"><span class="mono">' + m.id + '</span>' + esc(m.name) + '</h2><button class="x" id="dr-close" data-close aria-label="關閉">×</button></div>'
+    + '<div class="seg" role="group" aria-label="狀態">' + Object.entries(S.STATUS).map(([k, l]) => '<button id="seg-' + k + '" class="s-' + k + '" data-status="' + k + '" aria-pressed="' + (m.status === k) + '">' + l + '</button>').join('') + '</div>'
+    + '<div class="ctl">' + (m.status === 'hold' ? '<label>原因 <select id="f-hold" data-f="hold">' + opts(S.HOLD, m.hold) + '</select></label>' : '')
+    + '<label>誰做 <select id="f-who" data-f="who">' + who.map((w) => '<option' + (w === m.who ? ' selected' : '') + '>' + esc(w) + '</option>').join('') + '</select></label>'
+    + '<label>預計 <input type="date" id="f-ps" data-f="ps" value="' + (m.plan.s || '') + '"> – <input type="date" id="f-pe" data-f="pe" value="' + (m.plan.e || '') + '"></label>'
+    + (m.plan.est ? '<span class="muted" style="font-size:12.5px">日期是 Claude 粗估，可以改</span>' : '') + '</div></header>'
+    + '<div class="body" id="dr-body">' + hints.map(([k, h]) => '<div class="hint ' + k + '">' + h + '</div>').join('')
+    + '<dl class="facts">' + facts.map(([k, v]) => '<dt>' + k + '</dt><dd>' + v + '</dd>').join('') + '</dl>'
+    + (m.note ? '<p class="muted" style="font-size:13.5px">' + m.note + '</p>' : '')
+    + '<div class="sub-h">步驟 <span class="mono muted">' + p.d + '/' + p.t + '</span></div><ol class="steps">' + steps + '</ol>'
+    + '<div class="sub-h"><label for="f-memo">備註</label></div><textarea id="f-memo" data-text="memo" placeholder="做到哪、卡在哪、要記的事">' + esc(m.memo) + '</textarea></div></aside>';
+}
+
+/* ---------- 拓樸圖 ---------- */
+function topoSvg() {
+  const T = S.TOPO; const W = T.nw; const H = T.nh;
+  const ifs = Object.fromEntries(S.INTERFACES.map((i) => [i.id, i]));
+  const sel = ui.combo ? S.COMBOS.find((c) => c.id === ui.combo) : null;
+  const inSel = (id) => !sel || sel.mods.includes(id);
+  let out = '<svg class="topo main" viewBox="0 0 ' + T.w + ' ' + T.h + '" role="img" aria-label="模組拓樸圖：資料（1.1、1.2）經 §1 報文檔給老師（2.2）和學生（2.3）；老師經 §2 知識包給學生；學生經 §3 給聯邦模擬（2.4）和車端（4.3a 車端代理、4.3b 偵測）；2.4 經 §4 聚合給協調器（4.2）；協調器和車端透過傳輸層（4.1）用 §5 平台 API 溝通，故障注入（5.3）包住傳輸層；協調器和車端的 §7 紀錄給平台指標（4.5）；車隊環境 5.0 → 5.1 → 5.2 用 §6 部署車端。">';
+  out += '<defs>' + ['ok', 'update', 'hold', 'plain'].map((k) => '<marker id="ah-' + k + '" class="ah-' + k + '" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker>').join('') + '</defs>';
+  T.zones.forEach((z) => { out += '<rect class="zone" x="' + z[0] + '" y="' + z[1] + '" width="' + z[2] + '" height="' + z[3] + '" rx="12"/><text class="zone-t" x="' + z[5] + '" y="' + z[6] + '" text-anchor="' + z[7] + '">' + esc(z[4]) + '</text>'; });
+  const c = T.car;
+  out += '<rect class="car" x="' + c[0] + '" y="' + c[1] + '" width="' + c[2] + '" height="' + c[3] + '" rx="10"/><text class="car-t" x="' + (c[0] + 12) + '" y="' + (c[1] + 17) + '">' + esc(c[4]) + '</text>';
+  T.edges.forEach((e) => {
+    const k = e.ifc ? ifs[e.ifc].status : 'plain';
+    const dim = sel && e.ends && !e.ends.some(inSel) ? ' dim' : '';
+    const d = 'M' + e.pts.map((p) => p.join(',')).join(' L');
+    out += '<g class="' + dim.trim() + '"><path class="edge ' + k + '" d="' + d + '"' + (e.noarrow ? '' : ' marker-end="url(#ah-' + k + ')"') + (e.both ? ' marker-start="url(#ah-' + k + ')"' : '') + '><title>' + esc(e.ifc ? e.ifc + ' ' + ifs[e.ifc].name + '：' + ifs[e.ifc].note : (e.lab || '')) + '</title></path>'
+      + (e.lab ? '<text class="elab" x="' + e.lx + '" y="' + e.ly + '" text-anchor="' + (e.anchor || 'middle') + '">' + esc(e.lab) + '</text>' : '') + '</g>';
+  });
+  Object.entries(T.nodes).forEach(([id, xy]) => {
+    const m = MM[id]; if (!m) return;
+    const [x, y] = xy; const p = prog(m);
+    const cls = 'node st-' + m.status + (sel && !inSel(id) ? ' dim' : '') + (sel && inSel(id) ? ' pick' : '');
+    const st = m.status === 'hold' ? '先放著・' + S.HOLD[m.hold] : S.STATUS[m.status];
+    out += '<g class="' + cls + '" id="node-' + id.replace('.', '_') + '" data-open="' + id + '" tabindex="0" role="button" aria-label="' + id + ' ' + esc(m.name) + '，' + esc(stText(m)) + '"><title>' + id + ' ' + esc(m.name) + '：' + esc(stText(m)) + '，' + p.d + '/' + p.t + ' 步</title>'
+      + '<rect class="box" x="' + x + '" y="' + y + '" width="' + W + '" height="' + H + '" rx="8"/>'
+      + '<text class="nid" x="' + (x + 10) + '" y="' + (y + 17) + '">' + id + '</text>'
+      + '<text class="nst" x="' + (x + W - 10) + '" y="' + (y + 17) + '" text-anchor="end">' + p.d + '/' + p.t + '</text>'
+      + '<text class="nname" x="' + (x + 10) + '" y="' + (y + 35) + '">' + esc(m.short || m.name) + '</text>'
+      + '<rect class="nprog-bg" x="' + (x + 10) + '" y="' + (y + 41) + '" width="' + (W - 20) + '" height="3" rx="1.5"/>'
+      + (p.d ? '<rect class="nprog" x="' + (x + 10) + '" y="' + (y + 41) + '" width="' + ((W - 20) * p.p).toFixed(1) + '" height="3" rx="1.5"/>' : '')
+      + '<text class="nst" x="' + (x + 10) + '" y="' + (y + 55) + '">' + esc(st) + '</text></g>';
+  });
+  return out + '</svg>';
+}
+function legend() {
+  const node = (cls, label) => '<span><svg width="26" height="16" aria-hidden="true" class="topo"><g class="node ' + cls + '"><rect class="box" x="1.5" y="1.5" width="23" height="13" rx="3"/></g></svg>' + label + '</span>';
+  const edge = (cls, label) => '<span><svg width="34" height="10" aria-hidden="true" class="topo"><path class="edge ' + cls + '" d="M1,5 L33,5"/></svg>' + label + '</span>';
+  return '<div class="legend">' + node('st-hold', '先放著') + node('st-ready', '可以開工') + node('st-doing', '進行中') + node('st-done', '完成') + node('st-merged', '已組合')
+    + edge('ok', '介面可以用') + edge('update', '介面要更新') + edge('hold', '介面先放著') + '</div>';
+}
+function vTopology() {
+  const sel = ui.combo ? S.COMBOS.find((c) => c.id === ui.combo) : null;
+  const btns = '<div class="filters" role="group" aria-label="看哪個組合"><button data-combo="" aria-pressed="' + !ui.combo + '">全部</button>' + S.COMBOS.map((c) => '<button data-combo="' + c.id + '" aria-pressed="' + (ui.combo === c.id) + '">組合 ' + c.id + ' ' + esc(c.name) + '</button>').join('') + '</div>';
+  let detail;
+  if (sel) {
+    const s = comboState(sel);
+    detail = '<section class="panel"><h3>組合 ' + sel.id + ' ' + esc(sel.name) + '<span class="muted mono" style="font-weight:500">完成 ' + s.fin + '／' + s.n + '</span></h3>'
+      + '<p>接好代表：' + esc(sel.means) + (sel.needs.length ? '（要先接好組合 ' + sel.needs.join('、') + '）' : '') + '</p>'
+      + '<div class="chips">' + s.ms.map((m) => '<button class="chip" data-open="' + m.id + '"><span class="mono">' + m.id + '</span>' + esc(m.short || m.name) + ' ' + stPill(m) + '</button>').join('') + '</div>'
+      + '<div class="sub-h">組合時要做</div><p>' + esc(sel.task) + '</p>'
+      + '<div class="sub-h">要換掉的假對方（最小幅度的修改）</div><div class="swap">' + sel.swaps.map((r) => '<span>' + esc(r[0]) + '</span><span class="arrow">→</span><span>' + esc(r[1]) + '</span>').join('') + '</div>'
+      + '<div class="sub-h">接好之後</div><div class="chips">' + sel.then.map(modChip).join('') + '</div></section>';
+  } else {
+    detail = '<section class="panel"><h3>三條組合線</h3><p class="lead">點上面的按鈕，圖上只亮那條線的模組，下面列出組合時要換掉哪些假的對方。</p>'
+      + totals().combos.map((s) => '<div class="combo-row"><b>組合 ' + s.c.id + '</b><div>' + esc(s.c.name) + '：' + esc(s.c.means) + '</div><span class="muted mono" style="font-size:13px">' + s.fin + '／' + s.n + '</span></div>').join('') + '</section>';
+  }
+  const ifc = '<section class="panel"><h3>介面</h3><div class="list">' + S.INTERFACES.map((i) => '<div><span class="mono">' + i.id + '</span><span><b style="font-weight:600">' + esc(i.name) + '</b>：' + esc(i.from.join('、')) + ' → ' + esc(i.to.join('、')) + '<br><span class="muted" style="font-size:13px">' + esc(i.note) + '</span></span>' + pill('i-' + i.status, { ok: '可以用', update: '要更新', hold: '先放著' }[i.status]) + '</div>').join('') + '</div></section>';
+  return '<section class="sec"><h2>拓樸</h2><p class="lead">方塊是模組、線是介面。模組只靠介面溝通，所以每塊都能單獨做；組合時把「假的對方」換成真的。點方塊看細節。4.4、3.x、6.x 是組合之後的實驗，不畫在圖上。</p>'
+    + '<div class="topo-bar">' + btns + '</div><figure style="margin:0;display:grid;gap:8px"><div class="topo-wrap">' + topoSvg() + '</div><figcaption>' + legend() + '</figcaption></figure>'
+    + '<div class="row2">' + detail + ifc + '</div></section>';
+}
+
+/* ---------- 討論 ---------- */
+function vDiscuss() {
+  const t = totals();
+  const f = ui.tf;
+  const show = (x) => f === 'all' || (f === 'open' ? !x.done : x.done);
+  const groups = Object.entries(S.TKIND).map(([k, l]) => {
+    const list = S.TOPICS.filter((x) => x.k === k && show(x));
+    if (!list.length) return '';
+    return '<div class="kind-h">' + pill('k-' + k, l) + '<span class="mono muted">' + list.length + '</span></div><div class="topics">' + list.map((x) =>
+      '<article class="topic' + (x.done ? ' done' : '') + '" id="topic-' + x.id + '"><div class="topic-h"><h3>' + esc(x.t) + '</h3>'
+      + (x.next && !x.done ? pill('s-ready', '建議下一個') : '') + (x.blocks && !x.done ? pill('h-discuss', '定了才能開工') : '') + (x.advisorFirst && !x.done ? pill('h-user', '跟教授報告前先談') : '') + '</div>'
+      + '<p class="d">' + x.d + '</p><p class="r"><b>建議</b>' + x.r + '</p>'
+      + '<div class="topic-f">' + (x.mods.length ? '<div class="chips">' + x.mods.map(modChip).join('') + '</div>' : '<span class="muted">論文整體</span>')
+      + '<label class="check"><input type="checkbox" id="td-' + x.id + '" data-topic="' + x.id + '"' + (x.done ? ' checked' : '') + '>定了</label>' + (x.date ? '<span class="muted mono">' + x.date + '</span>' : '') + '</div>'
+      + '<textarea id="tc-' + x.id + '" data-text="concl:' + x.id + '" aria-label="' + esc(x.t) + ' 的結論" placeholder="結論（討論完寫在這裡）" style="min-height:44px">' + esc(x.concl) + '</textarea></article>').join('') + '</div>';
+  }).join('');
+  return '<section class="sec"><h2>討論</h2><p class="lead">一次討論一個主題。還沒討論的先放著，只擋住它掛的模組（標「定了才能開工」），別的模組照做。</p>'
+    + '<div class="kpis"><div class="kpi"><span class="l">主題定了</span><span class="v">' + t.td + '<small>／' + t.nt + '</small></span>' + bar(t.td / t.nt) + '</div>'
+    + '<div class="kpi"><span class="l">擋住開工的</span><span class="v">' + S.TOPICS.filter((x) => x.blocks && !x.done).length + '<small> 個主題</small></span></div></div>'
+    + '<div class="filters" role="group" aria-label="篩選">' + [['open', '還沒定'], ['done', '定了'], ['all', '全部']].map(([k, l]) => '<button data-tf="' + k + '" aria-pressed="' + (f === k) + '">' + l + '</button>').join('') + '</div>'
+    + (groups || '<p class="muted">沒有符合的主題。</p>') + '</section>';
+}
+
+/* ---------- 進度 ---------- */
+function burnChart() {
+  const t = totals(); const hist = S.HISTORY.slice().sort((a, b) => (a.d < b.d ? -1 : 1));
+  const W = 560; const H = 230; const L = 44; const R = 86; const Tp = 14; const B = 30;
+  const x0 = hist[0].d; let x1 = today(); if (hist[hist.length - 1].d > x1) x1 = hist[hist.length - 1].d;
+  if (days(x0, x1) < 14) x1 = addDays(x0, 14);
+  const span = days(x0, x1); const max = Math.max(t.st, 1);
+  const X = (d) => L + (days(x0, d) / span) * (W - L - R); const Y = (v) => Tp + (1 - v / max) * (H - Tp - B);
+  let o = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="累積完成的步數，目前 ' + t.sd + '／' + t.st + ' 步">';
+  [0, 0.25, 0.5, 0.75, 1].forEach((f) => { const v = Math.round(max * f); o += '<line class="grid" x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v) + '" y2="' + Y(v) + '"/><text class="axis-t" x="' + (L - 6) + '" y="' + (Y(v) + 4) + '" text-anchor="end">' + v + '</text>'; });
+  for (let i = 0; i <= span; i += 7) { const d = addDays(x0, i); o += '<text class="axis-t" x="' + X(d) + '" y="' + (H - 10) + '" text-anchor="middle">' + md(d) + '</text>'; }
+  const pts = hist.map((h) => [X(h.d), Y(h.steps)]);
+  if (pts.length > 1) o += '<path class="area" d="M' + pts[0][0] + ',' + Y(0) + ' L' + pts.map((p) => p.join(',')).join(' L') + ' L' + pts[pts.length - 1][0] + ',' + Y(0) + ' Z"/><path class="line" d="M' + pts.map((p) => p.join(',')).join(' L') + '"/>';
+  hist.forEach((h, i) => { o += '<circle class="pt" cx="' + pts[i][0] + '" cy="' + pts[i][1] + '" r="' + (i === hist.length - 1 ? 5 : 3.5) + '"><title>' + h.d + '：' + h.steps + ' 步、主題定了 ' + h.topics + ' 個</title></circle>'; });
+  const last = hist[hist.length - 1];
+  o += '<text class="lbl" x="' + (pts[pts.length - 1][0] + 9) + '" y="' + (pts[pts.length - 1][1] - 8) + '">' + last.steps + ' 步</text>';
+  o += '<text class="lbl m" x="' + (W - R + 6) + '" y="' + (Y(max) + 4) + '">全部 ' + t.st + ' 步</text>';
+  return o + '</svg>';
+}
+function gantt() {
+  const rows = [];
+  rows.push({ kind: 'phase', label: 'POC', s: '2026-10-20', e: '2026-10-23', cur: false });
+  rows.push({ kind: 'phase', label: '規劃', s: '2026-11-03', e: today() > '2026-11-03' ? today() : '2026-11-03', cur: true });
+  const order = S.GROUPS.map((g) => g.id);
+  const sched = S.MODULES.filter((m) => m.plan && m.plan.s && m.plan.e && !isParked(m)).sort((a, b) => (order.indexOf(a.group) - order.indexOf(b.group)) || (a.plan.s < b.plan.s ? -1 : a.plan.s > b.plan.s ? 1 : 0) || byId(a, b));
+  sched.forEach((m) => rows.push({ kind: 'mod', m }));
+  let x0 = '2026-10-19'; let x1 = today();
+  rows.forEach((r) => { const e = r.kind === 'mod' ? r.m.plan.e : r.e; const s = r.kind === 'mod' ? r.m.plan.s : r.s; if (e > x1) x1 = e; if (s < x0) x0 = s; });
+  const dow = toDate(x0).getDay(); x0 = addDays(x0, -((dow + 6) % 7));
+  x1 = addDays(x1, 8);
+  const span = days(x0, x1);
+  const LW = 214; const CW = 820; const RW = 56; const W = LW + CW + RW; const RH = 26; const TOP = 30;
+  const H = TOP + rows.length * RH + 10;
+  const X = (d) => LW + (days(x0, d) / span) * CW;
+  let o = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="甘特圖：階段和已排時程的模組">';
+  rows.forEach((r, i) => { if (i % 2 === 0) o += '<rect class="grow" x="0" y="' + (TOP + i * RH) + '" width="' + W + '" height="' + RH + '" opacity="0.5"/>'; });
+  for (let i = 0; i <= span; i += 7) { const d = addDays(x0, i); o += '<line class="grid" x1="' + X(d) + '" x2="' + X(d) + '" y1="' + (TOP - 6) + '" y2="' + (H - 6) + '"/><text class="axis-t" x="' + X(d) + '" y="' + (TOP - 12) + '" text-anchor="middle">' + md(d) + '</text>'; }
+  rows.forEach((r, i) => {
+    const y = TOP + i * RH;
+    if (r.kind === 'phase') {
+      o += '<text class="lbl m" x="10" y="' + (y + 17) + '">階段：' + r.label + '</text><rect class="phase' + (r.cur ? ' cur' : '') + '" x="' + X(r.s) + '" y="' + (y + 8) + '" width="' + Math.max(4, X(addDays(r.e, 1)) - X(r.s)) + '" height="10" rx="3"><title>' + r.label + '：' + r.s + ' – ' + r.e + '</title></rect>';
+      return;
+    }
+    const m = r.m; const p = prog(m); const bx = X(m.plan.s); const bw = Math.max(6, X(addDays(m.plan.e, 1)) - bx);
+    const fin = m.status === 'done' || m.status === 'merged';
+    o += '<g data-open="' + m.id + '" style="cursor:pointer"><title>' + m.id + ' ' + esc(m.name) + '：預計 ' + m.plan.s + ' – ' + m.plan.e + (m.plan.est ? '（Claude 粗估）' : '') + '，' + esc(stText(m)) + '，' + p.d + '/' + p.t + ' 步</title>'
+      + '<rect class="hit" x="0" y="' + y + '" width="' + W + '" height="' + RH + '"/>'
+      + '<text class="lbl" x="10" y="' + (y + 17) + '"><tspan class="mono" style="font-family:var(--font-mono);font-size:11.5px">' + m.id + '</tspan> ' + esc(m.short || m.name) + '</text>'
+      + '<rect class="gp' + (m.plan.est ? ' est' : '') + '" x="' + bx + '" y="' + (y + 6) + '" width="' + bw + '" height="14" rx="4"/>'
+      + (p.d || fin ? '<rect class="gf' + (fin ? ' done' : '') + '" x="' + bx + '" y="' + (y + 6) + '" width="' + (fin ? bw : bw * p.p).toFixed(1) + '" height="14" rx="4"/>' : '')
+      + '<text class="lbl m" x="' + (LW + CW + 8) + '" y="' + (y + 17) + '">' + p.d + '/' + p.t + '</text></g>';
+  });
+  const tx = X(today());
+  o += '<line class="today" x1="' + tx + '" x2="' + tx + '" y1="' + (TOP - 4) + '" y2="' + (H - 4) + '"/><text class="today-t" x="' + (tx - 4) + '" y="' + (TOP - 1) + '" text-anchor="end">今天</text>';
+  return { svg: o + '</svg>', n: sched.length };
+}
+function vProgress() {
+  const t = totals(); const g = GN();
+  const gb = S.GROUPS.map((gr) => {
+    const ms = t.mods.filter((m) => m.group === gr.id); let a = 0; let b = 0;
+    ms.forEach((m) => { const p = prog(m); a += p.d; b += p.t; });
+    return '<div class="gbar"><span>' + gr.name + '</span>' + bar(b ? a / b : 0, b && a === b) + '<span class="num">' + a + '/' + b + '</span></div>';
+  }).join('');
+  const gt = gantt();
+  const unsched = S.MODULES.filter((m) => !(m.plan && m.plan.s) && !isParked(m)).sort(byId);
+  const fin = t.done.length + t.merged.length;
+  return '<section class="sec"><h2>進度</h2><div class="kpis">'
+    + '<div class="kpi"><span class="l">步驟完成</span><span class="v">' + t.sd + '<small>／' + t.st + '</small></span></div>'
+    + '<div class="kpi"><span class="l">模組完成</span><span class="v">' + fin + '<small>／' + t.mods.length + '</small></span></div>'
+    + '<div class="kpi"><span class="l">主題定了</span><span class="v">' + t.td + '<small>／' + t.nt + '</small></span></div>'
+    + '<div class="kpi"><span class="l">組合接好</span><span class="v">' + t.combos.filter((c) => c.merged).length + '<small>／' + S.COMBOS.length + '</small></span></div></div>'
+    + '<div class="row2"><section class="panel"><h3>各組的步驟</h3><div class="gbars">' + gb + '</div><p class="muted" style="font-size:13px">不含擱置的 4.6、5.4。</p></section>'
+    + '<section class="panel"><h3>累積完成的步數</h3><div class="chart-wrap">' + burnChart() + '</div><p class="muted" style="font-size:13px">每次儲存記一筆，從 2026-11-07 開始。</p></section></div>'
+    + '<section class="panel"><h3>甘特圖</h3><p class="lead">虛線框是 Claude 粗估的日期（還沒跟你討論），打開模組可以改；框裡塗滿的部分是步驟完成的比例。</p><div class="chart-wrap" style="overflow-x:auto"><div style="min-width:900px">' + gt.svg + '</div></div>'
+    + (unsched.length ? '<div class="sub-h">還沒排日期（' + unsched.length + '）</div><div class="chips">' + unsched.map((m) => modChip(m.id)).join('') + '</div>' : '') + '</section></section>';
+}
+
+/* ---------- 教授 ---------- */
+function vAdvisor() {
+  const R = S.REPORT; const t = totals();
+  const conf = R.confirm.filter((c) => c.done).length;
+  const res = t.done.concat(t.merged).sort(byId);
+  const first = S.TOPICS.filter((x) => x.advisorFirst && !x.done);
+  const ready = R.ready.map((r) => '<div><span>' + mark('yes', '✓') + '</span><span><b style="font-weight:600">' + esc(r.t) + '</b><br><span style="font-size:13.5px">' + esc(r.d) + '</span><br><span class="muted" style="font-size:12.5px">依據：' + esc(r.basis) + '</span></span><span></span></div>').join('');
+  const confirm = R.confirm.map((c, i) => '<div style="grid-template-columns:minmax(0,1fr)"><label class="check"><input type="checkbox" id="cf-' + i + '" data-conf="' + i + '"' + (c.done ? ' checked' : '') + '>' + esc(c.t) + '</label><textarea id="ca-' + i + '" data-text="ans:' + i + '" placeholder="教授怎麼說" style="min-height:40px" aria-label="' + esc(c.t) + ' 教授的回答">' + esc(c.ans) + '</textarea></div>').join('');
+  const meets = R.meetings.map((mt, i) => '<div class="meet"><div class="meet-h"><b class="mono">' + esc(mt.d) + '</b><button class="btn ghost" data-act="delmeet" data-i="' + i + '">' + (ui.delMeet === i ? '再按一次刪除' : '刪除') + '</button></div><div><span class="muted">教授說：</span>' + esc(mt.said) + '</div>' + (mt.change ? '<div><span class="muted">要改：</span>' + esc(mt.change) + '</div>' : '') + '</div>').slice().reverse().join('');
+  const head = ans('可以跟教授報告了嗎', R.ready.length ? mark('yes', '✓') + '方向可以報告' : mark('no', '–') + '還沒有',
+    '<div>可以報告 ' + R.ready.length + ' 項；要請教授確認 ' + R.confirm.length + ' 件，' + conf + ' 件確認了</div><div class="muted">實驗結果：' + (res.length ? res.length + ' 個模組做完了' : '還沒有，模組做完會自動列在下面') + '</div>', '#discuss', '報告前先看討論');
+  return '<section class="sec"><h2>教授</h2><div class="answers">' + head + '</div>'
+    + '<div class="row2"><section class="panel"><h3>可以報告的</h3><div class="list">' + ready + '</div></section>'
+    + '<section class="panel"><h3>要請教授確認</h3><p class="lead">確認了就打勾，把教授的回答記下來。</p><div class="list">' + confirm + '</div></section></div>'
+    + '<div class="row2"><section class="panel"><h3>報告前最好先跟 Claude 談</h3>' + (first.length ? '<div class="list">' + first.map((x) => '<div><span>' + pill('h-user', '先談') + '</span><span><b style="font-weight:600">' + esc(x.t) + '</b><br><span style="font-size:13.5px">' + x.d + '</span></span><span></span></div>').join('') + '</div>' : '<p class="muted">沒有。</p>') + '</section>'
+    + '<section class="panel"><h3>有成果可以報告的模組</h3>' + (res.length ? '<div class="chips">' + res.map((m) => modChip(m.id)).join('') + '</div>' : '<p class="muted">還沒有。模組改成「完成」後會出現在這裡。</p>') + '</section></div>'
+    + '<section class="panel"><h3>會議紀錄</h3><div class="form"><label class="muted" for="m-date">日期</label><input type="date" id="m-date" value="' + today() + '"><label class="muted" for="m-said">教授說了什麼</label><textarea id="m-said"></textarea><label class="muted" for="m-change">要改什麼</label><textarea id="m-change" style="min-height:44px"></textarea><button class="btn primary" style="justify-self:start" data-act="addmeet">加一筆</button></div>'
+    + (meets || '<p class="muted">還沒有紀錄。</p>') + '</section></section>';
+}
+
+/* ---------- 依據 ---------- */
+function vBasis() {
+  const secs = [['b-dec', '決策'], ['b-plan', '規劃'], ['b-notdo', '不做的事'], ['b-ifc', '介面'], ['b-measure', '實測'], ['b-evid', '文獻'], ['b-risk', '風險'], ['b-log', '紀錄']];
+  const plan = S.PLAN.map((sec) => '<h3 class="sub-h" style="margin-top:6px">' + esc(sec.title) + '</h3>' + table(sec.cols.map((c) => c || '　').concat(['狀態']), sec.rows.map((r) => {
+    const st = PLANST[r.s]; return r.c.concat([pill(st[1], r.l || st[0]) + (r.n ? '<div class="muted" style="font-size:12.5px;margin-top:4px">' + r.n + '</div>' : '')]);
+  }))).join('');
+  const dec = S.DECISIONS.slice().reverse();
+  return '<section class="sec"><h2>依據</h2><p class="lead">為什麼這樣規劃：決策、規劃細節、實測、文獻。「已讀」是看過摘要或內文；「憑記憶」和「網路找到」的，正式引用前要查。</p>'
+    + '<nav class="toc" aria-label="段落">' + secs.map(([id, l]) => '<a href="#basis" data-goto="' + id + '">' + l + '</a>').join('') + '</nav>'
+    + '<section class="sec" id="b-dec"><h2>決策</h2>' + table(['編號', '決策', '日期'], dec.map((d) => ['<span class="mono">' + d.id + '</span>', esc(d.t), esc(d.date)])) + '</section>'
+    + '<section class="sec" id="b-plan"><h2>規劃</h2>' + plan + '</section>'
+    + '<section class="sec" id="b-notdo"><h2>不做的事</h2>' + table(['項目', '理由'], S.NOTDO) + '</section>'
+    + '<section class="sec" id="b-ifc"><h2>介面</h2>' + table(['介面', '名稱', '誰產生', '誰用', '狀態', '說明'], S.INTERFACES.map((i) => ['<span class="mono">' + i.id + '</span>', esc(i.name), esc(i.from.join('、')), esc(i.to.join('、')), pill('i-' + i.status, { ok: '可以用', update: '要更新', hold: '先放著' }[i.status]), esc(i.note)])) + '</section>'
+    + '<section class="sec" id="b-measure"><h2>實測</h2><p class="lead">2026-11-06 用 Car-Hacking 的正常資料前 5 萬條量的；ROAD 還沒量。</p>' + table(['項目', '結果', '代表什麼'], S.MEASURE) + '</section>'
+    + '<section class="sec" id="b-evid"><h2>文獻</h2>' + table(['用在哪', '文獻', '查證'], S.EVIDENCE) + '</section>'
+    + '<section class="sec" id="b-risk"><h2>風險</h2>' + table(['風險', '對策'], S.RISKS) + '</section>'
+    + '<section class="sec" id="b-log"><h2>紀錄</h2>' + table(['階段', '時間', '狀態', '說明'], S.STAGES.map((s) => [esc(s.t), esc(s.when), esc(s.l), s.d])) + table(['日期', '做了什麼', '決策'], S.TIMELINE.slice().reverse()) + '</section>'
+    + '<p class="foot">頁面的原始檔是 repo 的 <code>docs/plan.html</code>，給 Codex 讀的文字版是 <code>docs/implementation-plan.md</code>（Claude 同步時重新產生）。在這一頁按儲存，存的是線上這一版；要同步到 repo，跟 Claude 說。</p></section>';
+}
+
+/* ---------- 儲存 ---------- */
+function savebar() {
+  if (!changed.size && !ui.msg) return '';
+  let txt = ui.msg || (changed.size + ' 項修改還沒儲存');
+  if (changed.size && (artState === 'off' || artState === 'ro') && !ui.msg) txt = '這裡不能儲存（要在 claude.ai 開這個連結）；修改只留在這個畫面';
+  const can = artState === 'on' && !ui.saving;
+  return '<div class="savebar" role="region" aria-label="儲存"><div><span>' + esc(txt) + '</span>'
+    + (changed.size ? '<button class="btn primary" id="b-save" data-act="save"' + (can ? '' : ' disabled') + '>' + (ui.saving ? '儲存中…' : '儲存') + '</button><button class="btn" id="b-discard" data-act="discard">放棄修改</button>' : '<button class="btn" id="b-ok" data-act="dismiss">知道了</button>')
+    + '</div></div>';
+}
+function buildDoc() {
+  const css = document.getElementById('app-css').textContent;
+  const js = document.getElementById('app-js').textContent;
+  const data = JSON.stringify(S, null, 1).replace(/</g, '\\u003c');
+  return SKEL + HEAD + '<style id="app-css">' + css + '</style>\n<div id="app"></div>\n' + SO + ' type="application/json" id="plan-data">\n' + data + '\n' + SC + '\n' + SO + ' id="app-js">' + js + SC + '\n</body></html>';
+}
+async function save() {
+  if (artState !== 'on' || !ART || ui.saving) return;
+  ui.saving = true; ui.msg = ''; renderChrome();
+  const d = today(); const t = totals();
+  S.META.updated = d;
+  const pt = { d, steps: t.sd, topics: t.td, mods: t.done.length + t.merged.length };
+  const H = S.HISTORY;
+  if (H.length && H[H.length - 1].d === d) H[H.length - 1] = pt; else H.push(pt);
+  try { sessionStorage.setItem('canfl-ui', JSON.stringify({ tab: ui.tab, mod: ui.mod, combo: ui.combo })); } catch (e) { /* 沒有也沒關係 */ }
+  try {
+    await ART.publish(buildDoc());
+    changed.clear(); ui.msg = '已儲存，頁面會更新成新版本';
+  } catch (e) {
+    const c = e && e.code;
+    if (c === 'conflict') { changed.clear(); } if (c === 'conflict') ui.msg = '別的分頁或 Claude 剛存了新版本，頁面會更新成那一版；剛才的修改要重做';
+    else if (['not_writer', 'not_granted', 'not_declared', 'consent_required', 'capability_disabled', 'capability_removed'].includes(c)) { artState = 'ro'; ui.msg = '這個檢視是唯讀的，不能儲存'; }
+    else if (c === 'rate_limited') ui.msg = '存得太頻繁，過一下再按儲存';
+    else if (c === 'too_large') ui.msg = '頁面太大存不進去，請 Claude 幫忙';
+    else ui.msg = '沒存成功（' + (c || '原因不明') + '），可以再按一次';
+  }
+  ui.saving = false; render();
+}
+
+/* ---------- 修改 ---------- */
+function touch(k) { changed.add(k); ui.msg = ''; }
+function setStatus(id, st) {
+  const m = MM[id]; if (!m || m.status === st) return;
+  const d = today(); m.status = st;
+  if (st === 'hold' && !m.hold) m.hold = 'wait';
+  if (st === 'doing' && !m.act.s) m.act.s = d;
+  if (st === 'done' || st === 'merged') { if (!m.act.s) m.act.s = d; if (!m.act.e) m.act.e = d; }
+  if (st === 'ready' || st === 'hold') delete m.act.e;
+  touch('status:' + id); render();
+}
+function setField(f, v) {
+  const m = MM[ui.mod]; if (!m) return;
+  if (f === 'hold') m.hold = v;
+  else if (f === 'who') m.who = v;
+  else if (f === 'ps' || f === 'pe') { m.plan[f === 'ps' ? 's' : 'e'] = v; m.plan.est = false; if (!m.plan.s || !m.plan.e) { if (!v) { m.plan = {}; } } }
+  touch(f + ':' + m.id); render();
+}
+function setText(key, v) {
+  const [k, id] = key.split(':');
+  if (k === 'memo') { const m = MM[ui.mod]; if (m) m.memo = v; touch('memo:' + ui.mod); }
+  else if (k === 'concl') { const x = S.TOPICS.find((t) => t.id === id); if (x) x.concl = v; touch('concl:' + id); }
+  else if (k === 'ans') { const c = S.REPORT.confirm[+id]; if (c) c.ans = v; touch('ans:' + id); }
+  renderChrome();
+}
+function act(a, el) {
+  if (a === 'save') save();
+  else if (a === 'discard') { S = JSON.parse(ORIG); changed.clear(); ui.msg = ''; render(); }
+  else if (a === 'dismiss') { ui.msg = ''; renderChrome(); }
+  else if (a === 'addmeet') {
+    const said = document.getElementById('m-said').value.trim(); const ch = document.getElementById('m-change').value.trim();
+    if (!said && !ch) { ui.msg = '先寫教授說了什麼再按「加一筆」'; renderChrome(); return; }
+    S.REPORT.meetings.push({ d: document.getElementById('m-date').value || today(), said, change: ch });
+    touch('meet:' + S.REPORT.meetings.length); render();
+  } else if (a === 'delmeet') {
+    const i = +el.dataset.i;
+    if (ui.delMeet !== i) { ui.delMeet = i; render(); return; }
+    S.REPORT.meetings.splice(i, 1); ui.delMeet = -1; touch('delmeet:' + i + ':' + Date.now()); render();
+  }
+}
+
+/* ---------- 畫面 ---------- */
+function index() { MM = Object.fromEntries(S.MODULES.map((m) => [m.id, m])); }
+function view() {
+  return { overview: vOverview, modules: vModules, topology: vTopology, discuss: vDiscuss, progress: vProgress, advisor: vAdvisor, basis: vBasis }[ui.tab]();
+}
+function renderChrome() {
+  index();
+  const top = document.getElementById('top-host'); if (top) top.innerHTML = header();
+  const sb = document.getElementById('savebar-host'); if (sb) sb.innerHTML = savebar();
+}
+function render() {
+  index();
+  const app = document.getElementById('app');
+  const fid = document.activeElement && document.activeElement.id;
+  const sy = window.scrollY;
+  const db = document.getElementById('dr-body'); const dsy = db ? db.scrollTop : 0;
+  if (!document.getElementById('top-host')) app.innerHTML = '<div id="top-host"></div><main class="inner gutter" id="view"></main><div id="drawer-host"></div><div id="savebar-host"></div>';
+  document.getElementById('top-host').innerHTML = header();
+  document.getElementById('view').innerHTML = view();
+  document.getElementById('drawer-host').innerHTML = drawer();
+  document.getElementById('savebar-host').innerHTML = savebar();
+  window.scrollTo(0, sy);
+  const nb = document.getElementById('dr-body'); if (nb) nb.scrollTop = dsy;
+  if (fid) { const el = document.getElementById(fid); if (el) el.focus({ preventScroll: true }); }
+}
+function route() {
+  const h = location.hash.slice(1);
+  const next = TABS.some((t) => t[0] === h) ? h : 'overview';
+  if (next !== ui.tab) { ui.tab = next; render(); window.scrollTo(0, 0); } else render();
+}
+
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-open],[data-close],[data-status],[data-act],[data-grp],[data-combo],[data-tf],[data-goto],[data-topicnav]');
+  if (!el) return;
+  const ds = el.dataset;
+  if (ds.close !== undefined) { const id = ui.mod; ui.mod = null; render(); const back = id && (document.getElementById('card-' + id) || document.getElementById('node-' + id.replace('.', '_'))); if (back) back.focus({ preventScroll: true }); return; }
+  if (ds.topicnav) { ui.mod = null; ui.tf = 'all'; if (ui.tab !== 'discuss') { location.hash = '#discuss'; } else render(); setTimeout(() => { const t = document.getElementById('topic-' + ds.topicnav); if (t) t.scrollIntoView({ block: 'center' }); }, 30); e.preventDefault(); return; }
+  if (ds.open) { ui.mod = ds.open; render(); const c = document.getElementById('dr-close'); if (c) c.focus({ preventScroll: true }); return; }
+  if (ds.status) { setStatus(ui.mod, ds.status); return; }
+  if (ds.grp) { ui.grp = ds.grp; render(); return; }
+  if (ds.combo !== undefined) { ui.combo = ds.combo; render(); return; }
+  if (ds.tf) { ui.tf = ds.tf; render(); return; }
+  if (ds.goto) { e.preventDefault(); const t = document.getElementById(ds.goto); if (t) t.scrollIntoView({ block: 'start' }); return; }
+  if (ds.act) act(ds.act, el);
+});
+document.addEventListener('change', (e) => {
+  const el = e.target; const ds = el.dataset || {};
+  if (ds.step !== undefined) {
+    const m = MM[ui.mod]; const s = m && m.steps[+ds.step]; if (!s) return;
+    s.done = el.checked;
+    if (el.checked && m.status === 'ready') { m.status = 'doing'; if (!m.act.s) m.act.s = today(); }
+    touch('step:' + m.id + ':' + ds.step); render();
+  } else if (ds.topic) {
+    const x = S.TOPICS.find((t) => t.id === ds.topic); if (!x) return;
+    x.done = el.checked; x.date = el.checked ? today() : ''; touch('topic:' + x.id); render();
+  } else if (ds.conf !== undefined) {
+    const c = S.REPORT.confirm[+ds.conf]; if (!c) return; c.done = el.checked; touch('conf:' + ds.conf); render();
+  } else if (ds.f) setField(ds.f, el.value);
+});
+document.addEventListener('input', (e) => { const k = e.target.dataset && e.target.dataset.text; if (k) setText(k, e.target.value); });
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && ui.mod) { ui.mod = null; render(); return; }
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('g[data-open]')) { e.preventDefault(); ui.mod = e.target.dataset.open; render(); const c = document.getElementById('dr-close'); if (c) c.focus({ preventScroll: true }); }
+});
+window.addEventListener('hashchange', route);
+window.addEventListener('beforeunload', (e) => { if (changed.size && !ui.saving) { e.preventDefault(); e.returnValue = ''; } });
+
+try {
+  const s = JSON.parse(sessionStorage.getItem('canfl-ui') || 'null');
+  if (s) { sessionStorage.removeItem('canfl-ui'); ui.mod = s.mod || null; ui.combo = s.combo || ''; if (!location.hash && s.tab) location.hash = '#' + s.tab; }
+} catch (e) { /* 沒有也沒關係 */ }
+ui.tab = (TABS.find((t) => '#' + t[0] === location.hash) || TABS[0])[0];
+render();
+
+(async function initArt() {
+  for (let i = 0; i < 20 && !(window.claude && window.claude.use); i++) await new Promise((r) => setTimeout(r, 250));
+  try { ART = window.claude && window.claude.use ? await window.claude.use('artifact') : null; } catch (e) { ART = null; }
+  artState = ART ? 'on' : 'off';
+  renderChrome();
+})();
+})();
+</script>

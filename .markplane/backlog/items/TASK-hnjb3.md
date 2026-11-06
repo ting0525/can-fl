@@ -16,7 +16,7 @@ tags:
 - user
 position: a0
 created: 2026-11-04
-updated: 2026-11-04
+updated: 2026-11-06
 ---
 
 # 5.0 使用者提供主機二 sudo 密碼
@@ -32,4 +32,4 @@ updated: 2026-11-04
 ## References
 
 - `docs/proposal.md`
-- `docs/interfaces.md`（1.3 完成後）
+- `docs/interfaces.md`（參考初稿，用到時在各小項定稿）

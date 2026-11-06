@@ -16,7 +16,7 @@ assignee: null
 tags: []
 position: a1
 created: 2026-11-04
-updated: 2026-11-04
+updated: 2026-11-06
 ---
 
 # 6.2 RQ1 平台實驗
@@ -36,4 +36,4 @@ updated: 2026-11-04
 ## References
 
 - `docs/proposal.md`
-- `docs/interfaces.md`（1.3 完成後）
+- `docs/interfaces.md`（參考初稿，用到時在各小項定稿）

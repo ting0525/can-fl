@@ -2,6 +2,8 @@
 
 > **狀態：參考用的初稿**（2026-11-04，Claude 寫）。規劃改成 6 個 Part 之後（D27），介面不再是獨立小項，用到時在各小項定稿：第 1 節在 1.1、第 2 節在 2.2、第 3 節在 2.3、第 4 節在 2.4、第 5 節在 4.2、第 6 節在 5.2、第 7 節在 4.5。
 > 依據：`docs/proposal.md` 第 3、4、6 節，決策 D25（研究問題與對照組）、D26（指標與實驗情境）。
+>
+> **D32（2026-11-06）之後這份有多處過時**，寫的還是 POC 的做法：每 10 ms 訊息數和 ROAD 訊號值（第 1、10 節）、MOMENT 老師和軟標籤＋溫度蒸餾（第 2、3、8 節）、`StudentLSTM` 和輸入標準化 buffer（第 0、3、4 節）、每 10 ms 判斷和「超過 10 ms 算漏掉」（第 3、7 節）。現在的做法以 D32 和 `docs/implementation-plan.md` 為準：輸入是報文序列（ID＋位元組＋時間間隔），老師是 ModernBERT 遮蓋填空的異常分數，學生是小 Transformer，每個窗口判斷一次，延遲目標待討論。**平台的部分（第 5、6 節，第 7 節的事件格式）不受影響。** 各節在對應小項定稿時改寫。
 
 模組之間只靠這 7 個介面溝通。介面定好，每個模組都能用「假的對方」（第 8 節）各自開發，最後用最小幅度的修改串起來。
 
@@ -9,7 +11,7 @@
 
 | 項目 | 約定 |
 |---|---|
-| 權重 | `Weights = dict[str, np.ndarray]`（float32），鍵是 `StudentLSTM.state_dict()` 的名字，包含 `mean`、`std` 兩個輸入標準化的 buffer（沿用 POC） |
+| 權重 | `Weights = dict[str, np.ndarray]`（float32），鍵是學生模型 `state_dict()` 的名字（D32 起是小 Transformer；POC 的 `StudentLSTM` 還有 `mean`、`std` 兩個輸入標準化的 buffer，新學生要不要保留在 2.3 定） |
 | 檔案 | 一律 npz。說明資料放在 `meta` 這個鍵，內容是 JSON 字串（沿用 POC 知識包的做法） |
 | 時間 | unix 秒（float）。主機一、主機二都要開 NTP 校時 |
 | 標籤 | `y` 存五類索引：0 normal、1 dos、2 fuzzy、3 gear、4 rpm（ROAD 在 1.2 定）。學生學二分類，`y != 0` 就是攻擊（D23） |
@@ -18,6 +20,8 @@
 | 共用型別 | `Weights`、`TrainConfig`、`TrainResult` 放在 `canfl/types.py`，兩邊都從這裡 import |
 
 ## 1. 資料檔格式（資料 → 老師、學生、車端）
+
+> **D32（2026-11-06）**：輸入改成報文序列，這一節的 `bins.npz`（每 10 ms 訊息數）和 ROAD 的 `signals` 不再用。1.1 改成匯出報文檔（`ts`、`can_id`、`dlc`、`data` [N, 8]、`injected`，跟下面的重播檔同一套欄位），窗口在讀的時候才切；做 1.1 時把這一節改寫定稿。
 
 1.1 產生，放在主機一 `~/data/can-fl/fl/<資料集>/`；車端只拿到自己那份。
 
@@ -43,6 +47,8 @@ json.loads(str(z["meta"]))
 
 ## 2. 知識包格式（老師 → 學生、協調器）
 
+> **D32**：知識包改成公開窗口（原始報文）＋老師的異常分數；`teacher_logits` 改成連續的異常分數，`meta` 的老師改記 ModernBERT 的版本。做 2.2 時改寫定稿。
+
 > **D30 之後**：老師改成正常資料上自監督的異常分數老師。知識包的 `logits` 改成 `score`（[M] float32，老師的異常分數）；`target` 改成 `teacher_score` 或 `attack_label`（上限對照）。2.2 定稿時改正式內容。
 
 沿用 POC 的 `canfl.distill.pack`，改三點：只用公開塊（不含 `val`）、加 `target`、加 `pack_id`。
@@ -60,6 +66,8 @@ json.loads(str(z["meta"]))
 - 存 logits 不存機率，溫度由學生端決定（沿用 D23）。
 
 ## 3. 訓練和偵測函式（學生 → 車端代理）
+
+> **D32**：學生改成小 Transformer（一條報文一個詞元），`Weights` 的鍵改成新模型的 `state_dict`，`init_weights` 改吃 ID 對照表；`score` 每個窗口呼叫一次（不是每 10 ms 一格）。做 2.3 時改寫定稿。
 
 > **D30 之後**：車端沒有攻擊標籤。`train_local` 的本地資料只有 `x`（正常流量），學生學預測下一格加上老師的異常分數；`y` 只在上限對照和評估用；`score` 輸出異常分數。2.3 定稿時改正式內容。
 
@@ -99,7 +107,7 @@ class TrainResult:
     loss: float
 ```
 
-偵測的串流部分（每 10 ms 收一格、排隊、背景換模型、量延遲）是 4.3 的事；4.3 每格呼叫一次 `score`，一次判斷一個窗口。
+偵測的串流部分（收報文、切窗口、排隊、背景換模型、量延遲）是 4.3 的事；4.3 每個窗口呼叫一次 `score`（D32；原本是每 10 ms 一格）。
 
 ## 4. 聚合函式（聚合 → 協調器）
 
@@ -251,7 +259,7 @@ JSON Lines，一行一筆事件。共同欄位：`t`（unix 秒）、`run`、`sr
 | `model_switch` | 車 | `from_version`、`to_version`、`download_s`、`load_s` |
 | `train_done` | 車 | `round`、`base_version`、`n_trained`、`epochs_done`、`train_s`、`loss`、`abandoned` |
 | `upload` | 車 | `round`、`accepted`、`reason` |
-| `detect_stats` | 車（`detect` 開） | 每 10 秒一筆：窗口數、p50、p99、最大值（ms）、超過 10 ms 的窗口數、換模型時漏掉的窗口數 |
+| `detect_stats` | 車（`detect` 開） | 每 10 秒一筆：窗口數、p50、p99、最大值（ms）、超過時限的窗口數（時限待討論，D32 前是 10 ms）、換模型時漏掉的窗口數 |
 | `alert` | 車（`detect` 開） | `bin`（重播的第幾格）、`score` |
 
 ```json
@@ -272,7 +280,7 @@ JSON Lines，一行一筆事件。共同欄位：`t`（unix 秒）、`run`、`sr
 | 偵測 | 4.3 | 隨機權重的學生；用 POC 的 Car-Hacking 原始檔重播 |
 | 傳輸層 | 4.1 | `MemoryTransport` 本身就是測試用的 |
 | 資料 | 1.1、1.2 | 不需要 |
-| 老師 | 2.2 | POC 的 Car-Hacking 窗口和 MOMENT 特徵快取 |
+| 老師 | 2.2 | 1.1 匯出的 Car-Hacking 報文（D32 起不用 POC 的 MOMENT 特徵快取） |
 | 學生 | 2.3 | POC 的窗口；不給知識包也能跑 |
 | 車隊部署 | 5.2 | 空容器：只印出設定、睡覺 |
 | 故障注入 | 5.3 | 包住 `MemoryTransport`，檢查排程有照時間生效 |
@@ -298,7 +306,7 @@ JSON Lines，一行一筆事件。共同欄位：`t`（unix 秒）、`run`、`sr
 | 項目 | 小項 |
 |---|---|
 | 10 台車的 Non-IID 怎麼分 | 1.1 |
-| ROAD 的訊號通道、缺值、正規化、注入版和偽裝版成組切分 | 1.2 |
+| ROAD 注入版和偽裝版成組切分（D32 起不用訊號） | 1.2 |
 | 截止時間、每輪本地 epochs、上傳預留秒數、實驗長度 | 6.1 實測後 |
 | HTTP 用什麼框架 | 4.1 |
 | 主機二的 Pod 怎麼連到主機一的協調器（主機一的協調器跑在 WSL 裡，要從外面連得到） | 4.1、5.2 |
