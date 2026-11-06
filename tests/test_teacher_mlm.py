@@ -1,0 +1,69 @@
+import numpy as np
+
+from canfl import baselines, metrics
+from canfl.teacher import dataset, mlm
+from canfl.teacher.text import Frames
+
+
+def test_char_and_token_message_map():
+    lines = ["0350 05 10", "02c0 00 new"]
+    cmap = mlm.char_msg_map(lines)
+    assert len(cmap) == len("\n".join(lines))
+    assert cmap[0] == 0 and cmap[10] == -1 and cmap[11] == 1
+    # 特殊詞元 (0,0)、第一條的詞元、換行詞元、第二條（前面帶空白）的詞元
+    offsets = np.array([[0, 0], [0, 4], [10, 11], [15, 18]])
+    assert mlm.token_msgs(offsets, cmap).tolist() == [-1, 0, -1, 1]
+
+
+def test_mask_whole_messages():
+    seq = mlm.Seq(0, np.arange(10, dtype=np.int32), np.array([-1, 0, 0, 1, 1, 1, 2, 2, 3, -1]))
+    inp, lab = mlm.mask_messages(seq, 0.25, np.random.default_rng(0), mask_id=99)
+    masked = np.nonzero(inp == 99)[0]
+    msgs = set(seq.msg[masked].tolist())
+    assert len(msgs) == 1 and -1 not in msgs  # 4 條的 25% → 1 條，整條遮住
+    assert set(np.nonzero(seq.msg == next(iter(msgs)))[0]) == set(masked)
+    assert (lab[masked] == seq.ids[masked]).all() and (lab[inp != 99] == -100).all()
+
+
+def test_groups_cover_every_message_once():
+    msg = np.array([-1, *np.repeat(np.arange(128), 3), -1])
+    covered = np.zeros(128, int)
+    for g in range(mlm.GROUPS):
+        m = (msg >= 0) & (msg % mlm.GROUPS == g)
+        covered[np.unique(msg[m])] += 1
+    assert (covered == 1).all()
+
+
+def _segment(n, kind="normal", inj_at=()):
+    ts = np.arange(n) * 0.01
+    inj = np.zeros(n, bool)
+    inj[list(inj_at)] = True
+    f = Frames(
+        ts, np.full(n, 1, np.uint16), np.full(n, 1, np.uint8), np.zeros((n, 8), np.uint8), inj
+    )
+    return dataset.Segment("s", kind, f, np.full(n, 10.0))
+
+
+def test_blocks_and_windows():
+    segs = [_segment(60_000, "dos", inj_at=[5])]  # 600 秒 → 10 塊
+    blocks = dataset.make_blocks(segs, seed=0)
+    parts = [b["part"] for b in blocks]
+    assert len(blocks) == 10 and parts.count("public") == 2 and parts.count("test") == 2
+    wins = dataset.make_windows(segs, blocks, size=128)
+    for w in wins:
+        b = next(b for b in blocks if b["start"] <= w["start"] < b["end"])
+        assert w["start"] + 128 <= b["end"] and w["part"] == b["part"]
+    assert (wins["label"] == 1).sum() == 1  # 只有含第 5 條的窗口是攻擊
+
+
+def test_metrics_and_baselines():
+    lab = np.array([0, 0, 0, 1, 2])
+    s = np.array([0.1, 0.2, 0.3, 0.9, 0.25])
+    r = metrics.evaluate(s, lab, thr=0.28)
+    assert r["auc"] == 5 / 6 and r["per_attack"]["dos"]["recall"] == 1.0
+    assert r["fpr"] == 1 / 3
+    ids = [np.array([1, 1, 2]), np.array([1, 2, 2])]
+    x = baselines.counts(ids + [np.array([7, 7, 7])], baselines.id_vocab(ids))
+    assert x[2, -1] == 3  # 沒看過的 ID 算在最後一欄
+    g = baselines.GapZ().fit(ids, [np.array([10.0, 10.2, 9.8]), np.array([9.9, 10.1, 10.0])])
+    assert g.score([np.array([7, 7])], [np.array([1.0, 1.0])])[0] == baselines.Z_CAP

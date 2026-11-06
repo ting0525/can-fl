@@ -1,0 +1,459 @@
+"""2.2 老師的流程，在主機一跑：uv run python -m canfl.teacher.run <階段> [選項]
+
+階段（做法見 D34、docs/steps/2.2-*.md）：
+  prep        讀 Car-Hacking、切 60 秒塊和窗口，印出各組窗口數
+  train       遮蓋填空訓練（--kind modernbert|bert，--scratch 從零訓練）
+  score       分組遮打分數，在驗證組定門檻、測試組評估
+  pll         2.2-4：分組遮對照逐個遮
+  supervised  2.2-6：用攻擊標籤監督式微調（上限）
+  baselines   2.2-7：三個簡單基準
+  pack        2.2-8：知識包
+  table       把各個 run 的結果整理成一張表
+
+輸出在 ~/data/can-fl/teacher/（不動 POC 的 outputs、checkpoints、knowledge 舊檔）。
+"""
+
+import argparse
+import json
+import subprocess
+import time
+from pathlib import Path
+
+import numpy as np
+import torch
+
+from canfl import baselines, metrics
+from canfl.teacher import dataset, mlm
+from canfl.teacher.text import WINDOW
+
+ROOT = Path.home() / "data" / "can-fl"
+RAW = ROOT / "raw" / "car-hacking"
+OUT = ROOT / "teacher"
+RUNS = OUT / "runs"
+GPU_FRACTION = 10 / 16  # 顯存峰值控制在約 10 GB（D19）
+
+
+def log(msg: str) -> None:
+    print(f"[{time.strftime('%H:%M:%S')}] {msg}", flush=True)
+
+
+def commit() -> str:
+    try:
+        return subprocess.run(
+            ["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, check=True
+        ).stdout.strip()
+    except Exception:
+        return "unknown"
+
+
+def write_json(path: Path, data) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+
+
+def load(window: int = WINDOW):
+    segs = dataset.load_segments(RAW, cache=OUT / "frames-cache")
+    blocks = dataset.make_blocks(segs, seed=0)
+    wins = dataset.make_windows(segs, blocks, size=window)
+    return segs, blocks, wins
+
+
+def eval_sets(wins, n_val=1000, n_norm=1000, n_att=500, seed=7):
+    """固定的評估集：驗證組正常窗口（定門檻）；測試組正常 1,000＋每種攻擊 500。"""
+    rng = np.random.default_rng(seed)
+
+    def pick(mask, n):
+        idx = np.nonzero(mask)[0]
+        return np.sort(rng.choice(idx, size=min(n, len(idx)), replace=False))
+
+    val = pick((wins["part"] == "val") & (wins["label"] == 0), n_val)
+    test = [pick((wins["part"] == "test") & (wins["label"] == 0), n_norm)]
+    for lab in metrics.ATTACKS:
+        test.append(pick((wins["part"] == "test") & (wins["label"] == lab), n_att))
+    return val, np.concatenate(test)
+
+
+def texts(segs, wins, idx, window, decimals):
+    return [
+        dataset.window_lines(segs, int(w["seg"]), int(w["start"]), window, decimals)
+        for w in wins[idx]
+    ]
+
+
+def cmd_prep(a):
+    for window in (128, 64, 256):
+        segs, blocks, wins = load(window)
+        s = dataset.summary(segs, blocks, wins)
+        write_json(OUT / f"split-summary-w{window}.json", s)
+        log(f"window {window}: {json.dumps(s['windows'], ensure_ascii=False)}")
+    log(f"segments: {s['segments']}")
+
+
+def cmd_train(a):
+    torch.cuda.set_per_process_memory_fraction(GPU_FRACTION)
+    out = RUNS / a.name
+    out.mkdir(parents=True, exist_ok=True)
+    segs, _, wins = load(a.window)
+    rng = np.random.default_rng(0)
+    tr = np.nonzero((wins["part"] == "public") & (wins["label"] == 0))[0]
+    tr = rng.permutation(tr)[: a.max_train] if a.max_train else rng.permutation(tr)
+    val, _ = eval_sets(wins)
+    val = val[: a.n_val]
+    t = mlm.Teacher(a.kind, scratch=a.scratch)
+    seg = 4 if a.kind == "bert" else 1
+    log(f"encode {len(tr)} train windows, {len(val)} val windows")
+    tr_seqs = mlm.encode(t.tok, texts(segs, wins, tr, a.window, a.decimals), a.kind, seg)
+    va_seqs = mlm.encode(t.tok, texts(segs, wins, val, a.window, a.decimals), a.kind, seg)
+    lens = [len(s.ids) for s in tr_seqs]
+    log(f"tokens per sequence: mean {np.mean(lens):.0f} max {max(lens)}")
+    cfg = vars(a) | {
+        "commit": commit(),
+        "train_windows": int(len(tr)),
+        "val_windows": int(len(val)),
+    }
+    write_json(out / "config.json", cfg)
+    hist = mlm.train(
+        t,
+        tr_seqs,
+        va_seqs,
+        a.ratio,
+        a.epochs,
+        a.lr,
+        a.batch,
+        a.accum,
+        out,
+        log,
+        max_minutes=a.max_minutes,
+        eval_every=a.eval_every,
+    )
+    write_json(out / "train.json", hist)
+    log(
+        f"done: best val {hist['best_val']:.4f}, {hist['updates']} updates, "
+        f"peak {hist['peak_gpu_gib']} GiB"
+    )
+
+
+def _score_run(name, kind, window, decimals, idx, segs, wins, t=None):
+    t = t or mlm.Teacher(kind, path=str(RUNS / name / "best"))
+    seg = 4 if kind == "bert" else 1
+    seqs = mlm.encode(t.tok, texts(segs, wins, idx, window, decimals), kind, seg)
+    t0 = time.time()
+    msg = mlm.score_grouped(t, seqs, len(idx), window, seqs_per_batch=2 if seg == 1 else 8)
+    sec = (time.time() - t0) / len(idx)
+    return np.nanmean(msg, 1), np.nanmax(msg, 1), sec, t
+
+
+def cmd_score(a):
+    torch.cuda.set_per_process_memory_fraction(GPU_FRACTION)
+    cfg = json.loads((RUNS / a.name / "config.json").read_text(encoding="utf-8"))
+    window, decimals, kind = cfg["window"], cfg["decimals"], cfg["kind"]
+    segs, _, wins = load(window)
+    val, test = eval_sets(wins)
+    log(f"score {a.name}: {len(val)} val + {len(test)} test windows")
+    v_mean, v_max, _, t = _score_run(a.name, kind, window, decimals, val, segs, wins)
+    s_mean, s_max, sec, _ = _score_run(a.name, kind, window, decimals, test, segs, wins, t)
+    res = {"name": a.name, "config": cfg, "sec_per_window": sec}
+    for agg, vs, ss in (("mean", v_mean, s_mean), ("max", v_max, s_max)):
+        res[agg] = metrics.evaluate(ss, wins["label"][test], metrics.threshold(vs))
+    np.savez(
+        RUNS / a.name / "scores.npz",
+        val=val,
+        test=test,
+        v_mean=v_mean,
+        v_max=v_max,
+        s_mean=s_mean,
+        s_max=s_max,
+        labels=wins["label"][test],
+    )
+    write_json(RUNS / a.name / "metrics.json", res)
+    log(
+        f"{a.name}: AUC mean={res['mean']['auc']:.4f} max={res['max']['auc']:.4f} "
+        f"F1 mean={res['mean']['f1']:.4f}; {sec * 1000:.0f} ms/window"
+    )
+
+
+def cmd_pll(a):
+    from scipy.stats import spearmanr
+
+    torch.cuda.set_per_process_memory_fraction(GPU_FRACTION)
+    cfg = json.loads((RUNS / a.name / "config.json").read_text(encoding="utf-8"))
+    segs, _, wins = load(cfg["window"])
+    _, test = eval_sets(wins)
+    rng = np.random.default_rng(11)
+    lab = wins["label"][test]
+    half = a.n // 2
+    pick = [rng.choice(np.nonzero(lab == 0)[0], half, replace=False)]
+    per = (a.n - half) // len(metrics.ATTACKS)
+    for k in metrics.ATTACKS:
+        pick.append(rng.choice(np.nonzero(lab == k)[0], per, replace=False))
+    idx = test[np.concatenate(pick)]
+    t = mlm.Teacher(cfg["kind"], path=str(RUNS / a.name / "best"))
+    seqs = mlm.encode(t.tok, texts(segs, wins, idx, cfg["window"], cfg["decimals"]), cfg["kind"])
+    t0 = time.time()
+    g = mlm.score_grouped(t, seqs, len(idx), cfg["window"])
+    tg = time.time() - t0
+    t0 = time.time()
+    p = mlm.score_pll(t, seqs, len(idx), cfg["window"])
+    tp = time.time() - t0
+    y = wins["label"][idx] != 0
+    gm, pm = np.nanmean(g, 1), np.nanmean(p, 1)
+    ok = ~np.isnan(g) & ~np.isnan(p)
+    from sklearn.metrics import roc_auc_score
+
+    res = {
+        "name": a.name,
+        "windows": int(len(idx)),
+        "attack_windows": int(y.sum()),
+        "spearman_window": float(spearmanr(gm, pm).statistic),
+        "spearman_message": float(spearmanr(g[ok], p[ok]).statistic),
+        "auc_grouped": float(roc_auc_score(y, gm)),
+        "auc_pll": float(roc_auc_score(y, pm)),
+        "seconds_grouped": tg,
+        "seconds_pll": tp,
+    }
+    write_json(RUNS / a.name / "pll-check.json", res)
+    log(json.dumps(res))
+
+
+def cmd_supervised(a):
+    from transformers import AutoModelForSequenceClassification, AutoTokenizer
+
+    torch.cuda.set_per_process_memory_fraction(GPU_FRACTION)
+    out = RUNS / a.name
+    out.mkdir(parents=True, exist_ok=True)
+    segs, _, wins = load(WINDOW)
+    rng = np.random.default_rng(0)
+    tr = []
+    for lab in range(5):
+        idx = np.nonzero((wins["part"] == "public") & (wins["label"] == lab))[0]
+        tr.append(rng.permutation(idx)[: a.per_class])
+    tr = rng.permutation(np.concatenate(tr))
+    val, test = eval_sets(wins)
+    name = mlm.MODELS["modernbert"]
+    tok = AutoTokenizer.from_pretrained(name)
+    model = AutoModelForSequenceClassification.from_pretrained(
+        name, num_labels=5, attn_implementation="sdpa"
+    ).cuda()
+    write_json(
+        out / "config.json",
+        vars(a)
+        | {
+            "commit": commit(),
+            "kind": "modernbert",
+            "window": WINDOW,
+            "decimals": 0,
+            "train_windows": int(len(tr)),
+        },
+    )
+
+    def enc(idx):
+        txt = ["\n".join(x) for x in texts(segs, wins, idx, WINDOW, 0)]
+        return tok(txt)["input_ids"]
+
+    ids_tr = enc(tr)
+    y_tr = wins["label"][tr].astype(np.int64)
+    opt = torch.optim.AdamW(model.parameters(), lr=a.lr, weight_decay=0.01)
+    steps = int(np.ceil(len(tr) / a.batch / a.accum))
+    sched = torch.optim.lr_scheduler.LambdaLR(
+        opt, lambda s: min(1.0, s / max(1, int(0.06 * steps))) * max(0.0, (steps - s) / steps)
+    )
+    model.train()
+    t0 = time.time()
+    for i in range(0, len(tr), a.batch):
+        x = torch.from_numpy(
+            mlm.pad([np.array(r) for r in ids_tr[i : i + a.batch]], tok.pad_token_id)
+        ).cuda()
+        y = torch.from_numpy(y_tr[i : i + a.batch]).cuda()
+        with torch.autocast("cuda", dtype=torch.bfloat16):
+            logit = model(input_ids=x, attention_mask=(x != tok.pad_token_id).long()).logits
+        loss = torch.nn.functional.cross_entropy(logit.float(), y)
+        (loss / a.accum).backward()
+        if (i // a.batch + 1) % a.accum == 0:
+            torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+            opt.step(), sched.step(), opt.zero_grad(set_to_none=True)
+        if (i // a.batch) % 200 == 0:
+            log(
+                f"supervised {i}/{len(tr)} loss={float(loss):.4f} {(time.time() - t0) / 60:.1f} min"
+            )
+    model.eval()
+
+    @torch.no_grad()
+    def score(idx):
+        ids = enc(idx)
+        out_s = []
+        for i in range(0, len(ids), 8):
+            x = torch.from_numpy(
+                mlm.pad([np.array(r) for r in ids[i : i + 8]], tok.pad_token_id)
+            ).cuda()
+            with torch.autocast("cuda", dtype=torch.bfloat16):
+                p = model(input_ids=x, attention_mask=(x != tok.pad_token_id).long()).logits
+            out_s.append(1 - torch.softmax(p.float(), -1)[:, 0].cpu().numpy())
+        return np.concatenate(out_s)
+
+    vs, ss = score(val), score(test)
+    res = {
+        "name": a.name,
+        "config": json.loads((out / "config.json").read_text(encoding="utf-8")),
+        "minutes": (time.time() - t0) / 60,
+        "mean": metrics.evaluate(ss, wins["label"][test], metrics.threshold(vs)),
+    }
+    write_json(out / "metrics.json", res)
+    log(f"supervised AUC={res['mean']['auc']:.4f} F1={res['mean']['f1']:.4f}")
+
+
+def cmd_baselines(a):
+    segs, _, wins = load(WINDOW)
+    rng = np.random.default_rng(0)
+    tr = rng.permutation(np.nonzero((wins["part"] == "public") & (wins["label"] == 0))[0])[
+        : a.max_train
+    ]
+    val, test = eval_sets(wins)
+
+    def ids_gaps(idx):
+        ids, gaps = [], []
+        for w in wins[idx]:
+            s = segs[int(w["seg"])]
+            sl = slice(int(w["start"]), int(w["start"]) + WINDOW)
+            ids.append(s.frames.can_id[sl].astype(np.int64))
+            gaps.append(s.gaps[sl])
+        return ids, gaps
+
+    (i_tr, g_tr), (i_v, g_v), (i_t, g_t) = ids_gaps(tr), ids_gaps(val), ids_gaps(test)
+    vocab = baselines.id_vocab(i_tr)
+    x_tr, x_v, x_t = (baselines.counts(i, vocab) for i in (i_tr, i_v, i_t))
+    models = {
+        "count_gaussian": (baselines.CountGaussian().fit(x_tr), lambda m, x, i, g: m.score(x)),
+        "gap_z": (baselines.GapZ().fit(i_tr, g_tr), lambda m, x, i, g: m.score(i, g)),
+        "count_ocsvm": (baselines.CountOCSVM().fit(x_tr), lambda m, x, i, g: m.score(x)),
+    }
+    res = {"train_windows": int(len(tr))}
+    for name, (m, f) in models.items():
+        vs, ss = f(m, x_v, i_v, g_v), f(m, x_t, i_t, g_t)
+        res[name] = metrics.evaluate(ss, wins["label"][test], metrics.threshold(vs))
+        log(f"{name}: AUC={res[name]['auc']:.4f} F1={res[name]['f1']:.4f}")
+    write_json(OUT / "baselines.json", res)
+
+
+def cmd_pack(a):
+    torch.cuda.set_per_process_memory_fraction(GPU_FRACTION)
+    cfg = json.loads((RUNS / a.name / "config.json").read_text(encoding="utf-8"))
+    segs, _, wins = load(WINDOW)
+    rng = np.random.default_rng(3)
+    pub = []
+    for lab, cap in ((0, a.normal), *((k, a.attack) for k in metrics.ATTACKS)):
+        idx = np.nonzero((wins["part"] == "public") & (wins["label"] == lab))[0]
+        pub.append(np.sort(rng.choice(idx, size=min(cap, len(idx)), replace=False)))
+    idx = np.concatenate(pub)
+    val, _ = eval_sets(wins)
+    v_mean, _, _, t = _score_run(a.name, cfg["kind"], WINDOW, 0, val, segs, wins)
+    s_mean, s_max, sec, _ = _score_run(a.name, cfg["kind"], WINDOW, 0, idx, segs, wins, t)
+    ref = np.sort(v_mean)
+    pct = np.searchsorted(ref, s_mean, side="right") / len(ref) * 100
+    fr = [dataset.window_frames(segs, int(w["seg"]), int(w["start"])) for w in wins[idx]]
+    labels = wins["label"][idx]
+    out = ROOT / "knowledge" / f"teacher-{a.name}"
+    out.mkdir(parents=True, exist_ok=True)
+    zero_day = {name: np.nonzero(labels != k)[0] for k, name in metrics.ATTACKS.items()}
+    meta = {
+        "format": "docs/interfaces.md §2（2.2-8 初版）",
+        "teacher": a.name,
+        "teacher_config": cfg,
+        "commit": commit(),
+        "windows": int(len(idx)),
+        "window": WINDOW,
+        "source": "Car-Hacking 公開組（dataset.make_blocks，種子 0）",
+        "score": "分組遮（8 份）報文平均負對數機率的窗口平均",
+        "percentile": "在驗證組正常窗口分數裡的百分位",
+        "labels_note": "labels 只給上限對照用；一般知識包不附標籤（D30）",
+        "zero_day": "zero_day_<攻擊> 是拿掉那種攻擊之後剩下窗口的索引（D31）",
+    }
+    np.savez_compressed(
+        out / "pack.npz",
+        ts=np.stack([f.ts for f in fr]),
+        can_id=np.stack([f.can_id for f in fr]),
+        dlc=np.stack([f.dlc for f in fr]),
+        data=np.stack([f.data for f in fr]),
+        score=s_mean,
+        score_max=s_max,
+        percentile=pct,
+        labels=labels,
+        seg=wins["seg"][idx],
+        start=wins["start"][idx],
+        **{f"zero_day_{k}": v for k, v in zero_day.items()},
+        meta=json.dumps(meta, ensure_ascii=False),
+    )
+    write_json(out / "meta.json", meta | {"sec_per_window": sec})
+    log(f"pack: {len(idx)} windows -> {out}")
+
+
+def cmd_table(a):
+    rows = {}
+    for p in sorted(RUNS.glob("*/metrics.json")):
+        rows[p.parent.name] = json.loads(p.read_text(encoding="utf-8"))
+    for p in sorted(RUNS.glob("*/pll-check.json")):
+        rows.setdefault(p.parent.name, {})["pll_check"] = json.loads(p.read_text(encoding="utf-8"))
+    for p in sorted(RUNS.glob("*/train.json")):
+        h = json.loads(p.read_text(encoding="utf-8"))
+        rows.setdefault(p.parent.name, {})["train"] = {
+            k: h[k] for k in ("best_val", "updates", "stopped_by_time", "peak_gpu_gib")
+        } | {"minutes": h["minutes"][-1]}
+    b = OUT / "baselines.json"
+    res = {
+        "runs": rows,
+        "baselines": json.loads(b.read_text(encoding="utf-8")) if b.exists() else None,
+    }
+    write_json(OUT / "results.json", res)
+    log(f"table: {list(rows)}")
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser()
+    sub = p.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("prep")
+    t = sub.add_parser("train")
+    t.add_argument("--name", required=True)
+    t.add_argument("--kind", default="modernbert", choices=list(mlm.MODELS))
+    t.add_argument("--scratch", action="store_true")
+    t.add_argument("--ratio", type=float, default=0.15)
+    t.add_argument("--window", type=int, default=WINDOW)
+    t.add_argument("--decimals", type=int, default=0)
+    t.add_argument("--epochs", type=float, default=2.0)
+    t.add_argument("--lr", type=float, default=5e-5)
+    t.add_argument("--batch", type=int, default=4)
+    t.add_argument("--accum", type=int, default=4)
+    t.add_argument("--max-train", type=int, default=0)
+    t.add_argument("--n-val", type=int, default=300)
+    t.add_argument("--max-minutes", type=float, default=0)
+    t.add_argument("--eval-every", type=int, default=100)
+    for name in ("score", "pll", "pack"):
+        s = sub.add_parser(name)
+        s.add_argument("--name", required=True)
+        if name == "pll":
+            s.add_argument("--n", type=int, default=100)
+        if name == "pack":
+            s.add_argument("--normal", type=int, default=4000)
+            s.add_argument("--attack", type=int, default=1000)
+    s = sub.add_parser("supervised")
+    s.add_argument("--name", default="supervised")
+    s.add_argument("--per-class", type=int, default=2000)
+    s.add_argument("--lr", type=float, default=3e-5)
+    s.add_argument("--batch", type=int, default=4)
+    s.add_argument("--accum", type=int, default=4)
+    s = sub.add_parser("baselines")
+    s.add_argument("--max-train", type=int, default=8000)
+    sub.add_parser("table")
+    a = p.parse_args(argv)
+    {
+        "prep": cmd_prep,
+        "train": cmd_train,
+        "score": cmd_score,
+        "pll": cmd_pll,
+        "supervised": cmd_supervised,
+        "baselines": cmd_baselines,
+        "pack": cmd_pack,
+        "table": cmd_table,
+    }[a.cmd](a)
+
+
+if __name__ == "__main__":
+    main()
