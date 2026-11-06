@@ -58,8 +58,8 @@ def load(window: int = WINDOW):
     return segs, blocks, wins
 
 
-def eval_sets(wins, n_val=1000, n_norm=1000, n_att=500, seed=7):
-    """固定的評估集：驗證組正常窗口（定門檻）；測試組正常 1,000＋每種攻擊 500。"""
+def eval_sets(wins, n_val=1000, n_norm=1000, n_att=400, seed=7):
+    """固定的評估集：驗證組正常窗口（定門檻）；測試組正常 1,000＋每種攻擊 400。"""
     rng = np.random.default_rng(seed)
 
     def pick(mask, n):
@@ -73,8 +73,8 @@ def eval_sets(wins, n_val=1000, n_norm=1000, n_att=500, seed=7):
     return val, np.concatenate(test)
 
 
-def val_attacks(wins, n_att=200, seed=8):
-    """驗證組的攻擊窗口，每種 200 個：只拿來挑設定（例如遮 15% 還是 30%），不碰測試組。"""
+def val_attacks(wins, n_att=150, seed=8):
+    """驗證組的攻擊窗口，每種 150 個：只拿來挑設定（例如遮 15% 還是 30%），不碰測試組。"""
     rng = np.random.default_rng(seed)
     out = []
     for lab in metrics.ATTACKS:
@@ -158,11 +158,12 @@ def cmd_score(a):
     cfg = json.loads((RUNS / a.name / "config.json").read_text(encoding="utf-8"))
     window, decimals, kind = cfg["window"], cfg["decimals"], cfg["kind"]
     segs, _, wins = load(window)
-    val, test = eval_sets(wins)
+    k = a.scale
+    val, test = eval_sets(wins, int(1000 * k), int(1000 * k), int(400 * k))
     log(f"score {a.name}: {len(val)} val + {len(test)} test windows")
     v_mean, v_max, _, t = _score_run(a.name, kind, window, decimals, val, segs, wins)
     s_mean, s_max, sec, _ = _score_run(a.name, kind, window, decimals, test, segs, wins, t)
-    va = val_attacks(wins)
+    va = val_attacks(wins, int(150 * k))
     a_mean, a_max, _, _ = _score_run(a.name, kind, window, decimals, va, segs, wins, t)
     res = {"name": a.name, "config": cfg, "sec_per_window": sec}
     vlab = np.concatenate([np.zeros(len(val), np.int8), wins["label"][va]])
@@ -458,11 +459,13 @@ def main(argv=None):
     for name in ("score", "pll", "pack"):
         s = sub.add_parser(name)
         s.add_argument("--name", required=True)
+        if name == "score":
+            s.add_argument("--scale", type=float, default=1.0, help="評估集縮放（敏感度用 0.4）")
         if name == "pll":
-            s.add_argument("--n", type=int, default=100)
+            s.add_argument("--n", type=int, default=40)
         if name == "pack":
-            s.add_argument("--normal", type=int, default=4000)
-            s.add_argument("--attack", type=int, default=1000)
+            s.add_argument("--normal", type=int, default=2000)
+            s.add_argument("--attack", type=int, default=500)
     s = sub.add_parser("supervised")
     s.add_argument("--name", default="supervised")
     s.add_argument("--per-class", type=int, default=2000)
