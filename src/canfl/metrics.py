@@ -14,7 +14,7 @@ def threshold(val_normal_scores: np.ndarray, q: float = 99.0) -> float:
     return float(np.percentile(np.asarray(val_normal_scores, float), q))
 
 
-def evaluate(scores: np.ndarray, labels: np.ndarray, thr: float) -> dict:
+def evaluate(scores: np.ndarray, labels: np.ndarray, thr: float, names: dict | None = None) -> dict:
     """labels：0 正常，1–4 攻擊種類（docs/interfaces.md 第 0 節）。分數越大越可疑。"""
     s = np.asarray(scores, float)
     lab = np.asarray(labels)
@@ -38,7 +38,7 @@ def evaluate(scores: np.ndarray, labels: np.ndarray, thr: float) -> dict:
         "balanced_acc": (rec + 1 - fpr) / 2,
         "per_attack": {},
     }
-    for k, name in ATTACKS.items():
+    for k, name in (names or ATTACKS).items():
         att = lab == k
         if not att.any():
             continue

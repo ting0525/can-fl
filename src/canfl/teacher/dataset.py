@@ -28,6 +28,7 @@ class Segment:
     kind: str  # 從哪個檔來：normal、dos、fuzzy、gear、rpm
     frames: Frames
     gaps: np.ndarray  # 同一個 ID 的間隔（毫秒），在這個片段裡算
+    group: str = ""  # 同一個 group 的片段用同一組塊的分配（ROAD 的注入版和偽裝版，D31）
 
 
 def _cached_frames(raw_dir: Path, kind: str, cache: Path | None) -> Frames:
@@ -69,16 +70,23 @@ def make_blocks(segs: list[Segment], seed: int = 0) -> list[dict]:
     """每個片段各自切 60 秒塊、各自照比例隨機分配。回傳每塊的報文範圍和分到哪一組。"""
     rng = np.random.default_rng(seed)
     blocks = []
+    shared: dict[str, np.ndarray] = {}
     for si, s in enumerate(segs):
         t = s.frames.ts - s.frames.ts[0]
         idx = np.floor(t / BLOCK_S).astype(np.int64)
         n = int(idx[-1]) + 1
-        counts = {k: round(n * r) for k, r in RATIOS.items()}
-        parts = []
-        for k in ("public", "val", "test"):
-            parts += [k] * counts[k]
-        parts += ["local"] * (n - len(parts))
-        parts = np.array(parts)[rng.permutation(n)]
+        if s.group and s.group in shared:
+            prev = shared[s.group]  # 配對的片段：第 k 塊跟另一個版本放同一邊
+            parts = np.concatenate([prev, np.full(max(0, n - len(prev)), "local")])[:n]
+        else:
+            counts = {k: round(n * r) for k, r in RATIOS.items()}
+            parts = []
+            for k in ("public", "val", "test"):
+                parts += [k] * counts[k]
+            parts += ["local"] * (n - len(parts))
+            parts = np.array(parts)[rng.permutation(n)]
+            if s.group:
+                shared[s.group] = parts
         starts = np.searchsorted(idx, np.arange(n), side="left")
         ends = np.searchsorted(idx, np.arange(n), side="right")
         for b in range(n):
@@ -89,7 +97,9 @@ def make_blocks(segs: list[Segment], seed: int = 0) -> list[dict]:
     return blocks
 
 
-def make_windows(segs: list[Segment], blocks: list[dict], size: int = WINDOW) -> np.ndarray:
+def make_windows(
+    segs: list[Segment], blocks: list[dict], size: int = WINDOW, labels: dict | None = None
+) -> np.ndarray:
     """每塊從開頭切不重疊的窗口，整個窗口都在塊裡面。標籤：有任何注入報文就是該檔的攻擊。"""
     dt = [("seg", "i4"), ("start", "i8"), ("part", "U6"), ("label", "i1"), ("n_inj", "i2")]
     rows = []
@@ -98,7 +108,7 @@ def make_windows(segs: list[Segment], blocks: list[dict], size: int = WINDOW) ->
         inj = s.frames.injected
         for st in range(b["start"], b["end"] - size + 1, size):
             k = int(inj[st : st + size].sum())
-            label = LABELS[s.kind] if k else 0
+            label = (labels or LABELS)[s.kind] if k else 0
             rows.append((b["seg"], st, b["part"], label, k))
     return np.array(rows, dtype=dt)
 
@@ -112,12 +122,14 @@ def window_frames(segs: list[Segment], seg: int, start: int, size: int = WINDOW)
     return segs[seg].frames[start : start + size]
 
 
-def summary(segs: list[Segment], blocks: list[dict], wins: np.ndarray) -> dict:
+def summary(segs: list[Segment], blocks: list[dict], wins: np.ndarray, labels=None) -> dict:
     out = {"segments": [(s.name, len(s.frames)) for s in segs], "blocks": {}, "windows": {}}
     for p in ("public", "val", "local", "test"):
         out["blocks"][p] = sum(b["part"] == p for b in blocks)
         w = wins[wins["part"] == p]
-        out["windows"][p] = {name: int((w["label"] == lab).sum()) for name, lab in LABELS.items()}
+        out["windows"][p] = {
+            name: int((w["label"] == lab).sum()) for name, lab in (labels or LABELS).items()
+        }
     return out
 
 

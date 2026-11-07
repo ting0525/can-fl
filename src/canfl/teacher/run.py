@@ -23,13 +23,39 @@ import numpy as np
 import torch
 
 from canfl import baselines, metrics
-from canfl.teacher import dataset, mlm
+from canfl.teacher import dataset, mlm, road
 from canfl.teacher.text import WINDOW
 
 ROOT = Path.home() / "data" / "can-fl"
 RAW = ROOT / "raw" / "car-hacking"
 OUT = ROOT / "teacher"
 RUNS = OUT / "runs"
+DS = "car-hacking"
+ATTACKS = metrics.ATTACKS
+LABELS = dataset.LABELS
+# ROAD 的結果放 teacher-road/，不蓋到 Car-Hacking 的（2.2-9）
+DATASETS = {
+    "car-hacking": (
+        ROOT / "raw" / "car-hacking",
+        ROOT / "teacher",
+        metrics.ATTACKS,
+        dataset.LABELS,
+    ),
+    "road": (ROOT / "raw" / "road", ROOT / "teacher-road", road.ATTACKS, road.LABELS),
+}
+
+
+# 評估集每種攻擊幾個窗口（測試、驗證）。ROAD 有 12 種攻擊，每種少一點，打分數的時間才差不多
+EVAL_ATT = {"car-hacking": (400, 150), "road": (250, 80)}
+
+
+def use_dataset(name: str) -> None:
+    global DS, RAW, OUT, RUNS, ATTACKS, LABELS
+    DS = name
+    RAW, OUT, ATTACKS, LABELS = DATASETS[name]
+    RUNS = OUT / "runs"
+
+
 GPU_FRACTION = 10 / 16  # 顯存峰值控制在約 10 GB（D19）
 
 
@@ -52,14 +78,19 @@ def write_json(path: Path, data) -> None:
 
 
 def load(window: int = WINDOW):
+    if DS == "road":
+        segs = road.load_segments(RAW, cache=OUT / "frames-cache")
+        blocks = road.make_blocks(segs, seed=0)
+        return segs, blocks, road.make_windows(segs, blocks, window)
     segs = dataset.load_segments(RAW, cache=OUT / "frames-cache")
     blocks = dataset.make_blocks(segs, seed=0)
     wins = dataset.make_windows(segs, blocks, size=window)
     return segs, blocks, wins
 
 
-def eval_sets(wins, n_val=1000, n_norm=1000, n_att=400, seed=7):
+def eval_sets(wins, n_val=1000, n_norm=1000, n_att=None, seed=7):
     """固定的評估集：驗證組正常窗口（定門檻）；測試組正常 1,000＋每種攻擊 400。"""
+    n_att = EVAL_ATT[DS][0] if n_att is None else n_att
     rng = np.random.default_rng(seed)
 
     def pick(mask, n):
@@ -68,16 +99,17 @@ def eval_sets(wins, n_val=1000, n_norm=1000, n_att=400, seed=7):
 
     val = pick((wins["part"] == "val") & (wins["label"] == 0), n_val)
     test = [pick((wins["part"] == "test") & (wins["label"] == 0), n_norm)]
-    for lab in metrics.ATTACKS:
+    for lab in ATTACKS:
         test.append(pick((wins["part"] == "test") & (wins["label"] == lab), n_att))
     return val, np.concatenate(test)
 
 
-def val_attacks(wins, n_att=150, seed=8):
+def val_attacks(wins, n_att=None, seed=8):
     """驗證組的攻擊窗口，每種 150 個：只拿來挑設定（例如遮 15% 還是 30%），不碰測試組。"""
+    n_att = EVAL_ATT[DS][1] if n_att is None else n_att
     rng = np.random.default_rng(seed)
     out = []
-    for lab in metrics.ATTACKS:
+    for lab in ATTACKS:
         idx = np.nonzero((wins["part"] == "val") & (wins["label"] == lab))[0]
         out.append(np.sort(rng.choice(idx, size=min(n_att, len(idx)), replace=False)))
     return np.concatenate(out)
@@ -91,9 +123,9 @@ def texts(segs, wins, idx, window, decimals):
 
 
 def cmd_prep(a):
-    for window in (128, 64, 256):
+    for window in (128, 64, 256) if DS == "car-hacking" else (128,):
         segs, blocks, wins = load(window)
-        s = dataset.summary(segs, blocks, wins)
+        s = dataset.summary(segs, blocks, wins, labels=LABELS)
         write_json(OUT / f"split-summary-w{window}.json", s)
         log(f"window {window}: {json.dumps(s['windows'], ensure_ascii=False)}")
     log(f"segments: {s['segments']}")
@@ -168,11 +200,11 @@ def cmd_score(a):
     window, decimals, kind = cfg["window"], cfg["decimals"], cfg["kind"]
     segs, _, wins = load(window)
     k = a.scale
-    val, test = eval_sets(wins, int(1000 * k), int(1000 * k), int(400 * k))
+    val, test = eval_sets(wins, int(1000 * k), int(1000 * k), int(EVAL_ATT[DS][0] * k))
     log(f"score {a.name}: {len(val)} val + {len(test)} test windows")
     v_mean, v_max, _, t, v_top = _score_run(a.name, kind, window, decimals, val, segs, wins)
     s_mean, s_max, sec, _, s_top = _score_run(a.name, kind, window, decimals, test, segs, wins, t)
-    va = val_attacks(wins, int(150 * k))
+    va = val_attacks(wins, int(EVAL_ATT[DS][1] * k))
     a_mean, a_max, _, _, a_top = _score_run(a.name, kind, window, decimals, va, segs, wins, t)
     res = {"name": a.name, "config": cfg, "sec_per_window": sec}
     vlab = np.concatenate([np.zeros(len(val), np.int8), wins["label"][va]])
@@ -183,7 +215,7 @@ def cmd_score(a):
     )
     for agg, vs, ss, vas in aggs:
         thr = metrics.threshold(vs)
-        res[agg] = metrics.evaluate(ss, wins["label"][test], thr)
+        res[agg] = metrics.evaluate(ss, wins["label"][test], thr, names=ATTACKS)
         # 驗證組沒有 normal-0、dos-1 的塊（每段只有 9 塊，5% 四捨五入成 0），誤報率按來源分開看
         src = np.array([segs[int(w["seg"])].name for w in wins[test]])
         normal = wins["label"][test] == 0
@@ -195,7 +227,7 @@ def cmd_score(a):
             for name in np.unique(src[normal])
         }
         res[agg]["val_auc"] = metrics.evaluate(
-            np.concatenate([vs, vas]), vlab, metrics.threshold(vs)
+            np.concatenate([vs, vas]), vlab, metrics.threshold(vs), names=ATTACKS
         )["auc"]
     np.savez(
         RUNS / a.name / "scores.npz",
@@ -227,8 +259,8 @@ def cmd_pll(a):
     lab = wins["label"][test]
     half = a.n // 2
     pick = [rng.choice(np.nonzero(lab == 0)[0], half, replace=False)]
-    per = (a.n - half) // len(metrics.ATTACKS)
-    for k in metrics.ATTACKS:
+    per = (a.n - half) // len(ATTACKS)
+    for k in ATTACKS:
         pick.append(rng.choice(np.nonzero(lab == k)[0], per, replace=False))
     idx = test[np.concatenate(pick)]
     t = mlm.Teacher(cfg["kind"], path=str(RUNS / a.name / "best"))
@@ -268,7 +300,7 @@ def cmd_supervised(a):
     segs, _, wins = load(WINDOW)
     rng = np.random.default_rng(0)
     tr = []
-    for lab in range(5):
+    for lab in [0, *ATTACKS]:
         idx = np.nonzero((wins["part"] == "public") & (wins["label"] == lab))[0]
         tr.append(rng.permutation(idx)[: a.per_class])
     tr = rng.permutation(np.concatenate(tr))
@@ -276,7 +308,7 @@ def cmd_supervised(a):
     name = mlm.MODELS["modernbert"]
     tok = AutoTokenizer.from_pretrained(name)
     model = AutoModelForSequenceClassification.from_pretrained(
-        name, num_labels=5, attn_implementation="sdpa", reference_compile=False
+        name, num_labels=max(ATTACKS) + 1, attn_implementation="sdpa", reference_compile=False
     ).cuda()
     write_json(
         out / "config.json",
@@ -339,7 +371,7 @@ def cmd_supervised(a):
         "name": a.name,
         "config": json.loads((out / "config.json").read_text(encoding="utf-8")),
         "minutes": (time.time() - t0) / 60,
-        "mean": metrics.evaluate(ss, wins["label"][test], metrics.threshold(vs)),
+        "mean": metrics.evaluate(ss, wins["label"][test], metrics.threshold(vs), names=ATTACKS),
     }
     write_json(out / "metrics.json", res)
     log(f"supervised AUC={res['mean']['auc']:.4f} F1={res['mean']['f1']:.4f}")
@@ -373,7 +405,7 @@ def cmd_baselines(a):
     res = {"train_windows": int(len(tr))}
     for name, (m, f) in models.items():
         vs, ss = f(m, x_v, i_v, g_v), f(m, x_t, i_t, g_t)
-        res[name] = metrics.evaluate(ss, wins["label"][test], metrics.threshold(vs))
+        res[name] = metrics.evaluate(ss, wins["label"][test], metrics.threshold(vs), names=ATTACKS)
         log(f"{name}: AUC={res[name]['auc']:.4f} F1={res[name]['f1']:.4f}")
     write_json(OUT / "baselines.json", res)
 
@@ -384,7 +416,7 @@ def cmd_pack(a):
     segs, _, wins = load(WINDOW)
     rng = np.random.default_rng(3)
     pub = []
-    for lab, cap in ((0, a.normal), *((k, a.attack) for k in metrics.ATTACKS)):
+    for lab, cap in ((0, a.normal), *((k, a.attack) for k in ATTACKS)):
         idx = np.nonzero((wins["part"] == "public") & (wins["label"] == lab))[0]
         pub.append(np.sort(rng.choice(idx, size=min(cap, len(idx)), replace=False)))
     idx = np.concatenate(pub)
@@ -397,7 +429,7 @@ def cmd_pack(a):
     labels = wins["label"][idx]
     out = ROOT / "knowledge" / f"teacher-{a.name}"
     out.mkdir(parents=True, exist_ok=True)
-    zero_day = {name: np.nonzero(labels != k)[0] for k, name in metrics.ATTACKS.items()}
+    zero_day = {name: np.nonzero(labels != k)[0] for k, name in ATTACKS.items()}
     meta = {
         "format": "docs/interfaces.md §2（2.2-8 初版）",
         "teacher": a.name,
@@ -405,7 +437,7 @@ def cmd_pack(a):
         "commit": commit(),
         "windows": int(len(idx)),
         "window": WINDOW,
-        "source": "Car-Hacking 公開組（dataset.make_blocks，種子 0）",
+        "source": f"{DS} 公開組（替身切分，種子 0）",
         "score": "分組遮（8 份）報文平均負對數機率的窗口平均",
         "percentile": "在驗證組正常窗口分數裡的百分位",
         "labels_note": "labels 只給上限對照用；一般知識包不附標籤（D30）",
@@ -466,6 +498,7 @@ def cmd_table(a):
 
 def main(argv=None):
     p = argparse.ArgumentParser()
+    p.add_argument("--dataset", default="car-hacking", choices=list(DATASETS))
     sub = p.add_subparsers(dest="cmd", required=True)
     sub.add_parser("prep")
     t = sub.add_parser("train")
@@ -505,6 +538,7 @@ def main(argv=None):
     s.add_argument("names", nargs="+")
     sub.add_parser("table")
     a = p.parse_args(argv)
+    use_dataset(a.dataset)
     {
         "prep": cmd_prep,
         "train": cmd_train,
