@@ -428,10 +428,14 @@ def cmd_pack(a):
         pub.append(np.sort(rng.choice(idx, size=min(cap, len(idx)), replace=False)))
     idx = np.concatenate(pub)
     val, _ = eval_sets(wins)
-    v_mean, _, _, t, _ = _score_run(a.name, cfg["kind"], WINDOW, 0, val, segs, wins)
-    s_mean, s_max, sec, _, _ = _score_run(a.name, cfg["kind"], WINDOW, 0, idx, segs, wins, t)
+    nseg = cfg.get("segments") or None  # 切段讀的老師，知識包也照同樣方式打分數
+    v_mean, _, _, t, v_top = _score_run(a.name, cfg["kind"], WINDOW, 0, val, segs, wins, nseg=nseg)
+    s_mean, s_max, sec, _, s_top = _score_run(
+        a.name, cfg["kind"], WINDOW, 0, idx, segs, wins, t, nseg=nseg
+    )
     ref = np.sort(v_mean)
     pct = np.searchsorted(ref, s_mean, side="right") / len(ref) * 100
+    pct_top = np.searchsorted(np.sort(v_top), s_top, side="right") / len(v_top) * 100
     fr = [dataset.window_frames(segs, int(w["seg"]), int(w["start"])) for w in wins[idx]]
     labels = wins["label"][idx]
     out = ROOT / "knowledge" / f"{OUT.name}-{a.name}"  # teacher-mb15、teacher-road-mb15
@@ -458,6 +462,8 @@ def cmd_pack(a):
         data=np.stack([f.data for f in fr]),
         score=s_mean,
         score_max=s_max,
+        score_top5=s_top,
+        percentile_top5=pct_top,
         percentile=pct,
         labels=labels,
         seg=wins["seg"][idx],
