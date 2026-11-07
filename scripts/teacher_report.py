@@ -111,13 +111,14 @@ CURVES = [
 ]
 
 
-def curves():
+def curves(loader=None):
     """驗證損失對更新次數（對數縱軸）。每條線末端直接標名字，另有圖例。"""
+    loader = loader or load
     import math
 
     series = []
     for key, label, cls in CURVES:
-        h = load(f"{key}/train.json")
+        h = loader(f"{key}/train.json")
         if h:
             series.append((label, cls, h["step"], h["val"]))
     if not series:
@@ -163,6 +164,255 @@ def curves():
         f'<span><i class="sw {cls}"></i>{esc(label)}</span>' for label, cls, _, _ in series
     )
     return f'<div class="legend">{legend}</div>' + "".join(o)
+
+
+RR = REPO / "results" / "teacher-road"
+ROAD_ATT = [
+    ("correlated_signal", "Correlated Signal"),
+    ("max_engine_coolant_temp", "Max Coolant Temp"),
+    ("max_speedometer", "Max Speedometer"),
+    ("reverse_light_off", "Reverse Light Off"),
+    ("reverse_light_on", "Reverse Light On"),
+]
+
+
+def rload(p):
+    p = RR / p
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
+
+
+def avg(xs):
+    xs = [x for x in xs if x is not None]
+    return sum(xs) / len(xs) if xs else None
+
+
+def road_section():
+    runs = [
+        ("mb15", "老師（遮 15%）"),
+        ("mb30", "老師（遮 30%）"),
+        ("scratch", "從零訓練"),
+        ("bert", "BERT"),
+        ("supervised", "監督式上限"),
+    ]
+    full = {k: rload(f"{k}/metrics.json") for k, _ in runs}
+    runs = [(k, v) for k, v in runs if full[k]]
+    if not runs:
+        return ""
+    ch = rload("chosen.json") or {}
+    best = ch.get("chosen") if ch.get("chosen") in full and full[ch.get("chosen")] else "mb15"
+    # D34：用驗證組挑。窗口分數（平均／前 5 條／最大值）也照驗證組 AUC 挑
+    vals = {g: full[best][g].get("val_auc") for g in ("mean", "top5", "max") if g in full[best]}
+    agg = max(vals, key=lambda g: vals[g] or 0)
+    agg_zh = {"mean": "平均", "top5": "前 5 條平均", "max": "最大值"}[agg]
+    m = {k: (full[k].get(agg) or full[k].get("mean")) for k, _ in runs}
+    tm = m[best]
+    bl = rload("baselines.json") or {}
+    base = [
+        (k, v)
+        for k, v in (
+            ("count_gaussian", "訊息數高斯"),
+            ("gap_z", "間隔 z"),
+            ("count_ocsvm", "OCSVM"),
+        )
+        if k in bl
+    ]
+    cols = runs + [(k, "基準：" + v) for k, v in base]
+
+    def auc(src, a):
+        return (src or {}).get("per_attack", {}).get(a, {}).get("auc")
+
+    def cell(k, a):
+        return auc(m.get(k) if k in m else bl.get(k), a)
+
+    groups = [
+        ("注入", [(a, z) for a, z in ROAD_ATT]),
+        ("偽裝", [(f"masq_{a}", z) for a, z in ROAD_ATT]),
+        ("其他", [("fuzzing", "Fuzzing"), ("accelerator", "Accelerator（整段）")]),
+    ]
+    rows, means = [], {}
+    for g, items in groups:
+        for a, z in items:
+            nwin = next(
+                (
+                    src["per_attack"][a]["n"]
+                    for src in list(m.values()) + list(bl.values())
+                    if src and a in src.get("per_attack", {})
+                ),
+                None,
+            )
+            if nwin is None:
+                continue
+            rows.append([f"{g}：{esc(z)}", str(nwin)] + [n(cell(k, a)) for k, _ in cols])
+        if g in ("注入", "偽裝"):
+            means[g] = {k: avg([cell(k, a) for a, _ in items]) for k, _ in cols}
+            rows.append([f"<b>{g}攻擊平均</b>", ""] + [f"<b>{n(means[g][k])}</b>" for k, _ in cols])
+    head = ["攻擊", "測試窗口"] + [esc(v) for _, v in cols]
+    overall = [
+        [esc(v), n(m[k]["auc"]), n(m[k]["f1"], 3), pct(m[k]["fpr"]), pct(m[k]["recall"])]
+        for k, v in runs
+    ]
+    overall += [
+        [
+            f"基準：{esc(v)}",
+            n(bl[k]["auc"]),
+            n(bl[k]["f1"], 3),
+            pct(bl[k]["fpr"]),
+            pct(bl[k]["recall"]),
+        ]
+        for k, v in base
+    ]
+
+    pts = []
+    mq = means.get("偽裝", {})
+    bb = max((mq.get(k) for k, _ in base if mq.get(k) is not None), default=None)
+    pts.append(
+        f"<b>整體</b>：老師測試 AUC {n(tm['auc'])}；簡單基準最好的是 "
+        f"{n(max((bl[k]['auc'] for k, _ in base), default=None))}。"
+    )
+    if mq:
+        pts.append(
+            f"<b>偽裝攻擊（RQ2 的關鍵）</b>：老師平均 AUC {n(mq.get(best))}，簡單基準最好的 {n(bb)}"
+            + (f"，從零訓練 {n(mq.get('scratch'))}" if mq.get("scratch") is not None else "")
+            + (
+                f"，監督式上限 {n(mq.get('supervised'))}"
+                if mq.get("supervised") is not None
+                else ""
+            )
+            + "。偽裝攻擊不改訊息數和時間，只改內容。"
+        )
+    if "scratch" in full and full["scratch"]:
+        tl = (rload(f"{best}/train.json") or {}).get("best_val")
+        sl = (rload("scratch/train.json") or {}).get("best_val")
+        sv = (full["scratch"].get(agg) or {}).get("val_auc")
+        pts.append(
+            f"<b>預訓練在 ROAD 上沒有幫助偵測，反而比從零訓練差</b>：預訓練的驗證損失 {n(tl, 3)}、從零訓練 {n(sl, 3)}"
+            f"（預訓練比較會猜），但偵測 AUC 預訓練 {n(tm['auc'])}、從零訓練 {n(m['scratch']['auc'])}，"
+            f"偽裝攻擊平均 {n(mq.get(best))} 對 {n(mq.get('scratch'))}；驗證組也一樣（{n(vals.get(agg))} 對 {n(sv)}）。"
+            "可能是預訓練模型太會補，連被竄改的內容也補得回來（影像異常偵測裡模型「連異常也重建」的問題，RIAD 因此改用遮蓋補圖）；"
+            "這是推測，只有一個種子。D32 本來就把論文寫成「實際檢驗預訓練對 CAN 有沒有幫助」，負面結果照實寫。"
+        )
+    mi = means.get("注入", {})
+    if mi:
+        pts.append(
+            f"<b>注入攻擊</b>：老師平均 AUC {n(mi.get(best))}，簡單基準最好的 "
+            f"{n(max((mi.get(k) for k, _ in base if mi.get(k) is not None), default=None))}。"
+        )
+    fbs = tm.get("fpr_by_source", {})
+    agg = {}
+    for src, v in fbs.items():
+        name = src.split("#")[0]
+        a = agg.setdefault(name, [0, 0.0])
+        a[0] += v["n"]
+        a[1] += v["fpr"] * v["n"]
+    worst = sorted(((k, v[1] / v[0]) for k, v in agg.items() if v[0] >= 20), key=lambda x: -x[1])[
+        :6
+    ]
+
+    out = [
+        "<h2>ROAD 的老師（2.2-9）</h2>",
+        "<p>ROAD 是 RQ2 的主力（D30）：偽裝攻擊只改報文內容、不改訊息數和時間，只看頻率的方法幾乎一定失敗"
+        "（Verma 2024）。做法、超參數、訓練量都跟 Car-Hacking 一樣（公開組正常窗口取 9,831 個、1.5 個 epoch）。"
+        "資料是從 Zenodo 只下載原始紀錄（47 個檔，sha256 核對過），用中繼資料逐條標注入報文；"
+        "注入版和偽裝版的第 k 塊放同一邊（D31）。</p>",
+        "<ul class='pts'>" + "".join(f"<li>{x}</li>" for x in pts) + "</ul>",
+        f"<h3>每種攻擊的測試 AUC（窗口分數取{agg_zh}）</h3>"
+        + f"<p>窗口分數照驗證組 AUC 挑（D34）：平均 {n(vals.get('mean'))}、前 5 條 {n(vals.get('top5'))}、"
+        f"最大值 {n(vals.get('max'))}，所以用{agg_zh}（Car-Hacking 挑的是平均）。偽裝攻擊只改窗口裡少數幾條報文，"
+        "取平均會被另外一百多條正常報文稀釋。監督式上限只有一種分數；簡單基準每個窗口一個分數。</p>"
+        + table(head, rows, "num"),
+        "<p>Max Coolant Temp 只有一段錄製，整段只能放在測試組；Accelerator 是在錄製前就動了手腳，"
+        "沒有注入報文，整段當攻擊狀態。</p>",
+        "<h3>整體（設門檻後）</h3>"
+        + table(["模型", "AUC", "F1", "誤報率", "偵測率"], overall, "num"),
+    ]
+    cc = [(v, rload(f"{k}/capture-check.json")) for k, v in runs]
+    cc = [(v, c) for v, c in cc if c]
+    if cc:
+        key = {"平均": "mean", "前 5 條平均": "top", "最大值": "max"}[agg_zh]
+        out.append(
+            "<h3>同一段錄製裡比較</h3><p>不同錄製（駕駛情境）的正常分數本來就有高有低，會拉低整體 AUC。"
+            "攻擊窗口對「同一段攻擊錄製裡的正常窗口」比，比較接近每台車用自己的正常資料定基準的情況"
+            f"（結果稽核 agent 指出；同一段錄製的正常窗口只有 {cc[0][1]['mean']['n_attack_capture_normals']} 個，只能參考）。</p>"
+            + table(
+                [
+                    "模型",
+                    "同一段錄製（平均）",
+                    "其他錄製（平均）",
+                    f"同一段錄製（{agg_zh}）",
+                    f"其他錄製（{agg_zh}）",
+                ],
+                [
+                    [
+                        esc(v),
+                        n(c["mean"]["auc_vs_attack_capture_normals"]),
+                        n(c["mean"]["auc_vs_ambient_normals"]),
+                        n(c[key]["auc_vs_attack_capture_normals"]),
+                        n(c[key]["auc_vs_ambient_normals"]),
+                    ]
+                    for v, c in cc
+                ],
+                "num",
+            )
+        )
+    cv = curves(rload)
+    if cv:
+        out.append(
+            "<h3>學習曲線</h3><figure>" + cv + "<figcaption>ROAD 驗證組正常窗口的遮蓋填空損失。"
+            "ROAD 的 ID 多（662 個）、內容變化大，損失比 Car-Hacking 高，1.5 個 epoch 結束時還在下降。"
+            "</figcaption></figure>"
+        )
+    if worst:
+        out.append(
+            "<h3>誤報率最高的正常錄製</h3>"
+            + table(
+                ["錄製", "測試正常窗口", "誤報率"],
+                [[esc(k), str(agg[k][0]), pct(v)] for k, v in worst],
+                "num",
+            )
+        )
+    return "\n".join(out)
+
+
+def road_summary():
+    """報告開頭用的 ROAD 數字（照驗證組挑窗口分數）。"""
+    full = {
+        k: rload(f"{k}/metrics.json") for k in ("mb15", "mb30", "scratch", "bert", "supervised")
+    }
+    if not full["mb15"]:
+        return None
+    ch = rload("chosen.json") or {}
+    best = ch.get("chosen") if full.get(ch.get("chosen")) else "mb15"
+    vals = {g: full[best][g].get("val_auc") for g in ("mean", "top5", "max")}
+    agg = max(vals, key=lambda g: vals[g] or 0)
+
+    def fam(k, masq=True):
+        mm = full.get(k)
+        if not mm:
+            return None
+        pa = (mm.get(agg) or mm["mean"])["per_attack"]
+        keys = (
+            [a for a in pa if a.startswith("masq_")]
+            if masq
+            else [a for a, _ in ROAD_ATT if a in pa]
+        )
+        return avg([pa[a]["auc"] for a in keys])
+
+    bl = rload("baselines.json") or {}
+    bmasq = {
+        k: avg([v["auc"] for a, v in bl[k]["per_attack"].items() if a.startswith("masq_")])
+        for k in ("count_gaussian", "gap_z", "count_ocsvm")
+        if k in bl
+    }
+    pk = rload(f"knowledge/teacher-road-{best}/meta.json")
+    return {
+        "best": best,
+        "agg": agg,
+        "full": full,
+        "masq": {k: fam(k) for k in full},
+        "inj": {k: fam(k, False) for k in full},
+        "bmasq": bmasq,
+        "pack": pk,
+    }
 
 
 CSS = """
@@ -237,24 +487,35 @@ def main():
     }
     mean = bm.get("mean", {})
 
+    rsum = road_summary()
     keys = [
         (
-            "主力老師",
-            "遮 " + ("30%" if best == "mb30" else "15%"),
-            f"ModernBERT-base 預訓練；驗證 AUC {n(mean.get('val_auc'))}，跟遮 30% 幾乎平手",
-        ),
-        ("測試 AUC（窗口平均）", n(mean.get("auc")), "四種攻擊都在 0.99 以上" if mean else ""),
-        (
-            "訓練",
-            f"{bt.get('updates', '—')} 次更新",
-            f"{bt.get('minutes', ['—'])[-1]} 分鐘，驗證損失 2.95 → {n(bt.get('best_val'), 3)}",
-        ),
-        (
-            "知識包",
-            f"{pk['windows'] if pk else '—'} 個窗口",
-            "公開組；原始報文＋分數＋百分位＋零日索引",
+            "Car-Hacking 老師",
+            n(mean.get("auc")),
+            f"測試 AUC；簡單基準也有 {n((load('baselines.json') or {}).get('count_gaussian', {}).get('auc'))}，太容易",
         ),
     ]
+    if rsum:
+        bb = max(rsum["bmasq"].values()) if rsum["bmasq"] else None
+        keys += [
+            (
+                "ROAD 老師：偽裝攻擊",
+                n(rsum["masq"].get(rsum["best"]), 3),
+                f"平均 AUC；簡單基準最好的 {n(bb, 3)}",
+            ),
+            (
+                "ROAD 從零訓練：偽裝攻擊",
+                n(rsum["masq"].get("scratch"), 3),
+                "比預訓練的老師好，要討論",
+            ),
+        ]
+    keys.append(
+        (
+            "知識包",
+            f"{pk['windows'] if pk else '—'}＋{rsum['pack']['windows'] if rsum and rsum['pack'] else '—'}",
+            "Car-Hacking＋ROAD 的公開窗口；原始報文＋分數＋百分位",
+        )
+    )
     keys_html = "".join(
         f'<div class="key"><div class="l">{k}</div><div class="v">{esc(v)}</div><div class="d">{d}</div></div>'
         for k, v, d in keys
@@ -262,10 +523,34 @@ def main():
 
     parts = []
     parts.append(f"""<h1>老師模型訓練報告</h1>
-<div class="sub">CAN-FL 碩論 · 模組 2.2 老師（Car-Hacking）· 2026-11-07 凌晨 3:40 開始，在主機一 RTX 5060 Ti 整夜訓練 · 決策 D34、D36</div>
-<p class="lead">照規劃（D32、D34）把 Car-Hacking 的老師訓練完了：ModernBERT 在公開組的正常報文上做遮蓋填空，
-填不回去的程度當異常分數。每個設定都有論文依據或自己的檢查；兩個 agent 交叉檢查了程式和文獻。</p>
+<div class="sub">CAN-FL 碩論 · 模組 2.2 老師（Car-Hacking、ROAD）· 2026-11-07 凌晨 3:40 開始，在主機一 RTX 5060 Ti 訓練 · 決策 D34、D36</div>
+<p class="lead">照規劃（D32、D34）把老師訓練完了：先 Car-Hacking（整夜），再 ROAD（白天）。ModernBERT 在公開組的正常報文上做遮蓋填空，
+填不回去的程度當異常分數。每個設定都有論文依據或自己的檢查；三個 agent 交叉檢查了程式、文獻和結果。下面先講 Car-Hacking，再講 ROAD。</p>
 <div class="keys">{keys_html}</div>""")
+    tot = [
+        "<b>流程和方法可行</b>：老師練得起來；分組遮可以代替標準的逐個遮（排序相關 0.91、快約 180 倍）；"
+        "窗口 128 條、間隔取整數毫秒沒有吃虧（Car-Hacking 的兩個檢查）。",
+        "<b>Car-Hacking 證明不了老師的價值</b>：老師和簡單基準都接近 1（D30：Car-Hacking 考平台）。",
+    ]
+    if rsum:
+        bb = max(rsum["bmasq"].values()) if rsum["bmasq"] else None
+        tot.append(
+            f"<b>ROAD 的偽裝攻擊</b>：老師平均 AUC {n(rsum['masq'].get(rsum['best']), 3)}，"
+            f"只看訊息數的方法約 {n(rsum['bmasq'].get('count_gaussian'), 3)}（跟猜差不多），簡單基準最好的 {n(bb, 3)}。"
+            "老師的方向是對的，但還不強；注入攻擊上簡單方法比較好。"
+        )
+        if rsum["masq"].get("scratch") is not None:
+            tot.append(
+                f"<b>預訓練在 ROAD 上沒有幫助偵測</b>：從零訓練的偽裝攻擊平均 {n(rsum['masq']['scratch'], 3)}，"
+                f"比預訓練的 {n(rsum['masq'].get(rsum['best']), 3)} 好，雖然預訓練的模型比較會猜（損失較低）。"
+                "這是 D32 預期過的負面結果，主力老師要不要改，需要你決定。"
+            )
+        if rsum["full"].get("supervised"):
+            tot.append(
+                f"<b>還有改進空間</b>：用攻擊標籤的監督式上限 AUC {n(rsum['full']['supervised']['mean']['auc'], 3)}。"
+            )
+    tot.append("<b>門檻要每台車自己定</b>：兩個資料集都看到不同錄製的正常分數差很多。")
+    parts.append("<h2>總結</h2><ul class='pts'>" + "".join(f"<li>{x}</li>" for x in tot) + "</ul>")
 
     timeline = load("timeline.json")
     # 重點
@@ -327,7 +612,11 @@ def main():
             f"{abs(mb['mb15']['mean']['val_auc'] - mb['mb30']['mean']['val_auc']):.1e}，照規則挑了 {esc(best)}；"
             "遮 30% 在前 5 條和最大值上略好。"
         )
-    parts.append("<h2>重點</h2><ul class='pts'>" + "".join(f"<li>{x}</li>" for x in pts) + "</ul>")
+    parts.append(
+        "<h2>Car-Hacking 的重點</h2><ul class='pts'>"
+        + "".join(f"<li>{x}</li>" for x in pts)
+        + "</ul>"
+    )
 
     if timeline:
         parts.append(
@@ -338,7 +627,7 @@ def main():
     # 結果主表
     cols = ["模型", "AUC", "DoS", "Fuzzy", "Gear", "RPM", "F1", "誤報率", "偵測率"]
     parts.append(
-        "<h2>結果</h2><p>測試組：正常 1,000 個窗口、每種攻擊 400 個（固定種子）。門檻是驗證組正常窗口分數的"
+        "<h2>Car-Hacking 的結果</h2><p>測試組：正常 1,000 個窗口、每種攻擊 400 個（固定種子）。門檻是驗證組正常窗口分數的"
         "第 99 百分位（INDRA 2020、CANShield 2023 的做法）。AUC 不看門檻；F1、誤報率、偵測率是設門檻後的。</p>"
     )
     parts.append("<h3>窗口分數取平均（主要）</h3>" + table(cols, result_rows("mean"), "num"))
@@ -376,7 +665,7 @@ def main():
     # 誤報率按來源
     fbs = mean.get("fpr_by_source") if mean else None
     if fbs:
-        parts.append("<h2>誤報率按來源片段</h2>")
+        parts.append("<h2>Car-Hacking：誤報率按來源片段</h2>")
         parts.append(
             "<figure>"
             + bars(
@@ -392,7 +681,7 @@ def main():
         )
 
     # 檢查
-    parts.append("<h2>兩個檢查</h2>")
+    parts.append("<h2>兩個檢查（Car-Hacking）</h2>")
     if pl:
         parts.append(
             "<h3>檢查一：分組遮對照逐個遮（2.2-4）</h3>"
@@ -431,6 +720,10 @@ def main():
             )
             + "<p>四個都用同樣的詞元量（約 3,000 個 128 條窗口）練 1 個 epoch，評估集是主表的 0.4 倍。只比 AUC：每組的門檻只看驗證組裡約 4 個最高的窗口，F1 和誤報率會被少數窗口左右（稽核 agent 指出 64 條的 F1 最高是因為門檻偏高，排序跟 128 條一樣）。結論：64、128 條和 0.1 毫秒差不多，256 條略差，D34 的設定沒有吃虧。</p>"
         )
+
+    rs = road_section()
+    if rs:
+        parts.append(rs)
 
     # 方法
     parts.append(
@@ -474,7 +767,16 @@ def main():
                     "bert-base-uncased，128 條切 4 段、每段 32 條",
                     "D34；BERT 上限 512 個詞元",
                 ],
-                ["監督式上限", "ModernBERT 加分類頭，用公開組的攻擊標籤（5 類）", "D30、D32"],
+                [
+                    "監督式上限",
+                    "ModernBERT 加分類頭，用公開組的攻擊標籤（Car-Hacking 5 類、ROAD 13 類）",
+                    "D30、D32",
+                ],
+                [
+                    "ROAD 資料",
+                    "Zenodo 只取原始紀錄；照中繼資料逐條標；注入版和偽裝版配對切；窗口分數照驗證組挑",
+                    "D31、D37",
+                ],
                 [
                     "簡單基準",
                     "訊息數高斯、同 ID 間隔 z 分數、訊息數 OCSVM",
@@ -498,7 +800,7 @@ def main():
 
     # 限制
     parts.append("""<h2>還沒做和限制</h2><ul class="pts">
-<li><b>ROAD 的老師</b>（2.2-9）要等 1.2 下載和讀好 ROAD。RQ2 的主力是 ROAD，Car-Hacking 看不出老師的價值。</li>
+<li><b>ROAD 的切分也是替身</b>：1.2 還沒正式做；攻擊錄製很短，同一種攻擊有注入報文的塊合在一起分，Max Coolant Temp 只能放測試組。ROAD 的老師 1.5 個 epoch 還沒完全收斂。</li>
 <li><b>切分是替身</b>：1.1 還沒做，老師照 1.1-3 的規則自己切；1.1 定稿後切分不同就要重練（主力約 25 分鐘）。
 1.1-1「截掉攻擊後的空白」也還沒做。</li>
 <li>每個設定只有一個種子；Car-Hacking 只有一台車。</li>
@@ -513,12 +815,18 @@ def main():
                     "程式",
                     "<code>src/canfl/teacher/</code>（text、dataset、mlm、run）、<code>src/canfl/metrics.py</code>、<code>src/canfl/baselines.py</code>",
                 ],
-                ["整夜流程", "<code>scripts/teacher_overnight.sh</code>"],
+                [
+                    "流程",
+                    "<code>scripts/teacher_overnight.sh</code>（Car-Hacking）、<code>scripts/teacher_road.sh</code>（ROAD）",
+                ],
                 [
                     "結果（每個模型的設定、訓練過程、指標、每個窗口的分數）",
-                    "<code>results/teacher/</code>",
+                    "<code>results/teacher/</code>（Car-Hacking）、<code>results/teacher-road/</code>（ROAD）",
                 ],
-                ["模型權重", "主機一 <code>~/data/can-fl/teacher/runs/&lt;名稱&gt;/best</code>"],
+                [
+                    "模型權重",
+                    "主機一 <code>~/data/can-fl/teacher/runs/</code>、<code>~/data/can-fl/teacher-road/runs/</code>",
+                ],
                 ["知識包", f"主機一 <code>~/data/can-fl/knowledge/teacher-{esc(best)}/</code>"],
                 [
                     "步驟紀錄、決策",

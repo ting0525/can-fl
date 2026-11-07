@@ -142,7 +142,7 @@ def cmd_train(a):
     val, _ = eval_sets(wins)
     val = val[: a.n_val]
     t = mlm.Teacher(a.kind, scratch=a.scratch)
-    seg = 4 if a.kind == "bert" else 1
+    seg = a.segments or (4 if a.kind == "bert" else 1)
     log(f"encode {len(tr)} train windows, {len(val)} val windows")
     tr_seqs = mlm.encode(t.tok, texts(segs, wins, tr, a.window, a.decimals), a.kind, seg)
     va_seqs = mlm.encode(t.tok, texts(segs, wins, val, a.window, a.decimals), a.kind, seg)
@@ -175,9 +175,9 @@ def cmd_train(a):
     )
 
 
-def _score_run(name, kind, window, decimals, idx, segs, wins, t=None):
+def _score_run(name, kind, window, decimals, idx, segs, wins, t=None, nseg=None):
     t = t or mlm.Teacher(kind, path=str(RUNS / name / "best"))
-    seg = 4 if kind == "bert" else 1
+    seg = nseg or (4 if kind == "bert" else 1)
     seqs = mlm.encode(t.tok, texts(segs, wins, idx, window, decimals), kind, seg)
     t0 = time.time()
     msg = mlm.score_grouped(t, seqs, len(idx), window, seqs_per_batch=2 if seg == 1 else 8)
@@ -202,10 +202,17 @@ def cmd_score(a):
     k = a.scale
     val, test = eval_sets(wins, int(1000 * k), int(1000 * k), int(EVAL_ATT[DS][0] * k))
     log(f"score {a.name}: {len(val)} val + {len(test)} test windows")
-    v_mean, v_max, _, t, v_top = _score_run(a.name, kind, window, decimals, val, segs, wins)
-    s_mean, s_max, sec, _, s_top = _score_run(a.name, kind, window, decimals, test, segs, wins, t)
+    nseg = cfg.get("segments") or None
+    v_mean, v_max, _, t, v_top = _score_run(
+        a.name, kind, window, decimals, val, segs, wins, nseg=nseg
+    )
+    s_mean, s_max, sec, _, s_top = _score_run(
+        a.name, kind, window, decimals, test, segs, wins, t, nseg=nseg
+    )
     va = val_attacks(wins, int(EVAL_ATT[DS][1] * k))
-    a_mean, a_max, _, _, a_top = _score_run(a.name, kind, window, decimals, va, segs, wins, t)
+    a_mean, a_max, _, _, a_top = _score_run(
+        a.name, kind, window, decimals, va, segs, wins, t, nseg=nseg
+    )
     res = {"name": a.name, "config": cfg, "sec_per_window": sec}
     vlab = np.concatenate([np.zeros(len(val), np.int8), wins["label"][va]])
     aggs = (
@@ -516,6 +523,9 @@ def main(argv=None):
     t.add_argument("--n-val", type=int, default=300)
     t.add_argument("--max-minutes", type=float, default=0)
     t.add_argument("--eval-every", type=int, default=100)
+    t.add_argument(
+        "--segments", type=int, default=0, help="窗口切成幾段分開讀（預設 BERT 4、ModernBERT 1）"
+    )
     for name in ("score", "pll", "pack"):
         s = sub.add_parser(name)
         s.add_argument("--name", required=True)

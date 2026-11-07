@@ -4,12 +4,18 @@
 
     bash scripts/teacher_fetch.sh
     python scripts/teacher_summary.py > results/teacher/summary.md
+    python scripts/teacher_summary.py teacher-road > results/teacher-road/summary.md
 """
 
 import json
+import sys
 from pathlib import Path
 
-R = Path(__file__).resolve().parents[1] / "results" / "teacher"
+R = (
+    Path(__file__).resolve().parents[1]
+    / "results"
+    / (sys.argv[1] if len(sys.argv) > 1 else "teacher")
+)
 ATT = ("dos", "fuzzy", "gear", "rpm")
 LABEL = {
     "mb15": "ModernBERT 預訓練，遮 15%",
@@ -42,8 +48,44 @@ def row(name, m):
     )
 
 
+def by_attack(out):
+    """ROAD 這類攻擊種類很多的：每種攻擊一列、每個模型一欄（測試 AUC，窗口平均）。"""
+    runs = [(k, v) for k, v in LABEL.items() if (R / k / "metrics.json").exists()]
+    ms = {k: load(R / k / "metrics.json")["mean"] for k, _ in runs}
+    b = load(R / "baselines.json") or {}
+    base = [("count_gaussian", "訊息數高斯"), ("gap_z", "間隔 z"), ("count_ocsvm", "OCSVM")]
+    names = []
+    for m in list(ms.values()) + [b.get(k, {}) for k, _ in base]:
+        for a in m.get("per_attack", {}):
+            if a not in names:
+                names.append(a)
+    head = (
+        "| 攻擊 | 窗口數 | "
+        + " | ".join(v for _, v in runs)
+        + " | "
+        + " | ".join(v for _, v in base)
+        + " |"
+    )
+    out += [
+        "### 每種攻擊的測試 AUC（窗口平均）",
+        "",
+        head,
+        "|" + "---|" * (2 + len(runs) + len(base)),
+    ]
+    for a in names:
+        n = next(
+            (m["per_attack"][a]["n"] for m in ms.values() if a in m.get("per_attack", {})), "—"
+        )
+        cells = [f(ms[k]["per_attack"].get(a, {}).get("auc"), 4) for k, _ in runs]
+        cells += [f(b.get(k, {}).get("per_attack", {}).get(a, {}).get("auc"), 4) for k, _ in base]
+        out.append(f"| {a} | {n} | " + " | ".join(cells) + " |")
+    out.append("")
+
+
 def main():
     out = []
+    if R.name != "teacher":
+        by_attack(out)
     head = "| 模型 | AUC | DoS | Fuzzy | Gear | RPM | F1 | 誤報率 | 偵測率 |"
     sep = "|---|---|---|---|---|---|---|---|---|"
     for agg, title in (("mean", "平均"), ("top5", "前 5 條平均"), ("max", "最大值")):
