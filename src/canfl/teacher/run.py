@@ -427,7 +427,7 @@ def cmd_pack(a):
     pct = np.searchsorted(ref, s_mean, side="right") / len(ref) * 100
     fr = [dataset.window_frames(segs, int(w["seg"]), int(w["start"])) for w in wins[idx]]
     labels = wins["label"][idx]
-    out = ROOT / "knowledge" / f"teacher-{a.name}"
+    out = ROOT / "knowledge" / f"{OUT.name}-{a.name}"  # teacher-mb15、teacher-road-mb15
     out.mkdir(parents=True, exist_ok=True)
     zero_day = {name: np.nonzero(labels != k)[0] for k, name in ATTACKS.items()}
     meta = {
