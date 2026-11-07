@@ -190,6 +190,7 @@ def road_section():
     runs = [
         ("mb15", "老師（遮 15%）"),
         ("mb30", "老師（遮 30%）"),
+        ("mb15-seg4", "老師切 4 段"),
         ("scratch", "從零訓練"),
         ("bert", "BERT"),
         ("supervised", "監督式上限"),
@@ -285,11 +286,22 @@ def road_section():
         sl = (rload("scratch/train.json") or {}).get("best_val")
         sv = (full["scratch"].get(agg) or {}).get("val_auc")
         pts.append(
-            f"<b>預訓練在 ROAD 上沒有幫助偵測，反而比從零訓練差</b>：預訓練的驗證損失 {n(tl, 3)}、從零訓練 {n(sl, 3)}"
-            f"（預訓練比較會猜），但偵測 AUC 預訓練 {n(tm['auc'])}、從零訓練 {n(m['scratch']['auc'])}，"
+            f"<b>預訓練的 ModernBERT 在 ROAD 上偵測比較差</b>：驗證損失 {n(tl, 3)}、從零訓練 {n(sl, 3)}"
+            f"（預訓練比較會猜），但偵測 AUC {n(tm['auc'])} 對 {n(m['scratch']['auc'])}，"
             f"偽裝攻擊平均 {n(mq.get(best))} 對 {n(mq.get('scratch'))}；驗證組也一樣（{n(vals.get(agg))} 對 {n(sv)}）。"
-            "可能是預訓練模型太會補，連被竄改的內容也補得回來（影像異常偵測裡模型「連異常也重建」的問題，RIAD 因此改用遮蓋補圖）；"
-            "這是推測，只有一個種子。D32 本來就把論文寫成「實際檢驗預訓練對 CAN 有沒有幫助」，負面結果照實寫。"
+            + (
+                f"可是同樣預訓練的 BERT（一次只讀 32 條）偽裝攻擊平均 {n(mq.get('bert'))}，不比從零訓練差，"
+                "所以問題可能不在預訓練本身，而在「預訓練 ModernBERT＋128 條長窗口」：長窗口的前後文讓模型連被竄改的報文都補得回來"
+                "（影像異常偵測裡「連異常也重建」的問題）。"
+                if mq.get("bert") is not None
+                else ""
+            )
+            + (
+                f"把 ModernBERT 也切成 32 條一段（D34 列的選做對照）：偽裝攻擊平均 {n(mq.get('mb15-seg4'))}。"
+                if mq.get("mb15-seg4") is not None
+                else ""
+            )
+            + "這些都只有一個種子；D32 本來就把論文寫成「實際檢驗預訓練對 CAN 有沒有幫助」。"
         )
     mi = means.get("注入", {})
     if mi:
@@ -541,9 +553,19 @@ def main():
         )
         if rsum["masq"].get("scratch") is not None:
             tot.append(
-                f"<b>預訓練在 ROAD 上沒有幫助偵測</b>：從零訓練的偽裝攻擊平均 {n(rsum['masq']['scratch'], 3)}，"
-                f"比預訓練的 {n(rsum['masq'].get(rsum['best']), 3)} 好，雖然預訓練的模型比較會猜（損失較低）。"
-                "這是 D32 預期過的負面結果，主力老師要不要改，需要你決定。"
+                f"<b>預訓練的 ModernBERT（128 條）在 ROAD 上偵測比較差</b>：偽裝攻擊平均 {n(rsum['masq'].get(rsum['best']), 3)}，"
+                f"從零訓練的 ModernBERT {n(rsum['masq']['scratch'], 3)}"
+                + (
+                    f"、預訓練的 BERT（32 條）{n(rsum['masq'].get('bert'), 3)}"
+                    if rsum["masq"].get("bert") is not None
+                    else ""
+                )
+                + (
+                    f"、ModernBERT 切 32 條一段 {n(rsum['masq'].get('mb15-seg4'), 3)}"
+                    if rsum["masq"].get("mb15-seg4") is not None
+                    else ""
+                )
+                + "。問題可能在長窗口，不一定是預訓練；主力老師要不要改，需要你決定。"
             )
         if rsum["full"].get("supervised"):
             tot.append(

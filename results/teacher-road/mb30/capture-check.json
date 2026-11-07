@@ -1,0 +1,20 @@
+{
+ "mean": {
+  "auc_vs_attack_capture_normals": 0.8747920133111481,
+  "auc_vs_ambient_normals": 0.6719231388545972,
+  "n_attack_capture_normals": 70,
+  "n_ambient_normals": 930
+ },
+ "top": {
+  "auc_vs_attack_capture_normals": 0.8031911100546708,
+  "auc_vs_ambient_normals": 0.7327321847100711,
+  "n_attack_capture_normals": 70,
+  "n_ambient_normals": 930
+ },
+ "max": {
+  "auc_vs_attack_capture_normals": 0.6987877347278345,
+  "auc_vs_ambient_normals": 0.6898515914336321,
+  "n_attack_capture_normals": 70,
+  "n_ambient_normals": 930
+ }
+}
