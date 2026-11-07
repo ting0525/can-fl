@@ -191,6 +191,7 @@ def road_section():
         ("mb15", "老師（遮 15%）"),
         ("mb30", "老師（遮 30%）"),
         ("mb15-seg4", "老師切 4 段"),
+        ("scratch-seg4", "從零訓練切 4 段"),
         ("scratch", "從零訓練"),
         ("bert", "BERT"),
         ("supervised", "監督式上限"),
@@ -337,6 +338,27 @@ def road_section():
         "<h3>整體（設門檻後）</h3>"
         + table(["模型", "AUC", "F1", "誤報率", "偵測率"], overall, "num"),
     ]
+    if all(k in m for k in ("mb15", "mb15-seg4", "scratch", "scratch-seg4")):
+
+        def two(k):
+            return f"{n(m[k]['auc'], 3)}／{n(mq.get(k), 3)}"
+
+        out.append(
+            f"<h3>預訓練和讀法：2×2 對照（窗口分數取{agg_zh}，整體 AUC／偽裝攻擊平均）</h3>"
+            + table(
+                ["", "一次讀 128 條", "每 32 條一段讀"],
+                [
+                    ["預訓練 ModernBERT", two("mb15"), f"<b>{two('mb15-seg4')}</b>"],
+                    ["從零訓練 ModernBERT", two("scratch"), two("scratch-seg4")],
+                ],
+                "num",
+            )
+            + "<p>同樣每 32 條一段讀時，預訓練比從零訓練好；一次讀 128 條時，預訓練反而比較差。"
+            "結果稽核 agent 提醒：偽裝攻擊平均是五種直接平均（Coolant 只有 43 個窗口），照窗口數加權時預訓練切段版是 0.915；"
+            "窗口分數改取平均時差距會縮小（偽裝攻擊 0.802 對 0.793）。"
+            "「預訓練有沒有用」要看讀法。四個模型的超參數、訓練資料、步數都一樣（切段的每次更新也是 16 個窗口的詞元量）。"
+            "BERT 也是每 32 條一段讀（另一種預訓練模型）。只有一個種子。</p>"
+        )
     cc = [(v, rload(f"{k}/capture-check.json")) for k, v in runs]
     cc = [(v, c) for v, c in cc if c]
     if cc:
@@ -388,7 +410,8 @@ def road_section():
 def road_summary():
     """報告開頭用的 ROAD 數字（照驗證組挑窗口分數）。"""
     full = {
-        k: rload(f"{k}/metrics.json") for k in ("mb15", "mb30", "scratch", "bert", "supervised")
+        k: rload(f"{k}/metrics.json")
+        for k in ("mb15", "mb30", "mb15-seg4", "scratch", "scratch-seg4", "bert", "supervised")
     }
     if not full["mb15"]:
         return None
@@ -508,19 +531,30 @@ def main():
         ),
     ]
     if rsum:
-        bb = max(rsum["bmasq"].values()) if rsum["bmasq"] else None
-        keys += [
+
+        def ov(k):
+            mm = rsum["full"].get(k)
+            return (mm.get(rsum["agg"]) or mm["mean"])["auc"] if mm else None
+
+        bl_r = rload("baselines.json") or {}
+        bbest = max(
+            (v["auc"] for v in bl_r.values() if isinstance(v, dict) and "auc" in v), default=None
+        )
+        if rsum["full"].get("mb15-seg4"):
+            keys.append(
+                (
+                    "ROAD 老師（每 32 條一段讀）",
+                    n(ov("mb15-seg4"), 3),
+                    f"整體 AUC；偽裝攻擊 {n(rsum['masq'].get('mb15-seg4'), 3)}；簡單基準最好的整體 {n(bbest, 3)}",
+                )
+            )
+        keys.append(
             (
-                "ROAD 老師：偽裝攻擊",
-                n(rsum["masq"].get(rsum["best"]), 3),
-                f"平均 AUC；簡單基準最好的 {n(bb, 3)}",
-            ),
-            (
-                "ROAD 從零訓練：偽裝攻擊",
-                n(rsum["masq"].get("scratch"), 3),
-                "比預訓練的老師好，要討論",
-            ),
-        ]
+                "ROAD 老師（一次讀 128 條）",
+                n(ov(rsum["best"]), 3),
+                f"整體 AUC；偽裝攻擊 {n(rsum['masq'].get(rsum['best']), 3)}；窗口太長偵測變差",
+            )
+        )
     keys.append(
         (
             "知識包",
@@ -535,7 +569,7 @@ def main():
 
     parts = []
     parts.append(f"""<h1>老師模型訓練報告</h1>
-<div class="sub">CAN-FL 碩論 · 模組 2.2 老師（Car-Hacking、ROAD）· 2026-11-07 凌晨 3:40 開始，在主機一 RTX 5060 Ti 訓練 · 決策 D34、D36</div>
+<div class="sub">CAN-FL 碩論 · 模組 2.2 老師（Car-Hacking、ROAD）· 2026-11-07 凌晨 3:40 開始，在主機一 RTX 5060 Ti 訓練 · 決策 D34、D36、D37</div>
 <p class="lead">照規劃（D32、D34）把老師訓練完了：先 Car-Hacking（整夜），再 ROAD（白天）。ModernBERT 在公開組的正常報文上做遮蓋填空，
 填不回去的程度當異常分數。每個設定都有論文依據或自己的檢查；三個 agent 交叉檢查了程式、文獻和結果。下面先講 Car-Hacking，再講 ROAD。</p>
 <div class="keys">{keys_html}</div>""")
@@ -546,26 +580,43 @@ def main():
     ]
     if rsum:
         bb = max(rsum["bmasq"].values()) if rsum["bmasq"] else None
-        tot.append(
-            f"<b>ROAD 的偽裝攻擊</b>：老師平均 AUC {n(rsum['masq'].get(rsum['best']), 3)}，"
-            f"只看訊息數的方法約 {n(rsum['bmasq'].get('count_gaussian'), 3)}（跟猜差不多），簡單基準最好的 {n(bb, 3)}。"
-            "老師的方向是對的，但還不強；注入攻擊上簡單方法比較好。"
+        bl_r = rload("baselines.json") or {}
+        binj = max(
+            (
+                avg(
+                    [
+                        bl_r[k]["per_attack"][a]["auc"]
+                        for a, _ in ROAD_ATT
+                        if a in bl_r[k]["per_attack"]
+                    ]
+                )
+                for k in ("count_gaussian", "gap_z", "count_ocsvm")
+                if k in bl_r
+            ),
+            default=None,
         )
-        if rsum["masq"].get("scratch") is not None:
+        sg = "mb15-seg4" if rsum["full"].get("mb15-seg4") else rsum["best"]
+        tot.append(
+            f"<b>ROAD 上看得到老師的價值</b>：每 32 條一段讀的預訓練 ModernBERT，偽裝攻擊平均 AUC {n(rsum['masq'].get(sg), 3)}，"
+            f"只看訊息數的方法約 {n(rsum['bmasq'].get('count_gaussian'), 3)}（跟猜差不多），簡單基準最好的 {n(bb, 3)}；"
+            f"注入攻擊 {n(rsum['inj'].get(sg), 3)}，簡單基準最好的 {n(binj, 3)}（注入會多出報文，數一數就看得出來）。"
+        )
+        if rsum["full"].get("mb15-seg4"):
             tot.append(
-                f"<b>預訓練的 ModernBERT（128 條）在 ROAD 上偵測比較差</b>：偽裝攻擊平均 {n(rsum['masq'].get(rsum['best']), 3)}，"
-                f"從零訓練的 ModernBERT {n(rsum['masq']['scratch'], 3)}"
-                + (
-                    f"、預訓練的 BERT（32 條）{n(rsum['masq'].get('bert'), 3)}"
-                    if rsum["masq"].get("bert") is not None
-                    else ""
-                )
-                + (
-                    f"、ModernBERT 切 32 條一段 {n(rsum['masq'].get('mb15-seg4'), 3)}"
-                    if rsum["masq"].get("mb15-seg4") is not None
-                    else ""
-                )
-                + "。問題可能在長窗口，不一定是預訓練；主力老師要不要改，需要你決定。"
+                f"<b>一次讀 128 條會變差</b>：同一個預訓練 ModernBERT 一次讀 128 條，偽裝攻擊只有 {n(rsum['masq'].get(rsum['best']), 3)}"
+                f"（{rsum['best']}）。可能是長窗口讓模型從前後文把被竄改的報文補回來（推測）。D34 的窗口 128 條在 Car-Hacking 沒差，在 ROAD 有差；"
+                "<b>建議老師改成每 32 條一段讀</b>（分數再合成 128 條的窗口，學生和知識包的窗口不變），需要你決定。"
+            )
+        if rsum["full"].get("scratch-seg4"):
+            tot.append(
+                "<b>預訓練有沒有用（2×2）</b>：每 32 條一段讀時，預訓練偽裝攻擊 "
+                f"{n(rsum['masq'].get('mb15-seg4'), 3)}、從零訓練 {n(rsum['masq'].get('scratch-seg4'), 3)}；"
+                f"一次讀 128 條時，預訓練 {n(rsum['masq'].get('mb15'), 3)}、從零訓練 {n(rsum['masq'].get('scratch'), 3)}。"
+            )
+        elif rsum["masq"].get("scratch") is not None:
+            tot.append(
+                f"<b>預訓練有沒有用</b>：從零訓練（128 條）偽裝攻擊 {n(rsum['masq']['scratch'], 3)}；"
+                "從零訓練也切 32 條一段的對照還在跑，跑完才能乾淨地比。"
             )
         if rsum["full"].get("supervised"):
             tot.append(

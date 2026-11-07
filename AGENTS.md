@@ -12,7 +12,7 @@
 |---|---|---|
 | 1 | `docs/handover.md` | 摘要、閱讀順序、**給 Codex 的規則** |
 | 2 | `docs/implementation-plan.md` | 四個問題（討論到哪、哪些模組可以開工、實作進度、能不能跟教授報告）、每個模組的狀態、介面、假的對方、驗收、步驟、拓樸、組合、待討論；是使用者「CAN-FL 規劃與進度」看板的文字版。**代理不要改它，也不要改 `docs/plan.html`**：使用者在線上看板改，Claude 同步回 repo 後用 `python scripts/export_plan.py` 重新產生 |
-| 3 | `docs/decisions.md` | 決策 D00–D36；新規劃是 D25–D36，老師、學生、輸入看 D32，模組化看 D33，老師的細節看 D34、D36，環境看 D35。改方向前先看有沒有相關決策 |
+| 3 | `docs/decisions.md` | 決策 D00–D37；新規劃是 D25–D37，老師、學生、輸入看 D32，模組化看 D33，老師的細節看 D34、D36、D37（ROAD），環境看 D35。改方向前先看有沒有相關決策 |
 | 4 | `docs/lit-survey-20261104.md` | 資料集角色（D30）的根據、反證；老師和學生的部分已被 D32 取代 |
 | 5 | `docs/proposal.md` | 完整規劃：研究問題、6 個 Part、資料、不做的事、要讀的論文 |
 | 6 | `docs/interfaces.md` | 7 個介面和開發用的假對方；模組之間只靠這些溝通（D33） |
@@ -28,7 +28,7 @@
 - **等使用者交代要做哪個模組**，不要自己開工。看板上「可以開工」只表示技術上能做，不表示現在要做。
 - **一步一步做**：開工前照 `docs/implementation-plan.md` 那個模組的步驟列成表給使用者確認；每做完一步就在 `docs/steps/` 寫紀錄、向使用者回報（使用者在看板上打勾），**確認後才做下一步**，不要一次做好幾步。
 - **只靠介面、用假的對方**（D33）：模組之間只透過 `docs/interfaces.md` 的介面溝通。對方還沒做好，就用模組卡片上寫的「假的對方」開發和驗收；不要等，也不要順手改別的模組。組合（A 單機、B 平台、C 車隊）要使用者說了才做。
-- **不要改規劃**：研究設計、模組和組合的劃分、資料集角色、老師和學生的做法（D25–D36）都是使用者定的。標「建議」或「待討論」的還沒定，等使用者決定。有意見寫給使用者，不要直接改文件、`docs/plan.html` 或 `docs/implementation-plan.md`。
+- **不要改規劃**：研究設計、模組和組合的劃分、資料集角色、老師和學生的做法（D25–D37）都是使用者定的。標「建議」或「待討論」的還沒定，等使用者決定。有意見寫給使用者，不要直接改文件、`docs/plan.html` 或 `docs/implementation-plan.md`。
 - 使用者要求每個方法都要有依據（論文做過，或是該模型的標準用法）；寫建議時講清楚哪些查證過、哪些是憑記憶。討論時直接講主題，不要只講編號。
 - 使用者喜歡表格、具體數字和真實資料的例子；解釋概念時用簡單的話，必要時用比喻。
 - 工作區要乾淨：論文相關的程式、圖、文件都放進 repo 或 `論文文件`，不要散在暫存資料夾或桌面。
@@ -82,7 +82,7 @@
 
 - **POC**（S0–S12b，10/20–10/23）完成，已合回 `main`；只是 POC，新規劃不用管它的進度，但程式和結論可以沿用。
 - **新規劃**：模組化（D33）。23 個模組各自用假的對方開發，最後組合成 A 單機（1.1、1.2、2.1、2.2、2.3、2.4）→ B 平台（4.1、4.2、4.3a、4.3b、4.5）→ C 車隊（5.0–5.3）；RQ2（3.1、3.2）在 A 之後，4.4 是 B 的驗收，RQ1、RQ3（6.1–6.3）在 C 之後。程式還沒開始寫，0／101 步。
-- **2.2 老師進行中**（分支 `2.2-teacher`，還沒合回 main）：11/07 夜間在主機一訓練完 Car-Hacking 的老師（ModernBERT-base、遮 15%，測試 AUC 0.9996）和所有對照、檢查、知識包；紀錄在 `docs/steps/2.2-teacher-training.md`、結果在 `results/teacher/`、報告在 `docs/reports/2.2-teacher-2026-11-07.html`。模型權重在主機一 `~/data/can-fl/teacher/runs/`，知識包在 `~/data/can-fl/knowledge/teacher-mb15/`。ROAD 的老師（2.2-9）等 1.2。程式：`uv run python -m canfl.teacher.run <階段>`，整夜流程 `scripts/teacher_overnight.sh`。
+- **2.2 老師進行中**（分支 `2.2-teacher`，還沒合回 main）：11/07 夜間在主機一訓練完 Car-Hacking 的老師（ModernBERT-base、遮 15%，測試 AUC 0.9996）和所有對照、檢查、知識包；紀錄在 `docs/steps/2.2-teacher-training.md`、結果在 `results/teacher/`、報告在 `docs/reports/2.2-teacher-2026-11-07.html`。模型權重在主機一 `~/data/can-fl/teacher/runs/`，知識包在 `~/data/can-fl/knowledge/teacher-mb15/`。ROAD 的老師（2.2-9）11/07 白天也訓練完（D37，`docs/steps/2.2-9-road-teacher.md`、`results/teacher-road/`，主機一 `~/data/can-fl/teacher-road/`、知識包 `knowledge/teacher-road-*`）：預訓練 ModernBERT 一次讀 128 條在 ROAD 偽裝攻擊上只有 0.68，每 32 條一段讀 0.86，**老師讀法要不要改由使用者決定**（看板「討論」）。ROAD 用 `--dataset road`。程式：`uv run python -m canfl.teacher.run <階段>`，整夜流程 `scripts/teacher_overnight.sh`。
 - **2.1 進行中**：老師要用的指標和三個簡單基準先做了（`canfl.metrics`、`canfl.baselines`，在 `2.2-teacher` 分支）。
 - **可以開工**（用假的對方）：1.1、1.2、2.4、4.1、4.2、4.3a、4.5、5.3。要做哪個等使用者交代。1.1-3 定稿時要讓每個片段至少有一塊驗證組（D36）。
 - **先放著**：2.3 學生、4.3b 偵測要先跟使用者討論（4.3b 等「判斷頻率和延遲」），見 `docs/implementation-plan.md` 的「待討論」；5.0 等使用者給 sudo 密碼，5.1、5.2 跟著等。

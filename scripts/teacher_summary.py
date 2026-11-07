@@ -20,6 +20,8 @@ ATT = ("dos", "fuzzy", "gear", "rpm")
 LABEL = {
     "mb15": "ModernBERT 預訓練，遮 15%",
     "mb30": "ModernBERT 預訓練，遮 30%",
+    "mb15-seg4": "ModernBERT 預訓練，每 32 條一段讀",
+    "scratch-seg4": "ModernBERT 從零訓練，每 32 條一段讀",
     "scratch": "ModernBERT 從零訓練（同超參數）",
     "scratch-lr5e-4": "ModernBERT 從零訓練（學習率 5e-4）",
     "bert": "BERT-base 預訓練（4 段×32 條）",
