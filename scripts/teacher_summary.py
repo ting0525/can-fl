@@ -85,9 +85,10 @@ def main():
         h = load(R / name / "train.json")
         m = load(R / name / "metrics.json")
         if h:
+            total = h.get("total_updates", h["updates"] if not h["stopped_by_time"] else "?")
             out.append(
                 f"| {label} | {f(h['best_val'], 4)} | "
-                f"{h['updates']}／{h.get('total_updates', '?')} | "
+                f"{h['updates']}／{total} | "
                 f"{h['minutes'][-1]} | {h['peak_gpu_gib']} | "
                 f"{f(m['sec_per_window'] * 1000, 0) if m else '—'} |"
             )

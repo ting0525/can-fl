@@ -104,18 +104,79 @@ def bars(items, maxv, unit="%"):
     return "".join(out)
 
 
+CURVES = [
+    ("mb15", "ModernBERT 預訓練", "c1"),
+    ("scratch", "ModernBERT 從零訓練", "c2"),
+    ("bert", "BERT-base 預訓練", "c3"),
+]
+
+
+def curves():
+    """驗證損失對更新次數（對數縱軸）。每條線末端直接標名字，另有圖例。"""
+    import math
+
+    series = []
+    for key, label, cls in CURVES:
+        h = load(f"{key}/train.json")
+        if h:
+            series.append((label, cls, h["step"], h["val"]))
+    if not series:
+        return ""
+    w, hgt, left, r, t, b = 640, 300, 52, 170, 14, 34
+    xmax = max(max(s[2]) for s in series) or 1
+    lo, hi = math.log10(0.15), math.log10(12)
+
+    def X(v):
+        return left + v / xmax * (w - left - r)
+
+    def Y(v):
+        return t + (hi - math.log10(max(v, 0.15))) / (hi - lo) * (hgt - t - b)
+
+    o = [f'<svg class="curve" viewBox="0 0 {w} {hgt}" role="img" aria-label="驗證損失對更新次數">']
+    for v in (0.2, 0.5, 1, 2, 5, 10):
+        o.append(f'<line class="g" x1="{left}" x2="{w - r}" y1="{Y(v):.1f}" y2="{Y(v):.1f}"/>')
+        o.append(
+            f'<text class="ax" x="{left - 6}" y="{Y(v) + 4:.1f}" text-anchor="end">{v:g}</text>'
+        )
+    for v in range(0, xmax + 1, 200):
+        o.append(f'<text class="ax" x="{X(v):.1f}" y="{hgt - 14}" text-anchor="middle">{v}</text>')
+    o.append(
+        f'<text class="ax" x="{(left + w - r) / 2:.0f}" y="{hgt - 1}" text-anchor="middle">更新次數</text>'
+    )
+    ends = []
+    for label, cls, xs, ys in series:
+        pts = " ".join(f"{X(x):.1f},{Y(y):.1f}" for x, y in zip(xs, ys, strict=True))
+        o.append(f'<polyline class="ln {cls}" points="{pts}"/>')
+        for x, y in zip(xs, ys, strict=True):
+            o.append(
+                f'<circle class="pt {cls}" cx="{X(x):.1f}" cy="{Y(y):.1f}" r="3.5">'
+                f"<title>{esc(label)}：第 {x} 次更新，驗證損失 {y:.3f}</title></circle>"
+            )
+        ends.append([Y(ys[-1]) + 4, f"{esc(label)} {ys[-1]:.3f}", X(xs[-1]) + 8])
+    ends.sort()
+    for i in range(1, len(ends)):  # 末端標籤太近就往下推
+        ends[i][0] = max(ends[i][0], ends[i - 1][0] + 15)
+    for y, text, x in ends:
+        o.append(f'<text class="lab" x="{x:.1f}" y="{y:.1f}">{text}</text>')
+    o.append("</svg>")
+    legend = "".join(
+        f'<span><i class="sw {cls}"></i>{esc(label)}</span>' for label, cls, _, _ in series
+    )
+    return f'<div class="legend">{legend}</div>' + "".join(o)
+
+
 CSS = """
 :root{--bg:#f3f5f2;--surface:#fff;--sunk:#e9ece7;--ink:#1a201e;--muted:#58635e;--line:#d8ddd6;
 --accent:#2c6a6e;--accent-soft:#dcebea;--ok:#1e6a3c;--ok-bg:#dcefe2;--warn:#6f4a00;--warn-bg:#fbf1d4;
---bad:#9a2d1b;--bad-bg:#f8e3de;
+--bad:#9a2d1b;--bad-bg:#f8e3de;--c1:#1f6fcf;--c2:#b8541b;--c3:#7a4fb0;
 --sans:"IBM Plex Sans","Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
 --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111513;--surface:#191e1c;
 --sunk:#222826;--ink:#e5eae7;--muted:#9ba6a1;--line:#2f3734;--accent:#7cc3c7;--accent-soft:#1b3436;
---ok:#8fd3a8;--ok-bg:#173323;--warn:#f0c56b;--warn-bg:#352b12;--bad:#f3a497;--bad-bg:#3a1f1a;color-scheme:dark}}
+--ok:#8fd3a8;--ok-bg:#173323;--warn:#f0c56b;--warn-bg:#352b12;--bad:#f3a497;--bad-bg:#3a1f1a;--c1:#2aa3ad;--c2:#d47636;--c3:#9d82dd;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#111513;--surface:#191e1c;--sunk:#222826;--ink:#e5eae7;--muted:#9ba6a1;
 --line:#2f3734;--accent:#7cc3c7;--accent-soft:#1b3436;--ok:#8fd3a8;--ok-bg:#173323;--warn:#f0c56b;
---warn-bg:#352b12;--bad:#f3a497;--bad-bg:#3a1f1a;color-scheme:dark}
+--warn-bg:#352b12;--bad:#f3a497;--bad-bg:#3a1f1a;--c1:#2aa3ad;--c2:#d47636;--c3:#9d82dd;color-scheme:dark}
 body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15.5px;line-height:1.7}
 .wrap{max-width:1000px;margin:0 auto;padding-block:32px 80px;
 padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
@@ -146,6 +207,16 @@ table.num td:not(:first-child){font-family:var(--mono);font-variant-numeric:tabu
 .bars .bl{font-size:12.5px;fill:var(--ink)}.bars .bv{font-size:12px;fill:var(--muted);font-family:var(--mono)}
 .bars .bb{fill:var(--accent)}.bars .bb.hi{fill:var(--bad)}
 figure{margin:12px 0}figcaption{font-size:13.5px;color:var(--muted);max-width:78ch}
+.curve{display:block;width:100%;max-width:720px;height:auto;font-family:var(--sans)}
+.curve .g{stroke:var(--line);stroke-width:1}.curve .ax{font-size:11.5px;fill:var(--muted)}
+.curve .ln{fill:none;stroke-width:2}.curve .lab{font-size:12px;fill:var(--ink)}
+.curve .pt{stroke:var(--surface);stroke-width:1.5}
+.ln.c1{stroke:var(--c1)}.ln.c2{stroke:var(--c2)}.ln.c3{stroke:var(--c3)}
+.pt.c1{fill:var(--c1)}.pt.c2{fill:var(--c2)}.pt.c3{fill:var(--c3)}
+.sw.c1{background:var(--c1)}.sw.c2{background:var(--c2)}.sw.c3{background:var(--c3)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);margin:8px 0 4px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend .sw{width:14px;height:3px;border-radius:2px;display:inline-block}
 .foot{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px;margin-top:40px}
 """
 
@@ -165,10 +236,13 @@ def main():
         k: load(f"{k}/metrics.json") for k in ("scratch", "scratch-lr5e-4", "bert", "supervised")
     }
     mean = bm.get("mean", {})
-    best_label = dict(MODELS).get(best, best)
 
     keys = [
-        ("主力老師", best_label, f"驗證 AUC {n(mean.get('val_auc'))}（{esc(best)} 勝出）"),
+        (
+            "主力老師",
+            "遮 " + ("30%" if best == "mb30" else "15%"),
+            f"ModernBERT-base 預訓練；驗證 AUC {n(mean.get('val_auc'))}，跟遮 30% 幾乎平手",
+        ),
         ("測試 AUC（窗口平均）", n(mean.get("auc")), "四種攻擊都在 0.99 以上" if mean else ""),
         (
             "訓練",
@@ -193,6 +267,7 @@ def main():
 填不回去的程度當異常分數。每個設定都有論文依據或自己的檢查；兩個 agent 交叉檢查了程式和文獻。</p>
 <div class="keys">{keys_html}</div>""")
 
+    timeline = load("timeline.json")
     # 重點
     pts = []
     if mean:
@@ -224,11 +299,33 @@ def main():
             f"時間 {pl['seconds_grouped']:.0f} 秒對 {pl['seconds_pll']:.0f} 秒。"
         )
     if ctrl.get("scratch") and mean:
+        st = load("scratch/train.json") or {}
+        s0 = ctrl["scratch"]["mean"]["fpr_by_source"].get("normal-0", {}).get("fpr")
         pts.append(
-            f"<b>預訓練有沒有用</b>：從零訓練（同超參數、同步數）AUC {n(ctrl['scratch']['mean']['auc'])}，"
-            f"預訓練 {n(mean['auc'])}。在 Car-Hacking 上差距很小，要看 ROAD。"
+            "<b>預訓練有幫助，但在 Car-Hacking 上主要不是表現在 AUC</b>：同超參數、同步數下，"
+            f"驗證損失 {n(bt.get('best_val'), 3)} 對從零訓練 {n(st.get('best_val'), 3)}（學習曲線見下）；"
+            f"AUC {n(mean['auc'])} 對 {n(ctrl['scratch']['mean']['auc'])}，差很小。"
+            f"差最多的是換到沒看過的錄製：normal-0 的誤報率預訓練 {pct(mean['fpr_by_source']['normal-0']['fpr'])}、"
+            f"從零訓練 {pct(s0)}。預訓練的老師對錄製之間的差異比較穩。"
+        )
+    if ctrl.get("supervised") and mean:
+        pts.append(
+            f"<b>沒用攻擊標籤的老師已經接近上限</b>：監督式上限 AUC {n(ctrl['supervised']['mean']['auc'])}，"
+            f"老師 {n(mean['auc'])}。BERT-base 基準 {n((ctrl.get('bert') or {}).get('mean', {}).get('auc'))}。"
+        )
+    if mb["mb15"] and mb["mb30"]:
+        pts.append(
+            "<b>遮 15% 和 30% 等於平手</b>：驗證 AUC 只差 "
+            f"{abs(mb['mb15']['mean']['val_auc'] - mb['mb30']['mean']['val_auc']):.1e}，照規則挑了 {esc(best)}；"
+            "遮 30% 在前 5 條和最大值上略好。"
         )
     parts.append("<h2>重點</h2><ul class='pts'>" + "".join(f"<li>{x}</li>" for x in pts) + "</ul>")
+
+    if timeline:
+        parts.append(
+            "<h2>這一夜做了什麼</h2>"
+            + table(["時間", "做了什麼"], [[esc(t), esc(d)] for t, d in timeline])
+        )
 
     # 結果主表
     cols = ["模型", "AUC", "DoS", "Fuzzy", "Gear", "RPM", "F1", "誤報率", "偵測率"]
@@ -237,6 +334,14 @@ def main():
         "第 99 百分位（INDRA 2020、CANShield 2023 的做法）。AUC 不看門檻；F1、誤報率、偵測率是設門檻後的。</p>"
     )
     parts.append("<h3>窗口分數取平均（主要）</h3>" + table(cols, result_rows("mean"), "num"))
+    cv = curves()
+    if cv:
+        parts.append(
+            "<h3>學習曲線：預訓練有沒有幫助</h3><figure>"
+            + cv
+            + "<figcaption>驗證組正常窗口的遮蓋填空損失（越低越會猜），縱軸是對數。三個模型的超參數、步數都一樣；"
+            "BERT 一次只讀 32 條報文，損失跟另外兩個不完全可比。</figcaption></figure>"
+        )
     parts.append(
         "<h3>窗口分數取前 5 條報文的平均（LAnoBERT 的做法）</h3>"
         + table(cols, result_rows("top5"), "num")
@@ -378,7 +483,10 @@ def main():
 驗證組缺 normal-0（就是上面誤報率的問題，改成按來源報）、損失變 NaN 要停、整夜腳本有一行寫錯。</li>
 <li><b>文獻 agent</b>：讀全文確認學習率、只用 [MASK]、前 5 條、百分位門檻的出處；指出「從零訓練用不同學習率」沒有論文依據，
 所以改成兩邊同超參數（El Boukkouri 2022），較高學習率當額外一組；指出沒有論文量過分組遮的誤差，所以要做檢查一。</li>
-<li><b>結果稽核 agent</b>：從每個窗口的分數檔獨立重算 AUC、F1、誤報率，跟這份報告對（結果見步驟紀錄）。</li></ul>""")
+<li><b>結果稽核 agent</b>：用自己寫的程式，從每個窗口的分數檔重算 AUC、門檻、F1、誤報率、按來源的誤報率，
+跟結果檔的差距都小於 1e-6；摘要表 112 個數字全部對得上；確認驗證組和測試組沒有重疊、沒有 NaN；重現 normal-0 分數偏高
+（拿掉 normal-0，測試組誤報率從 4.7% 變 0.77%，接近門檻設計的 1%）。也指出遮 15% 和 30% 的驗證 AUC 只差 6.7e-6，
+等於平手（遮 30% 在前 5 條和最大值上略好）。</li></ul>""")
 
     # 限制
     parts.append("""<h2>還沒做和限制</h2><ul class="pts">

@@ -1,0 +1,64 @@
+{
+ "segments": [
+  [
+   "normal-0",
+   988871
+  ],
+  [
+   "dos-0",
+   2774703
+  ],
+  [
+   "dos-1",
+   891068
+  ],
+  [
+   "fuzzy-0",
+   2947792
+  ],
+  [
+   "gear-0",
+   3552074
+  ],
+  [
+   "rpm-0",
+   3730634
+  ]
+ ],
+ "blocks": {
+  "public": 24,
+  "val": 8,
+  "local": 99,
+  "test": 34
+ },
+ "windows": {
+  "public": {
+   "normal": 9831,
+   "dos": 988,
+   "fuzzy": 1429,
+   "gear": 2013,
+   "rpm": 2689
+  },
+  "val": {
+   "normal": 2831,
+   "dos": 413,
+   "fuzzy": 493,
+   "gear": 886,
+   "rpm": 1077
+  },
+  "local": {
+   "normal": 39719,
+   "dos": 5116,
+   "fuzzy": 6374,
+   "gear": 8750,
+   "rpm": 9183
+  },
+  "test": {
+   "normal": 13409,
+   "dos": 2187,
+   "fuzzy": 2004,
+   "gear": 3373,
+   "rpm": 3450
+  }
+ }
+}

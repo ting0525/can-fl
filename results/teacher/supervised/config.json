@@ -1,0 +1,13 @@
+{
+ "cmd": "supervised",
+ "name": "supervised",
+ "per_class": 2000,
+ "lr": 3e-05,
+ "batch": 4,
+ "accum": 4,
+ "commit": "acf569d",
+ "kind": "modernbert",
+ "window": 128,
+ "decimals": 0,
+ "train_windows": 8417
+}
