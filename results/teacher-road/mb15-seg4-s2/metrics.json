@@ -1,0 +1,493 @@
+{
+ "name": "mb15-seg4-s2",
+ "config": {
+  "dataset": "road",
+  "cmd": "train",
+  "name": "mb15-seg4-s2",
+  "kind": "modernbert",
+  "scratch": false,
+  "ratio": 0.15,
+  "window": 128,
+  "decimals": 0,
+  "fields": "ibg",
+  "seed": 2,
+  "epochs": 1.5,
+  "lr": 0.0001,
+  "batch": 16,
+  "accum": 4,
+  "max_train": 9831,
+  "n_val": 300,
+  "max_minutes": 70.0,
+  "eval_every": 100,
+  "segments": 4,
+  "commit": "74e8a0d",
+  "train_windows": 9831,
+  "val_windows": 300
+ },
+ "sec_per_window": 0.18885597415032035,
+ "mean": {
+  "n": 3404,
+  "auc": 0.8447841098169717,
+  "threshold": 1.8176880326885507,
+  "precision": 0.9766839378238342,
+  "recall": 0.15682196339434276,
+  "f1": 0.2702508960573477,
+  "fpr": 0.009,
+  "balanced_acc": 0.5739109816971715,
+  "per_attack": {
+   "correlated_signal": {
+    "n": 250,
+    "auc": 0.8131800000000001,
+    "recall": 0.048
+   },
+   "max_engine_coolant_temp": {
+    "n": 43,
+    "auc": 0.5786279069767442,
+    "recall": 0.0
+   },
+   "max_speedometer": {
+    "n": 250,
+    "auc": 0.8384879999999999,
+    "recall": 0.024
+   },
+   "reverse_light_off": {
+    "n": 250,
+    "auc": 0.753412,
+    "recall": 0.004
+   },
+   "reverse_light_on": {
+    "n": 250,
+    "auc": 0.943424,
+    "recall": 0.188
+   },
+   "fuzzing": {
+    "n": 68,
+    "auc": 0.9948529411764706,
+    "recall": 0.8676470588235294
+   },
+   "accelerator": {
+    "n": 250,
+    "auc": 0.830732,
+    "recall": 0.096
+   },
+   "masq_correlated_signal": {
+    "n": 250,
+    "auc": 0.6756880000000001,
+    "recall": 0.008
+   },
+   "masq_max_engine_coolant_temp": {
+    "n": 43,
+    "auc": 0.5880930232558139,
+    "recall": 0.0
+   },
+   "masq_max_speedometer": {
+    "n": 250,
+    "auc": 0.9471879999999999,
+    "recall": 0.228
+   },
+   "masq_reverse_light_off": {
+    "n": 250,
+    "auc": 0.86328,
+    "recall": 0.032
+   },
+   "masq_reverse_light_on": {
+    "n": 250,
+    "auc": 0.9867759999999999,
+    "recall": 0.644
+   }
+  },
+  "fpr_by_source": {
+   "ambient_dyno_drive_basic_long#0": {
+    "n": 107,
+    "fpr": 0.0
+   },
+   "ambient_dyno_drive_basic_short#0": {
+    "n": 47,
+    "fpr": 0.0
+   },
+   "ambient_dyno_drive_benign_anomaly#0": {
+    "n": 5,
+    "fpr": 0.0
+   },
+   "ambient_dyno_drive_benign_anomaly#2": {
+    "n": 21,
+    "fpr": 0.0
+   },
+   "ambient_dyno_drive_extended_long#0": {
+    "n": 45,
+    "fpr": 0.0
+   },
+   "ambient_dyno_drive_extended_short#0": {
+    "n": 24,
+    "fpr": 0.041666666666666664
+   },
+   "ambient_dyno_drive_radio_infotainment#0": {
+    "n": 40,
+    "fpr": 0.0
+   },
+   "ambient_dyno_exercise_all_bits#3": {
+    "n": 17,
+    "fpr": 0.0
+   },
+   "ambient_dyno_exercise_all_bits#4": {
+    "n": 157,
+    "fpr": 0.0
+   },
+   "ambient_dyno_idle_radio_infotainment#0": {
+    "n": 28,
+    "fpr": 0.0
+   },
+   "ambient_dyno_idle_radio_infotainment#1": {
+    "n": 29,
+    "fpr": 0.0
+   },
+   "ambient_highway_street_driving_diagnostics#0": {
+    "n": 42,
+    "fpr": 0.0
+   },
+   "ambient_highway_street_driving_long#0": {
+    "n": 337,
+    "fpr": 0.02373887240356083
+   },
+   "ambient_highway_street_driving_long#11": {
+    "n": 31,
+    "fpr": 0.0
+   },
+   "correlated_signal_attack_2#0": {
+    "n": 1,
+    "fpr": 0.0
+   },
+   "fuzzing_attack_1#0": {
+    "n": 5,
+    "fpr": 0.0
+   },
+   "max_engine_coolant_temp_attack#0": {
+    "n": 11,
+    "fpr": 0.0
+   },
+   "max_speedometer_attack_1#0": {
+    "n": 25,
+    "fpr": 0.0
+   },
+   "reverse_light_off_attack_3#0": {
+    "n": 14,
+    "fpr": 0.0
+   },
+   "reverse_light_on_attack_2#0": {
+    "n": 14,
+    "fpr": 0.0
+   }
+  },
+  "val_auc": 0.9221078947368421
+ },
+ "max": {
+  "n": 3404,
+  "auc": 0.8245607321131446,
+  "threshold": 9.111862143720897,
+  "precision": 0.9727626459143969,
+  "recall": 0.10399334442595674,
+  "f1": 0.18789928598271327,
+  "fpr": 0.007,
+  "balanced_acc": 0.5484966722129784,
+  "per_attack": {
+   "correlated_signal": {
+    "n": 250,
+    "auc": 0.8413639999999999,
+    "recall": 0.02
+   },
+   "max_engine_coolant_temp": {
+    "n": 43,
+    "auc": 0.5241860465116279,
+    "recall": 0.023255813953488372
+   },
+   "max_speedometer": {
+    "n": 250,
+    "auc": 0.899988,
+    "recall": 0.132
+   },
+   "reverse_light_off": {
+    "n": 250,
+    "auc": 0.7840600000000001,
+    "recall": 0.088
+   },
+   "reverse_light_on": {
+    "n": 250,
+    "auc": 0.8152879999999999,
+    "recall": 0.02
+   },
+   "fuzzing": {
+    "n": 68,
+    "auc": 0.9999558823529412,
+    "recall": 1.0
+   },
+   "accelerator": {
+    "n": 250,
+    "auc": 0.672848,
+    "recall": 0.032
+   },
+   "masq_correlated_signal": {
+    "n": 250,
+    "auc": 0.745336,
+    "recall": 0.016
+   },
+   "masq_max_engine_coolant_temp": {
+    "n": 43,
+    "auc": 0.5965581395348838,
+    "recall": 0.023255813953488372
+   },
+   "masq_max_speedometer": {
+    "n": 250,
+    "auc": 0.9611759999999999,
+    "recall": 0.272
+   },
+   "masq_reverse_light_off": {
+    "n": 250,
+    "auc": 0.821452,
+    "recall": 0.056
+   },
+   "masq_reverse_light_on": {
+    "n": 250,
+    "auc": 0.9227080000000001,
+    "recall": 0.084
+   }
+  },
+  "fpr_by_source": {
+   "ambient_dyno_drive_basic_long#0": {
+    "n": 107,
+    "fpr": 0.0
+   },
+   "ambient_dyno_drive_basic_short#0": {
+    "n": 47,
+    "fpr": 0.0
+   },
+   "ambient_dyno_drive_benign_anomaly#0": {
+    "n": 5,
+    "fpr": 0.0
+   },
+   "ambient_dyno_drive_benign_anomaly#2": {
+    "n": 21,
+    "fpr": 0.0
+   },
+   "ambient_dyno_drive_extended_long#0": {
+    "n": 45,
+    "fpr": 0.022222222222222223
+   },
+   "ambient_dyno_drive_extended_short#0": {
+    "n": 24,
+    "fpr": 0.0
+   },
+   "ambient_dyno_drive_radio_infotainment#0": {
+    "n": 40,
+    "fpr": 0.0
+   },
+   "ambient_dyno_exercise_all_bits#3": {
+    "n": 17,
+    "fpr": 0.0
+   },
+   "ambient_dyno_exercise_all_bits#4": {
+    "n": 157,
+    "fpr": 0.0
+   },
+   "ambient_dyno_idle_radio_infotainment#0": {
+    "n": 28,
+    "fpr": 0.0
+   },
+   "ambient_dyno_idle_radio_infotainment#1": {
+    "n": 29,
+    "fpr": 0.0
+   },
+   "ambient_highway_street_driving_diagnostics#0": {
+    "n": 42,
+    "fpr": 0.0
+   },
+   "ambient_highway_street_driving_long#0": {
+    "n": 337,
+    "fpr": 0.011869436201780416
+   },
+   "ambient_highway_street_driving_long#11": {
+    "n": 31,
+    "fpr": 0.0
+   },
+   "correlated_signal_attack_2#0": {
+    "n": 1,
+    "fpr": 0.0
+   },
+   "fuzzing_attack_1#0": {
+    "n": 5,
+    "fpr": 0.2
+   },
+   "max_engine_coolant_temp_attack#0": {
+    "n": 11,
+    "fpr": 0.0
+   },
+   "max_speedometer_attack_1#0": {
+    "n": 25,
+    "fpr": 0.04
+   },
+   "reverse_light_off_attack_3#0": {
+    "n": 14,
+    "fpr": 0.0
+   },
+   "reverse_light_on_attack_2#0": {
+    "n": 14,
+    "fpr": 0.0
+   }
+  },
+  "val_auc": 0.8587802631578947
+ },
+ "top5": {
+  "n": 3404,
+  "auc": 0.9207188019966722,
+  "threshold": 6.231046992985028,
+  "precision": 0.9921671018276762,
+  "recall": 0.3161397670549085,
+  "f1": 0.4794952681388013,
+  "fpr": 0.006,
+  "balanced_acc": 0.6550698835274542,
+  "per_attack": {
+   "correlated_signal": {
+    "n": 250,
+    "auc": 0.980236,
+    "recall": 0.268
+   },
+   "max_engine_coolant_temp": {
+    "n": 43,
+    "auc": 0.5259767441860466,
+    "recall": 0.023255813953488372
+   },
+   "max_speedometer": {
+    "n": 250,
+    "auc": 0.9700559999999999,
+    "recall": 0.448
+   },
+   "reverse_light_off": {
+    "n": 250,
+    "auc": 0.900616,
+    "recall": 0.12
+   },
+   "reverse_light_on": {
+    "n": 250,
+    "auc": 0.934532,
+    "recall": 0.14
+   },
+   "fuzzing": {
+    "n": 68,
+    "auc": 1.0,
+    "recall": 1.0
+   },
+   "accelerator": {
+    "n": 250,
+    "auc": 0.81692,
+    "recall": 0.048
+   },
+   "masq_correlated_signal": {
+    "n": 250,
+    "auc": 0.8908,
+    "recall": 0.044
+   },
+   "masq_max_engine_coolant_temp": {
+    "n": 43,
+    "auc": 0.5745348837209302,
+    "recall": 0.046511627906976744
+   },
+   "masq_max_speedometer": {
+    "n": 250,
+    "auc": 0.9942479999999999,
+    "recall": 0.848
+   },
+   "masq_reverse_light_off": {
+    "n": 250,
+    "auc": 0.9120039999999999,
+    "recall": 0.18
+   },
+   "masq_reverse_light_on": {
+    "n": 250,
+    "auc": 0.992932,
+    "recall": 0.66
+   }
+  },
+  "fpr_by_source": {
+   "ambient_dyno_drive_basic_long#0": {
+    "n": 107,
+    "fpr": 0.0
+   },
+   "ambient_dyno_drive_basic_short#0": {
+    "n": 47,
+    "fpr": 0.0
+   },
+   "ambient_dyno_drive_benign_anomaly#0": {
+    "n": 5,
+    "fpr": 0.0
+   },
+   "ambient_dyno_drive_benign_anomaly#2": {
+    "n": 21,
+    "fpr": 0.09523809523809523
+   },
+   "ambient_dyno_drive_extended_long#0": {
+    "n": 45,
+    "fpr": 0.0
+   },
+   "ambient_dyno_drive_extended_short#0": {
+    "n": 24,
+    "fpr": 0.0
+   },
+   "ambient_dyno_drive_radio_infotainment#0": {
+    "n": 40,
+    "fpr": 0.0
+   },
+   "ambient_dyno_exercise_all_bits#3": {
+    "n": 17,
+    "fpr": 0.0
+   },
+   "ambient_dyno_exercise_all_bits#4": {
+    "n": 157,
+    "fpr": 0.0
+   },
+   "ambient_dyno_idle_radio_infotainment#0": {
+    "n": 28,
+    "fpr": 0.0
+   },
+   "ambient_dyno_idle_radio_infotainment#1": {
+    "n": 29,
+    "fpr": 0.0
+   },
+   "ambient_highway_street_driving_diagnostics#0": {
+    "n": 42,
+    "fpr": 0.0
+   },
+   "ambient_highway_street_driving_long#0": {
+    "n": 337,
+    "fpr": 0.011869436201780416
+   },
+   "ambient_highway_street_driving_long#11": {
+    "n": 31,
+    "fpr": 0.0
+   },
+   "correlated_signal_attack_2#0": {
+    "n": 1,
+    "fpr": 0.0
+   },
+   "fuzzing_attack_1#0": {
+    "n": 5,
+    "fpr": 0.0
+   },
+   "max_engine_coolant_temp_attack#0": {
+    "n": 11,
+    "fpr": 0.0
+   },
+   "max_speedometer_attack_1#0": {
+    "n": 25,
+    "fpr": 0.0
+   },
+   "reverse_light_off_attack_3#0": {
+    "n": 14,
+    "fpr": 0.0
+   },
+   "reverse_light_on_attack_2#0": {
+    "n": 14,
+    "fpr": 0.0
+   }
+  },
+  "val_auc": 0.938096052631579
+ }
+}
