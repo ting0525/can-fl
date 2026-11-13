@@ -18,6 +18,11 @@ from sklearn.metrics import roc_auc_score
 from canfl.teacher import road
 
 
+def recording(seg_name: str) -> str:
+    """段名 → 錄製名：去掉 `#i` 和 `_masquerade`。"""
+    return seg_name.split("#")[0].removesuffix("_masquerade")
+
+
 def main(raw, cache, res):
     segs = road.load_segments(Path(raw), cache=Path(cache))
     blocks = road.make_blocks(segs, seed=0)
@@ -49,6 +54,22 @@ def main(raw, cache, res):
                 "n_attack_capture_normals": int(cap.sum()),
                 "n_ambient_normals": int(amb.sum()),
             }
+        # 每種攻擊：攻擊窗口對同一段錄製的正常窗口（偽裝版跟注入版是同一段錄製）
+        base = np.array([recording(segs[int(w["seg"])].name) for w in wins[s["test"]]])
+        for agg in ("s_mean", "s_top"):
+            v = s[agg]
+            by = {}
+            for k, name in road.ATTACKS.items():
+                a = lab == k
+                n = (lab == 0) & np.isin(base, np.unique(base[a]))
+                if a.sum() and n.sum():
+                    y = np.r_[np.zeros(n.sum()), np.ones(a.sum())]
+                    by[name] = {
+                        "auc": float(roc_auc_score(y, np.r_[v[n], v[a]])),
+                        "n_normal": int(n.sum()),
+                        "n_attack": int(a.sum()),
+                    }
+            out[agg[2:]]["by_attack_same_recording"] = by
         (d / "capture-check.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
         print(
             d.name,

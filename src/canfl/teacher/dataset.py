@@ -113,9 +113,11 @@ def make_windows(
     return np.array(rows, dtype=dt)
 
 
-def window_lines(segs: list[Segment], seg: int, start: int, size: int = WINDOW, decimals=0):
+def window_lines(
+    segs: list[Segment], seg: int, start: int, size: int = WINDOW, decimals=0, fields="ibg"
+):
     s = segs[seg]
-    return lines(s.frames, s.gaps, decimals, idx=np.arange(start, start + size))
+    return lines(s.frames, s.gaps, decimals, idx=np.arange(start, start + size), fields=fields)
 
 
 def window_frames(segs: list[Segment], seg: int, start: int, size: int = WINDOW) -> Frames:

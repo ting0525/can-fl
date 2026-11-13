@@ -8,6 +8,8 @@
 - 間隔是同一個 ID 跟上一次出現的時間差，四捨五入成整數毫秒；這個 ID 第一次出現寫 `new`。
   依據：Song、Kim、Kim（ICOIN 2016）用同一個 ID 的間隔偵測注入。2.2-5 的敏感度檢查會改成
   0.1 毫秒（`decimals=1`）。
+- 欄位消融（D38）：`fields` 選要寫哪些欄位，i＝ID、b＝位元組、g＝間隔；預設 `ibg` 全寫，
+  `ib` 拿掉間隔、`ig` 拿掉位元組、`i` 只寫 ID。ID 一定要寫。
 - 一個窗口 128 條報文，報文之間用換行接起來。BERT 一次只讀得下約 40 條，窗口切成 4 段、
   每段 32 條（`segments`）。
 
@@ -21,6 +23,7 @@ import numpy as np
 WINDOW = 128
 BERT_SEGMENTS = 4
 NEW = "new"
+FIELDS = ("ibg", "ib", "ig", "i")
 
 
 @dataclass
@@ -69,15 +72,25 @@ def gap_token(gap_ms: float, decimals: int = 0) -> str:
     return f"{np.floor(gap_ms * scale + 0.5) / scale:.{decimals}f}"
 
 
-def message_text(can_id: int, dlc: int, data: np.ndarray, gap_ms: float, decimals: int = 0) -> str:
+def message_text(
+    can_id: int, dlc: int, data: np.ndarray, gap_ms: float, decimals: int = 0, fields: str = "ibg"
+) -> str:
+    if fields not in FIELDS:
+        raise ValueError(f"fields 要是 {FIELDS} 之一，收到 {fields!r}")
     parts = [f"{int(can_id):04x}"]
-    parts += [f"{int(b):02x}" for b in data[: int(dlc)]]
-    parts.append(gap_token(gap_ms, decimals))
+    if "b" in fields:
+        parts += [f"{int(b):02x}" for b in data[: int(dlc)]]
+    if "g" in fields:
+        parts.append(gap_token(gap_ms, decimals))
     return " ".join(parts)
 
 
 def lines(
-    frames: Frames, gaps: np.ndarray | None = None, decimals: int = 0, idx: np.ndarray | None = None
+    frames: Frames,
+    gaps: np.ndarray | None = None,
+    decimals: int = 0,
+    idx: np.ndarray | None = None,
+    fields: str = "ibg",
 ) -> list[str]:
     """把報文寫成一行一條的文字。
 
@@ -87,7 +100,7 @@ def lines(
         gaps = same_id_gaps_ms(frames.ts, frames.can_id)
     rows = range(len(frames)) if idx is None else np.asarray(idx).tolist()
     return [
-        message_text(frames.can_id[k], frames.dlc[k], frames.data[k], gaps[k], decimals)
+        message_text(frames.can_id[k], frames.dlc[k], frames.data[k], gaps[k], decimals, fields)
         for k in rows
     ]
 

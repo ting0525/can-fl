@@ -74,3 +74,13 @@ def test_read_raw_files(tmp_path):
     n = poc_frames.read(tmp_path, "normal")
     assert len(n) == 2 and not n.injected.any()
     assert lines(n) == ["0350 05 28 84 66 6d new", "0350 05 28 84 66 6e 10"]
+
+
+def test_fields_ablation():
+    data = np.array([5, 0x28, 0x84, 0, 0, 0, 0, 0], np.uint8)
+    assert message_text(0x350, 3, data, 9.6) == "0350 05 28 84 10"
+    assert message_text(0x350, 3, data, 9.6, fields="ib") == "0350 05 28 84"
+    assert message_text(0x350, 3, data, 9.6, fields="ig") == "0350 10"
+    assert message_text(0x350, 3, data, float("nan"), fields="i") == "0350"
+    with pytest.raises(ValueError):
+        message_text(0x350, 3, data, 9.6, fields="bg")

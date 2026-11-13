@@ -15,6 +15,7 @@
 
 import argparse
 import json
+import socket
 import subprocess
 import time
 from pathlib import Path
@@ -23,8 +24,8 @@ import numpy as np
 import torch
 
 from canfl import baselines, metrics
-from canfl.teacher import dataset, mlm, road
-from canfl.teacher.text import WINDOW
+from canfl.teacher import capture, dataset, mlm, road
+from canfl.teacher.text import FIELDS, WINDOW
 
 ROOT = Path.home() / "data" / "can-fl"
 RAW = ROOT / "raw" / "car-hacking"
@@ -64,12 +65,18 @@ def log(msg: str) -> None:
 
 
 def commit() -> str:
+    """程式的版本。有沒提交的改動加 +dirty；主機二不是 git repo，讀 host2_sync.sh 寫的 .commit。"""
+
+    def git(*args):
+        return subprocess.run(["git", *args], capture_output=True, text=True, check=True).stdout
+
     try:
-        return subprocess.run(
-            ["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, check=True
-        ).stdout.strip()
+        head = git("rev-parse", "--short", "HEAD").strip()
+        dirty = git("status", "--porcelain", "--untracked-files=no").strip()
+        return head + ("+dirty" if dirty else "")
     except Exception:
-        return "unknown"
+        f = Path(__file__).resolve().parents[3] / ".commit"
+        return f.read_text(encoding="utf-8").strip() if f.exists() else "unknown"
 
 
 def write_json(path: Path, data) -> None:
@@ -115,9 +122,9 @@ def val_attacks(wins, n_att=None, seed=8):
     return np.concatenate(out)
 
 
-def texts(segs, wins, idx, window, decimals):
+def texts(segs, wins, idx, window, decimals, fields="ibg"):
     return [
-        dataset.window_lines(segs, int(w["seg"]), int(w["start"]), window, decimals)
+        dataset.window_lines(segs, int(w["seg"]), int(w["start"]), window, decimals, fields)
         for w in wins[idx]
     ]
 
@@ -137,19 +144,33 @@ def cmd_train(a):
     out.mkdir(parents=True, exist_ok=True)
     segs, _, wins = load(a.window)
     rng = np.random.default_rng(0)
-    tr = np.nonzero((wins["part"] == "public") & (wins["label"] == 0))[0]
-    tr = rng.permutation(tr)[: a.max_train] if a.max_train else rng.permutation(tr)
+    pool = (wins["part"] == "public") & (wins["label"] == 0)
     val, _ = eval_sets(wins)
+    if a.train_source == "ambient":
+        # 只用正常錄製（D40）：用整段攻擊錄製當測試的文獻評估才不會洩漏
+        if DS != "road":
+            raise SystemExit("--train-source ambient 只用在 ROAD")
+        amb = np.array([segs[int(w)].kind == "normal" for w in wins["seg"]])
+        pool &= amb
+        val = val[amb[val]]
+    tr = np.nonzero(pool)[0]
+    tr = rng.permutation(tr)[: a.max_train] if a.max_train else rng.permutation(tr)
     val = val[: a.n_val]
+    torch.manual_seed(a.seed)  # 從零訓練的初始權重也跟著種子變（D38 多個種子）
     t = mlm.Teacher(a.kind, scratch=a.scratch)
     seg = a.segments or (4 if a.kind == "bert" else 1)
-    log(f"encode {len(tr)} train windows, {len(val)} val windows")
-    tr_seqs = mlm.encode(t.tok, texts(segs, wins, tr, a.window, a.decimals), a.kind, seg)
-    va_seqs = mlm.encode(t.tok, texts(segs, wins, val, a.window, a.decimals), a.kind, seg)
+    log(
+        f"encode {len(tr)} train windows, {len(val)} val windows, fields {a.fields}, "
+        f"seed {a.seed}, source {a.train_source}"
+    )
+    tr_seqs = mlm.encode(t.tok, texts(segs, wins, tr, a.window, a.decimals, a.fields), a.kind, seg)
+    va_seqs = mlm.encode(t.tok, texts(segs, wins, val, a.window, a.decimals, a.fields), a.kind, seg)
     lens = [len(s.ids) for s in tr_seqs]
     log(f"tokens per sequence: mean {np.mean(lens):.0f} max {max(lens)}")
     cfg = vars(a) | {
         "commit": commit(),
+        "host": socket.gethostname(),  # 主機一或主機二（D39）
+        "gpu": torch.cuda.get_device_name(0),
         "train_windows": int(len(tr)),
         "val_windows": int(len(val)),
     }
@@ -165,6 +186,7 @@ def cmd_train(a):
         a.accum,
         out,
         log,
+        seed=a.seed,
         max_minutes=a.max_minutes,
         eval_every=a.eval_every,
     )
@@ -175,10 +197,10 @@ def cmd_train(a):
     )
 
 
-def _score_run(name, kind, window, decimals, idx, segs, wins, t=None, nseg=None):
+def _score_run(name, kind, window, decimals, idx, segs, wins, t=None, nseg=None, fields="ibg"):
     t = t or mlm.Teacher(kind, path=str(RUNS / name / "best"))
     seg = nseg or (4 if kind == "bert" else 1)
-    seqs = mlm.encode(t.tok, texts(segs, wins, idx, window, decimals), kind, seg)
+    seqs = mlm.encode(t.tok, texts(segs, wins, idx, window, decimals, fields), kind, seg)
     t0 = time.time()
     msg = mlm.score_grouped(t, seqs, len(idx), window, seqs_per_batch=2 if seg == 1 else 8)
     sec = (time.time() - t0) / len(idx)
@@ -203,15 +225,16 @@ def cmd_score(a):
     val, test = eval_sets(wins, int(1000 * k), int(1000 * k), int(EVAL_ATT[DS][0] * k))
     log(f"score {a.name}: {len(val)} val + {len(test)} test windows")
     nseg = cfg.get("segments") or None
+    fields = cfg.get("fields", "ibg")
     v_mean, v_max, _, t, v_top = _score_run(
-        a.name, kind, window, decimals, val, segs, wins, nseg=nseg
+        a.name, kind, window, decimals, val, segs, wins, nseg=nseg, fields=fields
     )
     s_mean, s_max, sec, _, s_top = _score_run(
-        a.name, kind, window, decimals, test, segs, wins, t, nseg=nseg
+        a.name, kind, window, decimals, test, segs, wins, t, nseg=nseg, fields=fields
     )
     va = val_attacks(wins, int(EVAL_ATT[DS][1] * k))
     a_mean, a_max, _, _, a_top = _score_run(
-        a.name, kind, window, decimals, va, segs, wins, t, nseg=nseg
+        a.name, kind, window, decimals, va, segs, wins, t, nseg=nseg, fields=fields
     )
     res = {"name": a.name, "config": cfg, "sec_per_window": sec}
     vlab = np.concatenate([np.zeros(len(val), np.int8), wins["label"][va]])
@@ -255,6 +278,42 @@ def cmd_score(a):
     )
 
 
+def cmd_capture(a):
+    """整段錄製逐條打分（D40，文獻對照）：每段存一個 capture-nll/<片段>.npz，做過的跳過。"""
+    torch.cuda.set_per_process_memory_fraction(GPU_FRACTION)
+    cfg = json.loads((RUNS / a.name / "config.json").read_text(encoding="utf-8"))
+    if cfg.get("train_source", "all") != "ambient" and not a.allow_leak:
+        raise SystemExit(
+            f"{a.name} 的訓練組含攻擊錄製（D37），整段評估會洩漏；確定要跑加 --allow-leak"
+        )
+    window, decimals, kind = cfg["window"], cfg["decimals"], cfg["kind"]
+    nseg = cfg.get("segments") or (4 if kind == "bert" else 1)
+    fields = cfg.get("fields", "ibg")
+    segs, _, _ = load(window)
+    out = RUNS / a.name / "capture-nll"
+    out.mkdir(exist_ok=True)
+    t = mlm.Teacher(kind, path=str(RUNS / a.name / "best"))
+    pick = capture.select(segs, a.which)
+    log(f"capture {a.name}: {len(pick)} recordings ({a.which})")
+    for i, si in enumerate(pick):
+        s = segs[si]
+        f = out / f"{s.name.replace('#', '_')}.npz"
+        if f.exists():
+            continue
+        w = capture.windows(si, len(s.frames), window)
+        t0 = time.time()
+        seqs = mlm.encode(
+            t.tok, texts(segs, w, np.arange(len(w)), window, decimals, fields), kind, nseg
+        )
+        msg = mlm.score_grouped(t, seqs, len(w), window, seqs_per_batch=2 if nseg == 1 else 8)
+        nll = capture.assemble(len(s.frames), w["start"], msg)
+        np.savez_compressed(f, nll=nll, injected=s.frames.injected)
+        log(
+            f"[{i + 1}/{len(pick)}] {s.name}: {len(w)} windows, {len(s.frames)} frames, "
+            f"{int(np.isnan(nll).sum())} NaN, {time.time() - t0:.0f} s"
+        )
+
+
 def cmd_pll(a):
     from scipy.stats import spearmanr
 
@@ -271,7 +330,10 @@ def cmd_pll(a):
         pick.append(rng.choice(np.nonzero(lab == k)[0], per, replace=False))
     idx = test[np.concatenate(pick)]
     t = mlm.Teacher(cfg["kind"], path=str(RUNS / a.name / "best"))
-    seqs = mlm.encode(t.tok, texts(segs, wins, idx, cfg["window"], cfg["decimals"]), cfg["kind"])
+    fields = cfg.get("fields", "ibg")
+    seqs = mlm.encode(
+        t.tok, texts(segs, wins, idx, cfg["window"], cfg["decimals"], fields), cfg["kind"]
+    )
     t0 = time.time()
     g = mlm.score_grouped(t, seqs, len(idx), cfg["window"])
     tg = time.time() - t0
@@ -429,9 +491,12 @@ def cmd_pack(a):
     idx = np.concatenate(pub)
     val, _ = eval_sets(wins)
     nseg = cfg.get("segments") or None  # 切段讀的老師，知識包也照同樣方式打分數
-    v_mean, _, _, t, v_top = _score_run(a.name, cfg["kind"], WINDOW, 0, val, segs, wins, nseg=nseg)
+    fields = cfg.get("fields", "ibg")
+    v_mean, _, _, t, v_top = _score_run(
+        a.name, cfg["kind"], WINDOW, 0, val, segs, wins, nseg=nseg, fields=fields
+    )
     s_mean, s_max, sec, _, s_top = _score_run(
-        a.name, cfg["kind"], WINDOW, 0, idx, segs, wins, t, nseg=nseg
+        a.name, cfg["kind"], WINDOW, 0, idx, segs, wins, t, nseg=nseg, fields=fields
     )
     ref = np.sort(v_mean)
     pct = np.searchsorted(ref, s_mean, side="right") / len(ref) * 100
@@ -521,6 +586,10 @@ def main(argv=None):
     t.add_argument("--ratio", type=float, default=0.15)
     t.add_argument("--window", type=int, default=WINDOW)
     t.add_argument("--decimals", type=int, default=0)
+    t.add_argument(
+        "--fields", default="ibg", choices=FIELDS, help="欄位消融：i ID、b 位元組、g 間隔（D38）"
+    )
+    t.add_argument("--seed", type=int, default=0, help="訓練的隨機種子；訓練窗口固定不變（D38）")
     t.add_argument("--epochs", type=float, default=2.0)
     t.add_argument("--lr", type=float, default=5e-5)
     t.add_argument("--batch", type=int, default=4)
@@ -531,6 +600,12 @@ def main(argv=None):
     t.add_argument("--eval-every", type=int, default=100)
     t.add_argument(
         "--segments", type=int, default=0, help="窗口切成幾段分開讀（預設 BERT 4、ModernBERT 1）"
+    )
+    t.add_argument(
+        "--train-source",
+        default="all",
+        choices=("all", "ambient"),
+        help="ambient：只用正常錄製訓練（ROAD，D40 文獻對照）",
     )
     for name in ("score", "pll", "pack"):
         s = sub.add_parser(name)
@@ -553,6 +628,10 @@ def main(argv=None):
     s = sub.add_parser("choose")
     s.add_argument("names", nargs="+")
     sub.add_parser("table")
+    s = sub.add_parser("capture")
+    s.add_argument("--name", required=True)
+    s.add_argument("--which", default="attacks", choices=capture.WHICH)
+    s.add_argument("--allow-leak", action="store_true")
     a = p.parse_args(argv)
     use_dataset(a.dataset)
     {
@@ -565,6 +644,7 @@ def main(argv=None):
         "pack": cmd_pack,
         "table": cmd_table,
         "choose": cmd_choose,
+        "capture": cmd_capture,
     }[a.cmd](a)
 
 
