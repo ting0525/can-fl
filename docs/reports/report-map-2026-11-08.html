@@ -1,0 +1,656 @@
+<title>CAN-FL 報告地圖</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap">
+<style>
+/* 版面：單欄閱讀，最寬 880px；表格、圖各自橫向捲動。「我們」一律藍、「文獻」一律橘。 */
+:root {
+  --bg: #f4f6f8;
+  --surface: #ffffff;
+  --surface-2: #eaeef2;
+  --ink: #15202b;
+  --ink-2: #47555f;
+  --muted: #74828d;
+  --line: #d5dce2;
+  --accent: #1f5fae;
+  --s1: #2a78d6;           /* 我們 */
+  --s2: #eb6834;           /* 文獻 */
+  --bar-other: #a9b4bd;
+  --good: #1b7a45;
+  --good-bg: #e2f2e8;
+  --warn: #8a5a00;
+  --warn-bg: #fbf0d6;
+  --todo: #5d6a74;
+  --todo-bg: #e7ebee;
+  --ask: #1f5fae;
+  --ask-bg: #e3edf9;
+  --f-display: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+  --f-body: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1418; --surface: #161d23; --surface-2: #1d262d; --ink: #e5ebef; --ink-2: #aab6bf;
+    --muted: #7f8c96; --line: #2b363e; --accent: #79aef0; --s1: #3987e5; --s2: #d95926;
+    --bar-other: #56636c; --good: #5cc98f; --good-bg: #183324; --warn: #e2ad45; --warn-bg: #352a12;
+    --todo: #a3afb8; --todo-bg: #252f36; --ask: #79aef0; --ask-bg: #1a2b40;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1418; --surface: #161d23; --surface-2: #1d262d; --ink: #e5ebef; --ink-2: #aab6bf;
+  --muted: #7f8c96; --line: #2b363e; --accent: #79aef0; --s1: #3987e5; --s2: #d95926;
+  --bar-other: #56636c; --good: #5cc98f; --good-bg: #183324; --warn: #e2ad45; --warn-bg: #352a12;
+  --todo: #a3afb8; --todo-bg: #252f36; --ask: #79aef0; --ask-bg: #1a2b40;
+  color-scheme: dark;
+}
+
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.75; }
+.wrap { max-width: 880px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 40px 72px; display: flex; flex-direction: column; gap: 56px; }
+section { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+h1, h2 { font-family: var(--f-display); text-wrap: balance; margin: 0; line-height: 1.3; }
+h1 { font-size: clamp(30px, 6vw, 42px); letter-spacing: .01em; }
+h2 { font-size: 25px; padding-top: 22px; border-top: 1px solid var(--line); }
+h3 { font-size: 17px; margin: 8px 0 0; text-wrap: balance; }
+p { margin: 0; max-width: 44em; }
+.eyebrow { font-size: 13px; letter-spacing: .08em; color: var(--muted); margin: 0; }
+.lede { font-size: 18px; color: var(--ink-2); }
+.small { font-size: 14px; color: var(--ink-2); }
+a { color: var(--accent); }
+a:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+code, .mono { font-family: var(--f-mono); font-size: .92em; }
+.num { font-family: var(--f-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+strong { font-weight: 700; }
+
+header { display: flex; flex-direction: column; gap: 14px; }
+
+.frame { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: flex-start; padding: 16px 18px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+.frame-cap { font-size: 13px; color: var(--muted); width: 100%; margin: 0; }
+.seg { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.seg code { font-size: clamp(16px, 4.2vw, 22px); letter-spacing: .04em; color: var(--ink); }
+.seg small { font-size: 12px; color: var(--muted); border-top: 2px solid var(--line); padding-top: 3px; }
+.seg.id small { border-color: var(--s1); }
+.seg.bytes small { border-color: var(--ink-2); }
+.seg.gap small { border-color: var(--warn); }
+
+.toc { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14px; padding: 0; margin: 0; list-style: none; }
+.toc a { text-decoration: none; border-bottom: 1px solid var(--line); }
+
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; }
+.panel h3 { margin: 0; }
+.verdict { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+.verdict > div { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.verdict .big { font-family: var(--f-mono); font-size: 26px; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.verdict .vs { font-size: 14px; color: var(--ink-2); }
+
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; line-height: 1.6; }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+th { background: var(--surface-2); font-weight: 700; font-size: 13.5px; white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+tr.ours td { background: color-mix(in srgb, var(--s1) 9%, var(--surface)); }
+td.r, th.r { text-align: right; }
+.src { font-size: 12.5px; color: var(--muted); }
+
+.pill { display: inline-block; font-size: 12.5px; font-weight: 500; padding: 1px 9px; border-radius: 999px; white-space: nowrap; }
+.pill.done { color: var(--good); background: var(--good-bg); }
+.pill.wait { color: var(--warn); background: var(--warn-bg); }
+.pill.todo { color: var(--todo); background: var(--todo-bg); }
+.pill.ask { color: var(--ask); background: var(--ask-bg); }
+
+.bar { position: relative; height: 10px; min-width: 120px; background: var(--surface-2); border-radius: 2px; margin-top: 7px; }
+.bar span { position: absolute; left: 0; top: 0; bottom: 0; background: var(--bar-other); border-radius: 0 2px 2px 0; }
+.bar.ours span { background: var(--s1); }
+.bar.ceil span { background: transparent; border-right: 2px dashed var(--warn); border-radius: 0; }
+
+ol.steps { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0; counter-reset: s; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+ol.steps > li { counter-increment: s; display: grid; grid-template-columns: 2.2em 1fr; gap: 4px 12px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+ol.steps > li:last-child { border-bottom: 0; }
+ol.steps > li::before { content: counter(s); font-family: var(--f-mono); font-size: 15px; color: var(--accent); font-weight: 500; padding-top: 1px; }
+ol.steps .body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+ol.steps .what { font-weight: 700; }
+ol.steps .say { color: var(--ink); }
+ol.steps .src { margin-top: 2px; }
+
+ul.plain { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; max-width: 44em; }
+
+figure { margin: 0; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+figcaption { font-size: 14px; color: var(--ink-2); max-width: 44em; }
+.fig-scroll { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px 10px; }
+.fig-scroll svg { display: block; width: 100%; height: auto; color: var(--ink); }
+#arch svg { min-width: 760px; }
+#mor svg { min-width: 600px; }
+
+svg .box { fill: var(--surface); stroke: var(--ink-2); stroke-width: 1.5; }
+svg .box.done { stroke: var(--good); stroke-width: 2; }
+svg .box.todo { stroke: var(--muted); stroke-dasharray: 5 4; }
+svg .t1 { font-size: 15px; font-weight: 700; fill: currentColor; font-family: var(--f-body); }
+svg .t2 { font-size: 12.5px; fill: var(--ink-2); font-family: var(--f-body); }
+svg .tag { font-size: 12px; font-family: var(--f-body); }
+svg .tag.done { fill: var(--good); }
+svg .tag.todo { fill: var(--muted); }
+svg .lbl { font-size: 12px; fill: var(--ink-2); font-family: var(--f-body); }
+svg .edge { stroke: currentColor; stroke-width: 1.5; fill: none; }
+svg .brk { stroke: var(--ink-2); stroke-width: 1.5; fill: none; }
+svg .rq { font-size: 13px; font-weight: 700; fill: currentColor; font-family: var(--f-body); }
+svg .rqs { font-size: 12.5px; font-weight: 400; fill: var(--ink-2); }
+svg .rqok { font-size: 12.5px; font-weight: 500; fill: var(--good); }
+svg .arrowhead { fill: currentColor; }
+
+svg .grid { stroke: var(--line); stroke-width: 1; }
+svg .grid.half { stroke: var(--muted); stroke-dasharray: 3 3; }
+svg .tick { font-size: 12px; fill: var(--muted); font-family: var(--f-mono); }
+svg .rowl { font-size: 13.5px; fill: currentColor; font-family: var(--f-body); }
+svg .rowl.b { font-weight: 700; }
+svg .val { font-size: 12.5px; fill: var(--ink-2); font-family: var(--f-mono); }
+svg .err { stroke: var(--s1); stroke-width: 2; }
+svg .dot-ours { fill: var(--s1); stroke: var(--surface); stroke-width: 2; }
+svg .dot-lit { fill: var(--s2); stroke: var(--surface); stroke-width: 2; }
+svg .dot-lit-hollow { fill: var(--surface); stroke: var(--s2); stroke-width: 2; }
+svg .sep { stroke: var(--line); stroke-width: 1; }
+svg .hit { fill: var(--ink); fill-opacity: 0; cursor: default; }
+svg .hit:hover, svg .hit:focus { fill-opacity: .05; outline: none; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 14px; color: var(--ink-2); margin: 0; padding: 0; list-style: none; }
+.legend li { display: flex; align-items: center; gap: 8px; }
+.sw { display: inline-block; width: 12px; height: 12px; flex: none; }
+.sw.ours { background: var(--s1); border-radius: 50%; }
+.sw.lit { background: var(--s2); transform: rotate(45deg) scale(.82); }
+.sw.lit-h { border: 2px solid var(--s2); transform: rotate(45deg) scale(.78); box-sizing: border-box; }
+
+.tip { position: fixed; z-index: 20; max-width: 300px; background: var(--ink); color: var(--bg); font-size: 13px; line-height: 1.55; padding: 8px 10px; border-radius: 6px; pointer-events: none; }
+
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.two > div { min-width: 0; }
+
+footer { font-size: 13.5px; color: var(--ink-2); border-top: 1px solid var(--line); padding-top: 18px; display: flex; flex-direction: column; gap: 8px; }
+footer ul { margin: 0; padding-left: 1.2em; }
+
+@media (max-width: 520px) {
+  body { font-size: 15.5px; }
+  h2 { font-size: 22px; }
+  th, td { padding: 8px 9px; }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+html { scroll-behavior: smooth; }
+</style>
+
+<div class="wrap">
+
+<header>
+  <p class="eyebrow">碩士論文　車用 CAN 入侵偵測的聯邦學習平台　2026-11-08</p>
+  <h1>CAN-FL 報告地圖</h1>
+  <p class="lede">整份論文要講什麼、目前做到哪、每個結果要跟誰比、怎麼比才公平。數字都來自 repo 的結果檔，文獻數字都是讀過全文、記了頁碼的。</p>
+  <div class="frame" role="img" aria-label="老師讀的輸入：一條報文寫成文字，0350 是 ID，接著 8 個位元組，最後 10 是同一個 ID 跟上一次的間隔毫秒">
+    <p class="frame-cap">老師讀的就是這種文字，一個窗口 128 條</p>
+    <span class="seg id"><code>0350</code><small>ID</small></span>
+    <span class="seg bytes"><code>05 28 84 66 6d 00 00 a2</code><small>8 個位元組</small></span>
+    <span class="seg gap"><code>10</code><small>同 ID 間隔（毫秒）</small></span>
+  </div>
+  <ul class="toc" aria-label="目錄">
+    <li><a href="#story">比喻和一句話</a></li>
+    <li><a href="#map">整體架構和進度</a></li>
+    <li><a href="#talk">怎麼報告</a></li>
+    <li><a href="#compare">怎麼比較</a></li>
+    <li><a href="#lit">文獻對照結果</a></li>
+    <li><a href="#limits">要老實講的限制</a></li>
+    <li><a href="#next">接下來</a></li>
+  </ul>
+</header>
+
+<section id="story">
+  <h2>比喻和一句話</h2>
+  <div class="panel">
+    <h3>比喻：老技師、快遞、學徒</h3>
+    <p>老師像在雲端聽過大量正常行車紀錄的老技師，哪條報文「不像平常」就給高分。平台像快遞，把老技師的判斷打包成知識包，每輪送到每台車。車上的學徒（學生模型）用自己車上的正常資料練，練好只把參數寄回來合併，原始資料不出車。</p>
+    <p>論文回答三件事：快遞在斷線時穩不穩（RQ1），老技師的經驗對學徒有沒有用（RQ2），學徒在車上反應夠不夠快（RQ3）。</p>
+  </div>
+  <p><strong>論文一句話</strong>：雲端用預訓練的 BERT 系列當老師，透過知識蒸餾和聯邦學習，把 CAN 入侵偵測的知識送到車上的小模型；原始資料不出車，斷線或晚到時平台照樣運作。</p>
+  <p><strong>定位</strong>：平台類論文（D01）。平台能跑、穩定、省資源最重要，準確率夠用就好；老師沒幫上忙也照實寫。車上只有正常流量，沒有攻擊標籤（D31）。</p>
+</section>
+
+<section id="map">
+  <h2>整體架構和進度</h2>
+  <figure id="arch">
+    <div class="fig-scroll">
+      <svg viewBox="0 0 910 262" role="img" aria-label="架構：公開資料訓練老師，老師打分做成知識包，平台每輪把模型和知識包送到 10 台車，車上學生練完只上傳參數。老師和知識包已完成，平台和車還沒做。RQ2 涵蓋老師到學生，RQ1 涵蓋平台和車，RQ3 只看車。">
+        <defs>
+          <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path class="arrowhead" d="M0,0 L10,5 L0,10 z"/>
+          </marker>
+        </defs>
+        <text class="tag done" x="170" y="31">完成</text>
+        <text class="tag done" x="345" y="31">完成</text>
+        <text class="tag todo" x="505" y="31">還沒做</text>
+        <text class="tag todo" x="745" y="31">還沒做</text>
+
+        <rect class="box" x="5" y="40" width="115" height="64" rx="6"/>
+        <text class="t1" x="62.5" y="67" text-anchor="middle">公開資料</text>
+        <text class="t2" x="62.5" y="88" text-anchor="middle">正常報文</text>
+
+        <rect class="box done" x="170" y="40" width="125" height="64" rx="6"/>
+        <text class="t1" x="232.5" y="67" text-anchor="middle">老師</text>
+        <text class="t2" x="232.5" y="88" text-anchor="middle">ModernBERT 填空</text>
+
+        <rect class="box done" x="345" y="40" width="110" height="64" rx="6"/>
+        <text class="t1" x="400" y="67" text-anchor="middle">知識包</text>
+        <text class="t2" x="400" y="88" text-anchor="middle">窗口＋老師分數</text>
+
+        <rect class="box todo" x="505" y="40" width="120" height="64" rx="6"/>
+        <text class="t1" x="565" y="67" text-anchor="middle">平台</text>
+        <text class="t2" x="565" y="88" text-anchor="middle">協調器＋FedAvg</text>
+
+        <rect class="box todo" x="745" y="40" width="160" height="64" rx="6"/>
+        <text class="t1" x="825" y="67" text-anchor="middle">10 台車</text>
+        <text class="t2" x="825" y="88" text-anchor="middle">學生：小 Transformer</text>
+
+        <line class="edge" x1="122" y1="72" x2="166" y2="72" marker-end="url(#ah)"/>
+        <text class="lbl" x="144" y="63" text-anchor="middle">訓練</text>
+        <line class="edge" x1="297" y1="72" x2="341" y2="72" marker-end="url(#ah)"/>
+        <text class="lbl" x="319" y="63" text-anchor="middle">打分</text>
+        <line class="edge" x1="457" y1="72" x2="501" y2="72" marker-end="url(#ah)"/>
+        <text class="lbl" x="479" y="63" text-anchor="middle">每輪</text>
+        <line class="edge" x1="627" y1="62" x2="741" y2="62" marker-end="url(#ah)"/>
+        <text class="lbl" x="684" y="54" text-anchor="middle">模型＋知識包</text>
+        <line class="edge" x1="743" y1="86" x2="629" y2="86" marker-end="url(#ah)"/>
+        <text class="lbl" x="684" y="102" text-anchor="middle">只傳學生參數</text>
+
+        <path class="brk" d="M170,134 V140 H905 V134"/>
+        <text class="rq" x="170" y="160">RQ2　老師的知識有沒有幫助<tspan class="rqs">　ROAD 主力</tspan><tspan class="rqok">　老師部分完成</tspan></text>
+        <path class="brk" d="M505,180 V186 H905 V180"/>
+        <text class="rq" x="505" y="206">RQ1（核心）　斷線時能不能收斂<tspan class="rqs">　Car-Hacking</tspan></text>
+        <path class="brk" d="M745,226 V232 H905 V226"/>
+        <text class="rq" x="745" y="252">RQ3　車上夠不夠快</text>
+      </svg>
+    </div>
+    <figcaption>綠色實線框做完了，灰色虛線框還沒做。目前完成的是雲端這一半：老師和知識包。資料模組（1.1、1.2）只做了老師需要的部分，給車用的匯出還沒做。</figcaption>
+  </figure>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>研究問題</th><th>問什麼</th><th>資料集</th><th>進度</th></tr></thead>
+      <tbody>
+        <tr><td><strong>RQ1</strong>（核心）</td><td>車輛隨機斷線、連續離線、晚到、中途加入，算力又不一時，平台能不能持續收斂</td><td>Car-Hacking；ROAD 補一組</td><td><span class="pill todo">還沒做</span><br><span class="src">要先做平台和主機二車隊</span></td></tr>
+        <tr><td><strong>RQ2</strong></td><td>本地資料少、Non-IID、遇到沒看過的攻擊時，老師的知識有沒有幫助</td><td>ROAD 主力；Car-Hacking 對照</td><td><span class="pill done">老師完成</span><br><span class="src">學生、聯邦模擬還沒做</span></td></tr>
+        <tr><td><strong>RQ3</strong></td><td>學生在車上判斷夠不夠快；背景訓練、換模型時會不會漏</td><td>—</td><td><span class="pill todo">還沒做</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="talk">
+  <h2>怎麼報告</h2>
+  <p>現在能報的是「老師」這一段。建議照下面的順序講，每一頁一個重點、一個數字。</p>
+
+  <h3>這次跟教授報告：老師階段（8 頁）</h3>
+  <ol class="steps">
+    <li><div class="body">
+      <span class="what">研究問題和定位</span>
+      <span class="say">三個研究問題；平台類論文；車上只有正常流量，沒有攻擊標籤。</span>
+      <span class="src">依據：D01、D25、D31</span>
+    </div></li>
+    <li><div class="body">
+      <span class="what">為什麼用兩個資料集</span>
+      <span class="say">Car-Hacking 太簡單：老師測試 AUC <span class="num">0.9996</span>，只看訊息數的高斯也有 <span class="num">0.9995</span>，所以拿來考平台。ROAD 有偽裝攻擊（假報文取代真報文，訊息數不變），拿來考模型。</span>
+      <span class="src">依據：results/teacher/、docs/lit-survey-20261107-road.md、D30</span>
+    </div></li>
+    <li><div class="body">
+      <span class="what">老師怎麼做</span>
+      <span class="say">報文寫成上面那種文字，只用正常報文，遮整條報文 15% 練填空；打分時分 8 組輪流遮，填不回去的程度就是異常分數。分組遮跟標準的逐個遮排序一致（Spearman <span class="num">0.913</span>）。</span>
+      <span class="src">依據：D34；LAnoBERT 2023（遮蓋損失當分數）、Salazar 2020（逐個遮）</span>
+    </div></li>
+    <li><div class="body">
+      <span class="what">讀法比模型大小重要</span>
+      <span class="say">同一個預訓練 ModernBERT，一次讀 128 條時偽裝攻擊只有 <span class="num">0.669</span>；改成每 32 條一段讀，升到 <span class="num">0.861</span>。一次讀 128 條時預訓練甚至輸給從零訓練（整體 <span class="num">0.727</span> 對 <span class="num">0.828</span>）。</span>
+      <span class="src">依據：D38、docs/steps/2.2-9-road-teacher.md（種子 0）</span>
+    </div></li>
+    <li><div class="body">
+      <span class="what">預訓練有沒有用（3 個種子）</span>
+      <span class="say">ModernBERT 預訓練 <span class="num">0.915 ± 0.009</span>、從零訓練 <span class="num">0.799 ± 0.004</span>、BERT 預訓練 <span class="num">0.813 ± 0.008</span>。差距是種子間標準差的 5 倍以上，預訓練有幫助站得住。</span>
+      <span class="src">依據：docs/steps/2.2-10-teacher-ablation.md</span>
+    </div></li>
+    <li><div class="body">
+      <span class="what">跟簡單基準和上限比</span>
+      <span class="say">偽裝攻擊：老師 <span class="num">0.861</span>，簡單基準 <span class="num">0.50–0.61</span>（只看訊息數的方法跟猜差不多）。用攻擊標籤的監督式上限整體 <span class="num">0.957</span>，還有進步空間。</span>
+      <span class="src">依據：docs/steps/2.2-9-road-teacher.md（種子 0）</span>
+    </div></li>
+    <li><div class="body">
+      <span class="what">跟文獻比（照他們的規則重算）</span>
+      <span class="say">偽裝攻擊照 Moriano 2026 的規則 <span class="num">0.894</span>，他們每類挑最好的方法也只有 <span class="num">0.66</span>。注入攻擊輸給簡單的計時、流量方法。結論：老師的價值在偽裝攻擊。</span>
+      <span class="src">依據：docs/steps/2.2-11-literature-comparison.md；細節見下面「文獻對照結果」</span>
+    </div></li>
+    <li><div class="body">
+      <span class="what">限制、下一步、請教授確認的 4 件事</span>
+      <span class="say">時間痕跡的檢查、只有一台車、注入攻擊輸；下一步做學生和聯邦模擬；請教授確認 ROAD 當主力等 4 件事。</span>
+      <span class="src">見下面「要老實講的限制」和「接下來」</span>
+    </div></li>
+  </ol>
+
+  <h3>論文最後的章節</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>章</th><th>內容</th><th>用到的結果</th><th>狀態</th></tr></thead>
+      <tbody>
+        <tr><td>緒論</td><td>問題、三個研究問題、貢獻</td><td>—</td><td><span class="pill todo">還沒寫</span></td></tr>
+        <tr><td>相關研究</td><td>CAN 入侵偵測、聯邦學習、預訓練模型用在 CAN；最接近的是 CANMentor（差在我們車上沒有攻擊標籤）</td><td>文獻調查 11/04、11/07</td><td><span class="pill wait">資料有了</span></td></tr>
+        <tr><td>方法</td><td>老師、知識包、學生、平台</td><td>D32、D34、D38、介面文件</td><td><span class="pill wait">老師部分可寫</span></td></tr>
+        <tr><td>實驗一：老師品質</td><td>Car-Hacking、ROAD、對照組、文獻對照</td><td>2.2-9、2.2-10、2.2-11</td><td><span class="pill done">結果有了</span></td></tr>
+        <tr><td>實驗二：RQ2</td><td>知識包送到車上有沒有用（五組對照）</td><td>3.1、3.2</td><td><span class="pill todo">還沒做</span></td></tr>
+        <tr><td>實驗三：RQ1</td><td>斷線情境 S0–S9 下平台穩不穩</td><td>6.2</td><td><span class="pill todo">還沒做</span></td></tr>
+        <tr><td>實驗四：RQ3</td><td>車端延遲、換模型會不會漏</td><td>6.3</td><td><span class="pill todo">還沒做</span></td></tr>
+        <tr><td>限制和結論</td><td>只有一台車、注入攻擊輸、沒做差分隱私</td><td>—</td><td><span class="pill todo">還沒寫</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="compare">
+  <h2>怎麼比較</h2>
+  <p>比較分成五層，每層回答不同的問題。最常見的錯，是拿別人在不同規則下算的數字直接放在一起比。</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>層</th><th>跟誰比</th><th>回答什麼</th><th>怎樣才公平</th><th>現況</th></tr></thead>
+      <tbody>
+        <tr><td><strong>1 自己的對照組</strong></td><td>從零訓練、BERT、拿掉欄位、監督式上限</td><td>設計選擇有沒有用：預訓練、讀法、欄位</td><td>同資料、同切分、同評估；3 個種子報平均 ± 標準差</td><td><span class="pill done">完成</span></td></tr>
+        <tr><td><strong>2 簡單基準</strong></td><td>訊息數高斯、同 ID 間隔 z 分數、OCSVM</td><td>是不是殺雞用牛刀</td><td>同切分、同門檻規則</td><td><span class="pill done">老師這邊完成</span><br><span class="src">還差每 ID 殘差、滑動視窗變異數（2.1-4）</span></td></tr>
+        <tr><td><strong>3 文獻</strong></td><td>Moriano 2026、Koltai 2026、Blevins 2021</td><td>在學界的哪個水準</td><td>用他們的標籤、窗口、指標重算我們；規則事先寫下</td><td><span class="pill done">完成</span><br><span class="src">拿掉間隔的檢查待補</span></td></tr>
+        <tr><td><strong>4 RQ2 五組</strong></td><td>只用本地、FedAvg、FedAvg＋蒸餾、上限（攻擊標籤）、簡單基準</td><td>老師的知識送到車上有沒有用</td><td>同一套聯邦模擬、3 個種子</td><td><span class="pill todo">還沒做</span></td></tr>
+        <tr><td><strong>5 RQ1 平台</strong></td><td>等全部到齊、FedAvg＋截止時間、平台；兩個機制各拿掉一次</td><td>斷線時平台穩不穩</td><td>同樣的斷線順序、3 個種子；看達到目標 F1 的時間</td><td><span class="pill todo">還沒做</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="panel">
+    <h3>三條規則</h3>
+    <ul class="plain">
+      <li><strong>同一張表只放同一套規則算的數字</strong>：同樣的切分、標籤、窗口、門檻。</li>
+      <li><strong>照設定分組</strong>：只用正常資料的跟用了攻擊標籤的分開；門檻用驗證組定的跟用測試集挑的分開。我們屬於「只用正常資料、門檻用驗證組」。</li>
+      <li><strong>規則在看結果前寫下來</strong>：文獻對照的規則 11/07 22:30 寫好，22:40 改了一條（還沒看到任何結果）。看了結果才發現的，只能當敏感度分析。</li>
+    </ul>
+  </div>
+
+  <p class="small"><strong>兩個數字不要混著講</strong>：<span class="num">0.915</span> 是我們自己切分上「所有攻擊合起來」的 AUC（第 1 層）；<span class="num">0.894</span> 是照 Moriano 規則、每段錄製各自算的偽裝攻擊 AUC（第 3 層）。</p>
+
+  <h3>第 1 層：自己的對照組（ROAD，我們的切分）</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>老師</th><th class="r">整體 AUC</th><th class="r">偽裝攻擊</th><th class="r">注入攻擊</th><th>說明</th></tr></thead>
+      <tbody>
+        <tr class="ours"><td><strong>ModernBERT 預訓練</strong>（主力）</td><td class="r num">0.915 ± 0.009</td><td class="r num">0.871 ± 0.009</td><td class="r num">0.874 ± 0.008</td><td>3 個種子</td></tr>
+        <tr><td>ModernBERT 從零訓練</td><td class="r num">0.799 ± 0.004</td><td class="r num">0.790 ± 0.004</td><td class="r num">0.779 ± 0.004</td><td>3 個種子</td></tr>
+        <tr><td>BERT-base 預訓練</td><td class="r num">0.813 ± 0.008</td><td class="r num">0.810 ± 0.011</td><td class="r num">0.785 ± 0.009</td><td>3 個種子</td></tr>
+        <tr><td>只用正常錄製訓練</td><td class="r num">0.917 ± 0.006</td><td class="r num">0.882 ± 0.004</td><td class="r num">—</td><td>3 個種子；成績沒變，主力沒有因為看過攻擊錄製被灌高</td></tr>
+        <tr><td>監督式上限（用攻擊標籤）</td><td class="r num">0.957</td><td class="r num">0.892</td><td class="r num">—</td><td>種子 0</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="src">來源：docs/steps/2.2-10-teacher-ablation.md、2.2-11、2.2-9。分數算法照驗證組挑（D34）；從零和 BERT 挑到「平均」，固定用前 5 條時是 0.844、0.817，結論不變。</p>
+
+  <h3>第 2 層：簡單基準（ROAD，我們的切分，種子 0）</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>方法</th><th class="r">整體 AUC</th><th class="r">偽裝攻擊平均</th></tr></thead>
+      <tbody>
+        <tr class="ours"><td><strong>老師</strong>（每 32 條一段讀）</td><td class="r num">0.905</td><td class="r num">0.861</td></tr>
+        <tr><td>同 ID 間隔 z 分數</td><td class="r num">0.715</td><td class="r num">0.605</td></tr>
+        <tr><td>訊息數高斯</td><td class="r num">0.698</td><td class="r num">0.509</td></tr>
+        <tr><td>訊息數 OCSVM</td><td class="r num">0.674</td><td class="r num">0.500</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="src">來源：docs/steps/2.2-9-road-teacher.md。注入攻擊上簡單方法比較好（老師 0.853、間隔 z 0.897）：注入會多出報文，看頻率就抓得到。</p>
+
+  <h3>為什麼有些論文在 ROAD 上是 0.97–1.00</h3>
+  <p>高分大多是用了攻擊標籤，或評估方式不同。我們的監督式上限也有 0.957，所以這些數字不能拿來跟「只用正常資料」的老師直接比。</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>論文</th><th>報的數字</th><th>為什麼不能直接比</th></tr></thead>
+      <tbody>
+        <tr><td>Marfo、Moriano 等，IEEE TIFS 2025</td><td>偽裝攻擊 AUC <span class="num">0.99</span>（最佳點）</td><td>監督式（攻擊標籤＋SMOTE）；2–15 秒窗口</td></tr>
+        <tr><td>STATGRAPH，Wang 等，arXiv 2023</td><td>偽裝各類 F1 <span class="num">0.933–0.996</span></td><td>監督式；表名是「Best Test Results」；沒照錄製切</td></tr>
+        <tr><td>CANShield，Shahriar 等，IoT-J 2023</td><td>AUROC 約 <span class="num">1.00</span></td><td>只挑被攻擊的 7 個訊號；只有圖。Koltai 在 ROAD 重做只有 AUC <span class="num">0.753</span>、F1 <span class="num">65.69</span></td></tr>
+        <tr><td>CAN-ODTL，Rajapaksha 等，VehicleSec 2023</td><td>macro-F1 <span class="num">99.8–100%</span></td><td>只用正常、只看 ID，但只用 7 個檔、100 ms 窗口；程式沒公開，沒辦法照它的規則重算</td></tr>
+        <tr><td>CANMentor，Liu 等，arXiv 2026/11（預印本）</td><td>車端 Macro F1 <span class="num">0.969–0.972</span></td><td>監督式的 LLM 老師；看不出偽裝攻擊有沒有分開評估。最接近我們，差在我們車上沒有攻擊標籤</td></tr>
+        <tr><td>Guerra 等，CSCS'24</td><td>LSTM 平均 F1 <span class="num">0.596</span></td><td>監督式也有很低的：評估方式差很多</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="src">依據：docs/lit-survey-20261107-road.md，代理讀過全文並記頁碼（11/07）。</p>
+</section>
+
+<section id="lit">
+  <h2>文獻對照結果</h2>
+  <p>做法：另外訓練 3 個只用正常錄製的老師（避免看過攻擊錄製），把 29 個攻擊錄製整段逐條打分，再照三篇論文各自的標籤、窗口、指標算。規則在看結果前寫下。</p>
+
+  <div class="verdict">
+    <div><span class="pill done">偽裝攻擊：贏</span><span class="big">0.894</span><span class="vs">Moriano 規則，5 類平均。他們每類挑最好的方法 0.66</span></div>
+    <div><span class="pill wait">注入攻擊：輸</span><span class="big">F1 88.3</span><span class="vs">Koltai 規則，1 秒窗口。MBA-OCSVM 96.3，我們排第二</span></div>
+    <div><span class="pill wait">逐條注入：輸很多</span><span class="big">0.230</span><span class="vs">Blevins 規則，AUC-PR。計時方法 0.876；他們的標籤下只抓假報文的上限 0.548</span></div>
+  </div>
+
+  <h3>偽裝攻擊：Moriano JISA 2026 的規則</h3>
+  <p class="small">13 個偽裝錄製，每段錄製各自算 AUC，同類平均，再對 180 組窗口設定（0.5–4 秒）取平均。</p>
+  <figure id="mor">
+    <ul class="legend" aria-hidden="true">
+      <li><span class="sw ours"></span>我們（3 個種子平均，橫線是 ±1 標準差）</li>
+      <li><span class="sw lit"></span>Moriano 4 種方法裡這類最好的</li>
+      <li><span class="sw lit-h"></span>單一方法最好（Moriano22）</li>
+    </ul>
+    <div class="fig-scroll">
+      <svg viewBox="0 0 720 300" role="img" aria-label="偽裝攻擊每類 AUC：速度表、倒車燈關、倒車燈開我們都在 0.99 以上，文獻 0.59 到 0.68；冷卻液我們 0.789，文獻 0.66；相關訊號我們 0.695，文獻 0.71。5 類平均我們 0.894，文獻每類挑最好 0.66、單一方法最好 0.54。">
+        <line class="grid half" x1="130" y1="22" x2="130" y2="266"/>
+        <line class="grid" x1="224" y1="22" x2="224" y2="266"/>
+        <line class="grid" x1="318" y1="22" x2="318" y2="266"/>
+        <line class="grid" x1="412" y1="22" x2="412" y2="266"/>
+        <line class="grid" x1="506" y1="22" x2="506" y2="266"/>
+        <line class="grid" x1="600" y1="22" x2="600" y2="266"/>
+        <text class="tick" x="130" y="286" text-anchor="middle">0.5 亂猜</text>
+        <text class="tick" x="224" y="286" text-anchor="middle">0.6</text>
+        <text class="tick" x="318" y="286" text-anchor="middle">0.7</text>
+        <text class="tick" x="412" y="286" text-anchor="middle">0.8</text>
+        <text class="tick" x="506" y="286" text-anchor="middle">0.9</text>
+        <text class="tick" x="600" y="286" text-anchor="middle">1.0</text>
+        <text class="tick" x="618" y="16">我們 ／ 文獻</text>
+
+        <g>
+          <text class="rowl" x="118" y="45" text-anchor="end">相關訊號</text>
+          <line class="err" x1="230.6" y1="40" x2="396.0" y2="40"/>
+          <line class="err" x1="230.6" y1="35" x2="230.6" y2="45"/>
+          <line class="err" x1="396.0" y1="35" x2="396.0" y2="45"/>
+          <polygon class="dot-lit" points="327.4,33 334.4,40 327.4,47 320.4,40"/>
+          <circle class="dot-ours" cx="313.3" cy="40" r="6"/>
+          <text class="val" x="618" y="45">0.695 ／ 0.71</text>
+          <rect class="hit" x="0" y="22" width="720" height="36" tabindex="0" data-tip="相關訊號（3 段）：我們 0.695 ± 0.088；Moriano 這類最好 0.71（MatCorr-Correlation）。相關訊號 3 被錄製開頭的冷啟動拉低。"/>
+        </g>
+        <g>
+          <text class="rowl" x="118" y="85" text-anchor="end">冷卻液</text>
+          <line class="err" x1="305.8" y1="80" x2="497.5" y2="80"/>
+          <line class="err" x1="305.8" y1="75" x2="305.8" y2="85"/>
+          <line class="err" x1="497.5" y1="75" x2="497.5" y2="85"/>
+          <polygon class="dot-lit" points="280.4,73 287.4,80 280.4,87 273.4,80"/>
+          <circle class="dot-ours" cx="401.7" cy="80" r="6"/>
+          <text class="val" x="618" y="85">0.789 ／ 0.66</text>
+          <rect class="hit" x="0" y="62" width="720" height="36" tabindex="0" data-tip="冷卻液溫度（1 段）：我們 0.789 ± 0.102；Moriano 這類最好 0.66（Moriano22）。只有 1 段錄製，種子間變動大。"/>
+        </g>
+        <g>
+          <text class="rowl" x="118" y="125" text-anchor="end">速度表</text>
+          <polygon class="dot-lit" points="261.6,113 268.6,120 261.6,127 254.6,120"/>
+          <circle class="dot-ours" cx="597.2" cy="120" r="6"/>
+          <text class="val" x="618" y="125">0.997 ／ 0.64</text>
+          <rect class="hit" x="0" y="102" width="720" height="36" tabindex="0" data-tip="速度表（3 段）：我們 0.997 ± 0.002；Moriano 這類最好 0.64（Ganesan17）。攻擊把位元組改成不合理的最高速，老師直接讀位元組。"/>
+        </g>
+        <g>
+          <text class="rowl" x="118" y="165" text-anchor="end">倒車燈關</text>
+          <polygon class="dot-lit" points="299.2,153 306.2,160 299.2,167 292.2,160"/>
+          <circle class="dot-ours" cx="596.2" cy="160" r="6"/>
+          <text class="val" x="618" y="165">0.996 ／ 0.68</text>
+          <rect class="hit" x="0" y="142" width="720" height="36" tabindex="0" data-tip="倒車燈關（3 段）：我們 0.996 ± 0.003；Moriano 這類最好 0.68（MatCorr-Distribution）。"/>
+        </g>
+        <g>
+          <text class="rowl" x="118" y="205" text-anchor="end">倒車燈開</text>
+          <polygon class="dot-lit" points="214.6,193 221.6,200 214.6,207 207.6,200"/>
+          <circle class="dot-ours" cx="593.4" cy="200" r="6"/>
+          <text class="val" x="618" y="205">0.993 ／ 0.59</text>
+          <rect class="hit" x="0" y="182" width="720" height="36" tabindex="0" data-tip="倒車燈開（3 段）：我們 0.993 ± 0.002；Moriano 這類最好 0.59（Moriano22）。不在倒檔卻亮倒車燈，位元組不合理。"/>
+        </g>
+        <line class="sep" x1="10" y1="226" x2="710" y2="226"/>
+        <g>
+          <text class="rowl b" x="118" y="253" text-anchor="end">5 類平均</text>
+          <polygon class="dot-lit-hollow" points="167.6,241 174.6,248 167.6,255 160.6,248"/>
+          <polygon class="dot-lit" points="280.4,241 287.4,248 280.4,255 273.4,248"/>
+          <circle class="dot-ours" cx="500.4" cy="248" r="6"/>
+          <text class="val" x="618" y="253">0.894 ／ 0.66</text>
+          <rect class="hit" x="0" y="230" width="720" height="36" tabindex="0" data-tip="5 類平均：我們 0.894 ± 0.003；Moriano 每類挑最好的方法 0.66（事後挑），單一方法最好 0.54（Moriano22）。"/>
+        </g>
+      </svg>
+    </div>
+    <figcaption>速度表和倒車燈的偽裝攻擊把位元組改成不合理的值，老師直接讀位元組，所以幾乎全抓到；Moriano 的方法看訊號之間的相關，抓不太到。相關訊號注入的是合理範圍內的輪速，兩邊都難。滑過或點每一列可以看細節。</figcaption>
+  </figure>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>類別</th><th class="r">錄製段數</th><th class="r">我們</th><th class="r">Moriano 這類最好的</th><th>他們最好的方法</th></tr></thead>
+      <tbody>
+        <tr><td>相關訊號</td><td class="r num">3</td><td class="r num">0.695 ± 0.088</td><td class="r num">0.71</td><td>MatCorr-Correlation</td></tr>
+        <tr><td>冷卻液溫度</td><td class="r num">1</td><td class="r num">0.789 ± 0.102</td><td class="r num">0.66</td><td>Moriano22</td></tr>
+        <tr><td>速度表</td><td class="r num">3</td><td class="r num">0.997 ± 0.002</td><td class="r num">0.64</td><td>Ganesan17</td></tr>
+        <tr><td>倒車燈關</td><td class="r num">3</td><td class="r num">0.996 ± 0.003</td><td class="r num">0.68</td><td>MatCorr-Distribution</td></tr>
+        <tr><td>倒車燈開</td><td class="r num">3</td><td class="r num">0.993 ± 0.002</td><td class="r num">0.59</td><td>Moriano22</td></tr>
+        <tr class="ours"><td><strong>5 類平均</strong></td><td class="r num">13</td><td class="r num"><strong>0.894 ± 0.003</strong></td><td class="r num">0.66</td><td>每類挑最好的；單一方法最好 0.54</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="src">Moriano 數字：JISA 98:104392（2026）Table 2 p.15，全文核對。兩邊設定不同，論文要寫明：他們用 1 段正常錄製、解碼後的訊號、4 種方法每類挑最好；我們用 12 段正常錄製、原始報文、1 種方法。</p>
+
+  <div class="two">
+    <div>
+      <h3>注入攻擊：Koltai 2026 的規則</h3>
+      <p class="small">16 個注入錄製接起來，1 秒窗口，注入時段內有一條就算攻擊；門檻取測試集最佳 F1（他們的做法）。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>方法</th><th>F1</th><th class="r">MCC</th><th class="r">AUC</th></tr></thead>
+          <tbody>
+            <tr><td>MBA-OCSVM</td><td><span class="num">96.3</span><div class="bar"><span style="width:96.3%"></span></div></td><td class="r num">93.3</td><td class="r num">0.980</td></tr>
+            <tr class="ours"><td><strong>我們</strong></td><td><span class="num">88.3 ± 0.3</span><div class="bar ours"><span style="width:88.3%"></span></div></td><td class="r num">77.4</td><td class="r num">0.951</td></tr>
+            <tr><td>AssocRules</td><td><span class="num">68.1</span><div class="bar"><span style="width:68.1%"></span></div></td><td class="r num">27.0</td><td class="r num">0.531</td></tr>
+            <tr><td>FlowNGram</td><td><span class="num">63.3</span><div class="bar"><span style="width:63.3%"></span></div></td><td class="r num">11.6</td><td class="r num">—</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="src">門檻改用我們自己的驗證組（不看測試集）F1 84.5 ± 3.3。窗口分數改取平均是 96.2，但那是看了結果才知道的，只能當敏感度。數字：Koltai Table III，全文核對。</p>
+    </div>
+    <div>
+      <h3>逐條注入：Blevins 2021 的規則</h3>
+      <p class="small">16 個注入錄製逐條算；被攻擊 ID 在攻擊時段內的報文都算攻擊，真的假的都算。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>方法</th><th>AUC-PR</th><th class="r">最佳 F1</th></tr></thead>
+          <tbody>
+            <tr><td>Binning（計時）</td><td><span class="num">0.876</span><div class="bar"><span style="width:87.6%"></span></div></td><td class="r num">0.990</td></tr>
+            <tr><td>Mean（計時）</td><td><span class="num">0.689</span><div class="bar"><span style="width:68.9%"></span></div></td><td class="r num">0.986</td></tr>
+            <tr><td>只抓假報文的完美偵測器</td><td><span class="num">0.548</span><div class="bar ceil"><span style="width:54.8%"></span></div></td><td class="r num">0.667</td></tr>
+            <tr class="ours"><td><strong>我們</strong></td><td><span class="num">0.230 ± 0.011</span><div class="bar ours"><span style="width:23%"></span></div></td><td class="r num">0.422</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="src">輸很多的原因：(1) 他們的標籤把真報文也算攻擊，我們只抓假報文，上限 0.548；(2) 老師的單位是 128 條窗口，逐條分數很吵。用我們的標籤是 0.312。數字：Blevins Table II p.5，全文核對。</p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>論文裡的寫法</h3>
+    <p>在只用正常資料、照文獻自己的規則重算的條件下，老師在偽裝攻擊上明顯比文獻的非監督方法好（<span class="num">0.894</span> 對 <span class="num">0.66</span>）；注入攻擊用簡單的計時、流量方法就夠，兩者可以分工或合用。</p>
+  </div>
+</section>
+
+<section id="limits">
+  <h2>要老實講的限制</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>限制</th><th>怎麼處理、怎麼講</th><th>狀態</th></tr></thead>
+      <tbody>
+        <tr><td>偽裝攻擊的高分，可能有一部分來自 ROAD 製作偽裝版時刪報文留下的時間痕跡</td><td>訓練一個拿掉間隔欄位的老師，在 Moriano 規則下重算。分數不掉，結論就站得住；掉很多，就寫成限制</td><td><span class="pill wait">待補，建議做</span><br><span class="src">主機二約 70 分鐘</span></td></tr>
+        <tr><td>注入攻擊輸給計時、流量方法</td><td>寫成分工：老師管偽裝攻擊，注入攻擊用簡單方法或兩者合用</td><td><span class="pill done">已確認</span></td></tr>
+        <tr><td>錄製開頭約 0.16 秒分數偏高（每個 ID 第一次出現，間隔只能寫 new）；相關訊號 3 因此只有 0.23–0.40</td><td>不改主結果；另列「每段錄製前 1 秒當暖機」的敏感度，標明是事後分析。車上偵測器一直開著，只有開機那一次</td><td><span class="pill todo">可選</span></td></tr>
+        <tr><td>跟 Moriano 的設定不同（訓練資料量、輸入、方法數）</td><td>表下面寫明兩邊的差別</td><td><span class="pill done">已寫在紀錄</span></td></tr>
+        <tr><td>兩個資料集都只有一台車；Non-IID 比真實車隊溫和</td><td>列為研究限制；口試委員在意跨車型時，用 can-train-and-test 補小實驗</td><td><span class="pill done">已決定</span></td></tr>
+        <tr><td>Car-Hacking 分段老師在一段正常錄製上誤報 10.4%（照理約 1%）</td><td>原因還沒查；學生和平台用百分位，不直接用這個門檻</td><td><span class="pill wait">待查</span></td></tr>
+        <tr><td>同一個種子在不同 GPU 上結果會差，差得跟換種子差不多</td><td>同一張表裡要比的各組用同一種卡；論文的時間只在主機一量</td><td><span class="pill done">已處理</span></td></tr>
+        <tr><td>老師打分一個窗口約 0.21 秒（GPU）</td><td>車上跑的是學生，不是老師；學生速度在 RQ3 量</td><td><span class="pill done">寫進論文</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="next">
+  <h2>接下來</h2>
+  <div class="two">
+    <div class="panel">
+      <h3>等你決定</h3>
+      <ul class="plain">
+        <li><span class="pill ask">建議做</span> 拿掉間隔的檢查（主機二約 70 分鐘）</li>
+        <li>commit、push <code>2.2-teacher</code>，要不要合回 main</li>
+        <li>論文保留哪些老師對照組（看板「討論」t24）</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h3>請教授確認（0／4）</h3>
+      <ul class="plain">
+        <li>ROAD 當 RQ2 的主力資料集</li>
+        <li>車上沒有攻擊標籤，只有正常流量</li>
+        <li>拿掉時間序列基礎模型，老師改用 BERT 系列</li>
+        <li>標題放 foundation model，結果寫「實際檢驗預訓練有沒有幫助」</li>
+      </ul>
+    </div>
+  </div>
+  <h3>之後的順序</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>階段</th><th>做什麼</th><th>回答哪個問題</th><th>卡在哪</th></tr></thead>
+      <tbody>
+        <tr><td>組合 A 單機</td><td>2.3 學生 → 2.4 聚合與單機聯邦模擬</td><td>RQ2 的工具</td><td>2.3 要先討論 4 個主題（學數值還是排序、LSTM 練法、用哪個分數、ID 對照表）</td></tr>
+        <tr><td>RQ2 實驗</td><td>3.1 ROAD 主力、3.2 Car-Hacking 對照</td><td>RQ2</td><td>等組合 A</td></tr>
+        <tr><td>組合 B 平台</td><td>4.1 傳輸、4.2 協調器、4.3 車端代理和偵測、4.5 紀錄 → 4.4 跟單機版逐輪比對</td><td>RQ1 的工具</td><td>4.3b 偵測要先定判斷頻率和延遲</td></tr>
+        <tr><td>組合 C 車隊</td><td>5.1 主機二 K8s、5.2 部署、5.3 故障注入</td><td>RQ1 的環境</td><td>主機二 sudo 密碼（5.0）</td></tr>
+        <tr><td>RQ1、RQ3 實驗</td><td>6.1 上車隊、6.2 斷線情境 117 次、6.3 車端延遲</td><td>RQ1、RQ3</td><td>等組合 C</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<footer>
+  <p>來源（repo <code>can-fl</code>，分支 <code>2.2-teacher</code>，還沒 commit 的部分以本機為準）：</p>
+  <ul>
+    <li>老師：docs/steps/2.2-9-road-teacher.md、2.2-10-teacher-ablation.md、2.2-11-literature-comparison.md</li>
+    <li>結果：results/teacher/、results/teacher-road/、results/teacher-road-lit/</li>
+    <li>文獻：docs/lit-survey-20261107-road.md（代理讀全文、記頁碼）</li>
+    <li>決策：docs/decisions.md（D00–D40）；看板：<a href="https://claude.ai/artifact/3cemBbEfWe3jhknV63k1KQ">CAN-FL 規劃與進度</a></li>
+  </ul>
+</footer>
+
+</div>
+
+<div id="tip" class="tip" hidden></div>
+<script>
+(function () {
+  var tip = document.getElementById('tip');
+  function place(x, y) {
+    var w = tip.offsetWidth, h = tip.offsetHeight;
+    var left = Math.min(x + 14, window.innerWidth - w - 8);
+    var top = y + 16 + h > window.innerHeight ? y - h - 10 : y + 16;
+    tip.style.left = Math.max(8, left) + 'px';
+    tip.style.top = Math.max(8, top) + 'px';
+  }
+  function show(el, x, y) { tip.textContent = el.getAttribute('data-tip'); tip.hidden = false; place(x, y); }
+  function hide() { tip.hidden = true; }
+  document.querySelectorAll('[data-tip]').forEach(function (el) {
+    el.addEventListener('pointerenter', function (e) { show(el, e.clientX, e.clientY); });
+    el.addEventListener('pointermove', function (e) { if (!tip.hidden) place(e.clientX, e.clientY); });
+    el.addEventListener('pointerleave', hide);
+    el.addEventListener('focus', function () { var r = el.getBoundingClientRect(); show(el, r.left + r.width / 2, r.top + r.height / 2); });
+    el.addEventListener('blur', hide);
+  });
+  window.addEventListener('scroll', hide, { passive: true });
+})();
+</script>

@@ -321,11 +321,10 @@ td.nw { white-space: nowrap; }
 @media (prefers-reduced-motion: no-preference) { .drawer { animation: slide 0.18s ease-out; } @keyframes slide { from { transform: translateX(24px); opacity: 0.6; } } }
 </style>
 <div id="app"></div>
-<script type="application/json" id="plan-data">
-{
+<script type="application/json" id="plan-data">{
  "META": {
-  "updated": "2026-11-07",
-  "decisions": "D00–D37"
+  "updated": "2026-11-08",
+  "decisions": "D00–D40"
  },
  "STATUS": {
   "hold": "先放著",
@@ -416,18 +415,18 @@ td.nw { white-space: nowrap; }
     {
      "t": "讀成報文序列",
      "d": "把 4 個攻擊檔和正常檔讀成同一種內部格式：時間戳、CAN ID、DLC、8 個位元組、是不是注入的。這就是平台的統一資料轉換模組，1.2 的 ROAD 也轉成這個格式。順便算每條報文跟同一個 ID 上一次的間隔（11/06 實測中位數 10 ms）。窗口和時間間隔怎麼餵給模型，留給 2.2、2.3 決定。",
-     "out": "\u003ccode>canfl.data\u003c/code> 的報文讀取",
+     "out": "<code>canfl.data</code> 的報文讀取",
      "done": false,
      "q": {
       "k": "detail",
       "t": "報文檔用什麼格式存",
-      "r": "npz：\u003ccode>ts\u003c/code> float64、\u003ccode>can_id\u003c/code> uint16、\u003ccode>dlc\u003c/code> uint8、\u003ccode>data\u003c/code> [N, 8] uint8、\u003ccode>injected\u003c/code> uint8，加 meta.json；跟 POC 重播檔同一套欄位"
+      "r": "npz：<code>ts</code> float64、<code>can_id</code> uint16、<code>dlc</code> uint8、<code>data</code> [N, 8] uint8、<code>injected</code> uint8，加 meta.json；跟 POC 重播檔同一套欄位"
      }
     },
     {
      "t": "切分加驗證組",
-     "d": "\u003ccode>make_split\u003c/code> 照 15／5／60／20，把每個片段的 60 秒塊分給公開、驗證、本地、測試（D18 的做法不變，只是多一份驗證）；老師完全不用驗證組，從切分上避開 POC 的驗證洩漏。",
-     "out": "新的 \u003ccode>split-seed{s}.json\u003c/code>",
+     "d": "<code>make_split</code> 照 15／5／60／20，把每個片段的 60 秒塊分給公開、驗證、本地、測試（D18 的做法不變，只是多一份驗證）；老師完全不用驗證組，從切分上避開 POC 的驗證洩漏。",
+     "out": "新的 <code>split-seed{s}.json</code>",
      "done": false
     },
     {
@@ -438,14 +437,14 @@ td.nw { white-space: nowrap; }
     },
     {
      "t": "匯出",
-     "d": "\u003ccode>canfl.data.export\u003c/code> 產生 \u003ccode>cars/\u003c/code>（各車的正常報文）、\u003ccode>eval/\u003c/code>（公開、驗證、測試）、\u003ccode>replay/\u003c/code>（測試塊的原始報文，含 payload）：3 個種子 × IID／Non-IID × 本地 100%／10%／1%。窗口在讀的時候才切，匯出檔不綁窗口長度。每個檔都記來源的 commit。格式寫回 \u003ccode>docs/interfaces.md\u003c/code> 第 1 節。",
-     "out": "主機一 \u003ccode>~/data/can-fl/fl/car-hacking/\u003c/code>",
+     "d": "<code>canfl.data.export</code> 產生 <code>cars/</code>（各車的正常報文）、<code>eval/</code>（公開、驗證、測試）、<code>replay/</code>（測試塊的原始報文，含 payload）：3 個種子 × IID／Non-IID × 本地 100%／10%／1%。窗口在讀的時候才切，匯出檔不綁窗口長度。每個檔都記來源的 commit。格式寫回 <code>docs/interfaces.md</code> 第 1 節。",
+     "out": "主機一 <code>~/data/can-fl/fl/car-hacking/</code>",
      "done": false
     },
     {
      "t": "統計和測試",
      "d": "每台車的報文數、ID 數、時段；測試各份資料不重疊、1% 包含在 10% 裡、10% 包含在 100% 裡、驗證和測試沒有共用的塊、車上沒有注入的報文。",
-     "out": "統計表、\u003ccode>tests/test_export.py\u003c/code>",
+     "out": "統計表、<code>tests/test_export.py</code>",
      "done": false
     }
    ]
@@ -482,7 +481,7 @@ td.nw { white-space: nowrap; }
    "steps": [
     {
      "t": "下載和盤點",
-     "d": "下載到主機一 \u003ccode>~/data/can-fl/raw/road/\u003c/code>（約 557 MB），記來源、版本、sha256。盤點：Fuzzing 3 個、注入 13 個、偽裝 13 個、Accelerator 4 個；每個檔的長度、ID 數、攻擊時段。只用原始 CAN 紀錄，訊號 CSV 和 DBC 不用（D32）。",
+     "d": "下載到主機一 <code>~/data/can-fl/raw/road/</code>（約 557 MB），記來源、版本、sha256。盤點：Fuzzing 3 個、注入 13 個、偽裝 13 個、Accelerator 4 個；每個檔的長度、ID 數、攻擊時段。只用原始 CAN 紀錄，訊號 CSV 和 DBC 不用（D32）。",
      "out": "盤點表",
      "done": true
     },
@@ -494,14 +493,14 @@ td.nw { white-space: nowrap; }
     },
     {
      "t": "切分和匯出",
-     "d": "按 60 秒塊配對切：同一段錄影的第 k 塊，注入版和偽裝版放同一邊，公開和測試都有兩種攻擊（D31）。12 段正常資料依駕駛情境分給 10 台車，車上只有正常報文。偽裝攻擊很短（合計約 311 秒），切完各有多少先給使用者看。重播檔含 payload。用 1.1 的 \u003ccode>export\u003c/code> 輸出。",
-     "out": "\u003ccode>~/data/can-fl/fl/road/\u003c/code>",
+     "d": "按 60 秒塊配對切：同一段錄影的第 k 塊，注入版和偽裝版放同一邊，公開和測試都有兩種攻擊（D31）。12 段正常資料依駕駛情境分給 10 台車，車上只有正常報文。偽裝攻擊很短（合計約 311 秒），切完各有多少先給使用者看。重播檔含 payload。用 1.1 的 <code>export</code> 輸出。",
+     "out": "<code>~/data/can-fl/fl/road/</code>",
      "done": false
     },
     {
      "t": "文件",
-     "d": "\u003ccode>docs/data.md\u003c/code> 記格式、攻擊怎麼分組、遇到的坑。",
-     "out": "\u003ccode>docs/data.md\u003c/code>",
+     "d": "<code>docs/data.md</code> 記格式、攻擊怎麼分組、遇到的坑。",
+     "out": "<code>docs/data.md</code>",
      "done": false
     }
    ]
@@ -537,7 +536,7 @@ td.nw { white-space: nowrap; }
     {
      "t": "評估一個模型",
      "d": "在驗證或測試集上算二分類 F1、誤報率、平衡準確率、AUC，每種攻擊分開報（D30；平衡準確率照 Koltai 2026 的跨資料集評估）。",
-     "out": "\u003ccode>canfl/metrics.py\u003c/code> 的模型評估",
+     "out": "<code>canfl/metrics.py</code> 的模型評估",
      "done": true
     },
     {
@@ -583,7 +582,7 @@ td.nw { white-space: nowrap; }
     {
      "t": "測試",
      "d": "用答案已知的小例子檢查每個指標和基準。",
-     "out": "\u003ccode>tests/test_metrics.py\u003c/code>",
+     "out": "<code>tests/test_metrics.py</code>",
      "done": false
     }
    ]
@@ -618,13 +617,13 @@ td.nw { white-space: nowrap; }
    "act": {
     "s": "2026-11-07"
    },
-   "memo": "2.2-1（11/07，使用者確認）：一個窗口 ModernBERT 平均 1,669–1,760 個詞元、最多 1,933；BERT 每段 32 條最多 487（\u003c 512）。注入報文的間隔 ≤ 1 ms：DoS 76%、Gear 78%、RPM 84%，正常 ≤ 2%；Fuzzy 的注入間隔反而很長（中位數約 6 秒）。細節：ID 寫 4 位、位元組照 DLC 寫（不補 0）、間隔用整個檔算。紀錄在 docs/steps/2.2-1-teacher-text.md。環境改成 poc／teacher 兩組（D35），2.2-2 用 transformers 4.57。 【11/07 夜間】2.2-2/3：遮 15% 驗證 AUC 0.9998、遮 30% 0.9998，挑 mb15。測試組 AUC（窗口平均）15%：0.9996、30%：0.9997。 2.2-4：40 個窗口，窗口分數 Spearman 0.913、報文分數 0.849；AUC 分組遮 1.000、逐個遮 0.970。 2.2-5：同樣詞元量的小規模 AUC 128 條 0.9993、64 條 0.9993、256 條 0.9981、間隔 0.1 毫秒 0.9995。 2.2-6：測試 AUC 從零訓練 0.9975、BERT 0.9990、監督式上限 0.9997。 2.2-7：簡單基準 AUC 訊息數高斯 0.9995、間隔 z 0.9976、OCSVM 0.9995。 2.2-8：知識包 4000 個窗口，主機一 ~/data/can-fl/knowledge/teacher-mb15/。 2.2-9 ROAD：窗口分數照驗證組挑「前 5 條」；老師（mb30）測試 AUC 0.7377、偽裝攻擊平均 0.683；從零訓練 AUC 0.8282、偽裝 0.823（都是一次讀 128 條）；預訓練每 32 條一段讀 AUC 0.9047、偽裝 0.861；從零訓練每 32 條一段讀 AUC 0.8467、偽裝 0.842。老師讀法（128 條或每 32 條一段）等使用者決定，兩種的知識包都做了；簡單基準偽裝攻擊平均 0.509、0.605、0.500。 報告：https://claude.ai/artifact/3rr9vmZ8F1eeuE2AECF7X2 ；細節：docs/steps/2.2-teacher-training.md、results/teacher/、results/teacher-road/。",
+   "memo": "2.2-1（11/07，使用者確認）：一個窗口 ModernBERT 平均 1,669–1,760 個詞元、最多 1,933；BERT 每段 32 條最多 487（< 512）。注入報文的間隔 ≤ 1 ms：DoS 76%、Gear 78%、RPM 84%，正常 ≤ 2%；Fuzzy 的注入間隔反而很長（中位數約 6 秒）。細節：ID 寫 4 位、位元組照 DLC 寫（不補 0）、間隔用整個檔算。紀錄在 docs/steps/2.2-1-teacher-text.md。環境改成 poc／teacher 兩組（D35），2.2-2 用 transformers 4.57。 【11/07 夜間】2.2-2/3：遮 15% 驗證 AUC 0.9998、遮 30% 0.9998，挑 mb15。測試組 AUC（窗口平均）15%：0.9996、30%：0.9997。 2.2-4：40 個窗口，窗口分數 Spearman 0.913、報文分數 0.849；AUC 分組遮 1.000、逐個遮 0.970。 2.2-5：同樣詞元量的小規模 AUC 128 條 0.9993、64 條 0.9993、256 條 0.9981、間隔 0.1 毫秒 0.9995。 2.2-6：測試 AUC 從零訓練 0.9975、BERT 0.9990、監督式上限 0.9997。 2.2-7：簡單基準 AUC 訊息數高斯 0.9995、間隔 z 0.9976、OCSVM 0.9995。 2.2-8：知識包 4000 個窗口，主機一 ~/data/can-fl/knowledge/teacher-mb15/。 2.2-9 ROAD：窗口分數照驗證組挑「前 5 條」；老師（mb30）測試 AUC 0.7377、偽裝攻擊平均 0.683；從零訓練 AUC 0.8282、偽裝 0.823（都是一次讀 128 條）；預訓練每 32 條一段讀 AUC 0.9047、偽裝 0.861；從零訓練每 32 條一段讀 AUC 0.8467、偽裝 0.842。老師讀法（128 條或每 32 條一段）等使用者決定，兩種的知識包都做了；簡單基準偽裝攻擊平均 0.509、0.605、0.500。 報告：https://claude.ai/artifact/3rr9vmZ8F1eeuE2AECF7X2 ；細節：docs/steps/2.2-teacher-training.md、results/teacher/、results/teacher-road/。 【11/07 傍晚】D38：使用者決定老師每 32 條一段讀；開始 2.2-10 補充對照（欄位消融、多個種子、Car-Hacking 分段老師），代理在找可直接對照的論文。 【11/07 17:54】欄位消融（所有錄製合起來、照驗證組挑分數）：完整 AUC 0.905／偽裝 0.861；拿掉間隔 0.884／0.864；拿掉位元組 0.877／0.864；只有 ID 0.815／0.846。拿掉間隔偽裝攻擊沒掉，但只看 ID 也有 0.846，合起來算的 AUC 有一部分在分辨錄製；同一段錄製內比，拿掉位元組掉最多（0.908 → 0.692），樣本太少。要用整段錄製逐段算（Moriano 的方式）才能定論。",
    "steps": [
     {
      "t": "報文寫成文字",
      "done": true,
-     "d": "每條報文寫成 ID、8 個位元組、時間間隔的十六進位文字，例如 \u003ccode>0350 05 28 84 66 6d 00 00 a2 10\u003c/code>。時間間隔是同一個 ID 跟上一次的間隔，取整數毫秒，第一次出現寫 \u003ccode>new\u003c/code>（D34）。用 ModernBERT、BERT 原本的詞表和斷詞器，不加新詞元（D32）。窗口 128 條報文。1.1 還沒好時，先直接讀 POC 的 Car-Hacking 原始檔。先量這種寫法一條報文、一個窗口各幾個詞元（11/06 估 12–14 個、1,450–1,950 個）。",
-     "out": "\u003ccode>canfl/teacher/text.py\u003c/code>、詞元數"
+     "d": "每條報文寫成 ID、8 個位元組、時間間隔的十六進位文字，例如 <code>0350 05 28 84 66 6d 00 00 a2 10</code>。時間間隔是同一個 ID 跟上一次的間隔，取整數毫秒，第一次出現寫 <code>new</code>（D34）。用 ModernBERT、BERT 原本的詞表和斷詞器，不加新詞元（D32）。窗口 128 條報文。1.1 還沒好時，先直接讀 POC 的 Car-Hacking 原始檔。先量這種寫法一條報文、一個窗口各幾個詞元（11/06 估 12–14 個、1,450–1,950 個）。",
+     "out": "<code>canfl/teacher/text.py</code>、詞元數"
     },
     {
      "t": "遮蓋填空訓練",
@@ -665,14 +664,26 @@ td.nw { white-space: nowrap; }
     {
      "t": "做知識包",
      "done": true,
-     "d": "公開窗口（原始報文）＋老師的異常分數，原始分數和正常資料裡的百分位都存（學生學數值還是排序之後再定）；只用公開資料、不含驗證組，帶版本和來源；另做攻擊標籤版（上限對照）和零日包（每包從公開資料拿掉一種攻擊，D31）。格式寫回 \u003ccode>docs/interfaces.md\u003c/code> 第 2 節。",
-     "out": "\u003ccode>knowledge/\u003c/code> 的新檔、§2 定稿"
+     "d": "公開窗口（原始報文）＋老師的異常分數，原始分數和正常資料裡的百分位都存（學生學數值還是排序之後再定）；只用公開資料、不含驗證組，帶版本和來源；另做攻擊標籤版（上限對照）和零日包（每包從公開資料拿掉一種攻擊，D31）。格式寫回 <code>docs/interfaces.md</code> 第 2 節。",
+     "out": "<code>knowledge/</code> 的新檔、§2 定稿"
     },
     {
      "t": "ROAD 的老師",
      "done": true,
      "d": "1.2 好了之後，用同樣的做法練 ROAD 的老師，做 ROAD 的品質表和知識包；偽裝攻擊另外列。",
      "out": "ROAD 的老師、品質表、知識包"
+    },
+    {
+     "t": "補充對照（欄位消融、多個種子）",
+     "done": false,
+     "d": "D38：分段老師拿掉間隔／位元組／只留 ID 各重訓一次，主力、從零、BERT 各再跑 2 個種子；Car-Hacking 照分段讀重練並重做知識包 teacher-mb15-seg4。腳本 scripts/teacher_road_ablation.sh、scripts/teacher_ch_seg4.sh，紀錄 docs/steps/2.2-10-teacher-ablation.md。 11/07 晚上：欄位消融和種子都跑完。三個種子平均：預訓練 0.915 ± 0.009、從零 0.799 ± 0.004、BERT 0.813 ± 0.008（照驗證組挑分數）；差距是標準差的 5 倍以上。Car-Hacking 分段老師在跑。",
+     "out": "消融表、種子的平均和標準差、Car-Hacking 分段知識包"
+    },
+    {
+     "t": "跟文獻直接對照",
+     "done": false,
+     "d": "D40：只用正常錄製訓練老師 amb-seg4-s0/1/2（主機二），29 個攻擊錄製整段逐條打分，照三篇的規則算（scripts/teacher_road_lit_eval.py，紀錄 docs/steps/2.2-11-literature-comparison.md）。11/08 結果：Moriano 規則偽裝攻擊 5 類平均 0.894 ± 0.003（他們 4 種方法每類挑最好的 0.66；速度表、倒車燈 0.99 以上，相關訊號 0.695 對 0.71）；Koltai 規則注入攻擊 1 秒窗口 F1 88.3（MBA-OCSVM 96.3，贏 AssocRules 68.1、FlowNGram 63.3）；Blevins 規則逐條 AUC-PR 0.23（計時方法 0.88；他們的標籤下只抓假報文的上限 0.548）。待補：拿掉間隔的老師在 Moriano 規則下重算（排除刪報文的時間痕跡）。",
+     "out": "文獻對照表（results/teacher-road-lit/）"
     }
    ]
   },
@@ -716,14 +727,14 @@ td.nw { white-space: nowrap; }
     },
     {
      "t": "模型",
-     "d": "小 Transformer 編碼器（PyTorch 內建模組），起始 2 層、寬度 64、4 個注意力頭，參數估計 10–40 萬。\u003ccode>init_weights(vocab, seed)\u003c/code> 建初始模型；\u003ccode>state_dict\u003c/code> 和 \u003ccode>Weights\u003c/code>（numpy 陣列的字典）互轉，鍵名固定。量參數量、檔案大小、CPU 單執行緒每個窗口的推論時間，再依車端速度調整。",
-     "out": "\u003ccode>canfl/student/\u003c/code>、大小和速度表",
+     "d": "小 Transformer 編碼器（PyTorch 內建模組），起始 2 層、寬度 64、4 個注意力頭，參數估計 10–40 萬。<code>init_weights(vocab, seed)</code> 建初始模型；<code>state_dict</code> 和 <code>Weights</code>（numpy 陣列的字典）互轉，鍵名固定。量參數量、檔案大小、CPU 單執行緒每個窗口的推論時間，再依車端速度調整。",
+     "out": "<code>canfl/student/</code>、大小和速度表",
      "done": false
     },
     {
      "t": "本地訓練",
-     "d": "\u003ccode>train_local\u003c/code> 從給的權重建模型，同時學兩件事：(1) 在自己車上的正常報文遮住幾條、猜回 ID 和位元組；(2) 用一個小輸出頭，模仿知識包裡老師的分數。每批結束檢查時間上限和停止回呼；回傳持有數、實際訓練數、完成比例（D25）。",
-     "out": "\u003ccode>train_local()\u003c/code>",
+     "d": "<code>train_local</code> 從給的權重建模型，同時學兩件事：(1) 在自己車上的正常報文遮住幾條、猜回 ID 和位元組；(2) 用一個小輸出頭，模仿知識包裡老師的分數。每批結束檢查時間上限和停止回呼；回傳持有數、實際訓練數、完成比例（D25）。",
+     "out": "<code>train_local()</code>",
      "done": false,
      "q": {
       "k": "decide",
@@ -733,8 +744,8 @@ td.nw { white-space: nowrap; }
     },
     {
      "t": "訓練設定",
-     "d": "優化器、兩個損失的權重、每輪抽多少公開窗口、每輪幾個 epoch 的預設值，放進 \u003ccode>TrainConfig\u003c/code>。",
-     "out": "\u003ccode>TrainConfig\u003c/code> 的預設值",
+     "d": "優化器、兩個損失的權重、每輪抽多少公開窗口、每輪幾個 epoch 的預設值，放進 <code>TrainConfig</code>。",
+     "out": "<code>TrainConfig</code> 的預設值",
      "done": false,
      "q": {
       "k": "detail",
@@ -755,8 +766,8 @@ td.nw { white-space: nowrap; }
     },
     {
      "t": "判斷",
-     "d": "\u003ccode>score\u003c/code> 對每個窗口回傳一個異常分數，超過門檻（2.1）就判定異常。單一窗口的路徑要快：模型重用、不建 DataLoader、CPU 單執行緒。",
-     "out": "\u003ccode>score()\u003c/code>",
+     "d": "<code>score</code> 對每個窗口回傳一個異常分數，超過門檻（2.1）就判定異常。單一窗口的路徑要快：模型重用、不建 DataLoader、CPU 單執行緒。",
+     "out": "<code>score()</code>",
      "done": false,
      "q": {
       "k": "decide",
@@ -773,7 +784,7 @@ td.nw { white-space: nowrap; }
     {
      "t": "測試",
      "d": "在 CI 用 CPU：時間上限會提早停、停止回呼有效、完成比例正確、權重來回轉換一致、同一個種子結果一樣。",
-     "out": "\u003ccode>tests/test_student_api.py\u003c/code>",
+     "out": "<code>tests/test_student_api.py</code>",
      "done": false
     }
    ]
@@ -810,19 +821,19 @@ td.nw { white-space: nowrap; }
    "steps": [
     {
      "t": "寫 aggregate",
-     "d": "\u003ccode>canfl/fl/aggregate.py\u003c/code>：每個權重鍵算 Σ(n\u003csub>k\u003c/sub>·w\u003csub>k\u003c/sub>) ÷ Σn\u003csub>k\u003c/sub>，n\u003csub>k\u003c/sub> 是各車持有的本地窗口數（D25）；float64 累加再轉回 float32。各車的鍵和形狀要一樣、n 要大於 0，空清單報錯。只用 numpy。",
-     "out": "\u003ccode>aggregate()\u003c/code>",
+     "d": "<code>canfl/fl/aggregate.py</code>：每個權重鍵算 Σ(n<sub>k</sub>·w<sub>k</sub>) ÷ Σn<sub>k</sub>，n<sub>k</sub> 是各車持有的本地窗口數（D25）；float64 累加再轉回 float32。各車的鍵和形狀要一樣、n 要大於 0，空清單報錯。只用 numpy。",
+     "out": "<code>aggregate()</code>",
      "done": false
     },
     {
      "t": "測試 aggregate",
-     "d": "兩台車 n=1 和 n=3 手算對得上；只有一台車時原樣回傳；\u003ccode>mean\u003c/code>、\u003ccode>std\u003c/code> 平均後不變；格式不合會報錯。",
-     "out": "\u003ccode>tests/test_aggregate.py\u003c/code>",
+     "d": "兩台車 n=1 和 n=3 手算對得上；只有一台車時原樣回傳；<code>mean</code>、<code>std</code> 平均後不變；格式不合會報錯。",
+     "out": "<code>tests/test_aggregate.py</code>",
      "done": false
     },
     {
      "t": "模擬迴圈",
-     "d": "\u003ccode>canfl.fl.simulate\u003c/code>：每一輪 10 台車都從同一個全域模型開始呼叫 \u003ccode>train_local\u003c/code>（各車只有自己的正常資料，加上老師的知識包），再用 \u003ccode>aggregate\u003c/code> 合併成下一版。每台車每輪的種子由「實驗種子、車號、輪次」決定，同一個種子結果完全一樣。每一版都存下來給 2.1 評估。",
+     "d": "<code>canfl.fl.simulate</code>：每一輪 10 台車都從同一個全域模型開始呼叫 <code>train_local</code>（各車只有自己的正常資料，加上老師的知識包），再用 <code>aggregate</code> 合併成下一版。每台車每輪的種子由「實驗種子、車號、輪次」決定，同一個種子結果完全一樣。每一版都存下來給 2.1 評估。",
      "out": "模擬程式",
      "done": false
     },
@@ -967,13 +978,13 @@ td.nw { white-space: nowrap; }
    "steps": [
     {
      "t": "介面和記憶體版",
-     "d": "\u003ccode>canfl/transport/base.py\u003c/code> 定 \u003ccode>Transport\u003c/code>（心跳、上傳、下載、警報）；\u003ccode>memory.py\u003c/code> 直接呼叫同一個程序裡的伺服器物件。",
-     "out": "\u003ccode>Transport\u003c/code>、\u003ccode>MemoryTransport\u003c/code>",
+     "d": "<code>canfl/transport/base.py</code> 定 <code>Transport</code>（心跳、上傳、下載、警報）；<code>memory.py</code> 直接呼叫同一個程序裡的伺服器物件。",
+     "out": "<code>Transport</code>、<code>MemoryTransport</code>",
      "done": false
     },
     {
      "t": "HTTP 伺服器",
-     "d": "Python 內建的 \u003ccode>ThreadingHTTPServer\u003c/code>：\u003ccode>POST /heartbeat\u003c/code>、\u003ccode>/updates\u003c/code>、\u003ccode>/alerts\u003c/code> 轉給協調器；\u003ccode>GET /models/{v}\u003c/code>、\u003ccode>/packs/{id}\u003c/code> 從倉庫讀檔。",
+     "d": "Python 內建的 <code>ThreadingHTTPServer</code>：<code>POST /heartbeat</code>、<code>/updates</code>、<code>/alerts</code> 轉給協調器；<code>GET /models/{v}</code>、<code>/packs/{id}</code> 從倉庫讀檔。",
      "out": "伺服器端",
      "done": false,
      "q": {
@@ -984,14 +995,14 @@ td.nw { white-space: nowrap; }
     },
     {
      "t": "HTTP 客戶端",
-     "d": "\u003ccode>HttpTransport\u003c/code> 用 \u003ccode>urllib\u003c/code>。連不上、逾時、伺服器錯誤一律丟 \u003ccode>ConnectionError\u003c/code>，車端代理只要處理這一種。",
-     "out": "\u003ccode>HttpTransport\u003c/code>",
+     "d": "<code>HttpTransport</code> 用 <code>urllib</code>。連不上、逾時、伺服器錯誤一律丟 <code>ConnectionError</code>，車端代理只要處理這一種。",
+     "out": "<code>HttpTransport</code>",
      "done": false
     },
     {
      "t": "測試",
-     "d": "在 localhost 隨機 port 開伺服器，2 台假車跑完一輪；伺服器關掉時客戶端丟 \u003ccode>ConnectionError\u003c/code>。",
-     "out": "\u003ccode>tests/test_transport.py\u003c/code>",
+     "d": "在 localhost 隨機 port 開伺服器，2 台假車跑完一輪；伺服器關掉時客戶端丟 <code>ConnectionError</code>。",
+     "out": "<code>tests/test_transport.py</code>",
      "done": false
     }
    ]
@@ -1031,7 +1042,7 @@ td.nw { white-space: nowrap; }
    "steps": [
     {
      "t": "定平台 API",
-     "d": "照 \u003ccode>docs/interfaces.md\u003c/code> 第 5 節定稿：心跳回傳狀態、下載模型和知識包、上傳更新、警報。指令是「狀態」不是「事件」，斷線回來的車讀一次狀態就能跟上。",
+     "d": "照 <code>docs/interfaces.md</code> 第 5 節定稿：心跳回傳狀態、下載模型和知識包、上傳更新、警報。指令是「狀態」不是「事件」，斷線回來的車讀一次狀態就能跟上。",
      "out": "定稿的平台 API",
      "done": false,
      "q": {
@@ -1042,38 +1053,38 @@ td.nw { white-space: nowrap; }
     },
     {
      "t": "模型倉庫",
-     "d": "每次實驗一個 \u003ccode>runs/&lt;run&gt;/\u003c/code>：每個版本的模型都留、各車的更新、設定檔。存的時候算 sha256；先寫暫存檔再改名，車不會下載到寫一半的檔；版本寫入後不能覆蓋。",
-     "out": "\u003ccode>canfl/fl/store.py\u003c/code>",
+     "d": "每次實驗一個 <code>runs/&lt;run&gt;/</code>：每個版本的模型都留、各車的更新、設定檔。存的時候算 sha256；先寫暫存檔再改名，車不會下載到寫一半的檔；版本寫入後不能覆蓋。",
+     "out": "<code>canfl/fl/store.py</code>",
      "done": false
     },
     {
      "t": "狀態和心跳",
-     "d": "\u003ccode>Coordinator(config, store, aggregate, clock)\u003c/code> 記住輪次、版本、截止時間、本輪收到的更新、每台車最後一次心跳；超過 3 個心跳間隔沒消息就算離線。\u003ccode>clock\u003c/code> 可以換成假時鐘。",
-     "out": "\u003ccode>canfl/fl/coordinator.py\u003c/code>",
+     "d": "<code>Coordinator(config, store, aggregate, clock)</code> 記住輪次、版本、截止時間、本輪收到的更新、每台車最後一次心跳；超過 3 個心跳間隔沒消息就算離線。<code>clock</code> 可以換成假時鐘。",
+     "out": "<code>canfl/fl/coordinator.py</code>",
      "done": false
     },
     {
      "t": "收更新",
-     "d": "依序檢查：實驗結束了回 \u003ccode>finished\u003c/code>；有開版本檢查、輪次不是目前這輪回 \u003ccode>stale\u003c/code>；同一台車這輪交過了回 \u003ccode>duplicate\u003c/code>；其他收下、存進倉庫。",
-     "out": "\u003ccode>upload()\u003c/code>",
+     "d": "依序檢查：實驗結束了回 <code>finished</code>；有開版本檢查、輪次不是目前這輪回 <code>stale</code>；同一台車這輪交過了回 <code>duplicate</code>；其他收下、存進倉庫。",
+     "out": "<code>upload()</code>",
      "done": false
     },
     {
      "t": "結束一輪",
-     "d": "截止時間到了，或所有在線的車都交了（等全部到齊模式：所有加入過的車都交了），就結束這一輪。有更新就用 2.4 的 \u003ccode>aggregate\u003c/code> 合併出新版本；一筆都沒有就版本不變，直接開下一輪。",
+     "d": "截止時間到了，或所有在線的車都交了（等全部到齊模式：所有加入過的車都交了），就結束這一輪。有更新就用 2.4 的 <code>aggregate</code> 合併出新版本；一筆都沒有就版本不變，直接開下一輪。",
      "out": "新版本",
      "done": false
     },
     {
      "t": "開始和結束",
-     "d": "開始時用 2.3 的 \u003ccode>init_weights\u003c/code> 建初始模型；到 \u003ccode>max_time_s\u003c/code> 狀態變成 \u003ccode>finished\u003c/code>。",
+     "d": "開始時用 2.3 的 <code>init_weights</code> 建初始模型；到 <code>max_time_s</code> 狀態變成 <code>finished</code>。",
      "out": "初始模型、實驗結束",
      "done": false
     },
     {
      "t": "測試",
      "d": "介面第 5 節規則表每一列一個測試：舊版本、重複上傳、空的一輪、提早結束、等全部到齊被離線的車卡住、在線判斷。五組設定各跑一次，全部用假時鐘。",
-     "out": "\u003ccode>tests/test_coordinator.py\u003c/code>",
+     "out": "<code>tests/test_coordinator.py</code>",
      "done": false
     }
    ]
@@ -1113,8 +1124,8 @@ td.nw { white-space: nowrap; }
    "steps": [
     {
      "t": "主迴圈",
-     "d": "每 \u003ccode>heartbeat_s\u003c/code> 秒送一次心跳、拿狀態；所有決定都看最新的狀態。狀態變成 \u003ccode>finished\u003c/code> 就收尾離開。",
-     "out": "\u003ccode>canfl/car/agent.py\u003c/code>",
+     "d": "每 <code>heartbeat_s</code> 秒送一次心跳、拿狀態；所有決定都看最新的狀態。狀態變成 <code>finished</code> 就收尾離開。",
+     "out": "<code>canfl/car/agent.py</code>",
      "done": false
     },
     {
@@ -1125,7 +1136,7 @@ td.nw { white-space: nowrap; }
     },
     {
      "t": "背景訓練",
-     "d": "開一條執行緒呼叫 2.3 的 \u003ccode>train_local\u003c/code>，從狀態的版本開始。弱設備少做開著時，時間上限＝剩下秒數－上傳預留；關著就做完。訓練時心跳照常。",
+     "d": "開一條執行緒呼叫 2.3 的 <code>train_local</code>，從狀態的版本開始。弱設備少做開著時，時間上限＝剩下秒數－上傳預留；關著就做完。訓練時心跳照常。",
      "out": "訓練完成的紀錄",
      "done": false
     },
@@ -1144,7 +1155,7 @@ td.nw { white-space: nowrap; }
     {
      "t": "測試",
      "d": "假協調器加假訓練：正常一輪、斷線回來、輪次換了會放棄。",
-     "out": "\u003ccode>tests/test_agent.py\u003c/code>",
+     "out": "<code>tests/test_agent.py</code>",
      "done": false
     }
    ]
@@ -1178,14 +1189,14 @@ td.nw { white-space: nowrap; }
    "steps": [
     {
      "t": "重播和切窗口",
-     "d": "照時間戳重播 CAN；照 2.3 定的窗口長度和判斷頻率切窗口，跟 \u003ccode>canfl.data\u003c/code> 共用程式，線上和離線切出來要一模一樣。不解碼訊號（D32）。",
+     "d": "照時間戳重播 CAN；照 2.3 定的窗口長度和判斷頻率切窗口，跟 <code>canfl.data</code> 共用程式，線上和離線切出來要一模一樣。不解碼訊號（D32）。",
      "out": "線上切窗口",
      "done": false
     },
     {
      "t": "判斷和計時",
-     "d": "每個窗口呼叫一次 \u003ccode>score\u003c/code>；量最後一條報文到齊到判斷完成的時間（切窗口、推論、排隊都算）。延遲目標待討論：原本「每 10 ms、p99 ≤ 10 ms」是照時間格定的。",
-     "out": "\u003ccode>canfl/car/detector.py\u003c/code>",
+     "d": "每個窗口呼叫一次 <code>score</code>；量最後一條報文到齊到判斷完成的時間（切窗口、推論、排隊都算）。延遲目標待討論：原本「每 10 ms、p99 ≤ 10 ms」是照時間格定的。",
+     "out": "<code>canfl/car/detector.py</code>",
      "done": false
     },
     {
@@ -1208,7 +1219,7 @@ td.nw { white-space: nowrap; }
     {
      "t": "測試",
      "d": "用 POC 原始檔一小段最快速度重播，中途換模型漏掉 0 個窗口。",
-     "out": "\u003ccode>tests/test_detector.py\u003c/code>",
+     "out": "<code>tests/test_detector.py</code>",
      "done": false
     }
    ]
@@ -1285,14 +1296,14 @@ td.nw { white-space: nowrap; }
    "steps": [
     {
      "t": "紀錄格式",
-     "d": "照 \u003ccode>docs/interfaces.md\u003c/code> 第 7 節定稿：每行一筆事件（時間、實驗、誰寫的、事件種類），協調器和車端代理都照這個寫。",
+     "d": "照 <code>docs/interfaces.md</code> 第 7 節定稿：每行一筆事件（時間、實驗、誰寫的、事件種類），協調器和車端代理都照這個寫。",
      "out": "紀錄格式",
      "done": false
     },
     {
      "t": "讀紀錄",
      "d": "合併協調器和各車的紀錄，依時間排序、按實驗分組；檔案缺漏或實驗沒跑完要標出來。",
-     "out": "\u003ccode>canfl/metrics.py\u003c/code> 的平台部分",
+     "out": "<code>canfl/metrics.py</code> 的平台部分",
      "done": false
     },
     {
@@ -1363,7 +1374,7 @@ td.nw { white-space: nowrap; }
     {
      "t": "IoTtalk 版傳輸層",
      "d": "照 4.1 的介面多做一個版本，只換控制訊息，大檔案照走 HTTP；其他模組不用改。",
-     "out": "\u003ccode>IoTtalkTransport\u003c/code>",
+     "out": "<code>IoTtalkTransport</code>",
      "done": false
     }
    ]
@@ -1422,31 +1433,31 @@ td.nw { white-space: nowrap; }
    "steps": [
     {
      "t": "備份",
-     "d": "用 sudo 把 \u003ccode>/etc/kubernetes\u003c/code>、kubelet 和 containerd 的設定、K3s 資料庫備份到 \u003ccode>~/backup-k8s-20261103/\u003c/code>。",
+     "d": "用 sudo 把 <code>/etc/kubernetes</code>、kubelet 和 containerd 的設定、K3s 資料庫備份到 <code>~/backup-k8s-20261103/</code>。",
      "out": "備份資料夾",
      "done": false
     },
     {
      "t": "清掉舊的",
-     "d": "跑 \u003ccode>k3s-uninstall.sh\u003c/code>；\u003ccode>kubeadm reset\u003c/code> 退出同學 140.114.77.72 的叢集。",
+     "d": "跑 <code>k3s-uninstall.sh</code>；<code>kubeadm reset</code> 退出同學 140.114.77.72 的叢集。",
      "out": "乾淨的環境",
      "done": false
     },
     {
      "t": "重裝",
-     "d": "\u003ccode>kubeadm init\u003c/code>（1.33.2 已裝）、裝網路套件（CNI），讓單一節點也能跑 Pod。",
+     "d": "<code>kubeadm init</code>（1.33.2 已裝）、裝網路套件（CNI），讓單一節點也能跑 Pod。",
      "out": "單節點叢集",
      "done": false
     },
     {
      "t": "驗證",
-     "d": "測試 Pod 跑得起來、拉得到 \u003ccode>localhost:5000\u003c/code> 的映像；opsim、registry 容器、\u003ccode>/home/wmnet\u003c/code>、\u003ccode>/home/leeho\u003c/code>、joy211／joychang 的映像都沒動。",
+     "d": "測試 Pod 跑得起來、拉得到 <code>localhost:5000</code> 的映像；opsim、registry 容器、<code>/home/wmnet</code>、<code>/home/leeho</code>、joy211／joychang 的映像都沒動。",
      "out": "節點 Ready",
      "done": false
     },
     {
      "t": "收尾",
-     "d": "寫安裝手冊、更新 \u003ccode>docs/hosts.md\u003c/code>；請你通知同學刪掉節點 \u003ccode>wmnet-rtx-4060ti\u003c/code>。",
+     "d": "寫安裝手冊、更新 <code>docs/hosts.md</code>；請你通知同學刪掉節點 <code>wmnet-rtx-4060ti</code>。",
      "out": "手冊",
      "done": false
     }
@@ -1478,7 +1489,7 @@ td.nw { white-space: nowrap; }
    "steps": [
     {
      "t": "車端映像",
-     "d": "Dockerfile：Python 3.11、CPU 版 torch、canfl。在主機二建好，推到 \u003ccode>localhost:5000\u003c/code>。",
+     "d": "Dockerfile：Python 3.11、CPU 版 torch、canfl。在主機二建好，推到 <code>localhost:5000</code>。",
      "out": "車端映像",
      "done": false
     },
@@ -1495,8 +1506,8 @@ td.nw { white-space: nowrap; }
     },
     {
      "t": "產生 K8s 設定",
-     "d": "照 \u003ccode>docs/interfaces.md\u003c/code> 第 6 節，從實驗設定產生 10 台車的 Pod 和各自的設定；CPU 上限 4 台 1、3 台 0.5、3 台 0.25（D26）。",
-     "out": "\u003ccode>deploy/k8s/\u003c/code>",
+     "d": "照 <code>docs/interfaces.md</code> 第 6 節，從實驗設定產生 10 台車的 Pod 和各自的設定；CPU 上限 4 台 1、3 台 0.5、3 台 0.25（D26）。",
+     "out": "<code>deploy/k8s/</code>",
      "done": false
     },
     {
@@ -1544,13 +1555,13 @@ td.nw { white-space: nowrap; }
     {
      "t": "排程產生器",
      "d": "輸入情境（S0–S9）、種子、截止時間、車數，輸出按秒排的故障排程，只有離線和晚到兩種。所有組別用同一份排程；「離線 k 輪」＝k × 截止時間（6.1 定，D31）。同一個種子產生同一份。",
-     "out": "\u003ccode>canfl.fleet.faults\u003c/code>",
+     "out": "<code>canfl.fleet.faults</code>",
      "done": false
     },
     {
      "t": "在傳輸層製造故障",
      "d": "包在別的傳輸層外面：離線期間所有呼叫都失敗；晚到期間的上傳延後幾秒才送。車端程式不知道自己被注入故障。",
-     "out": "\u003ccode>canfl/transport/faulty.py\u003c/code>",
+     "out": "<code>canfl/transport/faulty.py</code>",
      "done": false,
      "q": {
       "k": "decide",
@@ -1561,7 +1572,7 @@ td.nw { white-space: nowrap; }
     {
      "t": "測試",
      "d": "排程可重現；包住記憶體版傳輸，確認斷線和延遲照時間生效。",
-     "out": "\u003ccode>tests/test_faults.py\u003c/code>",
+     "out": "<code>tests/test_faults.py</code>",
      "done": false
     },
     {
@@ -2625,7 +2636,7 @@ td.nw { white-space: nowrap; }
    "id": "t11",
    "k": "sugg",
    "t": "遮蓋單位",
-   "d": "\u003ccode>3f\u003c/code> 會被切成 \u003ccode>3\u003c/code>、\u003ccode>f\u003c/code>，只遮一半太好猜。",
+   "d": "<code>3f</code> 會被切成 <code>3</code>、<code>f</code>，只遮一半太好猜。",
    "r": "整個位元組或整條報文一起遮",
    "mods": [
     "2.2"
@@ -2737,9 +2748,9 @@ td.nw { white-space: nowrap; }
    "blocks": false,
    "next": false,
    "advisorFirst": false,
-   "done": false,
-   "concl": "",
-   "date": ""
+   "done": true,
+   "concl": "可以用：閒置的卡都可以拿來訓練（使用者 11/07，D39）。已設好 scripts/host2_job.sh，驗證結果跟主機一一致。",
+   "date": "2026-11-07"
   },
   {
    "id": "t18",
@@ -2822,6 +2833,41 @@ td.nw { white-space: nowrap; }
    ],
    "step": "",
    "blocks": false,
+   "next": false,
+   "advisorFirst": false,
+   "done": true,
+   "concl": "每 32 條一段讀（D38）。ROAD 主力知識包用 teacher-road-mb15-seg4；Car-Hacking 照同樣讀法重練（2.2-10）",
+   "date": "2026-11-07"
+  },
+  {
+   "id": "t23",
+   "k": "measure",
+   "t": "要不要補「拿掉間隔欄位」的老師對照",
+   "d": "兩個文獻代理分別指出：ROAD 的偽裝版是事後刪合法報文做的，時間上可能留下痕跡（Verma 2024 p.21–22；CAN-ODTL 只看 ID 也抓得到）；Fed-CALiBER、CANBERT 把時間戳放進輸入。老師的偽裝攻擊 AUC 0.861 可能有一部分來自間隔。",
+   "r": "補：分段老師把間隔欄位換成固定值、同設定重訓（主機一訓練約 20 分鐘＋打分數），看偽裝攻擊 AUC 掉多少；掉很多就在論文寫成限制",
+   "mods": [
+    "2.2"
+   ],
+   "step": "",
+   "blocks": false,
+   "next": false,
+   "advisorFirst": false,
+   "done": true,
+   "concl": "補（D38）：拿掉間隔、拿掉位元組、只留 ID 三組，11/07 起在主機一跑（2.2-10）",
+   "date": "2026-11-07"
+  },
+  {
+   "id": "t24",
+   "k": "decide",
+   "t": "老師的對照組留哪些",
+   "d": "ROAD（三個種子平均，照驗證組挑分數）：預訓練分段 0.915 ± 0.009、從零分段 0.799 ± 0.004（固定前 5 條 0.844 ± 0.002）、BERT 分段 0.813 ± 0.008；欄位消融：拿掉間隔 0.884、拿掉位元組 0.877、只留 ID 0.815；預訓練一次讀 128 條遮 15%／30%（0.727／0.738）、監督式上限（0.957）、3 個簡單基準（0.674–0.715）。使用者 11/07 要「多做一點實驗對照、找可以對照比較的論文」：代理找到 Moriano 2026、Koltai 2026、Blevins 2021 有公開程式、條件跟我們相同。 11/08 文獻對照：只用正常錄製訓練的老師在 Moriano 規則下偽裝攻擊 0.894（文獻最好 0.66），注入攻擊輸給簡單的計時／流量方法（Koltai MBA-OCSVM、Blevins）。",
+   "r": "主力：預訓練 ModernBERT 分段；自己的對照：從零分段（文獻空白）、BERT 分段（D32）、欄位消融、多個種子、監督式上限、3 個簡單基準；文獻對照：用 Moriano／Koltai 的評分方式重算，再加 Blevins。一次讀 128 條和遮 30% 只當消融記一筆。等使用者決定要不要做文獻對照",
+   "mods": [
+    "2.2",
+    "3.1"
+   ],
+   "step": "",
+   "blocks": false,
    "next": true,
    "advisorFirst": false,
    "done": false,
@@ -2870,6 +2916,11 @@ td.nw { white-space: nowrap; }
     "t": "ROAD 的老師（RQ2 的主力資料集）",
     "d": "偽裝攻擊上老師贏過簡單方法（每 32 條一段讀的預訓練 ModernBERT 0.861，只看訊息數約 0.51）；一次讀 128 條會變差；2×2 顯示預訓練要配短窗口才有幫助；監督式上限 0.957",
     "basis": "D37；results/teacher-road/；稽核 agent 重算一致"
+   },
+   {
+    "t": "ROAD 上跟文獻比",
+    "d": "照文獻自己的評估規則重算（只用正常錄製訓練、3 個種子）：偽裝攻擊照 Moriano JISA 2026 的規則 5 類平均 0.894 ± 0.003，他們 4 種方法每類挑最好的 0.66；注入攻擊輸給簡單的計時／流量方法（Koltai 規則 F1 88 對 MBA-OCSVM 96；Blevins 規則 AUC-PR 0.23 對 0.88）。高分論文（0.97–0.99）多是監督式；我們的監督式上限 0.957",
+    "basis": "docs/steps/2.2-11-literature-comparison.md、docs/lit-survey-20261107-road.md"
    }
   ],
   "confirm": [
@@ -2900,7 +2951,7 @@ td.nw { white-space: nowrap; }
   {
    "d": "2026-11-07",
    "steps": 12,
-   "topics": 4,
+   "topics": 6,
    "mods": 0
   }
  ],
@@ -2995,6 +3046,36 @@ td.nw { white-space: nowrap; }
    "11/07 白天",
    "ROAD 的老師：只下載原始紀錄、逐條標籤、配對切分；主力、從零訓練、BERT、上限、基準、知識包；2×2 對照發現一次讀 128 條會讓預訓練模型變差，每 32 條一段讀最好",
    "D37"
+  ],
+  [
+   "11/07 晚上",
+   "文獻查核：ROAD 上其他論文的成績、預訓練模型用在 CAN；兩個代理讀全文交叉核對；找到 CANMentor，發現偽裝攻擊可能有時序痕跡",
+   "docs/lit-survey-20261107-road.md"
+  ],
+  [
+   "11/07 傍晚",
+   "D38：老師改成每 32 條一段讀；主機一開跑欄位消融（間隔、位元組、只留 ID）和多個種子，之後重練 Car-Hacking 的分段老師；代理找可以直接對照的論文",
+   "D38"
+  ],
+  [
+   "11/07 晚上",
+   "欄位消融跑完：拿掉間隔偽裝攻擊沒掉；只看 ID 也有 0.846，合起來算的 AUC 混了錄製差異；代理找到 Koltai 公開的整套比較框架",
+   "2.2-10"
+  ],
+  [
+   "11/07 21:00",
+   "多個種子跑完：預訓練 0.915 ± 0.009，從零 0.799 ± 0.004，BERT 0.813 ± 0.008，預訓練的優勢站得住；Car-Hacking 分段老師開始訓練",
+   "2.2-10"
+  ],
+  [
+   "11/07 22:00",
+   "D39：主機二（3 × 4060 Ti）設定好，驗證跟主機一一致；D40：開始跟文獻直接對照，主機二同時跑 3 個只用正常錄製的老師",
+   "D39、D40"
+  ],
+  [
+   "11/08 05:00",
+   "文獻對照結果：偽裝攻擊照 Moriano 的規則 0.894（文獻最好 0.66）；注入攻擊輸給簡單的計時／流量方法",
+   "2.2-11"
   ]
  ],
  "DECISIONS": [
@@ -3187,6 +3268,21 @@ td.nw { white-space: nowrap; }
    "id": "D37",
    "t": "ROAD 的老師：資料、標籤、替身切分、窗口分數照驗證組挑",
    "date": "2026-11-07"
+  },
+  {
+   "id": "D38",
+   "t": "老師每 32 條一段讀；補欄位消融、多個種子，找可以直接對照的論文",
+   "date": "2026-11-07"
+  },
+  {
+   "id": "D39",
+   "t": "主機二的 GPU 閒置時拿來訓練",
+   "date": "2026-11-07"
+  },
+  {
+   "id": "D40",
+   "t": "跟文獻直接對照：用 Moriano、Koltai、Blevins 的評估方式算我們的分數",
+   "date": "2026-11-07"
   }
  ],
  "PLAN": [
@@ -3254,7 +3350,7 @@ td.nw { white-space: nowrap; }
    "rows": [
     {
      "c": [
-      "\u003cb>RQ1\u003c/b>（核心）",
+      "<b>RQ1</b>（核心）",
       "車輛隨機斷線、連續離線、晚到、中途加入，算力又不一時，平台能不能持續收斂",
       "等全部到齊（參考）、FedAvg＋截止時間、平台（加版本檢查、弱設備少做）；兩個機制各拿掉一次",
       "達到目標 F1（參考組的 95%）的時間、回來後追上最新模型的時間、車隊平均 F1"
@@ -3264,16 +3360,16 @@ td.nw { white-space: nowrap; }
     },
     {
      "c": [
-      "\u003cb>RQ2\u003c/b>",
+      "<b>RQ2</b>",
       "本地資料少、Non-IID、遇到沒看過的攻擊時，老師的知識有沒有幫助",
-      "只用本地、FedAvg、FedAvg＋蒸餾、上限（攻擊標籤監督式）、簡單基準；\u003cb>新增\u003c/b>預訓練對比從零訓練、學生 Transformer 對比 LSTM",
+      "只用本地、FedAvg、FedAvg＋蒸餾、上限（攻擊標籤監督式）、簡單基準；<b>新增</b>預訓練對比從零訓練、學生 Transformer 對比 LSTM",
       "蒸餾要贏過 FedAvg 和簡單基準；報跟上限差多少；負面結果照實寫"
      ],
      "s": "done"
     },
     {
      "c": [
-      "\u003cb>RQ3\u003c/b>",
+      "<b>RQ3</b>",
       "學生在邊緣裝置上判斷得夠不夠快；背景訓練、換模型時會不會中斷",
       "—",
       "換模型時漏掉 0 個窗口；延遲目標要重定"
@@ -3308,7 +3404,7 @@ td.nw { white-space: nowrap; }
     {
      "c": [
       "訓練",
-      "在公開資料的\u003cb>正常報文\u003c/b>上做遮蓋填空，不用攻擊標籤；填不回去的程度＝異常分數"
+      "在公開資料的<b>正常報文</b>上做遮蓋填空，不用攻擊標籤；填不回去的程度＝異常分數"
      ],
      "s": "done"
     },
@@ -3449,7 +3545,7 @@ td.nw { white-space: nowrap; }
     {
      "c": [
       "分工",
-      "\u003cb>Car-Hacking 考平台（RQ1），ROAD 考模型（RQ2）\u003c/b>；ROAD 也跑一組 RQ1 驗證（S9）"
+      "<b>Car-Hacking 考平台（RQ1），ROAD 考模型（RQ2）</b>；ROAD 也跑一組 RQ1 驗證（S9）"
      ],
      "s": "tent",
      "n": "ROAD 當主力要跟指導教授確認"
@@ -3464,7 +3560,7 @@ td.nw { white-space: nowrap; }
     {
      "c": [
       "輸入",
-      "每條報文的 CAN ID＋位元組＋時間間隔；\u003cb>不解碼訊號，不需要 DBC\u003c/b>"
+      "每條報文的 CAN ID＋位元組＋時間間隔；<b>不解碼訊號，不需要 DBC</b>"
      ],
      "s": "done"
     },
@@ -3650,7 +3746,7 @@ td.nw { white-space: nowrap; }
   ],
   [
    "斷詞一不一致",
-   "\u003ccode>00\u003c/code>、\u003ccode>ff\u003c/code> 是一個詞元；\u003ccode>3f\u003c/code>、\u003ccode>7c\u003c/code> 切成兩個",
+   "<code>00</code>、<code>ff</code> 是一個詞元；<code>3f</code>、<code>7c</code> 切成兩個",
    "遮蓋時要整個位元組一起遮"
   ],
   [
@@ -3777,8 +3873,23 @@ td.nw { white-space: nowrap; }
   ],
   [
    "相關研究：CAN 的預訓練語言模型",
-   "Foundation CAN LM（arXiv 2602.00866，IEEE IV 2026）：把位元組解碼成訊號後做遮蓋填空預訓練，跟本研究不解碼不同",
-   "網路找到（11/07），還沒讀"
+   "Foundation CAN LM（arXiv 2602.00866，IEEE IV 2026）：把位元組解碼成訊號後做遮蓋填空預訓練，任務是碰撞偵測、不是入侵偵測，F1 76.1% 輸給 GLM 81.1%",
+   "代理讀全文（11/07）"
+  ],
+  [
+   "ROAD 上其他論文的成績",
+   "設定跟我們最接近的（只用正常流量、門檻不看測試標籤、有偽裝攻擊）：Moriano JISA 2026 各類平均 AUC 0.35–0.66；Koltai 2026 重做 CANShield AUC 75.3%。高分的多是監督式或在測試集挑門檻：Marfo 2025（0.99 是網格最佳點）、STATGRAPH、PIRD（沒有偽裝攻擊、誤報 2–5%）。Guerra 2024 LSTM 平均 F1 0.5963 兩個代理都核到",
+   "代理讀全文（11/07），docs/lit-survey-20261107-road.md"
+  ],
+  [
+   "最接近的相關研究：CANMentor",
+   "arXiv 2611.07853（2026/11/5 預印本）：雲端 LLM 老師蒸餾給車上 BiLSTM，5 台車非 IID，ROAD＋Car-Hacking，監督式。本研究車上沒有攻擊標籤、偽裝攻擊分開報 AUC",
+   "代理讀全文；Claude 核對 arXiv 摘要頁（11/07）"
+  ],
+  [
+   "預訓練對照從零是文獻空白",
+   "用文字預訓練權重的 CAN 論文（LSF-IDM、Li & Fu、PA-JJAMA、KDBC）都沒有同架構從零訓練的對照；只用正常流量遮蓋填空的（CAN-BERT、Nam 2021）都只看 ID。用預訓練模型的 9 篇有 7 篇只用 HCRL 系列",
+   "代理讀全文（11/07），docs/lit-survey-20261107-road.md"
   ]
  ],
  "RISKS": [
@@ -3817,10 +3928,13 @@ td.nw { white-space: nowrap; }
   [
    "ROAD 的格式比預期麻煩",
    "1.2 先盤點；RQ1 主要用 Car-Hacking，不受影響"
+  ],
+  [
+   "ROAD 偽裝攻擊可能有時序痕跡，間隔欄位可能是捷徑",
+   "拿掉間隔後偽裝攻擊 AUC 沒掉（0.861 → 0.864），不是只靠間隔；但只看 ID 也有 0.846，所有錄製合起來算的 AUC 混了「分辨錄製」。要用 Moriano 的方式逐段錄製算"
   ]
  ]
-}
-</script>
+}</script>
 <script id="app-js">
 (function () {
 'use strict';

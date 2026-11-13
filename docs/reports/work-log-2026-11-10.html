@@ -1,0 +1,405 @@
+<title>CAN-FL 工作紀錄</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap">
+<style>
+/* 版面：跟「報告地圖」同一套樣式。單欄閱讀，最寬 880px；時間軸用等寬字標時間，表格各自橫向捲動。 */
+:root {
+  --bg: #f4f6f8;
+  --surface: #ffffff;
+  --surface-2: #eaeef2;
+  --ink: #15202b;
+  --ink-2: #47555f;
+  --muted: #74828d;
+  --line: #d5dce2;
+  --accent: #1f5fae;
+  --s1: #2a78d6;
+  --good: #1b7a45;
+  --good-bg: #e2f2e8;
+  --warn: #8a5a00;
+  --warn-bg: #fbf0d6;
+  --bad: #b03a2e;
+  --bad-bg: #f8e4e1;
+  --todo: #5d6a74;
+  --todo-bg: #e7ebee;
+  --ask: #1f5fae;
+  --ask-bg: #e3edf9;
+  --f-display: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+  --f-body: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1418; --surface: #161d23; --surface-2: #1d262d; --ink: #e5ebef; --ink-2: #aab6bf;
+    --muted: #7f8c96; --line: #2b363e; --accent: #79aef0; --s1: #3987e5;
+    --good: #5cc98f; --good-bg: #183324; --warn: #e2ad45; --warn-bg: #352a12;
+    --bad: #f08a7e; --bad-bg: #3a1d1a;
+    --todo: #a3afb8; --todo-bg: #252f36; --ask: #79aef0; --ask-bg: #1a2b40;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1418; --surface: #161d23; --surface-2: #1d262d; --ink: #e5ebef; --ink-2: #aab6bf;
+  --muted: #7f8c96; --line: #2b363e; --accent: #79aef0; --s1: #3987e5;
+  --good: #5cc98f; --good-bg: #183324; --warn: #e2ad45; --warn-bg: #352a12;
+  --bad: #f08a7e; --bad-bg: #3a1d1a;
+  --todo: #a3afb8; --todo-bg: #252f36; --ask: #79aef0; --ask-bg: #1a2b40;
+  color-scheme: dark;
+}
+
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.75; }
+.wrap { max-width: 880px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 40px 72px; display: flex; flex-direction: column; gap: 52px; }
+section { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+h1, h2 { font-family: var(--f-display); text-wrap: balance; margin: 0; line-height: 1.3; }
+h1 { font-size: clamp(30px, 6vw, 42px); letter-spacing: .01em; }
+h2 { font-size: 25px; padding-top: 22px; border-top: 1px solid var(--line); }
+h3 { font-size: 17px; margin: 6px 0 0; text-wrap: balance; }
+p { margin: 0; max-width: 44em; }
+.eyebrow { font-size: 13px; letter-spacing: .08em; color: var(--muted); margin: 0; }
+.lede { font-size: 18px; color: var(--ink-2); }
+.small { font-size: 14px; color: var(--ink-2); }
+a { color: var(--accent); }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+code, .mono { font-family: var(--f-mono); font-size: .9em; overflow-wrap: anywhere; }
+.num { font-family: var(--f-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+header { display: flex; flex-direction: column; gap: 14px; }
+.toc { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14px; padding: 0; margin: 0; list-style: none; }
+.toc a { text-decoration: none; border-bottom: 1px solid var(--line); }
+
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; }
+.panel h3 { margin: 0; }
+
+/* 四件事 */
+.four { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.four > div { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.four .k { font-size: 13px; color: var(--muted); letter-spacing: .04em; }
+.four .t { font-weight: 700; font-size: 17px; }
+.four .big { font-family: var(--f-mono); font-size: 22px; font-variant-numeric: tabular-nums; line-height: 1.3; }
+.four .d { font-size: 14.5px; color: var(--ink-2); }
+
+/* 時間軸：真的照時間先後 */
+ol.tl { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+ol.tl > li { display: grid; grid-template-columns: 7.2em 1fr; gap: 2px 14px; padding: 13px 16px; border-bottom: 1px solid var(--line); }
+ol.tl > li:last-child { border-bottom: 0; }
+ol.tl .when { font-family: var(--f-mono); font-size: 13.5px; color: var(--accent); padding-top: 2px; font-variant-numeric: tabular-nums; }
+ol.tl .day { display: block; color: var(--muted); font-size: 12px; }
+ol.tl .body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+ol.tl .what { font-weight: 700; }
+ol.tl .src { font-size: 12.5px; color: var(--muted); }
+ol.tl li.out { background: color-mix(in srgb, var(--s1) 6%, var(--surface)); }
+
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; line-height: 1.6; }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+th { background: var(--surface-2); font-weight: 700; font-size: 13.5px; white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+tr.ours td { background: color-mix(in srgb, var(--s1) 9%, var(--surface)); }
+td.r, th.r { text-align: right; }
+.src { font-size: 12.5px; color: var(--muted); }
+
+.pill { display: inline-block; font-size: 12.5px; font-weight: 500; padding: 1px 9px; border-radius: 999px; white-space: nowrap; }
+.pill.done { color: var(--good); background: var(--good-bg); }
+.pill.wait { color: var(--warn); background: var(--warn-bg); }
+.pill.lose { color: var(--bad); background: var(--bad-bg); }
+.pill.todo { color: var(--todo); background: var(--todo-bg); }
+.pill.ask { color: var(--ask); background: var(--ask-bg); }
+
+ul.plain { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; max-width: 44em; }
+
+footer { font-size: 13.5px; color: var(--ink-2); border-top: 1px solid var(--line); padding-top: 18px; display: flex; flex-direction: column; gap: 8px; }
+footer ul { margin: 0; padding-left: 1.2em; }
+
+@media (max-width: 520px) {
+  body { font-size: 15.5px; }
+  h2 { font-size: 22px; }
+  th, td { padding: 8px 9px; }
+  ol.tl > li { grid-template-columns: 1fr; }
+}
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+
+<div class="wrap">
+
+<header>
+  <p class="eyebrow">碩士論文　車用 CAN 入侵偵測的聯邦學習平台　2.2 老師模組　11/07 傍晚 – 11/08</p>
+  <h1>CAN-FL 工作紀錄</h1>
+  <p class="lede">這兩天 Claude 在老師這個模組上做了什麼：跑了哪些實驗、得到什麼、改了哪些程式、寫了哪些文件，現在停在哪裡、還等你決定什麼。</p>
+  <ul class="toc" aria-label="目錄">
+    <li><a href="#sum">四件事</a></li>
+    <li><a href="#tl">時間順序</a></li>
+    <li><a href="#res">實驗結果</a></li>
+    <li><a href="#code">改了哪些程式</a></li>
+    <li><a href="#docs">寫了哪些文件</a></li>
+    <li><a href="#now">現在的狀態</a></li>
+    <li><a href="#next">等你決定</a></li>
+  </ul>
+</header>
+
+<section id="sum">
+  <h2>四件事</h2>
+  <div class="panel">
+    <h3>比喻：值班助理的交班單</h3>
+    <p>11/07 你交代了三件事：老師要補對照（D38）、主機二閒置的 GPU 可以用（D39）、要跟文獻直接比（D40）。我照著做，每一步都寫進紀錄。11/08 再把結果整理成兩份給人看的東西：報告地圖網頁，以及一頁的規劃投影片。所有改動都還在 <code>2.2-teacher</code> 分支上，<strong>沒有 commit</strong>。</p>
+  </div>
+  <div class="four">
+    <div>
+      <span class="k">D38 補對照</span>
+      <span class="t">預訓練真的有幫助</span>
+      <span class="big">0.915 對 0.799</span>
+      <span class="d">ROAD 上預訓練 ModernBERT 對比從零訓練，各跑 3 個種子。差距是種子間變動的 5 倍以上。</span>
+    </div>
+    <div>
+      <span class="k">D39 主機二</span>
+      <span class="t">3 張 4060 Ti 可以用了</span>
+      <span class="big">0.920 對 0.905–0.921</span>
+      <span class="d">在主機二重跑主力老師，結果落在主機一 3 個種子的範圍內。</span>
+    </div>
+    <div>
+      <span class="k">D40 跟文獻比</span>
+      <span class="t">偽裝攻擊贏，注入攻擊輸</span>
+      <span class="big">0.894 對 0.66</span>
+      <span class="d">照 Moriano 的規則，偽裝攻擊 5 類平均。注入攻擊照 Koltai、Blevins 的規則，輸給簡單的計時方法。</span>
+    </div>
+    <div>
+      <span class="k">報告</span>
+      <span class="t">兩份給人看的成品</span>
+      <span class="big">網頁＋投影片</span>
+      <span class="d">報告地圖（怎麼報告、跟誰比、怎麼比）和一頁碩論規劃投影片（架構圖＋條列）。</span>
+    </div>
+  </div>
+</section>
+
+<section id="tl">
+  <h2>時間順序</h2>
+  <ol class="tl">
+    <li>
+      <span class="when"><span class="day">11/07</span>16:57</span>
+      <div class="body">
+        <span class="what">D38 定案，主機一開始跑欄位消融</span>
+        <span>老師改成每 32 條一段讀。分別拿掉「間隔」「位元組」各重訓一個老師，再訓一個只留 ID 的，看老師是靠哪個欄位抓偽裝攻擊。</span>
+        <span class="src">scripts/teacher_road_ablation.sh；紀錄 docs/steps/2.2-10-teacher-ablation.md</span>
+      </div>
+    </li>
+    <li>
+      <span class="when"><span class="day">11/07</span>17:54</span>
+      <div class="body">
+        <span class="what">欄位消融跑完</span>
+        <span>拿掉間隔後，偽裝攻擊 AUC 沒有掉（0.861 → 0.864），所以老師不是只靠間隔。可是只看 ID 也有 0.846，表示「所有錄製合起來算」的 AUC 裡，有一部分其實是在分辨錄製，不全是在抓攻擊。</span>
+      </div>
+    </li>
+    <li>
+      <span class="when"><span class="day">11/07</span>晚上</span>
+      <div class="body">
+        <span class="what">文獻查核：派兩個代理讀全文、交叉核對</span>
+        <span>查 ROAD 上其他論文的成績，以及有沒有人把預訓練模型用在 CAN 上。結果找到最接近的 CANMentor，也確認「預訓練對照從零訓練」是文獻空白。代理也指出 ROAD 的偽裝攻擊可能在時間上留下痕跡。</span>
+        <span class="src">docs/lit-survey-20261107-road.md（新檔）</span>
+      </div>
+    </li>
+    <li>
+      <span class="when"><span class="day">11/07</span>20:50</span>
+      <div class="body">
+        <span class="what">多個種子跑完</span>
+        <span>主力、從零、BERT 各補跑種子 1、2。預訓練 0.915 ± 0.009，從零 0.799 ± 0.004，BERT 0.813 ± 0.008。</span>
+      </div>
+    </li>
+    <li>
+      <span class="when"><span class="day">11/07</span>21:54</span>
+      <div class="body">
+        <span class="what">Car-Hacking 的老師照分段讀法重練，重做知識包</span>
+        <span>AUC 0.9993，原本的讀法是 0.9996，兩者幾乎一樣。這樣兩個資料集的老師做法就一致了。新知識包是 <code>teacher-mb15-seg4</code>，原本的沒有動。</span>
+      </div>
+    </li>
+    <li>
+      <span class="when"><span class="day">11/07</span>22:00</span>
+      <div class="body">
+        <span class="what">D39：設定主機二，驗證結果跟主機一一致</span>
+        <span>寫了兩個腳本：挑閒置的卡開工作，以及從筆電複製程式。只複製 ROAD 資料，逐檔 sha256 比對相同，資料夾權限都設成 700。照主力設定重跑一次，AUC 0.920，落在主機一 3 個種子的範圍內。</span>
+        <span class="src">scripts/host2_job.sh、scripts/host2_sync.sh；docs/hosts.md</span>
+      </div>
+    </li>
+    <li>
+      <span class="when"><span class="day">11/07</span>22:18</span>
+      <div class="body">
+        <span class="what">D40：主機二同時訓練 3 個「只用正常錄製」的老師</span>
+        <span>三篇論文都拿整段攻擊錄製當測試，主力老師的訓練資料含攻擊錄製的塊，會洩漏，所以另外訓練。22:30 先寫好評分規則，22:40 修改一條標籤規則，兩次都在看到任何結果之前。</span>
+        <span class="src">scripts/teacher_road_lit.sh；紀錄 docs/steps/2.2-11-literature-comparison.md</span>
+      </div>
+    </li>
+    <li>
+      <span class="when"><span class="day">11/08</span>01:07</span>
+      <div class="body">
+        <span class="what">主機二 3 個種子都跑完，29 個攻擊錄製都逐條打完分</span>
+        <span>筆電上等通知的背景程式因為記憶體不足被系統停掉，主機二的工作沒有受影響。</span>
+      </div>
+    </li>
+    <li>
+      <span class="when"><span class="day">11/08</span>04:55</span>
+      <div class="body">
+        <span class="what">照三篇論文的規則算出結果</span>
+        <span>偽裝攻擊贏（照 Moriano 的規則 0.894）；注入攻擊輸（照 Koltai 的規則 F1 88 對 96，照 Blevins 的規則 AUC-PR 0.23 對 0.88）。</span>
+        <span class="src">scripts/teacher_road_lit_eval.py；results/teacher-road-lit/</span>
+      </div>
+    </li>
+    <li>
+      <span class="when"><span class="day">11/08</span>05:05</span>
+      <div class="body">
+        <span class="what">查「相關訊號 3」為什麼特別差</span>
+        <span>原因是錄製開頭的冷啟動：約 70 個 ID 第一次出現時沒有間隔可寫，所以前 3 個窗口分數偏高。這是看了結果才查到的，所以<strong>不改主結果</strong>，之後只能另外列成事後分析。</span>
+      </div>
+    </li>
+    <li class="out">
+      <span class="when"><span class="day">11/08</span>白天</span>
+      <div class="body">
+        <span class="what">做了「報告地圖」網頁</span>
+        <span>整份論文怎麼報告、目前做到哪、五層比較、三條公平規則、文獻對照的圖、要老實講的限制。</span>
+        <span class="src"><a href="https://claude.ai/artifact/5D8eU5Zd1ceKYaC7yRjzsD" target="_blank" rel="noopener">報告地圖</a>；docs/reports/report-map-2026-11-08.html</span>
+      </div>
+    </li>
+    <li class="out">
+      <span class="when"><span class="day">11/08</span>15:00 後</span>
+      <div class="body">
+        <span class="what">做了一頁碩論規劃投影片</span>
+        <span>架構圖照你給的參考圖：① 雲端知識包生成、② 車上本地訓練、③ 平台全域聚合，再加上攻擊者。右邊條列「怎麼做」、三個研究問題和目前成果，備忘稿附了講稿。用 PowerPoint 實際打開檢查過。</span>
+        <span class="src">論文文件\04-簡報\2026-11-08 碩論規劃一頁.pptx；原始檔 build_onepager.js 在同名的「-原始檔」資料夾</span>
+      </div>
+    </li>
+  </ol>
+</section>
+
+<section id="res">
+  <h2>實驗結果</h2>
+  <p>數字都來自 repo 的結果檔。ROAD 的 AUC 都是 3 個種子的平均 ± 標準差。</p>
+
+  <h3>1. 預訓練有沒有幫助（ROAD，3 個種子）</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>老師</th><th class="r">整體 AUC</th><th class="r">偽裝攻擊</th><th class="r">注入攻擊</th></tr></thead>
+      <tbody>
+        <tr class="ours"><td><strong>ModernBERT 預訓練</strong>（主力）</td><td class="r num">0.915 ± 0.009</td><td class="r num">0.871 ± 0.009</td><td class="r num">0.874 ± 0.008</td></tr>
+        <tr><td>ModernBERT 從零訓練</td><td class="r num">0.799 ± 0.004</td><td class="r num">0.790 ± 0.004</td><td class="r num">0.779 ± 0.004</td></tr>
+        <tr><td>BERT-base 預訓練</td><td class="r num">0.813 ± 0.008</td><td class="r num">0.810 ± 0.011</td><td class="r num">0.785 ± 0.009</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="small">差距 0.116，種子間的標準差只有 0.004–0.009。即使從零訓練也固定用「前 5 條平均」（0.844），差距還有 0.071。結論：預訓練有幫助這點站得住，ModernBERT 也穩定贏 BERT。</p>
+
+  <h3>2. 老師靠哪個欄位（ROAD，種子 0）</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>輸入</th><th class="r">整體 AUC</th><th class="r">偽裝攻擊（全部合起來算）</th><th class="r">偽裝攻擊（同一段錄製內比）</th></tr></thead>
+      <tbody>
+        <tr class="ours"><td>ID＋位元組＋間隔（完整）</td><td class="r num">0.905</td><td class="r num">0.861</td><td class="r num">0.908</td></tr>
+        <tr><td>拿掉間隔</td><td class="r num">0.884</td><td class="r num">0.864</td><td class="r num">0.809</td></tr>
+        <tr><td>拿掉位元組</td><td class="r num">0.877</td><td class="r num">0.864</td><td class="r num">0.692</td></tr>
+        <tr><td>只有 ID</td><td class="r num">0.815</td><td class="r num">0.846</td><td class="r num">0.638</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="small">同一段錄製內比，拿掉位元組掉最多，符合「偽裝攻擊改的是位元組」。不過每段錄製在測試組只有 1–25 個正常窗口，這欄只能當方向參考。</p>
+
+  <h3>3. 跟三篇論文直接比（ROAD，只用正常錄製訓練的老師）</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>照誰的規則</th><th>攻擊</th><th class="r">我們</th><th class="r">論文</th><th>結果</th></tr></thead>
+      <tbody>
+        <tr><td>Moriano JISA 2026</td><td>偽裝，5 類平均 AUC</td><td class="r num">0.894 ± 0.003</td><td class="r num">0.66</td><td><span class="pill done">贏</span> <span class="src">論文是 4 種方法每類挑最好的；單一方法最好 0.54</span></td></tr>
+        <tr><td>Koltai 2026</td><td>注入，1 秒窗口 F1</td><td class="r num">88.3 ± 0.3</td><td class="r num">96.32</td><td><span class="pill lose">輸</span> <span class="src">MBA-OCSVM；贏另外兩種方法</span></td></tr>
+        <tr><td>Blevins 2021</td><td>注入，逐條 AUC-PR</td><td class="r num">0.230 ± 0.011</td><td class="r num">0.876</td><td><span class="pill lose">輸</span> <span class="src">他們的標籤下，只抓假報文的上限是 0.548</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="small">結論：老師的價值在偽裝攻擊；注入攻擊靠頻率就抓得到，用簡單方法就夠，這跟 ROAD 作者的說法一致。另外，「只用正常錄製」的老師在我們的切分上是 0.917，跟主力的 0.915 差不多，表示主力老師訓練時用到攻擊錄製的塊，並沒有把成績灌高。</p>
+
+  <h3>4. Car-Hacking 改分段讀</h3>
+  <p>AUC 0.9993，原本的讀法是 0.9996，讀法對 Car-Hacking 沒有影響。<strong>有一個沒查完的問題</strong>：測試組裡有一段正常錄製，誤報率 10.4%（照理應該約 1%）。原因還沒查。學生和平台用的是百分位，不直接用這個門檻，但寫論文時要說明。</p>
+</section>
+
+<section id="code">
+  <h2>改了哪些程式</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>檔案</th><th>改了什麼</th><th>為了什麼</th></tr></thead>
+      <tbody>
+        <tr><td><code>src/canfl/teacher/text.py</code></td><td>新增 <code>fields</code>：選要寫進文字的欄位。<code>ibg</code> 全寫、<code>ib</code> 拿掉間隔、<code>ig</code> 拿掉位元組、<code>i</code> 只寫 ID</td><td>欄位消融（D38）</td></tr>
+        <tr><td><code>src/canfl/teacher/dataset.py</code></td><td>把 <code>fields</code> 傳下去</td><td>同上</td></tr>
+        <tr><td><code>src/canfl/teacher/run.py</code></td><td>新增 <code>--seed</code>、<code>--fields</code>、<code>--train-source ambient</code>，以及新的 <code>capture</code> 階段。用到攻擊錄製訓練的老師，<code>capture</code> 會拒絕執行，除非加 <code>--allow-leak</code>。<code>config.json</code> 會記下主機、GPU、commit</td><td>多個種子、只用正常錄製訓練、整段打分（D38、D40）；主機二（D39）</td></tr>
+        <tr><td><code>src/canfl/teacher/capture.py</code> <span class="pill todo">新</span></td><td>把整段錄製切成 128 條的窗口，逐條打分後拼回整段</td><td>三篇論文都拿整段錄製評估（D40）</td></tr>
+        <tr><td><code>tests/test_teacher_text.py</code>、<code>tests/test_teacher_capture.py</code> <span class="pill todo">新</span></td><td>測欄位選擇；測切窗口、拼回整段</td><td>上面兩個改動的測試</td></tr>
+        <tr><td><code>scripts/host2_job.sh</code>、<code>host2_sync.sh</code> <span class="pill todo">新</span></td><td>挑閒置的卡開工作、查狀態、停止；從筆電複製程式到主機二</td><td>D39</td></tr>
+        <tr><td><code>scripts/teacher_road_ablation.sh</code>、<code>teacher_ch_seg4.sh</code>、<code>teacher_road_lit.sh</code>、<code>teacher_fetch_capture.sh</code> <span class="pill todo">新</span></td><td>欄位消融和多個種子、Car-Hacking 分段老師、文獻對照的老師和打分、抓回逐條分數</td><td>D38、D40 的實驗流程</td></tr>
+        <tr><td><code>scripts/teacher_road_lit_eval.py</code> <span class="pill todo">新</span></td><td>照 Moriano、Koltai、Blevins 各自的規則算分數，先用假分數核對過（隨機、完美分數都符合預期）</td><td>D40</td></tr>
+        <tr><td><code>scripts/teacher_fetch.sh</code>、<code>teacher_road_check.py</code></td><td>可以指定從哪台主機抓結果；加上「同一段錄製內比」</td><td>D39；欄位消融</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="small">兩篇文獻的程式是 GPL 授權（Koltai、Blevins），只讀來核對規則，沒有複製進 repo。</p>
+</section>
+
+<section id="docs">
+  <h2>寫了哪些文件</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>文件</th><th>內容</th></tr></thead>
+      <tbody>
+        <tr><td><code>docs/decisions.md</code></td><td>新增 D38（分段讀、補對照）、D39（主機二訓練規則）、D40（跟文獻直接比）</td></tr>
+        <tr><td><code>docs/steps/2.2-10-teacher-ablation.md</code> <span class="pill todo">新</span></td><td>欄位消融、多個種子、Car-Hacking 分段老師的做法、結果和解讀</td></tr>
+        <tr><td><code>docs/steps/2.2-11-literature-comparison.md</code> <span class="pill todo">新</span></td><td>三篇論文的評估規則、事先定好的規則、核對、結果、冷啟動</td></tr>
+        <tr><td><code>docs/lit-survey-20261107-road.md</code> <span class="pill todo">新</span></td><td>ROAD 上其他論文的成績、CAN 的預訓練模型；標明哪些讀了全文</td></tr>
+        <tr><td><code>docs/hosts.md</code>、<code>AGENTS.md</code></td><td>主機二怎麼拿來訓練；決策範圍更新到 D40</td></tr>
+        <tr><td><code>docs/plan.html</code>、<code>docs/implementation-plan.md</code></td><td>從線上看板同步回來（11/08）：2.2 加了步驟 10、11，新增三個討論主題</td></tr>
+        <tr><td><code>docs/reports/report-map-2026-11-08.html</code> <span class="pill todo">新</span></td><td>報告地圖網頁</td></tr>
+        <tr><td><code>論文文件\04-簡報\2026-11-08 碩論規劃一頁.pptx</code> <span class="pill todo">新</span></td><td>一頁投影片和它的原始檔（不在 repo 裡）</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="now">
+  <h2>現在的狀態</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>項目</th><th>狀態</th></tr></thead>
+      <tbody>
+        <tr><td>git</td><td>分支 <code>2.2-teacher</code>，最後一次 commit 是 <code>74e8a0d</code>（11/07）。之後的改動<strong>都還沒 commit</strong>：20 個檔有修改，另外新增 29 項（檔案或資料夾）。</td></tr>
+        <tr><td>主機</td><td>11/08 最後一次查時，兩台主機都沒有工作在跑。</td></tr>
+        <tr><td>模型權重</td><td>在主機上：主機一 <code>~/data/can-fl/teacher-road/</code>，主機二只留最後一份。不進 git。</td></tr>
+        <tr><td>知識包</td><td>ROAD 用 <code>knowledge/teacher-road-mb15-seg4</code>，Car-Hacking 用 <code>knowledge/teacher-mb15-seg4</code>。舊的都沒有覆蓋。</td></tr>
+        <tr><td>逐條分數</td><td>筆電 <code>C:\Users\asd45\data\can-fl\teacher-road\runs\amb-seg4-s*\capture-nll\</code>。不進 git；指標 JSON 在 <code>results/teacher-road-lit/</code>。</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="small">另外有一點：同一個種子換一張卡，結果不會一模一樣（GPU 運算的非確定性）。所以同一張表裡互相比較的組別，要在同一種卡上跑。</p>
+</section>
+
+<section id="next">
+  <h2>等你決定</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>事情</th><th>我的建議</th><th>狀態</th></tr></thead>
+      <tbody>
+        <tr><td>把上面的改動 commit、推上 GitHub；要不要合回 main</td><td>先 commit 到 <code>2.2-teacher</code> 並推上去，避免筆電出事時遺失。合回 main 等老師的對照組定了再說</td><td><span class="pill ask">等你說</span></td></tr>
+        <tr><td>拿掉間隔的老師，在 Moriano 的規則下也算一次</td><td>建議做（主機二約 70 分鐘）。這樣才能確定偽裝攻擊的高分不是靠刪報文留下的時間痕跡</td><td><span class="pill ask">等你說</span></td></tr>
+        <tr><td>老師的對照組留哪些（看板上的下一個討論主題）</td><td>從零訓練、BERT、監督式上限都留，它們是「預訓練有幫助」的證據</td><td><span class="pill wait">要討論</span></td></tr>
+        <tr><td>請教授確認 4 件事</td><td>ROAD 當主力、車上沒有攻擊標籤、拿掉時間序列模型、標題放 foundation model</td><td><span class="pill wait">0／4</span></td></tr>
+        <tr><td>2.3 學生的 4 個主題</td><td>學數值還是學排序、LSTM 怎麼練、用哪個分數、ID 對照表</td><td><span class="pill todo">先放著</span></td></tr>
+        <tr><td>Car-Hacking 那段正常錄製的誤報率 10.4%</td><td>之後查原因（可能是那段的駕駛狀態不同）</td><td><span class="pill todo">還沒查</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<footer>
+  <p>資料來源：</p>
+  <ul>
+    <li><code>git status</code>、<code>git diff</code>（2026-11-10，分支 <code>2.2-teacher</code>）</li>
+    <li><code>docs/decisions.md</code> 的 D38–D40</li>
+    <li><code>docs/steps/2.2-10-teacher-ablation.md</code>、<code>docs/steps/2.2-11-literature-comparison.md</code></li>
+    <li><code>docs/hosts.md</code></li>
+  </ul>
+  <p>相關頁面：<a href="https://claude.ai/artifact/5D8eU5Zd1ceKYaC7yRjzsD" target="_blank" rel="noopener">報告地圖</a>，裡面有文獻對照的圖和完整比較表。</p>
+</footer>
+
+</div>

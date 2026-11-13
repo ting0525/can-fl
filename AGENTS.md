@@ -12,7 +12,7 @@
 |---|---|---|
 | 1 | `docs/handover.md` | 摘要、閱讀順序、**給 Codex 的規則** |
 | 2 | `docs/implementation-plan.md` | 四個問題（討論到哪、哪些模組可以開工、實作進度、能不能跟教授報告）、每個模組的狀態、介面、假的對方、驗收、步驟、拓樸、組合、待討論；是使用者「CAN-FL 規劃與進度」看板的文字版。**代理不要改它，也不要改 `docs/plan.html`**：使用者在線上看板改，Claude 同步回 repo 後用 `python scripts/export_plan.py` 重新產生 |
-| 3 | `docs/decisions.md` | 決策 D00–D37；新規劃是 D25–D37，老師、學生、輸入看 D32，模組化看 D33，老師的細節看 D34、D36、D37（ROAD），環境看 D35。改方向前先看有沒有相關決策 |
+| 3 | `docs/decisions.md` | 決策 D00–D41（D41：11/13 報告的準備和待確認事項）；新規劃是 D25–D37，老師、學生、輸入看 D32，模組化看 D33，老師的細節看 D34、D36、D37（ROAD），環境看 D35。改方向前先看有沒有相關決策 |
 | 4 | `docs/lit-survey-20261104.md` | 資料集角色（D30）的根據、反證；老師和學生的部分已被 D32 取代 |
 | 5 | `docs/proposal.md` | 完整規劃：研究問題、6 個 Part、資料、不做的事、要讀的論文 |
 | 6 | `docs/interfaces.md` | 7 個介面和開發用的假對方；模組之間只靠這些溝通（D33） |
@@ -50,7 +50,7 @@
   - 從筆電執行：`ssh fl-cloud "wsl -d Ubuntu-24.04 -- bash -lc '<指令>'"`；指令複雜時先 base64（`scripts/host1_job.sh` 裡有現成的寫法）。
   - **WSL 在 SSH 登出後會關**：超過幾分鐘的工作一律用 `scripts/host1_job.sh start <名稱> '<指令>'`，輸出在 `~/logs/<名稱>.log`（D15）。
   - GPU：顯存不夠時 WSL 不會報錯，而是借系統記憶體拖慢整台桌機，峰值控制在約 10 GB 以內（D19）。
-- **主機二 `fl-fleet`**（Ubuntu 22.04）：模擬車隊，共用機器，規則見 `docs/hosts.md`。sudo 密碼還沒拿到（5.0）。
+- **主機二 `fl-fleet`**（Ubuntu 22.04，3 × RTX 4060 Ti 16 GB）：模擬車隊，共用機器，規則見 `docs/hosts.md`。sudo 密碼還沒拿到（5.0）。GPU 閒置時可以跑平行的訓練實驗（D39）：`scripts/host2_sync.sh` 複製程式、`scripts/host2_job.sh start` 開工作（只挑沒人用的卡）。論文要報的時間只在主機一量。
 - **分支**：每個模組一個分支（例如 `1.1-car-hacking-data`），做完寫紀錄、告訴使用者；**提交、推送、合回 `main` 都要使用者明確說**。`main` 隨時要能跑。提交訊息用英文。
 - **CI**（GitHub Actions）：`ruff check`、`ruff format --check`、`pytest`，用 CPU 版 torch。
 - **每一步收尾**：在筆電跑 `scripts/sync_laptop.sh`，把主機一的 `~/data/can-fl` 同步到筆電的 `C:\Users\asd45\data\can-fl`，結果 JSON 複製到 `results/`，跟紀錄一起提交（D21）。
@@ -88,6 +88,7 @@
 - **先放著**：2.3 學生、4.3b 偵測要先跟使用者討論（4.3b 等「判斷頻率和延遲」），見 `docs/implementation-plan.md` 的「待討論」；5.0 等使用者給 sudo 密碼，5.1、5.2 跟著等。
 - **11/06 實測**（Car-Hacking 正常資料）：一條報文 BERT／ModernBERT 斷詞約 11–14 個詞元；相鄰報文間隔 79% 四捨五入成 0 ms，同一個 ID 的間隔中位數 10 ms。細節在 D32。
 - **卡住**：5.0 主機二 sudo 密碼。
+- **11/13 指導教授報告**：簡報原始檔在 `論文文件\04-簡報\2026-11-13 碩論進度報告-原始檔\`；當天的討論、待確認（RQ3 改用實體樹莓派）和建議（RQ2 加 ②′ 對照、RQ3 量測項目）記在 D41，RQ3 的文獻依據在 `docs/lit-survey-20261113-edge.md`。
 - **要跟指導教授確認**：ROAD 當主力、車端沒有攻擊標籤、拿掉時間序列模型、標題放 foundation model 但結果可能是「預訓練幫助有限」；網路找到的論文正式引用前要核對。
 - **POC 的結論**（細節在 `docs/steps/`；POC 用 MOMENT 和每 10 ms 訊息數，新規劃為什麼改見 D30、D32）：
   - 老師用 T2：MOMENT 本體不動，每個通道共用分類頭（D23）。二分類 F1 0.993，訓練時沒看過的 gear 99.0%、RPM 96.7%。

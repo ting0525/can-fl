@@ -19,7 +19,7 @@ Host fl-carla
 | 別名 | 主機名稱 | 系統 | CPU / 記憶體 | GPU | 用途 |
 |---|---|---|---|---|---|
 | fl-cloud（主機一） | DESKTOP-NH25F9D | Windows 11 25H2＋WSL2 Ubuntu 24.04 | Core Ultra 7 265K（20 核）/ 31 GB | RTX 5060 Ti 16 GB | 雲端：老師、協調器、聚合器、模型倉庫；POC 全在這台 |
-| fl-fleet（主機二） | wmnet-RTX-4060Ti | Ubuntu 22.04 | i5-14400（16 執行緒）/ 31 GB | 3 × RTX 4060 Ti | 模擬車隊（K8s，Pod 只用 CPU） |
+| fl-fleet（主機二） | wmnet-RTX-4060Ti | Ubuntu 22.04 | i5-14400（16 執行緒）/ 31 GB | 3 × RTX 4060 Ti 16 GB | 模擬車隊（K8s，Pod 只用 CPU）；GPU 閒置時跑平行的訓練實驗（D39） |
 | fl-carla（主機三） | tim-System-Product-Name | Ubuntu 20.04 | i5-13400 / 15 GB | RTX 2080 SUPER 8 GB | CARLA 產生 CAN 資料（第三階段） |
 
 ## 目前狀態
@@ -39,6 +39,14 @@ Host fl-carla
   - Docker 的 `registry` 容器（port 5000，22 GB，111 個 feddronelab 映像）保留給 K8s 用。
   - kubeadm、kubelet、kubectl 1.33.2 已裝且 hold，swap 關閉，containerd 已開 `SystemdCgroup`。
   - tim 在 sudo 群組，但需要密碼（向使用者索取）。步驟見 Markplane 區塊 7 的 7.1–7.4。
+- **主機二拿來訓練（D39，2026-11-07 設定）**：
+  - 程式在 `~/can-fl`（`scripts/host2_sync.sh` 從筆電複製，不是 git repo，版本在 `.commit`），uv 0.13.4 在 `~/.local/bin`（`pip install --user`），`uv sync --frozen` 裝好 torch 2.11＋cu128，三張卡都看得到（sm_89）。
+  - 資料在 `~/data/can-fl`（目前只有 ROAD：`raw/road`、`teacher-road/frames-cache`），Hugging Face 模型在 `~/.cache/huggingface`。`~/data`、`~/can-fl`、`~/logs`、`~/jobs` 都是 700。
+  - 工作用 `scripts/host2_job.sh start <名稱> '<指令>' [GPU]`：只挑沒人用的卡（沒有運算程式、顯存 < 1 GB、使用率 < 10%），一個工作一張卡，`nice -n 10`。`scripts/host2_job.sh gpus` 看每張卡誰在用。
+  - 非互動 SSH 的 PATH 沒有 `~/.local/bin`，指令裡用完整路徑或 `host2_job.sh`（它會加）。
+  - 根目錄剩約 48 GB（90%）：模型權重只留最後一份，結果抓回筆電後清掉。
+  - `pytest` 有 2 個 `test_show` 會失敗：它們讀 `results/`，主機二沒有複製，不影響訓練。
+  - **驗證（11/07 22:51）**：在主機二照 mb15-seg4（種子 0）重跑一次 `mb15-seg4-h2`。最低驗證損失 1.3989（主機一 1.3959），測試 AUC（前 5 條）0.920、偽裝攻擊 0.872；主機一同設定三個種子是 0.905–0.921、0.861–0.879，落在範圍內。同一個種子換一張卡結果不會一模一樣（GPU 運算的非確定性，差距跟換種子差不多），所以同一張表裡互相比較的組別要在同一種卡上跑（D39）。訓練 25.6 分鐘（主機一 19.8），每窗口打分 212 ms（主機一 188–223）。
 - **主機三**（2026-10-20 查看）：已裝 CARLA 0.9.16（`~/carla-venv`）、openpilot；家目錄有 `AIoTtalk_plus.zip`。約 673 GB 可用。
 
 ## 筆電上的資料副本
