@@ -1,0 +1,281 @@
+{
+ "name": "v2-amb-seg4-s0",
+ "rule": "攻擊窗口＝29 個攻擊錄製的 v2 窗口；正常窗口＝測試集 1,000 個；前 5 條平均",
+ "threshold": 6.060352657582166,
+ "normal_windows": 1000,
+ "fpr": 0.008,
+ "auc_all": 0.9469787340924314,
+ "by_kind": {
+  "correlated_signal": {
+   "files": 3,
+   "attack_windows": 1070,
+   "auc": 0.9649943925233645,
+   "recall": 0.15140186915887852
+  },
+  "fuzzing": {
+   "files": 3,
+   "attack_windows": 121,
+   "auc": 1.0,
+   "recall": 1.0
+  },
+  "masq_correlated_signal": {
+   "files": 3,
+   "attack_windows": 1027,
+   "auc": 0.8020058422590068,
+   "recall": 0.016553067185978577
+  },
+  "masq_max_engine_coolant_temp": {
+   "files": 1,
+   "attack_windows": 43,
+   "auc": 0.6212558139534884,
+   "recall": 0.023255813953488372
+  },
+  "masq_max_speedometer": {
+   "files": 3,
+   "attack_windows": 2191,
+   "auc": 0.9844189867640347,
+   "recall": 0.61296211775445
+  },
+  "masq_reverse_light_off": {
+   "files": 3,
+   "attack_windows": 1027,
+   "auc": 0.9594634858812074,
+   "recall": 0.44401168451801365
+  },
+  "masq_reverse_light_on": {
+   "files": 3,
+   "attack_windows": 1504,
+   "auc": 0.9751496010638299,
+   "recall": 0.45944148936170215
+  },
+  "max_engine_coolant_temp": {
+   "files": 1,
+   "attack_windows": 43,
+   "auc": 0.5888139534883721,
+   "recall": 0.0
+  },
+  "max_speedometer": {
+   "files": 3,
+   "attack_windows": 2283,
+   "auc": 0.9607411300919841,
+   "recall": 0.3302671922908454
+  },
+  "reverse_light_off": {
+   "files": 3,
+   "attack_windows": 1069,
+   "auc": 0.9534574368568756,
+   "recall": 0.30963517305893357
+  },
+  "reverse_light_on": {
+   "files": 3,
+   "attack_windows": 1566,
+   "auc": 0.9323135376756067,
+   "recall": 0.09450830140485313
+  }
+ },
+ "per_file": {
+  "correlated_signal_attack_1_0": {
+   "kind": "correlated_signal",
+   "part": "val",
+   "attack_windows": 407,
+   "auc_vs_test_normal": 0.952970515970516,
+   "recall": 0.13022113022113022
+  },
+  "correlated_signal_attack_1_masquerade_0": {
+   "kind": "masq_correlated_signal",
+   "part": "val",
+   "attack_windows": 391,
+   "auc_vs_test_normal": 0.7601943734015345,
+   "recall": 0.02557544757033248
+  },
+  "correlated_signal_attack_2_0": {
+   "kind": "correlated_signal",
+   "part": "public",
+   "attack_windows": 417,
+   "auc_vs_test_normal": 0.9781942446043166,
+   "recall": 0.21103117505995203
+  },
+  "correlated_signal_attack_2_masquerade_0": {
+   "kind": "masq_correlated_signal",
+   "part": "public",
+   "attack_windows": 400,
+   "auc_vs_test_normal": 0.8545675,
+   "recall": 0.015
+  },
+  "correlated_signal_attack_3_0": {
+   "kind": "correlated_signal",
+   "part": "test",
+   "attack_windows": 246,
+   "auc_vs_test_normal": 0.9625121951219513,
+   "recall": 0.08536585365853659
+  },
+  "correlated_signal_attack_3_masquerade_0": {
+   "kind": "masq_correlated_signal",
+   "part": "test",
+   "attack_windows": 236,
+   "auc_vs_test_normal": 0.7821906779661016,
+   "recall": 0.00423728813559322
+  },
+  "fuzzing_attack_1_0": {
+   "kind": "fuzzing",
+   "part": "public",
+   "attack_windows": 68,
+   "auc_vs_test_normal": 1.0,
+   "recall": 1.0
+  },
+  "fuzzing_attack_2_0": {
+   "kind": "fuzzing",
+   "part": "val",
+   "attack_windows": 40,
+   "auc_vs_test_normal": 1.0,
+   "recall": 1.0
+  },
+  "fuzzing_attack_3_0": {
+   "kind": "fuzzing",
+   "part": "test",
+   "attack_windows": 13,
+   "auc_vs_test_normal": 1.0,
+   "recall": 1.0
+  },
+  "max_engine_coolant_temp_attack_0": {
+   "kind": "max_engine_coolant_temp",
+   "part": "test",
+   "attack_windows": 43,
+   "auc_vs_test_normal": 0.5888139534883721,
+   "recall": 0.0
+  },
+  "max_engine_coolant_temp_attack_masquerade_0": {
+   "kind": "masq_max_engine_coolant_temp",
+   "part": "test",
+   "attack_windows": 43,
+   "auc_vs_test_normal": 0.6212558139534884,
+   "recall": 0.023255813953488372
+  },
+  "max_speedometer_attack_1_0": {
+   "kind": "max_speedometer",
+   "part": "val",
+   "attack_windows": 481,
+   "auc_vs_test_normal": 0.971968814968815,
+   "recall": 0.3991683991683992
+  },
+  "max_speedometer_attack_1_masquerade_0": {
+   "kind": "masq_max_speedometer",
+   "part": "val",
+   "attack_windows": 462,
+   "auc_vs_test_normal": 0.9835194805194805,
+   "recall": 0.6493506493506493
+  },
+  "max_speedometer_attack_2_0": {
+   "kind": "max_speedometer",
+   "part": "test",
+   "attack_windows": 612,
+   "auc_vs_test_normal": 0.92715522875817,
+   "recall": 0.08169934640522876
+  },
+  "max_speedometer_attack_2_masquerade_0": {
+   "kind": "masq_max_speedometer",
+   "part": "test",
+   "attack_windows": 587,
+   "auc_vs_test_normal": 0.9723935264054514,
+   "recall": 0.3594548551959114
+  },
+  "max_speedometer_attack_3_0": {
+   "kind": "max_speedometer",
+   "part": "public",
+   "attack_windows": 1190,
+   "auc_vs_test_normal": 0.9734756302521009,
+   "recall": 0.43025210084033616
+  },
+  "max_speedometer_attack_3_masquerade_0": {
+   "kind": "masq_max_speedometer",
+   "part": "public",
+   "attack_windows": 1142,
+   "auc_vs_test_normal": 0.9909640980735552,
+   "recall": 0.7285464098073555
+  },
+  "reverse_light_off_attack_1_0": {
+   "kind": "reverse_light_off",
+   "part": "test",
+   "attack_windows": 132,
+   "auc_vs_test_normal": 0.9823030303030302,
+   "recall": 0.5454545454545454
+  },
+  "reverse_light_off_attack_1_masquerade_0": {
+   "kind": "masq_reverse_light_off",
+   "part": "test",
+   "attack_windows": 127,
+   "auc_vs_test_normal": 0.9886062992125985,
+   "recall": 0.7795275590551181
+  },
+  "reverse_light_off_attack_2_0": {
+   "kind": "reverse_light_off",
+   "part": "val",
+   "attack_windows": 462,
+   "auc_vs_test_normal": 0.9808138528138528,
+   "recall": 0.45454545454545453
+  },
+  "reverse_light_off_attack_2_masquerade_0": {
+   "kind": "masq_reverse_light_off",
+   "part": "val",
+   "attack_windows": 444,
+   "auc_vs_test_normal": 0.9854684684684685,
+   "recall": 0.6418918918918919
+  },
+  "reverse_light_off_attack_3_0": {
+   "kind": "reverse_light_off",
+   "part": "public",
+   "attack_windows": 475,
+   "auc_vs_test_normal": 0.9188336842105264,
+   "recall": 0.1031578947368421
+  },
+  "reverse_light_off_attack_3_masquerade_0": {
+   "kind": "masq_reverse_light_off",
+   "part": "public",
+   "attack_windows": 456,
+   "auc_vs_test_normal": 0.9260263157894738,
+   "recall": 0.15789473684210525
+  },
+  "reverse_light_on_attack_1_0": {
+   "kind": "reverse_light_on",
+   "part": "test",
+   "attack_windows": 389,
+   "auc_vs_test_normal": 0.9566323907455013,
+   "recall": 0.17223650385604114
+  },
+  "reverse_light_on_attack_1_masquerade_0": {
+   "kind": "masq_reverse_light_on",
+   "part": "test",
+   "attack_windows": 374,
+   "auc_vs_test_normal": 0.9665882352941176,
+   "recall": 0.36363636363636365
+  },
+  "reverse_light_on_attack_2_0": {
+   "kind": "reverse_light_on",
+   "part": "val",
+   "attack_windows": 719,
+   "auc_vs_test_normal": 0.9186731571627261,
+   "recall": 0.0584144645340751
+  },
+  "reverse_light_on_attack_2_masquerade_0": {
+   "kind": "masq_reverse_light_on",
+   "part": "val",
+   "attack_windows": 690,
+   "auc_vs_test_normal": 0.9866420289855072,
+   "recall": 0.6333333333333333
+  },
+  "reverse_light_on_attack_3_0": {
+   "kind": "reverse_light_on",
+   "part": "public",
+   "attack_windows": 458,
+   "auc_vs_test_normal": 0.9330720524017466,
+   "recall": 0.0851528384279476
+  },
+  "reverse_light_on_attack_3_masquerade_0": {
+   "kind": "masq_reverse_light_on",
+   "part": "public",
+   "attack_windows": 440,
+   "auc_vs_test_normal": 0.9644045454545453,
+   "recall": 0.2681818181818182
+  }
+ }
+}

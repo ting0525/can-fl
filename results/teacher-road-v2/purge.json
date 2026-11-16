@@ -1,0 +1,32 @@
+{
+ "edge_windows_total": 836,
+ "runs": {
+  "v2-amb-seg4-s0": {
+   "test_windows": 3090,
+   "edge_test_windows": 6,
+   "edge_test_normal": 6,
+   "auc_all": 0.9082196172248804,
+   "auc_purged": 0.9087924677250104,
+   "fpr_all": 0.008,
+   "fpr_purged": 0.008048289738430584
+  },
+  "v2-amb-seg4-s1": {
+   "test_windows": 3090,
+   "edge_test_windows": 6,
+   "edge_test_normal": 6,
+   "auc_all": 0.9058990430622009,
+   "auc_purged": 0.9065589710511875,
+   "fpr_all": 0.015,
+   "fpr_purged": 0.014084507042253521
+  },
+  "v2-amb-seg4-s2": {
+   "test_windows": 3090,
+   "edge_test_windows": 6,
+   "edge_test_normal": 6,
+   "auc_all": 0.9190607655502393,
+   "auc_purged": 0.919637441876137,
+   "fpr_all": 0.017,
+   "fpr_purged": 0.01609657947686117
+  }
+ }
+}

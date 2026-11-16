@@ -1,0 +1,91 @@
+{
+ "v2-amb-seg4-s0": {
+  "threshold": 6.060352657582166,
+  "val_n": {
+   "dyno": 547,
+   "road": 453
+  },
+  "val_p99": {
+   "dyno": 6.134607002427742,
+   "road": 5.768106614728634
+  },
+  "val_fpr_at_thr": {
+   "dyno": 0.014625228519195612,
+   "road": 0.004415011037527594
+  },
+  "test_n": {
+   "dyno": 586,
+   "road": 414
+  },
+  "test_fpr": {
+   "dyno": 0.013651877133105802,
+   "road": 0.0
+  },
+  "test_fp_by_recording": {
+   "ambient_dyno_drive_basic_short": 1,
+   "ambient_dyno_drive_benign_anomaly": 3,
+   "ambient_dyno_exercise_all_bits": 4
+  }
+ },
+ "v2-amb-seg4-s1": {
+  "threshold": 6.032303906387734,
+  "val_n": {
+   "dyno": 547,
+   "road": 453
+  },
+  "val_p99": {
+   "dyno": 6.143864578848231,
+   "road": 5.811729541781754
+  },
+  "val_fpr_at_thr": {
+   "dyno": 0.014625228519195612,
+   "road": 0.004415011037527594
+  },
+  "test_n": {
+   "dyno": 586,
+   "road": 414
+  },
+  "test_fpr": {
+   "dyno": 0.023890784982935155,
+   "road": 0.0024154589371980675
+  },
+  "test_fp_by_recording": {
+   "ambient_dyno_drive_basic_long": 1,
+   "ambient_dyno_drive_basic_short": 1,
+   "ambient_dyno_drive_benign_anomaly": 8,
+   "ambient_dyno_exercise_all_bits": 4,
+   "ambient_highway_street_driving_long": 1
+  }
+ },
+ "v2-amb-seg4-s2": {
+  "threshold": 5.889900392623645,
+  "val_n": {
+   "dyno": 547,
+   "road": 453
+  },
+  "val_p99": {
+   "dyno": 6.083831930461431,
+   "road": 5.747405746590512
+  },
+  "val_fpr_at_thr": {
+   "dyno": 0.012797074954296161,
+   "road": 0.006622516556291391
+  },
+  "test_n": {
+   "dyno": 586,
+   "road": 414
+  },
+  "test_fpr": {
+   "dyno": 0.025597269624573378,
+   "road": 0.004830917874396135
+  },
+  "test_fp_by_recording": {
+   "ambient_dyno_drive_basic_long": 1,
+   "ambient_dyno_drive_basic_short": 1,
+   "ambient_dyno_drive_benign_anomaly": 7,
+   "ambient_dyno_drive_extended_long": 1,
+   "ambient_dyno_exercise_all_bits": 5,
+   "ambient_highway_street_driving_long": 2
+  }
+ }
+}

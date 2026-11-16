@@ -84,10 +84,11 @@ def write_json(path: Path, data) -> None:
     path.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
 
-def load(window: int = WINDOW):
+def load(window: int = WINDOW, split: str = "v1"):
+    """split 只對 ROAD 有用：v1＝D37 的替身切分，v2＝D42。舊的 run 的 config 沒有 split，當 v1。"""
     if DS == "road":
         segs = road.load_segments(RAW, cache=OUT / "frames-cache")
-        blocks = road.make_blocks(segs, seed=0)
+        blocks = road.make_blocks(segs, seed=0, scheme=split)
         return segs, blocks, road.make_windows(segs, blocks, window)
     segs = dataset.load_segments(RAW, cache=OUT / "frames-cache")
     blocks = dataset.make_blocks(segs, seed=0)
@@ -95,17 +96,33 @@ def load(window: int = WINDOW):
     return segs, blocks, wins
 
 
-def eval_sets(wins, n_val=1000, n_norm=1000, n_att=None, seed=7):
-    """固定的評估集：驗證組正常窗口（定門檻）；測試組正常 1,000＋每種攻擊 400。"""
+def normal_ok(segs, wins, split: str):
+    """v2（D42）的門檻和誤報率只用正常錄製的窗口。
+
+    2.2-13 稽核 C1，保守的選擇：攻擊錄製注入前後的時段不當正常（Verma 2024 p.21 寫到相關訊號攻擊
+    有時要重開車才恢復；Moriano 2022 用留出的正常檔算誤報。Blevins、Moriano 2026、Koltai 則用攻擊
+    錄製的非攻擊時段當負例）。v1 照舊，不限制。
+    """
+    if DS != "road" or split == "v1":
+        return None
+    return np.array([segs[int(s)].kind == "normal" for s in wins["seg"]])
+
+
+def eval_sets(wins, n_val=1000, n_norm=1000, n_att=None, seed=7, ok=None):
+    """固定的評估集：驗證組正常窗口（定門檻）；測試組正常 1,000＋每種攻擊最多 n_att。
+
+    ok：哪些窗口可以當正常窗口（normal_ok）；None＝不限制（v1）。
+    """
     n_att = EVAL_ATT[DS][0] if n_att is None else n_att
     rng = np.random.default_rng(seed)
+    norm = wins["label"] == 0 if ok is None else (wins["label"] == 0) & ok
 
     def pick(mask, n):
         idx = np.nonzero(mask)[0]
         return np.sort(rng.choice(idx, size=min(n, len(idx)), replace=False))
 
-    val = pick((wins["part"] == "val") & (wins["label"] == 0), n_val)
-    test = [pick((wins["part"] == "test") & (wins["label"] == 0), n_norm)]
+    val = pick((wins["part"] == "val") & norm, n_val)
+    test = [pick((wins["part"] == "test") & norm, n_norm)]
     for lab in ATTACKS:
         test.append(pick((wins["part"] == "test") & (wins["label"] == lab), n_att))
     return val, np.concatenate(test)
@@ -129,11 +146,16 @@ def texts(segs, wins, idx, window, decimals, fields="ibg"):
     ]
 
 
+def _sfx(split: str) -> str:
+    """v2 的輸出檔名加 -v2，不蓋到 v1 的舊檔。"""
+    return "" if DS != "road" or split == "v1" else f"-{split}"
+
+
 def cmd_prep(a):
     for window in (128, 64, 256) if DS == "car-hacking" else (128,):
-        segs, blocks, wins = load(window)
+        segs, blocks, wins = load(window, a.split)
         s = dataset.summary(segs, blocks, wins, labels=LABELS)
-        write_json(OUT / f"split-summary-w{window}.json", s)
+        write_json(OUT / f"split-summary-w{window}{_sfx(a.split)}.json", s)
         log(f"window {window}: {json.dumps(s['windows'], ensure_ascii=False)}")
     log(f"segments: {s['segments']}")
 
@@ -142,17 +164,30 @@ def cmd_train(a):
     torch.cuda.set_per_process_memory_fraction(GPU_FRACTION)
     out = RUNS / a.name
     out.mkdir(parents=True, exist_ok=True)
-    segs, _, wins = load(a.window)
+    if DS == "road" and a.split == "v2" and a.train_source == "all":
+        raise SystemExit("v2（D42）的老師只用正常錄製訓練：要加 --train-source ambient 或 dyno")
+    segs, _, wins = load(a.window, a.split)
     rng = np.random.default_rng(0)
     pool = (wins["part"] == "public") & (wins["label"] == 0)
-    val, _ = eval_sets(wins)
-    if a.train_source == "ambient":
+    val, _ = eval_sets(wins, ok=normal_ok(segs, wins, a.split))
+    if a.train_source in ("ambient", "dyno"):
         # 只用正常錄製（D40）：用整段攻擊錄製當測試的文獻評估才不會洩漏
+        # dyno：再只留台架上錄的正常錄製（D42 的對照，照 Blevins 2021：攻擊都在台架上錄）
         if DS != "road":
-            raise SystemExit("--train-source ambient 只用在 ROAD")
-        amb = np.array([segs[int(w)].kind == "normal" for w in wins["seg"]])
-        pool &= amb
-        val = val[amb[val]]
+            raise SystemExit(f"--train-source {a.train_source} 只用在 ROAD")
+        if a.train_source == "dyno" and any(
+            s.kind == "normal" and getattr(s, "dyno", None) is None for s in segs
+        ):
+            raise SystemExit("有正常錄製的中繼資料缺 on_dyno，不能只挑台架")
+        keep = np.array(
+            [
+                segs[int(w)].kind == "normal"
+                and (a.train_source == "ambient" or bool(segs[int(w)].dyno))
+                for w in wins["seg"]
+            ]
+        )
+        pool &= keep
+        val = val[keep[val]]
     tr = np.nonzero(pool)[0]
     tr = rng.permutation(tr)[: a.max_train] if a.max_train else rng.permutation(tr)
     val = val[: a.n_val]
@@ -220,9 +255,11 @@ def cmd_score(a):
     torch.cuda.set_per_process_memory_fraction(GPU_FRACTION)
     cfg = json.loads((RUNS / a.name / "config.json").read_text(encoding="utf-8"))
     window, decimals, kind = cfg["window"], cfg["decimals"], cfg["kind"]
-    segs, _, wins = load(window)
+    split = cfg.get("split", "v1")
+    segs, _, wins = load(window, split)
     k = a.scale
-    val, test = eval_sets(wins, int(1000 * k), int(1000 * k), int(EVAL_ATT[DS][0] * k))
+    ok = normal_ok(segs, wins, split)
+    val, test = eval_sets(wins, int(1000 * k), int(1000 * k), int(EVAL_ATT[DS][0] * k), ok=ok)
     log(f"score {a.name}: {len(val)} val + {len(test)} test windows")
     nseg = cfg.get("segments") or None
     fields = cfg.get("fields", "ibg")
@@ -246,7 +283,7 @@ def cmd_score(a):
     for agg, vs, ss, vas in aggs:
         thr = metrics.threshold(vs)
         res[agg] = metrics.evaluate(ss, wins["label"][test], thr, names=ATTACKS)
-        # 驗證組沒有 normal-0、dos-1 的塊（每段只有 9 塊，5% 四捨五入成 0），誤報率按來源分開看
+        # 誤報率按來源（片段）分開看：Car-Hacking 的 normal-0、dos-1 沒有驗證塊；ROAD 分台架、上路
         src = np.array([segs[int(w["seg"])].name for w in wins[test]])
         normal = wins["label"][test] == 0
         res[agg]["fpr_by_source"] = {
@@ -282,14 +319,14 @@ def cmd_capture(a):
     """整段錄製逐條打分（D40，文獻對照）：每段存一個 capture-nll/<片段>.npz，做過的跳過。"""
     torch.cuda.set_per_process_memory_fraction(GPU_FRACTION)
     cfg = json.loads((RUNS / a.name / "config.json").read_text(encoding="utf-8"))
-    if cfg.get("train_source", "all") != "ambient" and not a.allow_leak:
+    if cfg.get("train_source", "all") not in ("ambient", "dyno") and not a.allow_leak:
         raise SystemExit(
             f"{a.name} 的訓練組含攻擊錄製（D37），整段評估會洩漏；確定要跑加 --allow-leak"
         )
     window, decimals, kind = cfg["window"], cfg["decimals"], cfg["kind"]
     nseg = cfg.get("segments") or (4 if kind == "bert" else 1)
     fields = cfg.get("fields", "ibg")
-    segs, _, _ = load(window)
+    segs, _, _ = load(window, cfg.get("split", "v1"))
     out = RUNS / a.name / "capture-nll"
     out.mkdir(exist_ok=True)
     t = mlm.Teacher(kind, path=str(RUNS / a.name / "best"))
@@ -319,8 +356,8 @@ def cmd_pll(a):
 
     torch.cuda.set_per_process_memory_fraction(GPU_FRACTION)
     cfg = json.loads((RUNS / a.name / "config.json").read_text(encoding="utf-8"))
-    segs, _, wins = load(cfg["window"])
-    _, test = eval_sets(wins)
+    segs, _, wins = load(cfg["window"], cfg.get("split", "v1"))
+    _, test = eval_sets(wins, ok=normal_ok(segs, wins, cfg.get("split", "v1")))
     rng = np.random.default_rng(11)
     lab = wins["label"][test]
     half = a.n // 2
@@ -366,14 +403,14 @@ def cmd_supervised(a):
     torch.cuda.set_per_process_memory_fraction(GPU_FRACTION)
     out = RUNS / a.name
     out.mkdir(parents=True, exist_ok=True)
-    segs, _, wins = load(WINDOW)
+    segs, _, wins = load(WINDOW, a.split)
     rng = np.random.default_rng(0)
     tr = []
     for lab in [0, *ATTACKS]:
         idx = np.nonzero((wins["part"] == "public") & (wins["label"] == lab))[0]
         tr.append(rng.permutation(idx)[: a.per_class])
     tr = rng.permutation(np.concatenate(tr))
-    val, test = eval_sets(wins)
+    val, test = eval_sets(wins, ok=normal_ok(segs, wins, a.split))
     name = mlm.MODELS["modernbert"]
     tok = AutoTokenizer.from_pretrained(name)
     model = AutoModelForSequenceClassification.from_pretrained(
@@ -447,12 +484,13 @@ def cmd_supervised(a):
 
 
 def cmd_baselines(a):
-    segs, _, wins = load(WINDOW)
+    segs, _, wins = load(WINDOW, a.split)
     rng = np.random.default_rng(0)
-    tr = rng.permutation(np.nonzero((wins["part"] == "public") & (wins["label"] == 0))[0])[
-        : a.max_train
-    ]
-    val, test = eval_sets(wins)
+    pool = (wins["part"] == "public") & (wins["label"] == 0)
+    if a.train_source == "ambient":  # 跟只用正常錄製訓練的老師同一批來源
+        pool &= np.array([segs[int(w)].kind == "normal" for w in wins["seg"]])
+    tr = rng.permutation(np.nonzero(pool)[0])[: a.max_train]
+    val, test = eval_sets(wins, ok=normal_ok(segs, wins, a.split))
 
     def ids_gaps(idx):
         ids, gaps = [], []
@@ -476,20 +514,21 @@ def cmd_baselines(a):
         vs, ss = f(m, x_v, i_v, g_v), f(m, x_t, i_t, g_t)
         res[name] = metrics.evaluate(ss, wins["label"][test], metrics.threshold(vs), names=ATTACKS)
         log(f"{name}: AUC={res[name]['auc']:.4f} F1={res[name]['f1']:.4f}")
-    write_json(OUT / "baselines.json", res)
+    src = "" if a.train_source == "all" else f"-{a.train_source}"
+    write_json(OUT / f"baselines{_sfx(a.split)}{src}.json", res)
 
 
 def cmd_pack(a):
     torch.cuda.set_per_process_memory_fraction(GPU_FRACTION)
     cfg = json.loads((RUNS / a.name / "config.json").read_text(encoding="utf-8"))
-    segs, _, wins = load(WINDOW)
+    segs, _, wins = load(WINDOW, cfg.get("split", "v1"))
     rng = np.random.default_rng(3)
     pub = []
     for lab, cap in ((0, a.normal), *((k, a.attack) for k in ATTACKS)):
         idx = np.nonzero((wins["part"] == "public") & (wins["label"] == lab))[0]
         pub.append(np.sort(rng.choice(idx, size=min(cap, len(idx)), replace=False)))
     idx = np.concatenate(pub)
-    val, _ = eval_sets(wins)
+    val, _ = eval_sets(wins, ok=normal_ok(segs, wins, cfg.get("split", "v1")))
     nseg = cfg.get("segments") or None  # 切段讀的老師，知識包也照同樣方式打分數
     fields = cfg.get("fields", "ibg")
     v_mean, _, _, t, v_top = _score_run(
@@ -578,8 +617,13 @@ def main(argv=None):
     p = argparse.ArgumentParser()
     p.add_argument("--dataset", default="car-hacking", choices=list(DATASETS))
     sub = p.add_subparsers(dest="cmd", required=True)
-    sub.add_parser("prep")
+    # 預設 v1：舊腳本（teacher_road.sh、teacher_road_lit.sh…）沒寫 --split，重跑時要照舊用 v1，
+    # 不能默默改用 v2 覆寫舊結果；v2 一律明寫 --split v2（scripts/teacher_road_v2.sh）。
+    split_help = "ROAD 切分：v1＝D37 替身（預設，舊腳本照舊），v2＝D42（正常 15 秒塊、攻擊整檔）"
+    s = sub.add_parser("prep")
+    s.add_argument("--split", default="v1", choices=road.SPLITS, help=split_help)
     t = sub.add_parser("train")
+    t.add_argument("--split", default="v1", choices=road.SPLITS, help=split_help)
     t.add_argument("--name", required=True)
     t.add_argument("--kind", default="modernbert", choices=list(mlm.MODELS))
     t.add_argument("--scratch", action="store_true")
@@ -604,8 +648,8 @@ def main(argv=None):
     t.add_argument(
         "--train-source",
         default="all",
-        choices=("all", "ambient"),
-        help="ambient：只用正常錄製訓練（ROAD，D40 文獻對照）",
+        choices=("all", "ambient", "dyno"),
+        help="ambient：只用正常錄製訓練（ROAD，D40）；dyno：只用台架上的正常錄製（D42 對照）",
     )
     for name in ("score", "pll", "pack"):
         s = sub.add_parser(name)
@@ -618,6 +662,7 @@ def main(argv=None):
             s.add_argument("--normal", type=int, default=2000)
             s.add_argument("--attack", type=int, default=500)
     s = sub.add_parser("supervised")
+    s.add_argument("--split", default="v1", choices=road.SPLITS, help=split_help)
     s.add_argument("--name", default="supervised")
     s.add_argument("--per-class", type=int, default=2000)
     s.add_argument("--lr", type=float, default=3e-5)
@@ -625,6 +670,8 @@ def main(argv=None):
     s.add_argument("--accum", type=int, default=4)
     s = sub.add_parser("baselines")
     s.add_argument("--max-train", type=int, default=8000)
+    s.add_argument("--split", default="v1", choices=road.SPLITS, help=split_help)
+    s.add_argument("--train-source", default="all", choices=("all", "ambient"))
     s = sub.add_parser("choose")
     s.add_argument("names", nargs="+")
     sub.add_parser("table")
