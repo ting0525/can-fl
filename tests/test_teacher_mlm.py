@@ -44,23 +44,25 @@ def _segment(n, kind="normal", inj_at=()):
     return dataset.Segment("s", kind, f, np.full(n, 10.0))
 
 
-def test_blocks_and_windows():
-    segs = [_segment(60_000, "dos", inj_at=[5])]  # 600 秒 → 10 塊
-    blocks = dataset.make_blocks(segs, seed=0)
-    parts = [b["part"] for b in blocks]
-    assert len(blocks) == 10 and parts.count("public") == 2 and parts.count("test") == 2
-    wins = dataset.make_windows(segs, blocks, size=128)
+def test_windows_stay_inside_blocks():
+    segs = [_segment(1_000, "fuzzing", inj_at=[5])]
+    blocks = [
+        {"seg": 0, "start": 0, "end": 300, "part": "public"},
+        {"seg": 0, "start": 300, "end": 1_000, "part": "test"},
+    ]
+    wins = dataset.make_windows(segs, blocks, size=128, labels={"normal": 0, "fuzzing": 3})
+    assert wins["start"].tolist() == [0, 128, 300, 428, 556, 684, 812]  # 每塊從開頭切，不跨塊
     for w in wins:
         b = next(b for b in blocks if b["start"] <= w["start"] < b["end"])
         assert w["start"] + 128 <= b["end"] and w["part"] == b["part"]
-    assert (wins["label"] == 1).sum() == 1  # 只有含第 5 條的窗口是攻擊
+    assert wins["label"].tolist() == [3, 0, 0, 0, 0, 0, 0]  # 只有含第 5 條的窗口是攻擊
 
 
 def test_metrics_and_baselines():
     lab = np.array([0, 0, 0, 1, 2])
     s = np.array([0.1, 0.2, 0.3, 0.9, 0.25])
-    r = metrics.evaluate(s, lab, thr=0.28)
-    assert r["auc"] == 5 / 6 and r["per_attack"]["dos"]["recall"] == 1.0
+    r = metrics.evaluate(s, lab, thr=0.28, names={1: "fuzzing", 2: "accelerator"})
+    assert r["auc"] == 5 / 6 and r["per_attack"]["fuzzing"]["recall"] == 1.0
     assert r["fpr"] == 1 / 3
     ids = [np.array([1, 1, 2]), np.array([1, 2, 2])]
     x = baselines.counts(ids + [np.array([7, 7, 7])], baselines.id_vocab(ids))

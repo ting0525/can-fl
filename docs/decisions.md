@@ -556,7 +556,23 @@ Car-Hacking 的老師訓練完後，使用者問「Car-Hacking 是不是證明�
 
 使用者（11/15）：「請你都拿 ROAD，我想要先棄用 Car-Hacking。」
 
-- 之後老師、前處理、切分的實驗只用 ROAD；Car-Hacking 的程式和 2.2 的結果保留當紀錄，不刪。
+- 之後老師、前處理、切分的實驗只用 ROAD；Car-Hacking 的程式和 2.2 的結果保留當紀錄，不刪。（11/16 已被 D44 取代：使用者決定從 `2.2-teacher` 拿掉，存在 tag `archive/poc-car-hacking`）
 - 1.1（Car-Hacking 資料）先停；1.2-2 原本寫「用 1.1 的讀取」，正式的 1.2 怎麼接之後再討論。
 - D30「Car-Hacking 考平台、ROAD 考模型」的分工要重新確認，D41 已列為要跟指導教授確認的事（ROAD 當主力）。
 - 看板上 1.1 的狀態由使用者改。
+
+## D44 拿掉 POC 和 Car-Hacking 的檔案（2026-11-16）
+
+使用者（11/16）：「我希望你可以把 poc 跟 car-hacking 的東西拿掉，現在東西太多了有點亂。」11/16 給使用者選的 4 題：範圍選「全部拿掉，含程式」；保留方式選「刪除，先打 tag 存檔」；舊分支選「只刪除本機的，但要記錄 GitHub 上面哪些 branch 是舊的」；選「提交並推到 `2.2-teacher`」。
+
+| 項目 | 做法 |
+|---|---|
+| 存檔 | 先把 v2 的成果提交（`7fc39cc`），在那一版打 tag `archive/poc-car-hacking`，推上 GitHub。拿掉的檔案都能從這個 tag 找回（`docs/branches.md`） |
+| 拿掉的程式 | POC：`src/canfl/data/`、`student/`、`distill/`、`demo.py`、`show.py`、`results.py`、`envcheck.py`、`teacher/` 裡 MOMENT 系列（`moment`、`probe`、`explore`、`heads`、`anomaly`、`adapt`、`attribution`、`bench`、`chronos_embed`）；Car-Hacking：`teacher/poc_frames.py`、`run.py --dataset car-hacking`、`dataset.py` 的讀檔和切分；對應的 12 個測試 |
+| 拿掉的腳本 | `get_car_hacking.sh`、`car_hacking.sha256`、`chronos-requirements.txt`、`teacher_ch_seg4.sh`、`teacher_overnight.sh`、`teacher_report.py`、`teacher_source_check.py`、`teacher_token_count.py` |
+| 拿掉的文件和結果 | `docs/poc-plan.md`、`milestones.md`、`blocks.md`、`experiments.md`、`data.md`（Car-Hacking）；`docs/steps/` 的 S00–S12b、`2.2-teacher-training.md`、`2.2-1-teacher-text.md`；`docs/reports/` 的 S7、S7b 和 11/07 的老師報告；`results/` 的 `s06`–`s12b`、`2.2-1-tokens.json`、`teacher/`。`results/teacher/` 裡沒進 git 的 `scores.npz` 搬到筆電 `C:\Users\asd45\data\can-fl\archive\results-teacher-car-hacking\` |
+| 改的程式 | `dataset.py` 只留 ROAD 共用的 `Segment`、`make_windows`、`window_lines`、`window_frames`、`summary`；`run.py` 只剩 ROAD（`--dataset` 留著、只接受 road，舊腳本照跑）；`metrics.evaluate` 的攻擊名稱改成一定要傳（原本預設是 Car-Hacking 的 4 種）；`pyproject.toml` 拿掉 `poc` 組（momentfm），`uv.lock` 只少了 momentfm 那條路的套件，老師用的版本不變（transformers 4.57.6、torch 2.11.0+cu128） |
+| 驗證 | 改之前、改之後各算一次 ROAD v1、v2 的指紋（片段、塊、窗口、評估集、驗證組攻擊、窗口文字、各組統計），完全一樣；測試、ruff 都過 |
+| 沒動的 | 這份決策紀錄的舊決策（紀錄，不刪）；`docs/implementation-plan.md`、`docs/plan.html`（使用者的看板）；`proposal.md`、`interfaces.md`、`handover.md`、文獻調查、`docs/reports/` 其餘 3 頁、2.2-9 到 2.2-13 的紀錄（裡面提到 Car-Hacking 的地方是當時的紀錄）；`main` 分支（還有 POC 和 Car-Hacking，等 `2.2-teacher` 合回去才會跟著拿掉） |
+
+舊文件裡提到被拿掉的檔案時，用 `git show archive/poc-car-hacking:<路徑>` 看。

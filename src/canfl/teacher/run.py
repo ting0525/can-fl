@@ -1,7 +1,7 @@
-"""2.2 老師的流程，在主機一跑：uv run python -m canfl.teacher.run <階段> [選項]
+"""2.2 老師的流程（ROAD），在主機二跑：uv run python -m canfl.teacher.run <階段> [選項]
 
 階段（做法見 D34、docs/steps/2.2-*.md）：
-  prep        讀 Car-Hacking、切 60 秒塊和窗口，印出各組窗口數
+  prep        讀 ROAD、切塊和窗口（--split v1｜v2），印出各組窗口數
   train       遮蓋填空訓練（--kind modernbert|bert，--scratch 從零訓練）
   score       分組遮打分數，在驗證組定門檻、測試組評估
   pll         2.2-4：分組遮對照逐個遮
@@ -10,7 +10,8 @@
   pack        2.2-8：知識包
   table       把各個 run 的結果整理成一張表
 
-輸出在 ~/data/can-fl/teacher/（不動 POC 的 outputs、checkpoints、knowledge 舊檔）。
+輸出在 ~/data/can-fl/teacher-road/。原本也能跑 Car-Hacking（輸出在 teacher/），D44 拿掉了，
+舊版在 git tag `archive/poc-car-hacking`。
 """
 
 import argparse
@@ -28,33 +29,24 @@ from canfl.teacher import capture, dataset, mlm, road
 from canfl.teacher.text import FIELDS, WINDOW
 
 ROOT = Path.home() / "data" / "can-fl"
-RAW = ROOT / "raw" / "car-hacking"
-OUT = ROOT / "teacher"
+DS = "road"
+RAW = ROOT / "raw" / "road"
+OUT = ROOT / "teacher-road"
 RUNS = OUT / "runs"
-DS = "car-hacking"
-ATTACKS = metrics.ATTACKS
-LABELS = dataset.LABELS
-# ROAD 的結果放 teacher-road/，不蓋到 Car-Hacking 的（2.2-9）
-DATASETS = {
-    "car-hacking": (
-        ROOT / "raw" / "car-hacking",
-        ROOT / "teacher",
-        metrics.ATTACKS,
-        dataset.LABELS,
-    ),
-    "road": (ROOT / "raw" / "road", ROOT / "teacher-road", road.ATTACKS, road.LABELS),
-}
-
+ATTACKS = road.ATTACKS
+LABELS = road.LABELS
+DATASETS = ("road",)  # D44 拿掉 Car-Hacking；--dataset 留著，舊腳本寫 --dataset road 照樣能跑
 
 # 評估集每種攻擊幾個窗口（測試、驗證）。ROAD 有 12 種攻擊，每種少一點，打分數的時間才差不多
-EVAL_ATT = {"car-hacking": (400, 150), "road": (250, 80)}
+EVAL_ATT = (250, 80)
 
 
 def use_dataset(name: str) -> None:
-    global DS, RAW, OUT, RUNS, ATTACKS, LABELS
-    DS = name
-    RAW, OUT, ATTACKS, LABELS = DATASETS[name]
-    RUNS = OUT / "runs"
+    """只剩 ROAD（D44）。留著給舊腳本呼叫。"""
+    if name not in DATASETS:
+        raise SystemExit(
+            f"只支援 ROAD（D44 拿掉了 {name}）；舊版在 git tag archive/poc-car-hacking"
+        )
 
 
 GPU_FRACTION = 10 / 16  # 顯存峰值控制在約 10 GB（D19）
@@ -85,15 +77,10 @@ def write_json(path: Path, data) -> None:
 
 
 def load(window: int = WINDOW, split: str = "v1"):
-    """split 只對 ROAD 有用：v1＝D37 的替身切分，v2＝D42。舊的 run 的 config 沒有 split，當 v1。"""
-    if DS == "road":
-        segs = road.load_segments(RAW, cache=OUT / "frames-cache")
-        blocks = road.make_blocks(segs, seed=0, scheme=split)
-        return segs, blocks, road.make_windows(segs, blocks, window)
-    segs = dataset.load_segments(RAW, cache=OUT / "frames-cache")
-    blocks = dataset.make_blocks(segs, seed=0)
-    wins = dataset.make_windows(segs, blocks, size=window)
-    return segs, blocks, wins
+    """v1＝D37 的替身切分，v2＝D42。舊的 run 的 config 沒有 split，當 v1。"""
+    segs = road.load_segments(RAW, cache=OUT / "frames-cache")
+    blocks = road.make_blocks(segs, seed=0, scheme=split)
+    return segs, blocks, road.make_windows(segs, blocks, window)
 
 
 def normal_ok(segs, wins, split: str):
@@ -103,7 +90,7 @@ def normal_ok(segs, wins, split: str):
     有時要重開車才恢復；Moriano 2022 用留出的正常檔算誤報。Blevins、Moriano 2026、Koltai 則用攻擊
     錄製的非攻擊時段當負例）。v1 照舊，不限制。
     """
-    if DS != "road" or split == "v1":
+    if split == "v1":
         return None
     return np.array([segs[int(s)].kind == "normal" for s in wins["seg"]])
 
@@ -113,7 +100,7 @@ def eval_sets(wins, n_val=1000, n_norm=1000, n_att=None, seed=7, ok=None):
 
     ok：哪些窗口可以當正常窗口（normal_ok）；None＝不限制（v1）。
     """
-    n_att = EVAL_ATT[DS][0] if n_att is None else n_att
+    n_att = EVAL_ATT[0] if n_att is None else n_att
     rng = np.random.default_rng(seed)
     norm = wins["label"] == 0 if ok is None else (wins["label"] == 0) & ok
 
@@ -129,8 +116,8 @@ def eval_sets(wins, n_val=1000, n_norm=1000, n_att=None, seed=7, ok=None):
 
 
 def val_attacks(wins, n_att=None, seed=8):
-    """驗證組的攻擊窗口，每種 150 個：只拿來挑設定（例如遮 15% 還是 30%），不碰測試組。"""
-    n_att = EVAL_ATT[DS][1] if n_att is None else n_att
+    """驗證組的攻擊窗口，每種 80 個：只拿來挑設定（例如遮 15% 還是 30%），不碰測試組。"""
+    n_att = EVAL_ATT[1] if n_att is None else n_att
     rng = np.random.default_rng(seed)
     out = []
     for lab in ATTACKS:
@@ -148,15 +135,14 @@ def texts(segs, wins, idx, window, decimals, fields="ibg"):
 
 def _sfx(split: str) -> str:
     """v2 的輸出檔名加 -v2，不蓋到 v1 的舊檔。"""
-    return "" if DS != "road" or split == "v1" else f"-{split}"
+    return "" if split == "v1" else f"-{split}"
 
 
 def cmd_prep(a):
-    for window in (128, 64, 256) if DS == "car-hacking" else (128,):
-        segs, blocks, wins = load(window, a.split)
-        s = dataset.summary(segs, blocks, wins, labels=LABELS)
-        write_json(OUT / f"split-summary-w{window}{_sfx(a.split)}.json", s)
-        log(f"window {window}: {json.dumps(s['windows'], ensure_ascii=False)}")
+    segs, blocks, wins = load(WINDOW, a.split)
+    s = dataset.summary(segs, blocks, wins, labels=LABELS)
+    write_json(OUT / f"split-summary-w{WINDOW}{_sfx(a.split)}.json", s)
+    log(f"window {WINDOW}: {json.dumps(s['windows'], ensure_ascii=False)}")
     log(f"segments: {s['segments']}")
 
 
@@ -164,7 +150,7 @@ def cmd_train(a):
     torch.cuda.set_per_process_memory_fraction(GPU_FRACTION)
     out = RUNS / a.name
     out.mkdir(parents=True, exist_ok=True)
-    if DS == "road" and a.split == "v2" and a.train_source == "all":
+    if a.split == "v2" and a.train_source == "all":
         raise SystemExit("v2（D42）的老師只用正常錄製訓練：要加 --train-source ambient 或 dyno")
     segs, _, wins = load(a.window, a.split)
     rng = np.random.default_rng(0)
@@ -173,8 +159,6 @@ def cmd_train(a):
     if a.train_source in ("ambient", "dyno"):
         # 只用正常錄製（D40）：用整段攻擊錄製當測試的文獻評估才不會洩漏
         # dyno：再只留台架上錄的正常錄製（D42 的對照，照 Blevins 2021：攻擊都在台架上錄）
-        if DS != "road":
-            raise SystemExit(f"--train-source {a.train_source} 只用在 ROAD")
         if a.train_source == "dyno" and any(
             s.kind == "normal" and getattr(s, "dyno", None) is None for s in segs
         ):
@@ -259,7 +243,7 @@ def cmd_score(a):
     segs, _, wins = load(window, split)
     k = a.scale
     ok = normal_ok(segs, wins, split)
-    val, test = eval_sets(wins, int(1000 * k), int(1000 * k), int(EVAL_ATT[DS][0] * k), ok=ok)
+    val, test = eval_sets(wins, int(1000 * k), int(1000 * k), int(EVAL_ATT[0] * k), ok=ok)
     log(f"score {a.name}: {len(val)} val + {len(test)} test windows")
     nseg = cfg.get("segments") or None
     fields = cfg.get("fields", "ibg")
@@ -269,7 +253,7 @@ def cmd_score(a):
     s_mean, s_max, sec, _, s_top = _score_run(
         a.name, kind, window, decimals, test, segs, wins, t, nseg=nseg, fields=fields
     )
-    va = val_attacks(wins, int(EVAL_ATT[DS][1] * k))
+    va = val_attacks(wins, int(EVAL_ATT[1] * k))
     a_mean, a_max, _, _, a_top = _score_run(
         a.name, kind, window, decimals, va, segs, wins, t, nseg=nseg, fields=fields
     )
@@ -283,7 +267,7 @@ def cmd_score(a):
     for agg, vs, ss, vas in aggs:
         thr = metrics.threshold(vs)
         res[agg] = metrics.evaluate(ss, wins["label"][test], thr, names=ATTACKS)
-        # 誤報率按來源（片段）分開看：Car-Hacking 的 normal-0、dos-1 沒有驗證塊；ROAD 分台架、上路
+        # 誤報率按來源（片段）分開看：ROAD 分台架、上路
         src = np.array([segs[int(w["seg"])].name for w in wins[test]])
         normal = wins["label"][test] == 0
         res[agg]["fpr_by_source"] = {
@@ -615,7 +599,7 @@ def cmd_table(a):
 
 def main(argv=None):
     p = argparse.ArgumentParser()
-    p.add_argument("--dataset", default="car-hacking", choices=list(DATASETS))
+    p.add_argument("--dataset", default="road", choices=DATASETS, help="只剩 ROAD（D44）")
     sub = p.add_subparsers(dest="cmd", required=True)
     # 預設 v1：舊腳本（teacher_road.sh、teacher_road_lit.sh…）沒寫 --split，重跑時要照舊用 v1，
     # 不能默默改用 v2 覆寫舊結果；v2 一律明寫 --split v2（scripts/teacher_road_v2.sh）。

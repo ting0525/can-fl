@@ -1,9 +1,9 @@
 import numpy as np
 import pytest
 
-from canfl.teacher import poc_frames
 from canfl.teacher.text import (
     NEW,
+    Frames,
     gap_token,
     lines,
     message_text,
@@ -37,7 +37,7 @@ def test_message_text_uses_dlc_bytes_only():
 
 def test_lines_use_gaps_from_whole_stream():
     ts = np.array([0.0, 0.01, 0.02])
-    f = poc_frames.Frames(
+    f = Frames(
         ts,
         np.array([1, 1, 1], np.uint16),
         np.full(3, 1, np.uint8),
@@ -56,24 +56,6 @@ def test_windows_and_segments():
     assert len(seg) == 4 and seg[1].split("\n")[0] == "m32"
     with pytest.raises(ValueError):
         segments(msg[:127])
-
-
-def test_read_raw_files(tmp_path):
-    csv = "1.000000,0316,8,05,21,68,09,21,21,00,6f,R\r\n1.000300,0000,2,00,00,T\r\n"
-    (tmp_path / "DoS_dataset.csv").write_bytes(csv.encode("ascii"))  # 原檔是 CRLF，不讓系統再轉換
-    f = poc_frames.read(tmp_path, "dos")
-    assert f.dlc.tolist() == [8, 2] and f.injected.tolist() == [False, True]
-    assert f.data[0, 7] == 0x6F and f.data[1].tolist() == [0] * 8
-
-    txt = (
-        "Timestamp: 2.000000        ID: 0350    000    DLC: 5    05 28 84 66 6d\n"
-        "Timestamp: 2.010000        ID: 0350    000    DLC: 5    05 28 84 66 6e\n"
-        "Timestamp: 2.020"
-    )
-    (tmp_path / "normal_run_data.txt").write_text(txt, encoding="ascii")
-    n = poc_frames.read(tmp_path, "normal")
-    assert len(n) == 2 and not n.injected.any()
-    assert lines(n) == ["0350 05 28 84 66 6d new", "0350 05 28 84 66 6e 10"]
 
 
 def test_fields_ablation():

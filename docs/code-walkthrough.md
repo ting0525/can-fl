@@ -2,24 +2,25 @@
 
 使用者想自己弄懂老師（2.2）的每一段程式，Claude 照資料流動的方向一個主題一個主題講，逐行看。每個主題講完就補進這份筆記，之後寫論文的「實作」章節可以直接用。
 
-- 分支：`2.2-teacher`。行號以 2026-11-13 的工作目錄為準（還沒提交），之後改程式行號會變。11/16 加了 v2 切分（D42）之後，「逐函式閱讀清單」和 1b 的「11/16 更新」表已照 11/16 的工作目錄更新（`road.py` 292 行、`run.py` 699 行，還沒提交）；1b 的逐行說明仍是 11/14 的行號。
-- 不看 POC 時期 MOMENT 的程式（`moment.py`、`adapt.py`、`probe.py`、`explore.py`、`heads.py`、`anomaly.py`、`attribution.py`、`bench.py`、`chronos_embed.py`）。
+- 分支：`2.2-teacher`。行號以 2026-11-13 的工作目錄為準（還沒提交），之後改程式行號會變。11/16 加了 v2 切分（D42）、再拿掉 POC 和 Car-Hacking（D44）之後，「逐函式閱讀清單」和 1b 的「11/16 更新」表已照 D44 之後的版本更新（`road.py` 292 行、`run.py` 683 行、`dataset.py` 62 行）；1b 的逐行說明仍是 11/14 的行號。
+- POC 時期（MOMENT、LSTM 學生、蒸餾）和 Car-Hacking 的程式 11/16 從 repo 拿掉了（D44）。要看舊版：`git show archive/poc-car-hacking:<路徑>`。
 - 每個主題的格式：比喻 → 這段在做什麼 → 逐行說明 → 真實資料走一遍 → 為什麼這樣寫 → 自己驗證 → 確認問題。
 - 帶讀的方式（11/13 跟使用者定的）：檔案一律寫完整路徑（repo 在 `C:\Users\asd45\Desktop\can-fl\`，資料在 `C:\Users\asd45\data\can-fl\`）；每段開頭先列「這次要開的檔案」；一次只講一個函式（約 10–40 行），程式碼連行號貼進對話；指令寫清楚用哪個終端機、先 `cd` 到哪裡。1b 用這個方式重講，分 5 段：讀檔、認攻擊種類、標籤、快取、切片段。
 - 圖解網頁（11/14）：所有 A 類函式加文獻腳本，照「每一步方框＋真實資料」的樣式畫成一頁，線上 https://claude.ai/artifact/7JabXqUAUzwUskRVJdcsPd ，離線版 `C:\Users\asd45\thesis\論文文件\03-實驗報告\老師程式圖解（離線版）.html`。
 - 11/14 再調整：每個檔先看「函式總覽」（每個函式在做什麼、輸入輸出、誰呼叫誰），再一個函式一個函式看；每個函式也是先講在做什麼、舉真實例子，再貼程式逐行。
 - 在 VS Code 看：PowerShell 輸入 `code C:\Users\asd45\Desktop\can-fl` 開 repo；`Ctrl+P` 找檔案，`Ctrl+G` 跳到第幾行。
 
-## repo 全部程式的分類（2026-11-13，`6b47d14`）
+## repo 全部程式的分類（11/16 D44 之後）
 
-| 類別 | 檔案 | 行數 | 現在有沒有用 | 怎麼看 |
-|---|---|---|---|---|
-| **A 現在的老師**（D32 之後） | `teacher/poc_frames.py`、`road.py`、`text.py`、`dataset.py`、`mlm.py`、`run.py`、`capture.py`；共用的 `metrics.py`、`baselines.py` | 約 1,700 | ✓ 核心 | 逐行，下面 16 個主題 |
-| **B 老師的實驗腳本** | 跑實驗：`teacher_overnight.sh`、`teacher_road.sh`、`teacher_road_ablation.sh`、`teacher_ch_seg4.sh`、`teacher_road_lit.sh`；抓結果：`teacher_fetch.sh`、`teacher_fetch_capture.sh`；評估和檢查：`teacher_road_lit_eval.py`、`teacher_road_check.py`、`teacher_source_check.py`、`teacher_token_count.py`；做表和報告：`teacher_summary.py`、`teacher_report.py` | 約 1,860 | ✓ | `teacher_road_lit_eval.py` 逐行（主題 13）；其他看用途和流程（主題 16） |
-| **C 主機和環境工具** | `host1_job.sh`、`host2_job.sh`、`host2_sync.sh`、`sync_laptop.sh`、`get_car_hacking.sh`、`car_hacking.sha256`、`envcheck.py`、`chronos-requirements.txt` | 約 350 | ✓（`chronos-requirements.txt` 是 POC 的） | 看用途和怎麼用（主題 16） |
-| **D 規劃看板工具** | `export_plan.py`、`plan_dashboard.py` | 約 940 | 只有 Claude 同步看板時用 | 不看，或只看用途 |
-| **E POC**（10/20–10/23，MOMENT＋每 10 ms 訊息數） | 資料 `data/`（`car_hacking.py`、`preprocess.py`、`bins.py`、`split.py`）；老師 `teacher/moment.py`、`chronos_embed.py`、`probe.py`、`adapt.py`、`explore.py`、`heads.py`、`anomaly.py`、`attribution.py`、`bench.py`；學生 `student/`；蒸餾 `distill/`；`results.py`、`show.py`、`demo.py` | 約 4,850 | ✗ D32 起不用，只有論文的動機會提到 POC | 最後看總覽，不逐行 |
-| **F 測試** | `tests/` 17 個檔；跟現在的老師有關的是 `test_teacher_text.py`、`test_teacher_capture.py`、`test_teacher_mlm.py`、`test_teacher_road.py` | 約 1,170 | 部分 | 跟著對應的主題一起看 |
+| 類別 | 檔案 | 行數 | 怎麼看 |
+|---|---|---|---|
+| **A 老師** | `teacher/road.py`、`text.py`、`dataset.py`、`mlm.py`、`run.py`、`capture.py`；共用的 `metrics.py`、`baselines.py` | 約 1,640 | 逐行，下面的主題 |
+| **B 老師的實驗腳本** | 跑實驗：`teacher_road.sh`、`teacher_road_ablation.sh`、`teacher_road_lit.sh`、`teacher_road_v2.sh`；抓結果：`teacher_fetch.sh`、`teacher_fetch_capture.sh`；評估和檢查：`teacher_road_lit_eval.py`、`teacher_road_check.py`、`teacher_road_split_stats.py`、`teacher_road_v2_allfiles.py`、`teacher_road_v2_fpr_src.py`、`teacher_road_v2_purge.py`；做表：`teacher_summary.py`、`teacher_road_v2_summary.py` | 約 2,000 | `teacher_road_lit_eval.py` 逐行（主題 13）；其他看用途和流程（主題 16） |
+| **C 主機工具** | `host1_job.sh`、`host2_job.sh`、`host2_sync.sh`、`sync_laptop.sh` | 約 300 | 看用途和怎麼用（主題 16） |
+| **D 規劃看板工具** | `export_plan.py`、`plan_dashboard.py` | 約 940 | 只有 Claude 同步看板時用，不看 |
+| **E 測試** | `tests/test_teacher_text.py`、`test_teacher_capture.py`、`test_teacher_mlm.py`、`test_teacher_road.py` | 約 400 | 跟著對應的主題一起看 |
+
+11/13 的分類（`6b47d14`）還有 POC（MOMENT、學生、蒸餾、`data/`）和 Car-Hacking 的讀檔、下載、整夜腳本，D44 拿掉了。2.2-12 的 `perid.py`、`teacher_road_injection.py`、`teacher_road_views.*` 是另一個工作階段的，還沒提交。
 
 ## 閱讀順序（11/14 定）
 
@@ -27,14 +28,13 @@
 
 | 站 | 檔案 | 行數 | 在流程裡做什麼 | 第一輪總覽 | 第二輪逐行 |
 |---|---|---|---|---|---|
-| 0 | `C:\Users\asd45\Desktop\can-fl\src\canfl\teacher\run.py` 第 616–699 行（`main`；11/14 是 577–652） | 84 | 目錄：老師有哪些步驟、照什麼順序跑 | | — |
-| 1 | `C:\Users\asd45\Desktop\can-fl\src\canfl\teacher\poc_frames.py` | 76 | 讀 Car-Hacking | 不讀（11/14 使用者決定；1a 已看過） | 1a ✓ |
+| 0 | `C:\Users\asd45\Desktop\can-fl\src\canfl\teacher\run.py` 第 600–683 行（`main`；11/14 是 577–652） | 84 | 目錄：老師有哪些步驟、照什麼順序跑 | | — |
 | 2 | `C:\Users\asd45\Desktop\can-fl\src\canfl\teacher\road.py` | 292（11/14 是 214） | 讀 ROAD、標攻擊、切窗口 | ✓ 11/14 | 1b（`read_log` ✓） |
-| 3 | `C:\Users\asd45\Desktop\can-fl\src\canfl\teacher\dataset.py` | 139 | 切片段、60 秒塊、128 條窗口、分組 | | 3 |
-| 4 | `C:\Users\asd45\Desktop\can-fl\src\canfl\teacher\text.py` | 125 | 窗口裡的報文寫成文字 | | 2 |
+| 3 | `C:\Users\asd45\Desktop\can-fl\src\canfl\teacher\dataset.py` | 62（D44 前 139） | `Segment`、128 條窗口、窗口文字 | | 3 |
+| 4 | `C:\Users\asd45\Desktop\can-fl\src\canfl\teacher\text.py` | 124 | 窗口裡的報文寫成文字 | | 2 |
 | 5 | `C:\Users\asd45\Desktop\can-fl\src\canfl\teacher\mlm.py` | 312 | 模型：斷詞、遮、訓練、打分 | | 4、5、6、8 |
-| 6 | `C:\Users\asd45\Desktop\can-fl\src\canfl\teacher\run.py`（其餘） | 615（11/14 是 576） | 把上面串起來的各階段指令 | | 7、9、12、14 |
-| 7 | `C:\Users\asd45\Desktop\can-fl\src\canfl\metrics.py` | 51 | 門檻、AUC、F1 | | 10 |
+| 6 | `C:\Users\asd45\Desktop\can-fl\src\canfl\teacher\run.py`（其餘） | 599（11/14 是 576） | 把上面串起來的各階段指令 | | 7、9、12、14 |
+| 7 | `C:\Users\asd45\Desktop\can-fl\src\canfl\metrics.py` | 52 | 門檻、AUC、F1 | | 10 |
 | 8 | `C:\Users\asd45\Desktop\can-fl\src\canfl\baselines.py` | 76 | 3 個簡單方法 | | 11 |
 | 9 | `C:\Users\asd45\Desktop\can-fl\src\canfl\teacher\capture.py` | 60 | 照文獻規則，整段錄製切窗口評估 | | 13 |
 
@@ -44,7 +44,7 @@
 
 先讀被呼叫的小函式，最後讀把全部串起來的 `run.py`。檔案都在 `C:\Users\asd45\Desktop\can-fl\` 底下。
 
-`road.py`、`run.py` 的行號照 11/16 的工作目錄（加了 v2 切分，還沒提交；`road.py` 292 行、`run.py` 699 行）。11/14 定清單時的舊行號用 `git show 6b47d14:<檔案>` 對照；其他檔案從 `6b47d14` 起沒改，行號不變。
+行號照 11/16 D44 之後的版本（`road.py` 292 行、`run.py` 683 行、`dataset.py` 62 行、`text.py` 124 行、`metrics.py` 52 行）。11/14 定清單時的舊行號用 `git show 6b47d14:<檔案>` 對照；`mlm.py`、`baselines.py`、`capture.py` 從 `6b47d14` 起沒改，行號不變。
 
 | # | 檔案 | 函式 | 行 | 狀態 |
 |---|---|---|---|---|
@@ -56,17 +56,17 @@
 | 6 | 同上 | `load_segments` | 132–156 | |
 | 7 | 同上 | 切分：`SPLITS`、`BLOCK_S_V2`；入口 `make_blocks`；v2 的 `_normal_parts`、`_block_ranges`、`attack_file_parts`、`_make_blocks_v2`；v1 的 `_make_blocks_v1` | 34–35；172–178；181–232；235–283 | |
 | 8 | 同上 | `make_windows` | 286–292 | |
-| 9 | `src\canfl\teacher\dataset.py` | 常數、`Segment` | 19–31 | |
-| 10 | 同上 | `make_windows`（兩個資料集共用） | 100–113 | |
-| 11 | 同上 | `window_lines`、`window_frames` | 116–124 | |
-| 12 | 同上 | `summary`、`save_summary` | 127–139 | |
-| 13 | 同上 | Car-Hacking 版：`_cached_frames`、`load_segments`、`make_blocks`（略讀） | 34–97 | |
-| 14 | `src\canfl\teacher\text.py` | 常數、`Frames` | 23–43 | |
-| 15 | 同上 | `same_id_gaps_ms` | 46–62 | |
-| 16 | 同上 | `gap_token` | 65–72 | |
-| 17 | 同上 | `message_text` | 75–85 | |
-| 18 | 同上 | `lines` | 88–105 | |
-| 19 | 同上 | `window_starts`、`window_text`、`segments`（流程沒用到，略讀） | 108–125 | |
+| 9 | `src\canfl\teacher\dataset.py` | 常數、`Segment` | 17–28 | |
+| 10 | 同上 | `make_windows`（v1、v2 共用） | 31–42 | |
+| 11 | 同上 | `window_lines`、`window_frames` | 45–53 | |
+| 12 | 同上 | `summary` | 56–62 | |
+| 13 | 同上 | （D44 拿掉 Car-Hacking 版的 `load_segments`、`make_blocks`，這一列不用看了） | — | |
+| 14 | `src\canfl\teacher\text.py` | 常數、`Frames` | 22–42 | |
+| 15 | 同上 | `same_id_gaps_ms` | 45–61 | |
+| 16 | 同上 | `gap_token` | 64–71 | |
+| 17 | 同上 | `message_text` | 74–84 | |
+| 18 | 同上 | `lines` | 87–104 | |
+| 19 | 同上 | `window_starts`、`window_text`、`segments`（流程沒用到，略讀） | 107–124 | |
 | 20 | `src\canfl\teacher\mlm.py` | `MODELS`、`GROUPS`、`Seq` | 21–31 | |
 | 21 | 同上 | `char_msg_map` | 34–41 | |
 | 22 | 同上 | `token_msgs` | 44–55 | |
@@ -77,8 +77,8 @@
 | 27 | 同上 | `train` | 150–261 | |
 | 28 | 同上 | `score_grouped` | 264–291 | |
 | 29 | 同上 | `score_pll` | 294–312 | |
-| 30 | `src\canfl\metrics.py` | `threshold` | 13–14 | |
-| 31 | 同上 | `evaluate` | 17–51 | |
+| 30 | `src\canfl\metrics.py` | `threshold` | 11–12 | |
+| 31 | 同上 | `evaluate`（D44 起攻擊名稱一定要傳） | 15–52 | |
 | 32 | `src\canfl\baselines.py` | `id_vocab`、`counts` | 17–29 | |
 | 33 | 同上 | `CountGaussian` | 32–39 | |
 | 34 | 同上 | `GapZ` | 42–63 | |
@@ -86,23 +86,23 @@
 | 36 | `src\canfl\teacher\capture.py` | `tile`、`windows` | 18–25、56–60 | |
 | 37 | 同上 | `assemble` | 28–33 | |
 | 38 | 同上 | `select` | 36–53 | |
-| 39 | `src\canfl\teacher\run.py` | `main`（目錄；含 `--split` 選項） | 616–699 | |
-| 40 | 同上 | 設定、`use_dataset` | 30–60 | |
-| 41 | 同上 | `log`、`commit`、`write_json` | 63–84 | |
-| 42 | 同上 | `load`（多了 `split` 參數） | 87–96 | |
-| 43 | 同上 | `normal_ok`（11/16 新加，v2 用）、`eval_sets`、`val_attacks` | 99–139 | |
-| 44 | 同上 | `texts`、`_sfx`（11/16 新加） | 142–151 | |
-| 45 | 同上 | `cmd_prep` | 154–160 | |
-| 46 | 同上 | `cmd_train` | 163–232 | |
-| 47 | 同上 | `_score_run` | 235–245 | |
-| 48 | 同上 | `top_k` | 248–251 | |
-| 49 | 同上 | `cmd_score` | 254–315 | |
-| 50 | 同上 | `cmd_capture` | 318–351 | |
-| 51 | 同上 | `cmd_pll` | 354–397 | |
-| 52 | 同上 | `cmd_supervised` | 400–483 | |
-| 53 | 同上 | `cmd_baselines` | 486–518 | |
-| 54 | 同上 | `cmd_pack` | 521–579 | |
-| 55 | 同上 | `cmd_choose`、`cmd_table` | 582–613 | |
+| 39 | `src\canfl\teacher\run.py` | `main`（目錄；含 `--split` 選項） | 600–683 | |
+| 40 | 同上 | 設定、`use_dataset`（D44 起只剩 ROAD） | 31–52 | |
+| 41 | 同上 | `log`、`commit`、`write_json` | 55–76 | |
+| 42 | 同上 | `load`（多了 `split` 參數） | 79–83 | |
+| 43 | 同上 | `normal_ok`（11/16 新加，v2 用）、`eval_sets`、`val_attacks` | 86–126 | |
+| 44 | 同上 | `texts`、`_sfx`（11/16 新加） | 129–138 | |
+| 45 | 同上 | `cmd_prep` | 141–146 | |
+| 46 | 同上 | `cmd_train` | 149–216 | |
+| 47 | 同上 | `_score_run` | 219–229 | |
+| 48 | 同上 | `top_k` | 232–235 | |
+| 49 | 同上 | `cmd_score` | 238–299 | |
+| 50 | 同上 | `cmd_capture` | 302–335 | |
+| 51 | 同上 | `cmd_pll` | 338–381 | |
+| 52 | 同上 | `cmd_supervised` | 384–467 | |
+| 53 | 同上 | `cmd_baselines` | 470–502 | |
+| 54 | 同上 | `cmd_pack` | 505–563 | |
+| 55 | 同上 | `cmd_choose`、`cmd_table` | 566–597 | |
 | 56 | `scripts\teacher_road_lit_eval.py`（選讀） | `native_scores`、`RangeMax`、`range_reduce` | 50–93 | |
 | 57 | 同上 | `best_f1`、`at_threshold`、`Data` | 96–151 | |
 | 58 | 同上 | `moriano` | 154–204 | |
@@ -112,7 +112,7 @@
 
 | # | 主題 | 程式 | 狀態 |
 |---|---|---|---|
-| 1a | 讀 Car-Hacking 原始檔 | `teacher/poc_frames.py`、`teacher/text.py` 的 `Frames` | ✓ 11/13 |
+| 1a | 統一的報文表格 `Frames`（原本跟 Car-Hacking 的讀檔一起講，D44 拿掉讀檔那部分） | `teacher/text.py` 的 `Frames` | ✓ 11/13 |
 | 1b | 讀 ROAD 原始檔和攻擊標籤 | `teacher/road.py` 第 1–154 行 | ✓ 11/13 |
 | 2 | 報文寫成文字 | `teacher/text.py` | |
 | 3 | 切資料、做窗口、抽驗證組和測試組 | `teacher/dataset.py`、`road.py` 的 `make_blocks`（v1、v2）、`make_windows`（172–292 行）、`run.py` 的 `load`、`normal_ok`、`eval_sets` | |
@@ -132,121 +132,28 @@
 
 ---
 
-## 1a 讀 Car-Hacking 原始檔（`src/canfl/teacher/poc_frames.py`，77 行）
+## 1a 統一的報文表格：`Frames`（`src/canfl/teacher/text.py` 第 28–42 行）
 
-**比喻**：收貨員。把廠商送來的兩種不同格式的貨單（正常檔、攻擊檔），抄成公司統一的表格（`Frames`），抄的時候順便檢查格式，有錯就停下來。
+**比喻**：公司統一的表格。不管原始檔是什麼格式，讀進來都抄成這張表，後面的程式只看這張表。
 
-**這段在做什麼**：讀 Car-Hacking 的 5 個原始檔，每一條報文變成 5 個欄位：時間戳、ID、DLC、8 個位元組、是不是注入的。
-
-### 統一的表格：`Frames`（`text.py:29–43`）
+11/13 這一節原本是「讀 Car-Hacking 原始檔」（`poc_frames.py`），D44 把 Car-Hacking 拿掉了，只留 ROAD 也用的 `Frames`。舊的講解用 `git show archive/poc-car-hacking:docs/code-walkthrough.md` 看。
 
 | 欄位 | 型別 | 內容 |
 |---|---|---|
-| `ts` | float64 | 時間戳（秒）。用 64 位元才保得住微秒：1,479,121,434.850202 有 16 位數 |
+| `ts` | float64 | 時間戳（秒）。用 64 位元才保得住微秒：ROAD 的時間戳約 10–11 億秒，加上 6 位小數共 16 位數 |
 | `can_id` | uint16 | CAN ID。標準 ID 是 11 位元（最大 0x7FF），16 位元的整數放得下 |
 | `dlc` | uint8 | 資料長度：這條報文有幾個位元組（0–8） |
 | `data` | [N, 8] uint8 | 位元組。不滿 8 個的後面補 0，所以要另外記 `dlc` 才知道哪些是真的 |
-| `injected` | bool | 是不是注入的假報文。正常檔全部是 False |
+| `injected` | bool | 是不是注入的假報文。正常錄製全部是 False |
 
 - `__len__`：報文有幾條。
 - `__getitem__(slice)`：切一段出來，例如 `f[0:128]` 拿前 128 條，5 個欄位一起切。
-
-### 逐行
-
-| 行 | 內容 | 說明 |
-|---|---|---|
-| 1–8 | 說明文字 | 這是 D33 的「假的對方」：1.1 Car-Hacking 資料模組還沒做好，老師先直接讀原始檔；POC 的讀檔程式只讀時間戳和 ID（D06），所以另寫一支連位元組一起讀，不去改別的模組。兩種檔的格式寫在 `docs/data.md` |
-| 10–14 | 載入 | `Path` 處理路徑、`numpy` 做陣列、`Frames` 是上面那個表格 |
-| 16–22 | `FILES` | 5 種資料對應的檔名：正常、DoS、Fuzzy、假檔位（gear）、假轉速（RPM） |
-| 25 | `_frames(ts, ids, dlcs, rows, inj)` | 把 5 個 Python 清單轉成 `Frames`；兩個讀檔函式共用 |
-| 26 | `data = np.zeros((len(rows), 8), np.uint8)` | 先開一個「報文數 × 8」、全部是 0 的表 |
-| 27–28 | `data[k, : len(r)] = r` | 每條報文有幾個位元組就填幾格，剩下的維持 0（DLC 5 的報文後 3 格是 0） |
-| 29–35 | `Frames(...)` | 5 個欄位轉成上面說的型別 |
-| 36–37 | `np.diff(f.ts) < 0` 就報錯 | 檢查時間戳由小到大。之後算「同一個 ID 的間隔」和切窗口都假設照時間順序 |
-| 41–42 | `read_attack_csv`、5 個空清單 | 讀攻擊檔（DoS、Fuzzy、gear、RPM） |
-| 43 | `open(..., encoding="ascii", newline="")` | 檔案只有英數字；`newline=""` 讓 Python 不自動改換行字元 |
-| 44 | `for n, line in enumerate(f, 1)` | 一行一行讀，`n` 是行號（從 1 起算），報錯時用 |
-| 45 | `line.rstrip("\r\n").split(",")` | 去掉行尾換行，用逗號切開 |
-| 46 | `dlc = int(p[2])` | 第 3 欄是 DLC |
-| 47–48 | 欄數要等於 `4 + dlc`，最後一欄要是 T 或 R，否則報錯並印出行號 | 4＝時間戳、ID、DLC、旗標；欄數會隨 DLC 變（`docs/data.md`：DLC 2 的列只有 2 個資料欄），所以旗標讀**最後一欄** `p[-1]`，不能固定讀第 12 欄 |
-| 49 | `float(p[0])` | 時間戳 |
-| 50 | `int(p[1], 16)` | ID 是十六進位文字，例如 `"0316"` → 790 |
-| 52 | `[int(b, 16) for b in p[3 : 3 + dlc]]` | 第 4 欄起取 `dlc` 個，每個十六進位轉成 0–255 的整數 |
-| 53 | `p[-1] == "T"` | T＝注入（True），R＝正常（False） |
-| 57–58 | `read_normal_txt` | 正常檔是另一種格式（空白分隔、有欄位名稱） |
-| 61 | `line.split()` | 用空白切（連續空白當一個） |
-| 62–63 | 少於 7 段就跳過 | 正常檔最後一行被截斷、只剩時間戳（`docs/data.md`：原始檔本來就這樣） |
-| 64 | `dlc = int(p[6])` | 第 7 段是 DLC 的數字 |
-| 65–66 | 第 1、3、6 段要是 `Timestamp:`、`ID:`、`DLC:`，段數要等於 `7 + dlc`，否則報錯 | 確認格式沒有讀歪 |
-| 67–70 | 時間戳 `p[1]`、ID `p[3]`、位元組 `p[7:]` | `p[4]` 那個 `000` 沒用到 |
-| 71 | `injected` 全部 False | 正常檔沒有攻擊 |
-| 74–76 | `read(raw_dir, kind)` | 對外的入口：正常檔用 `read_normal_txt`，其他用 `read_attack_csv` |
-
-### 真實資料走一遍（11/13 在筆電上實際跑的）
-
-正常檔第 1 行：
-
-```
-Timestamp: 1479121434.850202        ID: 0350    000    DLC: 8    05 28 84 66 6d 00 00 a2
-```
-
-切開後 15 段：`Timestamp:`、`1479121434.850202`、`ID:`、`0350`、`000`、`DLC:`、`8`、`05`…`a2`。DLC＝8，段數 7＋8＝15 ✓。結果：
-
-| 欄位 | 值 |
-|---|---|
-| `ts` | 1479121434.850202 |
-| `can_id` | 848（＝0x350） |
-| `dlc` | 8 |
-| `data` | [5, 40, 132, 102, 109, 0, 0, 162]（＝05 28 84 66 6d 00 00 a2） |
-| `injected` | False |
-
-截斷的最後一行 `Timestamp: 1479121941.287013` 只有 2 段，被跳過。
-
-攻擊檔（RPM）第 1,709 行，一條注入的假轉速：
-
-```
-1478191030.966732,0316,8,45,29,24,ff,29,24,00,ff,T
-```
-
-12 欄＝4＋8 ✓，最後一欄 T。結果：ID 790（0x316）、DLC 8、位元組 [69, 41, 36, 255, 41, 36, 0, 255]、`injected` True。
-
-DLC 5 的例子（`docs/data.md` 的範例行）：`1478195721.905736,02b0,5,ff,7f,00,05,49,R` → 9 欄＝4＋5 ✓，位元組 [255, 127, 0, 5, 73, 0, 0, 0]，後 3 格是補的 0，`dlc` 記 5。
-
-### 誰呼叫它
-
-- `teacher/dataset.py:40`、`50`：切資料時讀 5 個檔（主題 3）。
-- `scripts/teacher_token_count.py:70`：11/06 量一條報文幾個詞元時用過。
-
-### 為什麼這樣寫
-
-- **另寫一支、不改 POC 的讀檔程式**：模組化（D33），1.1 做好、匯出報文檔之後，老師改讀報文檔，這支就不用了。
-- **格式錯就停下來，不默默略過**：讀歪一欄，後面所有東西都會錯，寧可報錯。
-- **補 0 但另外記 DLC**：用固定 8 欄的陣列比較好算；寫成文字時（主題 2）照 DLC 只寫真的位元組。
-
-### 自己驗證（在 repo 資料夾的 Git Bash 執行，只要 numpy）
-
-```bash
-uvx --python 3.11 --with numpy python -c "
-import sys; sys.path.insert(0, 'src')
-from pathlib import Path
-from canfl.teacher import poc_frames as pf
-f = pf.read(Path(r'C:/Users/asd45/data/can-fl/raw/car-hacking'), 'normal')
-print(len(f), [hex(x) for x in f.can_id[:3]], f.data[0], f.injected.any())
-"
-```
-
-應該印出：報文總數、`['0x350', '0x2c0', '0x430']`、`[  5  40 132 102 109   0   0 162]`、`False`。
-
-### 確認問題
-
-1. 攻擊檔的旗標為什麼讀 `p[-1]`，不直接讀第 12 欄？
-2. DLC 5 的報文，`data` 那一列後面 3 格是什麼？為什麼還要另外記 `dlc`？
 
 ---
 
 ## 1b 讀 ROAD 原始檔和攻擊標籤（`src/canfl/teacher/road.py` 第 1–154 行）
 
-**範圍**：`road.py` 共 214 行。這裡講 1–154 行（讀檔、標籤、切成片段）；157–214 行的 `make_blocks`、`make_windows` 是切分，跟 Car-Hacking 的切分一起放在主題 3。
+**範圍**：`road.py` 共 214 行。這裡講 1–154 行（讀檔、標籤、切成片段）；157–214 行的 `make_blocks`、`make_windows` 是切分，放在主題 3。
 
 > **11/16 更新（D42）**：`road.py` 加了新切分 v2，變成 292 行。下面這一節的行號是 11/14 的版本（`6b47d14`＋邊界修正，214 行），對照時照函式名稱找，或用 `git show 6b47d14:src/canfl/teacher/road.py`。新加的部分（行號照 11/16 的工作目錄，還沒提交）：
 >
@@ -261,13 +168,13 @@ print(len(f), [hex(x) for x in f.can_id[:3]], f.data[0], f.injected.any())
 > | `_make_blocks_v1`（235–283） | 原本的 `make_blocks`，內容沒改 |
 > | `make_windows`（286–292） | 沒改，只是往後移 |
 >
-> `run.py`（699 行）也為 v2 加了兩個小函式和一個選項（主題 3、7 再細講）：
+> `run.py`（D44 之後 683 行）也為 v2 加了兩個小函式和一個選項（主題 3、7 再細講）：
 >
 > | 函式（現在的行號） | 在做什麼 |
 > |---|---|
-> | `normal_ok`（99–108） | v2 的門檻和測試正常窗口只能用正常錄製的窗口（2.2-13 稽核 C1，保守的選擇）。回傳每個窗口「能不能當正常窗口」的 True／False 陣列；v1 和 Car-Hacking 回傳 None（不限制）。`eval_sets(ok=)` 用它挑窗口，`cmd_train`、`cmd_score`、`cmd_pll`、`cmd_supervised`、`cmd_baselines`、`cmd_pack` 都經過它 |
-> | `_sfx`（149–151） | v2 的輸出檔名加 `-v2`（例如 `baselines-v2.json`、`split-summary-w128-v2.json`），不蓋到 v1 的舊檔 |
-> | `--split`（`main` 第 624、626、665、673 行：prep、train、supervised、baselines） | 預設 v1，舊腳本重跑照舊；v2 要明寫 `--split v2`，存進 config。score、capture、pll、pack 從 config 讀，沒有這個欄位的舊 run 當 v1 |
+> | `normal_ok`（86–95） | v2 的門檻和測試正常窗口只能用正常錄製的窗口（2.2-13 稽核 C1，保守的選擇）。回傳每個窗口「能不能當正常窗口」的 True／False 陣列；v1 和 Car-Hacking 回傳 None（不限制）。`eval_sets(ok=)` 用它挑窗口，`cmd_train`、`cmd_score`、`cmd_pll`、`cmd_supervised`、`cmd_baselines`、`cmd_pack` 都經過它 |
+> | `_sfx`（136–138） | v2 的輸出檔名加 `-v2`（例如 `baselines-v2.json`、`split-summary-w128-v2.json`），不蓋到 v1 的舊檔 |
+> | `--split`（`main` 第 608、610、649、657 行：prep、train、supervised、baselines） | 預設 v1，舊腳本重跑照舊；v2 要明寫 `--split v2`，存進 config。score、capture、pll、pack 從 config 讀，沒有這個欄位的舊 run 當 v1 |
 >
 > 切法怎麼來的見 `docs/decisions.md` D42、`docs/steps/2.2-13-road-split-v2.md`。
 
@@ -275,7 +182,7 @@ print(len(f), [hex(x) for x in f.can_id[:3]], f.data[0], f.injected.any())
 
 **這段在做什麼**：
 
-1. 讀 ROAD 的 candump 紀錄，抄成跟 Car-Hacking 一樣的 `Frames` 表格（1a）。
+1. 讀 ROAD 的 candump 紀錄，抄成 `Frames` 表格（1a）。
 2. 照中繼資料逐條標出哪些報文是注入的。
 3. 錄製中間停超過 1 秒的地方切開，變成好幾個片段（`Segment`）。
 
@@ -300,7 +207,7 @@ print(len(f), [hex(x) for x in f.can_id[:3]], f.data[0], f.injected.any())
 誰呼叫誰：
 
 ```
-run.py 的 load（--dataset road，run.py 第 89–91 行）
+run.py 的 load（run.py 第 79–83 行）
 ├─ load_segments(資料夾)                     1
 │   ├─ 每個正常檔（12 個）
 │   │   ├─ _cached → read_log                2、3
@@ -460,7 +367,7 @@ readme 寫的欄位名稱是 `injected_aid`、`injection_data`，實際檔案是
 
 ### 誰呼叫它
 
-- `teacher/run.py:89–91`：`--dataset road` 時讀全部 ROAD、切分、做窗口（主題 3），快取放 `teacher-road/frames-cache/`。
+- `teacher/run.py:79–83`：讀全部 ROAD、切分、做窗口（主題 3），快取放 `teacher-road/frames-cache/`。
 - `scripts/teacher_road_check.py:27`：檢查切分結果。
 - `scripts/teacher_road_lit_eval.py:130`：照文獻規則算分數（主題 13）。
 
@@ -473,7 +380,7 @@ readme 寫的欄位名稱是 `injected_aid`、`injection_data`，實際檔案是
 | Fuzzing 只標全 FF 的 | 區間內還有正常行車的報文（8,570 條裡 7,978 條），全部當攻擊會把正常的也標成攻擊 | D37 |
 | Accelerator 整段當攻擊、另外報 | 沒有注入報文，沒辦法逐條標；所以注入攻擊的平均只算 6 種 | D37 |
 | 偽裝版跟注入版同一組 | 兩個版本是同一段錄製，區間外的報文一模一樣；分到不同組，就等於拿測試資料訓練 | D31 |
-| 隔 1 秒就切 | 跟 Car-Hacking 一樣（`dataset.py:20`），空檔兩邊當不同次錄製 | POC 的 `split_at_gaps` |
+| 隔 1 秒就切 | `dataset.py:18`（`MAX_GAP_S`），空檔兩邊當不同次錄製 | POC 的 `split_at_gaps` |
 | 快取成 `.npz` | 正常錄製有 2,400 萬條，每次讀文字太慢 | |
 
 ### 測試（`tests/test_teacher_road.py`）

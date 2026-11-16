@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # 從主機一抓老師的結果到 repo（D21：結果檔進 git；模型權重和知識包不抓）。
-# 用法：bash scripts/teacher_fetch.sh [teacher|teacher-road]（預設 teacher＝Car-Hacking）
-#       HOST=fl-fleet bash scripts/teacher_fetch.sh teacher-road   從主機二抓（D39）；同名的執行會蓋掉
+# 用法：HOST=fl-fleet bash scripts/teacher_fetch.sh [teacher-road]   從主機二抓（D39）；同名的執行會蓋掉
+#       bash scripts/teacher_fetch.sh   從主機一抓（預設 HOST=fl-cloud）
 set -euo pipefail
 cd "$(dirname "$0")/.."
-D=${1:-teacher}
+D=${1:-teacher-road}
 tmp=$(mktemp -d)
 job="cd ~/data/can-fl && tar czf - \$(ls $D/*.json $D/runs/*/*.json $D/runs/*/scores.npz knowledge/$D-m*/meta.json 2>/dev/null) | base64 -w0"
 b64=$(printf '%s' "$job" | base64 -w0)

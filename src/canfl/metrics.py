@@ -7,15 +7,16 @@
 import numpy as np
 from sklearn.metrics import roc_auc_score
 
-ATTACKS = {1: "dos", 2: "fuzzy", 3: "gear", 4: "rpm"}
-
 
 def threshold(val_normal_scores: np.ndarray, q: float = 99.0) -> float:
     return float(np.percentile(np.asarray(val_normal_scores, float), q))
 
 
-def evaluate(scores: np.ndarray, labels: np.ndarray, thr: float, names: dict | None = None) -> dict:
-    """labels：0 正常，1–4 攻擊種類（docs/interfaces.md 第 0 節）。分數越大越可疑。"""
+def evaluate(scores: np.ndarray, labels: np.ndarray, thr: float, names: dict) -> dict:
+    """分數越大越可疑。labels：0 正常，其他是攻擊種類。
+
+    names：攻擊編號 → 名稱，每種攻擊分開報（ROAD 用 road.ATTACKS）。
+    """
     s = np.asarray(scores, float)
     lab = np.asarray(labels)
     y = lab != 0
@@ -38,7 +39,7 @@ def evaluate(scores: np.ndarray, labels: np.ndarray, thr: float, names: dict | N
         "balanced_acc": (rec + 1 - fpr) / 2,
         "per_attack": {},
     }
-    for k, name in (names or ATTACKS).items():
+    for k, name in names.items():
         att = lab == k
         if not att.any():
             continue

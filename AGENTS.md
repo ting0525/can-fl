@@ -1,10 +1,10 @@
 # 給 AI 代理的交接說明
 
-這份給接手這個 repo 的代理（Codex、Claude 等）看。詳細內容都在 `docs/`，這裡只放規則、現況和該去哪裡找。2026-10-24 由 Claude 寫，2026-11-04 更新成 6 個 Part 的新規劃，2026-11-06 更新到 D32（老師改 BERT 系列、輸入改報文序列、學生改小 Transformer），**2026-11-07 更新到 D33**（模組化：各模組用假的對方各自開發，最後組合）。哪些模組可以開工、每個模組的狀態和步驟、待討論，都看 `docs/implementation-plan.md`（使用者看板的文字版）；Markplane 11/07 起停用。
+這份給接手這個 repo 的代理（Codex、Claude 等）看。詳細內容都在 `docs/`，這裡只放規則、現況和該去哪裡找。2026-10-24 由 Claude 寫，2026-11-04 更新成 6 個 Part 的新規劃，2026-11-06 更新到 D32（老師改 BERT 系列、輸入改報文序列、學生改小 Transformer），**2026-11-07 更新到 D33**（模組化：各模組用假的對方各自開發，最後組合），**2026-11-16 更新到 D44**（只用 ROAD；POC 和 Car-Hacking 的檔案從 `2.2-teacher` 拿掉）。哪些模組可以開工、每個模組的狀態和步驟、待討論，都看 `docs/implementation-plan.md`（使用者看板的文字版）；Markplane 11/07 起停用。
 
 ## 專案一句話
 
-碩士論文：車用 CAN 入侵偵測的聯邦學習平台。雲端預訓練的語言模型 ModernBERT 當老師（在正常的 CAN 報文上做遮蓋填空，填不回去的程度＝異常分數），透過知識包把分數送到車上，教車端的小 Transformer 學生；車上只有正常流量、沒有攻擊標籤，各車本地訓練、FedAvg 聚合，原始 CAN 資料不出車。輸入是每條報文的 ID＋位元組＋時間間隔，不解碼訊號。主線是平台優先（D01）：論文要證明平台能把雲端基礎模型的知識穩定送到車端，蒸餾只是平台上的工作負載。資料集照 D30、D31（Car-Hacking 考平台、ROAD 考模型），老師、學生、輸入照 D32。IoTtalk 擱置，最後才接（4.6）。
+碩士論文：車用 CAN 入侵偵測的聯邦學習平台。雲端預訓練的語言模型 ModernBERT 當老師（在正常的 CAN 報文上做遮蓋填空，填不回去的程度＝異常分數），透過知識包把分數送到車上，教車端的小 Transformer 學生；車上只有正常流量、沒有攻擊標籤，各車本地訓練、FedAvg 聚合，原始 CAN 資料不出車。輸入是每條報文的 ID＋位元組＋時間間隔，不解碼訊號。主線是平台優先（D01）：論文要證明平台能把雲端基礎模型的知識穩定送到車端，蒸餾只是平台上的工作負載。資料集 D43 起只用 ROAD（原本 D30、D31 是 Car-Hacking 考平台、ROAD 考模型，要跟指導教授確認），老師、學生、輸入照 D32。IoTtalk 擱置，最後才接（4.6）。
 
 ## 先讀這些
 
@@ -12,14 +12,14 @@
 |---|---|---|
 | 1 | `docs/handover.md` | 摘要、閱讀順序、**給 Codex 的規則** |
 | 2 | `docs/implementation-plan.md` | 四個問題（討論到哪、哪些模組可以開工、實作進度、能不能跟教授報告）、每個模組的狀態、介面、假的對方、驗收、步驟、拓樸、組合、待討論；是使用者「CAN-FL 規劃與進度」看板的文字版。**代理不要改它，也不要改 `docs/plan.html`**：使用者在線上看板改，Claude 同步回 repo 後用 `python scripts/export_plan.py` 重新產生 |
-| 3 | `docs/decisions.md` | 決策 D00–D41（D41：11/13 報告的準備和待確認事項）；新規劃是 D25–D37，老師、學生、輸入看 D32，模組化看 D33，老師的細節看 D34、D36、D37（ROAD），環境看 D35。改方向前先看有沒有相關決策 |
+| 3 | `docs/decisions.md` | 決策 D00–D44（D42 新切分 v2、D43 只用 ROAD、D44 拿掉 POC 和 Car-Hacking）；新規劃是 D25–D37，老師、學生、輸入看 D32，模組化看 D33，老師的細節看 D34、D36、D37（ROAD），環境看 D35。改方向前先看有沒有相關決策 |
 | 4 | `docs/lit-survey-20261104.md` | 資料集角色（D30）的根據、反證；老師和學生的部分已被 D32 取代 |
 | 5 | `docs/proposal.md` | 完整規劃：研究問題、6 個 Part、資料、不做的事、要讀的論文 |
 | 6 | `docs/interfaces.md` | 7 個介面和開發用的假對方；模組之間只靠這些溝通（D33） |
 
-參考：`docs/hosts.md`（三台主機）、`docs/data.md`（Car-Hacking 的格式和坑）、`docs/steps/`（POC 各步的紀錄）、`README.md`（環境和 POC 的指令）。Markplane（`.markplane/`）11/07 起停用，停在 11/06 的狀態，不要再更新。
+參考：`docs/hosts.md`（三台主機）、`docs/steps/`（2.2-9 起老師各步的紀錄）、`docs/code-walkthrough.md`（老師程式逐行導讀）、`docs/branches.md`（分支和 tag）、`README.md`（環境和老師的指令）。Markplane（`.markplane/`）11/07 起停用，停在 11/06 的狀態，不要再更新。
 
-**已被取代、只留作歷史**：`docs/poc-plan.md`（POC 的步驟表）、`docs/blocks.md`、`docs/milestones.md`、`docs/experiments.md`。`C:\Users\asd45\reports\` 裡 10/12–13 的舊選題報告（AIoTtalk、ZTFM）也不用，不要拿來質疑現在的規劃。
+**已拿掉**（D44）：POC 的步驟表和紀錄（`docs/poc-plan.md`、`docs/steps/S*.md`）、`docs/blocks.md`、`docs/milestones.md`、`docs/experiments.md`、`docs/data.md`（Car-Hacking），以及 POC 和 Car-Hacking 的程式、結果；都在 tag `archive/poc-car-hacking`，用 `git show archive/poc-car-hacking:<路徑>` 看。`C:\Users\asd45\reports\` 裡 10/12–13 的舊選題報告（AIoTtalk、ZTFM）也不用，不要拿來質疑現在的規劃。
 
 ## 跟使用者合作的方式
 
@@ -51,7 +51,7 @@
   - **WSL 在 SSH 登出後會關**：超過幾分鐘的工作一律用 `scripts/host1_job.sh start <名稱> '<指令>'`，輸出在 `~/logs/<名稱>.log`（D15）。
   - GPU：顯存不夠時 WSL 不會報錯，而是借系統記憶體拖慢整台桌機，峰值控制在約 10 GB 以內（D19）。
 - **主機二 `fl-fleet`**（Ubuntu 22.04，3 × RTX 4060 Ti 16 GB）：模擬車隊，共用機器，規則見 `docs/hosts.md`。sudo 密碼還沒拿到（5.0）。GPU 閒置時可以跑平行的訓練實驗（D39）：`scripts/host2_sync.sh` 複製程式、`scripts/host2_job.sh start` 開工作（只挑沒人用的卡）。論文要報的時間只在主機一量。
-- **分支**：每個模組一個分支（例如 `1.1-car-hacking-data`），做完寫紀錄、告訴使用者；**提交、推送、合回 `main` 都要使用者明確說**。`main` 隨時要能跑。提交訊息用英文。
+- **分支**：每個模組一個分支（例如 `2.2-teacher`；哪些是舊分支見 `docs/branches.md`），做完寫紀錄、告訴使用者；**提交、推送、合回 `main` 都要使用者明確說**。`main` 隨時要能跑。提交訊息用英文。
 - **CI**（GitHub Actions）：`ruff check`、`ruff format --check`、`pytest`，用 CPU 版 torch。
 - **每一步收尾**：在筆電跑 `scripts/sync_laptop.sh`，把主機一的 `~/data/can-fl` 同步到筆電的 `C:\Users\asd45\data\can-fl`，結果 JSON 複製到 `results/`，跟紀錄一起提交（D21）。
 
@@ -59,15 +59,11 @@
 
 | 位置 | 內容 |
 |---|---|
-| 主機一 `~/data/can-fl/raw/car-hacking/` | 原始資料集（5 個檔）；ROAD 會下載到 `raw/road/`（1.2） |
-| `~/data/can-fl/processed/car-hacking-10ms/` | POC 的前處理結果（10 ms × 29 通道）和切分 `split-seed0.json`；D32 起新規劃不用這種輸入 |
-| `~/data/can-fl/fl/` | 新規劃的匯出檔（1.1、1.2 產生，格式見 `docs/interfaces.md` 第 1 節） |
-| `~/data/can-fl/features/` | POC 的 MOMENT 特徵快取（D32 起不用 MOMENT） |
-| `~/data/can-fl/knowledge/` | 知識包（POC 的 S11；新的寫到新路徑，不覆蓋舊檔） |
-| `~/data/can-fl/outputs/` | 各步驟的結果 JSON（`results/` 有副本） |
-| `~/data/can-fl/checkpoints/` | 老師的分類頭、微調後的權重 |
-| `~/data/can-fl/demo-runs/` | `canfl.demo` 的輸出，只有這裡可以隨便寫 |
-| 筆電 `C:\Users\asd45\data\can-fl\` | 上面整份的副本，`logs-host1/` 是主機一的 `~/logs` |
+| 主機 `~/data/can-fl/raw/road/` | ROAD 原始檔（`road/ambient`、`road/attacks`，sha256 在 `SOURCE.txt`）；主機一另有 `raw/car-hacking/`（D44 前用的 Car-Hacking，程式拿掉了，資料沒刪） |
+| `~/data/can-fl/teacher-road/` | ROAD 老師：`frames-cache/`（讀好的報文）、`runs/<名稱>/`（權重、分數、整段打分）；主機二跑的在主機二 |
+| `~/data/can-fl/knowledge/` | 知識包（`teacher-road-*`；POC 的 S11 舊包也在這裡，不覆蓋） |
+| `~/data/can-fl/teacher/`、`processed/`、`features/`、`outputs/`、`checkpoints/`、`demo-runs/` | D44 前的 Car-Hacking 老師和 POC 留下的資料；程式已拿掉，資料先不刪 |
+| 筆電 `C:\Users\asd45\data\can-fl\` | 主機一資料的副本，`logs-host1/` 是主機一的 `~/logs`；`archive/` 放從 repo 搬出來、沒進 git 的舊檔 |
 
 ## 不能做的事
 
@@ -78,29 +74,15 @@
 - 不要在步驟之外覆蓋 `outputs/`、`checkpoints/`、`knowledge/`、`features/`；試東西請寫到別的地方（例如 `demo-runs/`）。
 - 主機一有其他工作在跑、或顯存不夠時，不要開新的 GPU 工作。
 
-## 現況（2026-11-07）
+## 現況（2026-11-16）
 
-- **POC**（S0–S12b，10/20–10/23）完成，已合回 `main`；只是 POC，新規劃不用管它的進度，但程式和結論可以沿用。
-- **新規劃**：模組化（D33）。23 個模組各自用假的對方開發，最後組合成 A 單機（1.1、1.2、2.1、2.2、2.3、2.4）→ B 平台（4.1、4.2、4.3a、4.3b、4.5）→ C 車隊（5.0–5.3）；RQ2（3.1、3.2）在 A 之後，4.4 是 B 的驗收，RQ1、RQ3（6.1–6.3）在 C 之後。程式還沒開始寫，0／101 步。
-- **2.2 老師進行中**（分支 `2.2-teacher`，還沒合回 main）：11/07 夜間在主機一訓練完 Car-Hacking 的老師（ModernBERT-base、遮 15%，測試 AUC 0.9996）和所有對照、檢查、知識包；紀錄在 `docs/steps/2.2-teacher-training.md`、結果在 `results/teacher/`、報告在 `docs/reports/2.2-teacher-2026-11-07.html`。模型權重在主機一 `~/data/can-fl/teacher/runs/`，知識包在 `~/data/can-fl/knowledge/teacher-mb15/`。ROAD 的老師（2.2-9）11/07 白天也訓練完（D37，`docs/steps/2.2-9-road-teacher.md`、`results/teacher-road/`，主機一 `~/data/can-fl/teacher-road/`、知識包 `knowledge/teacher-road-*`）：預訓練 ModernBERT 一次讀 128 條在 ROAD 偽裝攻擊上只有 0.68，每 32 條一段讀 0.86，**老師讀法要不要改由使用者決定**（看板「討論」）。ROAD 用 `--dataset road`。程式：`uv run python -m canfl.teacher.run <階段>`，整夜流程 `scripts/teacher_overnight.sh`。
-- **2.1 進行中**：老師要用的指標和三個簡單基準先做了（`canfl.metrics`、`canfl.baselines`，在 `2.2-teacher` 分支）。
-- **可以開工**（用假的對方）：1.1、1.2、2.4、4.1、4.2、4.3a、4.5、5.3。要做哪個等使用者交代。1.1-3 定稿時要讓每個片段至少有一塊驗證組（D36）。
-- **先放著**：2.3 學生、4.3b 偵測要先跟使用者討論（4.3b 等「判斷頻率和延遲」），見 `docs/implementation-plan.md` 的「待討論」；5.0 等使用者給 sudo 密碼，5.1、5.2 跟著等。
-- **11/06 實測**（Car-Hacking 正常資料）：一條報文 BERT／ModernBERT 斷詞約 11–14 個詞元；相鄰報文間隔 79% 四捨五入成 0 ms，同一個 ID 的間隔中位數 10 ms。細節在 D32。
-- **卡住**：5.0 主機二 sudo 密碼。
-- **11/13 指導教授報告**：簡報原始檔在 `論文文件\04-簡報\2026-11-13 碩論進度報告-原始檔\`；當天的討論、待確認（RQ3 改用實體樹莓派）和建議（RQ2 加 ②′ 對照、RQ3 量測項目）記在 D41，RQ3 的文獻依據在 `docs/lit-survey-20261113-edge.md`。
-- **要跟指導教授確認**：ROAD 當主力、車端沒有攻擊標籤、拿掉時間序列模型、標題放 foundation model 但結果可能是「預訓練幫助有限」；網路找到的論文正式引用前要核對。
-- **POC 的結論**（細節在 `docs/steps/`；POC 用 MOMENT 和每 10 ms 訊息數，新規劃為什麼改見 D30、D32）：
-  - 老師用 T2：MOMENT 本體不動，每個通道共用分類頭（D23）。二分類 F1 0.993，訓練時沒看過的 gear 99.0%、RPM 96.7%。
-  - 老師抓到沒看過的攻擊，主要靠攻擊時其他 ID 被擠亂的整體干擾，不是被偽造的 ID 變多（S12b）。
-  - 蒸餾：資料少時加公開窗口有幫助（1% 時 F1 0.84→0.99），但軟標籤跟真實標籤一樣；零日攻擊傳不到學生。
-  - 只用訊息數的高斯模型就抓得到 Car-Hacking 的所有攻擊：這個資料集太容易。
-  - 所有數字都只有切分種子 0。
-
-## 展示用的指令（主機一 `~/can-fl`，POC）
-
-- `uv run python -m canfl.show data|teacher|best`：在 terminal 顯示資料集、老師的結果、最好的老師 vs 學生（成果、大小、速度），只讀檔案。
-- `uv run --no-group teacher --group poc python -m canfl.demo`：現場重跑老師、學生、蒸餾約 16 分鐘（POC 的 MOMENT 要 poc 組，D35），最後跟報告的數字並排比對（2026-10-23 實測 19 項完全一樣）。
+- **2.2 老師進行中**（分支 `2.2-teacher`，還沒合回 `main`）：只用 ROAD（D43）。ModernBERT-base 預訓練、每 32 條一段讀、只在正常錄製上遮蓋填空（D34、D37、D38、D40）。新切分 v2（D42：正常錄製 15 秒一塊、攻擊錄製整檔分）的主要老師測試 AUC 0.911 ± 0.007，誤報率 1.33%；細節、文獻規則對照、限制在 `docs/steps/2.2-13-road-split-v2.md`，結果在 `results/teacher-road-v2/`。程式：`uv run python -m canfl.teacher.run <階段>`，在主機二跑（`scripts/teacher_road_v2.sh`）。
+- **2.2-12**（注入攻擊融合，`perid.py`、`teacher_road_injection.py`、`teacher_road_views.*`）是另一個工作階段 11/14 的，還沒提交；不要動。
+- **11/16 拿掉 POC 和 Car-Hacking**（D44）：只在 `2.2-teacher`；`main` 還有。POC（S0–S12b，10/20–10/23）的結論是論文的動機，紀錄在 tag 的 `docs/steps/`。
+- **2.1**：老師要用的指標和三個簡單基準先做了（`canfl.metrics`、`canfl.baselines`）。
+- **先放著**：2.3 學生、4.3b 偵測要先跟使用者討論，見 `docs/implementation-plan.md` 的「待討論」；5.0 等使用者給主機二的 sudo 密碼。
+- **11/13 指導教授報告**：簡報原始檔在 `論文文件\04-簡報\2026-11-13 碩論進度報告-原始檔\`；討論和待確認記在 D41。11/16 的新切分簡報在 `論文文件\04-簡報\2026-11-16 ROAD 新切分-原始檔\`。
+- **要跟指導教授確認**：ROAD 當主力（D43）、車端沒有攻擊標籤、拿掉時間序列模型、標題放 foundation model 但結果可能是「預訓練幫助有限」；網路找到的論文正式引用前要核對。
 
 ## repo 外的東西
 

@@ -1,10 +1,12 @@
-"""把老師的結果（results/teacher/）整理成 Markdown 表格，給步驟紀錄、看板和報告用。
+"""把老師的結果（results/teacher-road/）整理成 Markdown 表格，給步驟紀錄、看板和報告用。
 
 先從主機一抓結果（筆電）：
 
     bash scripts/teacher_fetch.sh
-    python scripts/teacher_summary.py > results/teacher/summary.md
-    python scripts/teacher_summary.py teacher-road > results/teacher-road/summary.md
+    python scripts/teacher_summary.py > results/teacher-road/summary.md
+
+D44 之前也整理 Car-Hacking 的 results/teacher/（表格裡 DoS、Fuzzy、Gear、RPM 那幾欄），舊版在
+git tag archive/poc-car-hacking。
 """
 
 import json
@@ -14,7 +16,7 @@ from pathlib import Path
 R = (
     Path(__file__).resolve().parents[1]
     / "results"
-    / (sys.argv[1] if len(sys.argv) > 1 else "teacher")
+    / (sys.argv[1] if len(sys.argv) > 1 else "teacher-road")
 )
 ATT = ("dos", "fuzzy", "gear", "rpm")
 LABEL = {
