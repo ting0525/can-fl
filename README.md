@@ -4,7 +4,7 @@
 
 雲端的預訓練語言模型 ModernBERT 當老師：把 CAN 報文寫成文字（ID＋位元組＋同 ID 間隔），只在正常流量上做遮蓋填空，填不回去的程度當異常分數（D32、D34）。老師的分數做成知識包送到車上，教車端的小模型學生；各車本地訓練、FedAvg 聚合，原始 CAN 資料不出車。完整規劃在 `docs/proposal.md`、`docs/implementation-plan.md`。
 
-**現在做到 2.2 老師**（分支 `2.2-teacher`），資料集是 ROAD（D43）。最新的切分是 v2（D42，`docs/steps/2.2-13-road-split-v2.md`）。
+**目前在收尾 2.2 Teacher**（分支 `2.2-teacher`），使用 ROAD v2。訓練設定、已驗證的結果，以及知識蒸餾的交接項目都在 [Teacher 階段交接](docs/teacher-handoff.md)。
 
 > 2026-11-16 起（D44），POC（S00–S12b：MOMENT 老師、LSTM 學生、蒸餾）和 Car-Hacking 的程式、文件、結果都從這個分支拿掉了。要看或拿回舊檔，見 `docs/branches.md`（tag `archive/poc-car-hacking`）。
 
@@ -27,9 +27,12 @@
 
 | 文件 | 內容 |
 |---|---|
-| [決策紀錄](docs/decisions.md) | 定了什麼、為什麼（D00–D44） |
-| [每一步的紀錄](docs/steps/) | 2.2-9 ROAD 老師、2.2-10 對照、2.2-11 文獻規則、2.2-13 新切分 v2 |
+| [決策紀錄](docs/decisions.md) | 定了什麼、為什麼（D00–D45） |
+| [每一步的紀錄](docs/steps/) | 2.2-9 ROAD 老師、2.2-10 對照、2.2-11 文獻規則、2.2-13 新切分 v2、2.2-14 篩選實驗、2.2-15 跟 Moriano 2026 對齊、2.2-16 新設定補種子 |
 | [程式導讀](docs/code-walkthrough.md) | 老師的程式一個函式一個函式講 |
+| [說法與證據](docs/claims/) | 論文要寫的每個說法：結論、核對過的證據（標核對程度）、我們的數據、建議寫法 |
+| [Teacher 階段交接](docs/teacher-handoff.md) | 1.5 與 3 epochs 結果、重現指令及知識包交接 |
+| [指導教授角色審查（11/16）](docs/advisor-review-2026-11-16.md) | 前處理、訓練有沒有問題，怎麼提升（有論文依據的 6 項、6 GPU 小時的順序） |
 | [實驗室主機](docs/hosts.md) | 規格、用途、連線方式、主機二的使用規則 |
 | [分支和 tag](docs/branches.md) | 哪些分支在用、哪些是舊的；怎麼找回拿掉的檔案 |
 | [提案](docs/proposal.md)、[規劃與進度](docs/implementation-plan.md) | 研究問題、模組、步驟（看板的文字版，代理不改） |

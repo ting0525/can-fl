@@ -2,7 +2,7 @@
 
 使用者想自己弄懂老師（2.2）的每一段程式，Claude 照資料流動的方向一個主題一個主題講，逐行看。每個主題講完就補進這份筆記，之後寫論文的「實作」章節可以直接用。
 
-- 分支：`2.2-teacher`。行號以 2026-11-13 的工作目錄為準（還沒提交），之後改程式行號會變。11/16 加了 v2 切分（D42）、再拿掉 POC 和 Car-Hacking（D44）之後，「逐函式閱讀清單」和 1b 的「11/16 更新」表已照 D44 之後的版本更新（`road.py` 292 行、`run.py` 683 行、`dataset.py` 62 行）；1b 的逐行說明仍是 11/14 的行號。
+- 分支：`2.2-teacher`。行號以 2026-11-13 的工作目錄為準（還沒提交），之後改程式行號會變。11/16 加了 v2 切分（D42）、再拿掉 POC 和 Car-Hacking（D44）、加了 2.2-14 的篩選程式之後，「逐函式閱讀清單」已照 11/16 晚上的版本更新（`road.py` 292 行、`run.py` 778 行、`mlm.py` 371 行、`dataset.py` 62 行）；1b 的「11/16 更新」表是 D44 時的行號；1b 的逐行說明仍是 11/14 的行號。
 - POC 時期（MOMENT、LSTM 學生、蒸餾）和 Car-Hacking 的程式 11/16 從 repo 拿掉了（D44）。要看舊版：`git show archive/poc-car-hacking:<路徑>`。
 - 每個主題的格式：比喻 → 這段在做什麼 → 逐行說明 → 真實資料走一遍 → 為什麼這樣寫 → 自己驗證 → 確認問題。
 - 帶讀的方式（11/13 跟使用者定的）：檔案一律寫完整路徑（repo 在 `C:\Users\asd45\Desktop\can-fl\`，資料在 `C:\Users\asd45\data\can-fl\`）；每段開頭先列「這次要開的檔案」；一次只講一個函式（約 10–40 行），程式碼連行號貼進對話；指令寫清楚用哪個終端機、先 `cd` 到哪裡。1b 用這個方式重講，分 5 段：讀檔、認攻擊種類、標籤、快取、切片段。
@@ -14,10 +14,10 @@
 
 | 類別 | 檔案 | 行數 | 怎麼看 |
 |---|---|---|---|
-| **A 老師** | `teacher/road.py`、`text.py`、`dataset.py`、`mlm.py`、`run.py`、`capture.py`；共用的 `metrics.py`、`baselines.py` | 約 1,640 | 逐行，下面的主題 |
+| **A 老師** | `teacher/road.py`、`text.py`、`dataset.py`、`mlm.py`、`run.py`、`capture.py`、`screen.py`（2.2-14）；共用的 `metrics.py`、`baselines.py` | 約 1,900 | 逐行，下面的主題 |
 | **B 老師的實驗腳本** | 跑實驗：`teacher_road.sh`、`teacher_road_ablation.sh`、`teacher_road_lit.sh`、`teacher_road_v2.sh`；抓結果：`teacher_fetch.sh`、`teacher_fetch_capture.sh`；評估和檢查：`teacher_road_lit_eval.py`、`teacher_road_check.py`、`teacher_road_split_stats.py`、`teacher_road_v2_allfiles.py`、`teacher_road_v2_fpr_src.py`、`teacher_road_v2_purge.py`；做表：`teacher_summary.py`、`teacher_road_v2_summary.py` | 約 2,000 | `teacher_road_lit_eval.py` 逐行（主題 13）；其他看用途和流程（主題 16） |
 | **C 主機工具** | `host1_job.sh`、`host2_job.sh`、`host2_sync.sh`、`sync_laptop.sh` | 約 300 | 看用途和怎麼用（主題 16） |
-| **D 規劃看板工具** | `export_plan.py`、`plan_dashboard.py` | 約 940 | 只有 Claude 同步看板時用，不看 |
+| **D 規劃看板工具** | `export_plan.py`（Markplane 的 `plan_dashboard.py` D44 拿掉了） | 約 320 | 只有 Claude 同步看板時用，不看 |
 | **E 測試** | `tests/test_teacher_text.py`、`test_teacher_capture.py`、`test_teacher_mlm.py`、`test_teacher_road.py` | 約 400 | 跟著對應的主題一起看 |
 
 11/13 的分類（`6b47d14`）還有 POC（MOMENT、學生、蒸餾、`data/`）和 Car-Hacking 的讀檔、下載、整夜腳本，D44 拿掉了。2.2-12 的 `perid.py`、`teacher_road_injection.py`、`teacher_road_views.*` 是另一個工作階段的，還沒提交。
@@ -28,12 +28,12 @@
 
 | 站 | 檔案 | 行數 | 在流程裡做什麼 | 第一輪總覽 | 第二輪逐行 |
 |---|---|---|---|---|---|
-| 0 | `C:\Users\asd45\Desktop\can-fl\src\canfl\teacher\run.py` 第 600–683 行（`main`；11/14 是 577–652） | 84 | 目錄：老師有哪些步驟、照什麼順序跑 | | — |
+| 0 | `C:\Users\asd45\Desktop\can-fl\src\canfl\teacher\run.py` 第 681–778 行（`main`；11/14 是 577–652） | 98 | 目錄：老師有哪些步驟、照什麼順序跑 | | — |
 | 2 | `C:\Users\asd45\Desktop\can-fl\src\canfl\teacher\road.py` | 292（11/14 是 214） | 讀 ROAD、標攻擊、切窗口 | ✓ 11/14 | 1b（`read_log` ✓） |
 | 3 | `C:\Users\asd45\Desktop\can-fl\src\canfl\teacher\dataset.py` | 62（D44 前 139） | `Segment`、128 條窗口、窗口文字 | | 3 |
 | 4 | `C:\Users\asd45\Desktop\can-fl\src\canfl\teacher\text.py` | 124 | 窗口裡的報文寫成文字 | | 2 |
-| 5 | `C:\Users\asd45\Desktop\can-fl\src\canfl\teacher\mlm.py` | 312 | 模型：斷詞、遮、訓練、打分 | | 4、5、6、8 |
-| 6 | `C:\Users\asd45\Desktop\can-fl\src\canfl\teacher\run.py`（其餘） | 599（11/14 是 576） | 把上面串起來的各階段指令 | | 7、9、12、14 |
+| 5 | `C:\Users\asd45\Desktop\can-fl\src\canfl\teacher\mlm.py` | 371（11/16 加了 2.2-14 的打分） | 模型：斷詞、遮、訓練、打分 | | 4、5、6、8 |
+| 6 | `C:\Users\asd45\Desktop\can-fl\src\canfl\teacher\run.py`（其餘） | 680（11/14 是 576） | 把上面串起來的各階段指令 | | 7、9、12、14 |
 | 7 | `C:\Users\asd45\Desktop\can-fl\src\canfl\metrics.py` | 52 | 門檻、AUC、F1 | | 10 |
 | 8 | `C:\Users\asd45\Desktop\can-fl\src\canfl\baselines.py` | 76 | 3 個簡單方法 | | 11 |
 | 9 | `C:\Users\asd45\Desktop\can-fl\src\canfl\teacher\capture.py` | 60 | 照文獻規則，整段錄製切窗口評估 | | 13 |
@@ -44,7 +44,7 @@
 
 先讀被呼叫的小函式，最後讀把全部串起來的 `run.py`。檔案都在 `C:\Users\asd45\Desktop\can-fl\` 底下。
 
-行號照 11/16 D44 之後的版本（`road.py` 292 行、`run.py` 683 行、`dataset.py` 62 行、`text.py` 124 行、`metrics.py` 52 行）。11/14 定清單時的舊行號用 `git show 6b47d14:<檔案>` 對照；`mlm.py`、`baselines.py`、`capture.py` 從 `6b47d14` 起沒改，行號不變。
+行號照 11/16 晚上的版本（D44 之後、加了 2.2-14 的篩選程式：`road.py` 292 行、`run.py` 778 行、`mlm.py` 371 行、`dataset.py` 62 行、`text.py` 124 行、`metrics.py` 52 行）。11/14 定清單時的舊行號用 `git show 6b47d14:<檔案>` 對照；`baselines.py`、`capture.py` 從 `6b47d14` 起沒改，行號不變。
 
 | # | 檔案 | 函式 | 行 | 狀態 |
 |---|---|---|---|---|
@@ -67,16 +67,16 @@
 | 17 | 同上 | `message_text` | 74–84 | |
 | 18 | 同上 | `lines` | 87–104 | |
 | 19 | 同上 | `window_starts`、`window_text`、`segments`（流程沒用到，略讀） | 107–124 | |
-| 20 | `src\canfl\teacher\mlm.py` | `MODELS`、`GROUPS`、`Seq` | 21–31 | |
-| 21 | 同上 | `char_msg_map` | 34–41 | |
-| 22 | 同上 | `token_msgs` | 44–55 | |
-| 23 | 同上 | `encode` | 58–77 | |
-| 24 | 同上 | `mask_messages` | 80–90 | |
-| 25 | 同上 | `pad` | 93–98 | |
-| 26 | 同上 | `Teacher` | 101–147 | |
-| 27 | 同上 | `train` | 150–261 | |
-| 28 | 同上 | `score_grouped` | 264–291 | |
-| 29 | 同上 | `score_pll` | 294–312 | |
+| 20 | `src\canfl\teacher\mlm.py` | `MODELS`、`GROUPS`、`ENCODE_CHUNK`（2.2-14）、`Seq` | 21–32 | |
+| 21 | 同上 | `char_msg_map` | 35–42 | |
+| 22 | 同上 | `token_msgs` | 45–56 | |
+| 23 | 同上 | `encode`（11/16 改成分批斷詞，結果一樣） | 59–87 | |
+| 24 | 同上 | `mask_messages` | 90–100 | |
+| 25 | 同上 | `pad` | 103–108 | |
+| 26 | 同上 | `Teacher`（含 2.2-14 的 `masked_stats`） | 111–171 | |
+| 27 | 同上 | `train` | 174–285 | |
+| 28 | 同上 | `score_grouped`；`score_grouped_stats`（2.2-14，同遮法另回傳 p_max） | 288–315；318–350 | |
+| 29 | 同上 | `score_pll` | 353–371 | |
 | 30 | `src\canfl\metrics.py` | `threshold` | 11–12 | |
 | 31 | 同上 | `evaluate`（D44 起攻擊名稱一定要傳） | 15–52 | |
 | 32 | `src\canfl\baselines.py` | `id_vocab`、`counts` | 17–29 | |
@@ -86,27 +86,28 @@
 | 36 | `src\canfl\teacher\capture.py` | `tile`、`windows` | 18–25、56–60 | |
 | 37 | 同上 | `assemble` | 28–33 | |
 | 38 | 同上 | `select` | 36–53 | |
-| 39 | `src\canfl\teacher\run.py` | `main`（目錄；含 `--split` 選項） | 600–683 | |
+| 39 | `src\canfl\teacher\run.py` | `main`（目錄；含 `--split`、2.2-14 的 `--ckpt-val`、`--holdout`、`msgscore`） | 681–778 | |
 | 40 | 同上 | 設定、`use_dataset`（D44 起只剩 ROAD） | 31–52 | |
 | 41 | 同上 | `log`、`commit`、`write_json` | 55–76 | |
 | 42 | 同上 | `load`（多了 `split` 參數） | 79–83 | |
 | 43 | 同上 | `normal_ok`（11/16 新加，v2 用）、`eval_sets`、`val_attacks` | 86–126 | |
 | 44 | 同上 | `texts`、`_sfx`（11/16 新加） | 129–138 | |
 | 45 | 同上 | `cmd_prep` | 141–146 | |
-| 46 | 同上 | `cmd_train` | 149–216 | |
-| 47 | 同上 | `_score_run` | 219–229 | |
-| 48 | 同上 | `top_k` | 232–235 | |
-| 49 | 同上 | `cmd_score` | 238–299 | |
-| 50 | 同上 | `cmd_capture` | 302–335 | |
-| 51 | 同上 | `cmd_pll` | 338–381 | |
-| 52 | 同上 | `cmd_supervised` | 384–467 | |
-| 53 | 同上 | `cmd_baselines` | 470–502 | |
-| 54 | 同上 | `cmd_pack` | 505–563 | |
-| 55 | 同上 | `cmd_choose`、`cmd_table` | 566–597 | |
+| 46 | 同上 | `cmd_train`（2.2-14 加了分層選 checkpoint、留出錄製） | 149–229 | |
+| 47 | 同上 | `_score_run` | 232–242 | |
+| 48 | 同上 | `holdout_windows`、`cmd_msgscore`（2.2-14 新加）；`top_k` | 245–310；313–316 | |
+| 49 | 同上 | `cmd_score` | 319–380 | |
+| 50 | 同上 | `cmd_capture` | 383–416 | |
+| 51 | 同上 | `cmd_pll` | 419–462 | |
+| 52 | 同上 | `cmd_supervised` | 465–548 | |
+| 53 | 同上 | `cmd_baselines` | 551–583 | |
+| 54 | 同上 | `cmd_pack` | 586–644 | |
+| 55 | 同上 | `cmd_choose`、`cmd_table` | 647–678 | |
 | 56 | `scripts\teacher_road_lit_eval.py`（選讀） | `native_scores`、`RangeMax`、`range_reduce` | 50–93 | |
 | 57 | 同上 | `best_f1`、`at_threshold`、`Data` | 96–151 | |
 | 58 | 同上 | `moriano` | 154–204 | |
 | 59 | 同上 | `koltai`、`blevins`、`main` | 207–326 | |
+| 60 | `src\canfl\teacher\screen.py`（2.2-14，選讀） | 分層抽樣、挑留出錄製、填充報文、窗口分數變體、開發集指標 | 1–112 | |
 
 ## 主題清單
 

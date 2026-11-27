@@ -156,7 +156,10 @@ for g, d in out["groups"].items():
     cells += [ms(d, "recall", True), ms(d, "inj5"), ms(d, "masq5")]
     L.append(f"| {NAMES[g]} | " + " | ".join(cells) + " |")
 L += ["", "## 其他指標（稽核建議；3 個種子平均）", ""]
-L += ["| 老師 | AUC-PR | 平衡準確率 | MCC | 誤報 1% 時偵測率 | 誤報 0.1% 時偵測率 | 攻擊佔測試集 |"]
+L += [
+    "| 老師 | AP | 平衡準確率 | MCC | 誤報 1% 時偵測率（測試正常分位取門檻，診斷）"
+    " | 誤報 0.1% 時偵測率（同左） | 攻擊佔測試集 |"
+]
 L += ["|---|---|---|---|---|---|---|"]
 for g, d in out["groups"].items():
     ks = ("auc_pr", "bal_acc", "mcc", "recall_at_fpr1", "recall_at_fpr01")

@@ -151,6 +151,20 @@ class Data:
             }
 
 
+def moriano_windows(T: float, a: float, b: float, w: int, dl: int):
+    """Moriano 的窗口（秒）和標籤：長度 w、位移 dl 個 100 Hz 樣本，照他們程式的切法和判定條件。"""
+    ws = np.arange(0, T, dl / 100)
+    we = ws + w / 100
+    keep = we < T
+    # 程式：結尾在最後一個時間點之前的窗口，再加一個截斷的最後窗口
+    if (~keep).any():
+        keep[np.argmax(~keep)] = True
+        we = np.minimum(we, T)
+    ws, we = ws[keep], we[keep]
+    lab = ((ws < a) & (a < we)) | ((a < ws) & (we < b)) | ((ws < b) & (b < we))
+    return ws, we, lab
+
+
 def moriano(d: Data, how: str = "max") -> dict:
     """偽裝錄製，180 組 (ω, δ)，每段錄製各自算 AUC，同類平均，再對 180 組做統計。"""
     grid = [(w, dl) for w in range(50, 401, 50) for dl in range(10, w + 1, 10)]
@@ -166,15 +180,7 @@ def moriano(d: Data, how: str = "max") -> dict:
         rmax = RangeMax(x)
         aucs = np.full(len(grid), np.nan)
         for g, (w, dl) in enumerate(grid):
-            ws = np.arange(0, T, dl / 100)
-            we = ws + w / 100
-            keep = we < T
-            # 程式：結尾在最後一個時間點之前的窗口，再加一個截斷的最後窗口
-            if (~keep).any():
-                keep[np.argmax(~keep)] = True
-                we = np.minimum(we, T)
-            ws, we = ws[keep], we[keep]
-            lab = ((ws < a) & (a < we)) | ((a < ws) & (we < b)) | ((ws < b) & (b < we))
+            ws, we, lab = moriano_windows(T, a, b, w, dl)
             lo = np.searchsorted(t, ws, "left")
             hi = np.searchsorted(t, we, "right")
             s = range_reduce(x, lo, hi, how, rmax)

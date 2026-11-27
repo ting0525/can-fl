@@ -20,6 +20,7 @@ import torch.nn.functional as F
 
 MODELS = {"modernbert": "answerdotai/ModernBERT-base", "bert": "bert-base-uncased"}
 GROUPS = 8
+ENCODE_CHUNK = 4096  # 一次斷詞幾段（只影響記憶體，不影響結果）
 
 
 @dataclass
@@ -67,13 +68,22 @@ def encode(tok, windows: list[list[str]], kind: str, segments: int = 1) -> list[
             offsets_msg.append((p * k, char_msg_map(part)))
     # BERT 上限 512 個詞元：32 條一段實測最多 509 個，保險起見截斷（被截掉的報文分數是 NaN）
     limit = {"truncation": True, "max_length": 512} if kind == "bert" else {}
-    enc = tok(texts, return_offsets_mapping=True, add_special_tokens=True, **limit)
     seqs = []
-    for i, ids in enumerate(enc["input_ids"]):
-        base, cmap = offsets_msg[i]
-        msg = token_msgs(np.asarray(enc["offset_mapping"][i], np.int64), cmap)
-        msg = np.where(msg >= 0, msg + base, -1).astype(np.int16)
-        seqs.append(Seq(owners[i], np.asarray(ids, np.int32), msg))
+    # 分批斷詞：斷詞器回傳的 Python 串列很佔記憶體（11/14 主機二事故），每批轉成 numpy 就丟掉
+    for c in range(0, len(texts), ENCODE_CHUNK):
+        enc = tok(
+            texts[c : c + ENCODE_CHUNK],
+            return_offsets_mapping=True,
+            add_special_tokens=True,
+            **limit,
+        )
+        for j, ids in enumerate(enc["input_ids"]):
+            i = c + j
+            base, cmap = offsets_msg[i]
+            msg = token_msgs(np.asarray(enc["offset_mapping"][j], np.int64), cmap)
+            msg = np.where(msg >= 0, msg + base, -1).astype(np.int16)
+            seqs.append(Seq(owners[i], np.asarray(ids, np.int32), msg))
+        del enc
     return seqs
 
 
@@ -141,6 +151,20 @@ class Teacher:
             logit = self.logits(h[sel])
         nll = F.cross_entropy(logit.float(), lab[sel], reduction="none")
         return nll, sel
+
+    def masked_stats(self, inp: np.ndarray, labels: np.ndarray):
+        """同 masked_nll，另外回傳遮住位置的最大預測機率 p_max（2.2-14 的 confidence 分數）。"""
+        ids = torch.from_numpy(inp).to(self.device)
+        lab = torch.from_numpy(labels).to(self.device)
+        att = (ids != self.pad_id).long()
+        sel = lab != -100
+        with torch.autocast("cuda", dtype=torch.bfloat16):
+            h = self.hidden(ids, att)
+            logit = self.logits(h[sel])
+        logp = F.log_softmax(logit.float(), dim=-1)
+        nll = -logp.gather(1, lab[sel].unsqueeze(1)).squeeze(1)
+        pmax = logp.max(dim=-1).values.exp()
+        return nll, sel, pmax
 
     def save(self, path) -> None:
         self.model.save_pretrained(path)
@@ -289,6 +313,41 @@ def score_grouped(t: Teacher, seqs: list[Seq], n_windows: int, n_msgs: int, seqs
         np.add.at(cnt, (wins, msg_ids), 1)
     with np.errstate(invalid="ignore"):
         return tot / cnt
+
+
+@torch.no_grad()
+def score_grouped_stats(t: Teacher, seqs: list[Seq], n_windows: int, n_msgs: int, seqs_per_batch=2):
+    """同 score_grouped（遮法一樣），回傳每條報文的 (NLL, 1－平均 p_max)。
+
+    兩個都是 [n_windows, n_msgs]，NaN 是沒算到。
+    """
+    t.model.eval()
+    tot = np.zeros((n_windows, n_msgs))
+    conf = np.zeros((n_windows, n_msgs))
+    cnt = np.zeros((n_windows, n_msgs))
+    for i in range(0, len(seqs), seqs_per_batch):
+        chunk = seqs[i : i + seqs_per_batch]
+        inps, labs, owner = [], [], []
+        for s in chunk:
+            for g in range(GROUPS):
+                m = (s.msg >= 0) & (s.msg % GROUPS == g)
+                if not m.any():
+                    continue
+                inp = s.ids.copy()
+                inp[m] = t.mask_id
+                lab = np.full_like(s.ids, -100)
+                lab[m] = s.ids[m]
+                inps.append(inp), labs.append(lab), owner.append(s)
+        nll, sel, pmax = t.masked_stats(pad(inps, t.pad_id), pad(labs, -100))
+        nll, pmax = nll.cpu().numpy(), pmax.cpu().numpy()
+        rows, cols = np.nonzero(sel.cpu().numpy())
+        msg_ids = np.array([owner[r].msg[c] for r, c in zip(rows, cols, strict=True)])
+        wins = np.array([owner[r].win for r in rows])
+        np.add.at(tot, (wins, msg_ids), nll)
+        np.add.at(conf, (wins, msg_ids), 1.0 - pmax)
+        np.add.at(cnt, (wins, msg_ids), 1)
+    with np.errstate(invalid="ignore"):
+        return tot / cnt, conf / cnt
 
 
 @torch.no_grad()

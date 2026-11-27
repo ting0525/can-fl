@@ -1,0 +1,1545 @@
+{
+ "variants": {
+  "v2-amb-seg4-s0": {
+   "nll": {
+    "threshold": 6.060352531909942,
+    "normal_fpr": 0.01,
+    "coverage": 1.0,
+    "macro_tpr": 0.40249999999999997,
+    "macro_auc": 0.93231875,
+    "macro_tpr_no_accel": 0.4375,
+    "macro_auc_no_accel": 0.9469472222222222,
+    "per_class": {
+     "correlated_signal": {
+      "n": 80,
+      "tpr": 0.175,
+      "auc": 0.9497
+     },
+     "max_speedometer": {
+      "n": 80,
+      "tpr": 0.3875,
+      "auc": 0.9700625
+     },
+     "reverse_light_off": {
+      "n": 80,
+      "tpr": 0.375,
+      "auc": 0.978225
+     },
+     "reverse_light_on": {
+      "n": 80,
+      "tpr": 0.0375,
+      "auc": 0.9035
+     },
+     "fuzzing": {
+      "n": 40,
+      "tpr": 1.0,
+      "auc": 1.0
+     },
+     "accelerator": {
+      "n": 80,
+      "tpr": 0.0875,
+      "auc": 0.8006625
+     },
+     "masq_correlated_signal": {
+      "n": 80,
+      "tpr": 0.025,
+      "auc": 0.7634375
+     },
+     "masq_max_speedometer": {
+      "n": 80,
+      "tpr": 0.65,
+      "auc": 0.9841375
+     },
+     "masq_reverse_light_off": {
+      "n": 80,
+      "tpr": 0.6875,
+      "auc": 0.9890375
+     },
+     "masq_reverse_light_on": {
+      "n": 80,
+      "tpr": 0.6,
+      "auc": 0.984425
+     }
+    }
+   },
+   "nll-nofill": {
+    "threshold": 6.060352531909942,
+    "normal_fpr": 0.01,
+    "coverage": 1.0,
+    "macro_tpr": 0.40249999999999997,
+    "macro_auc": 0.93231875,
+    "macro_tpr_no_accel": 0.4375,
+    "macro_auc_no_accel": 0.9469472222222222,
+    "per_class": {
+     "correlated_signal": {
+      "n": 80,
+      "tpr": 0.175,
+      "auc": 0.9497
+     },
+     "max_speedometer": {
+      "n": 80,
+      "tpr": 0.3875,
+      "auc": 0.9700625
+     },
+     "reverse_light_off": {
+      "n": 80,
+      "tpr": 0.375,
+      "auc": 0.978225
+     },
+     "reverse_light_on": {
+      "n": 80,
+      "tpr": 0.0375,
+      "auc": 0.9035
+     },
+     "fuzzing": {
+      "n": 40,
+      "tpr": 1.0,
+      "auc": 1.0
+     },
+     "accelerator": {
+      "n": 80,
+      "tpr": 0.0875,
+      "auc": 0.8006625
+     },
+     "masq_correlated_signal": {
+      "n": 80,
+      "tpr": 0.025,
+      "auc": 0.7634375
+     },
+     "masq_max_speedometer": {
+      "n": 80,
+      "tpr": 0.65,
+      "auc": 0.9841375
+     },
+     "masq_reverse_light_off": {
+      "n": 80,
+      "tpr": 0.6875,
+      "auc": 0.9890375
+     },
+     "masq_reverse_light_on": {
+      "n": 80,
+      "tpr": 0.6,
+      "auc": 0.984425
+     }
+    }
+   },
+   "conf": {
+    "threshold": 0.843198872923851,
+    "normal_fpr": 0.01,
+    "coverage": 1.0,
+    "macro_tpr": 0.0075000000000000015,
+    "macro_auc": 0.64364375,
+    "macro_tpr_no_accel": 0.008333333333333335,
+    "macro_auc_no_accel": 0.6551763888888888,
+    "per_class": {
+     "correlated_signal": {
+      "n": 80,
+      "tpr": 0.0125,
+      "auc": 0.5465875
+     },
+     "max_speedometer": {
+      "n": 80,
+      "tpr": 0.0,
+      "auc": 0.7639375
+     },
+     "reverse_light_off": {
+      "n": 80,
+      "tpr": 0.0,
+      "auc": 0.58005
+     },
+     "reverse_light_on": {
+      "n": 80,
+      "tpr": 0.0125,
+      "auc": 0.832775
+     },
+     "fuzzing": {
+      "n": 40,
+      "tpr": 0.0,
+      "auc": 0.58245
+     },
+     "accelerator": {
+      "n": 80,
+      "tpr": 0.0,
+      "auc": 0.53985
+     },
+     "masq_correlated_signal": {
+      "n": 80,
+      "tpr": 0.0,
+      "auc": 0.478275
+     },
+     "masq_max_speedometer": {
+      "n": 80,
+      "tpr": 0.0,
+      "auc": 0.683125
+     },
+     "masq_reverse_light_off": {
+      "n": 80,
+      "tpr": 0.0,
+      "auc": 0.5705125
+     },
+     "masq_reverse_light_on": {
+      "n": 80,
+      "tpr": 0.05,
+      "auc": 0.858875
+     }
+    }
+   },
+   "conf-nofill": {
+    "threshold": 0.843198872923851,
+    "normal_fpr": 0.01,
+    "coverage": 1.0,
+    "macro_tpr": 0.0075000000000000015,
+    "macro_auc": 0.64364375,
+    "macro_tpr_no_accel": 0.008333333333333335,
+    "macro_auc_no_accel": 0.6551763888888888,
+    "per_class": {
+     "correlated_signal": {
+      "n": 80,
+      "tpr": 0.0125,
+      "auc": 0.5465875
+     },
+     "max_speedometer": {
+      "n": 80,
+      "tpr": 0.0,
+      "auc": 0.7639375
+     },
+     "reverse_light_off": {
+      "n": 80,
+      "tpr": 0.0,
+      "auc": 0.58005
+     },
+     "reverse_light_on": {
+      "n": 80,
+      "tpr": 0.0125,
+      "auc": 0.832775
+     },
+     "fuzzing": {
+      "n": 40,
+      "tpr": 0.0,
+      "auc": 0.58245
+     },
+     "accelerator": {
+      "n": 80,
+      "tpr": 0.0,
+      "auc": 0.53985
+     },
+     "masq_correlated_signal": {
+      "n": 80,
+      "tpr": 0.0,
+      "auc": 0.478275
+     },
+     "masq_max_speedometer": {
+      "n": 80,
+      "tpr": 0.0,
+      "auc": 0.683125
+     },
+     "masq_reverse_light_off": {
+      "n": 80,
+      "tpr": 0.0,
+      "auc": 0.5705125
+     },
+     "masq_reverse_light_on": {
+      "n": 80,
+      "tpr": 0.05,
+      "auc": 0.858875
+     }
+    }
+   }
+  },
+  "v2-amb-seg4-s1": {
+   "nll": {
+    "threshold": 6.032303975105286,
+    "normal_fpr": 0.01,
+    "coverage": 1.0,
+    "macro_tpr": 0.5225000000000001,
+    "macro_auc": 0.9359287499999999,
+    "macro_tpr_no_accel": 0.5722222222222223,
+    "macro_auc_no_accel": 0.9504861111111111,
+    "per_class": {
+     "correlated_signal": {
+      "n": 80,
+      "tpr": 0.1375,
+      "auc": 0.9242
+     },
+     "max_speedometer": {
+      "n": 80,
+      "tpr": 0.6375,
+      "auc": 0.9801
+     },
+     "reverse_light_off": {
+      "n": 80,
+      "tpr": 0.8,
+      "auc": 0.992775
+     },
+     "reverse_light_on": {
+      "n": 80,
+      "tpr": 0.175,
+      "auc": 0.9407
+     },
+     "fuzzing": {
+      "n": 40,
+      "tpr": 1.0,
+      "auc": 1.0
+     },
+     "accelerator": {
+      "n": 80,
+      "tpr": 0.075,
+      "auc": 0.8049125
+     },
+     "masq_correlated_signal": {
+      "n": 80,
+      "tpr": 0.0125,
+      "auc": 0.740525
+     },
+     "masq_max_speedometer": {
+      "n": 80,
+      "tpr": 0.85,
+      "auc": 0.9931
+     },
+     "masq_reverse_light_off": {
+      "n": 80,
+      "tpr": 0.8375,
+      "auc": 0.9940625
+     },
+     "masq_reverse_light_on": {
+      "n": 80,
+      "tpr": 0.7,
+      "auc": 0.9889125
+     }
+    }
+   },
+   "nll-nofill": {
+    "threshold": 6.032303975105286,
+    "normal_fpr": 0.01,
+    "coverage": 1.0,
+    "macro_tpr": 0.5225000000000001,
+    "macro_auc": 0.9359299999999999,
+    "macro_tpr_no_accel": 0.5722222222222223,
+    "macro_auc_no_accel": 0.9504861111111111,
+    "per_class": {
+     "correlated_signal": {
+      "n": 80,
+      "tpr": 0.1375,
+      "auc": 0.9242
+     },
+     "max_speedometer": {
+      "n": 80,
+      "tpr": 0.6375,
+      "auc": 0.9801
+     },
+     "reverse_light_off": {
+      "n": 80,
+      "tpr": 0.8,
+      "auc": 0.992775
+     },
+     "reverse_light_on": {
+      "n": 80,
+      "tpr": 0.175,
+      "auc": 0.9407
+     },
+     "fuzzing": {
+      "n": 40,
+      "tpr": 1.0,
+      "auc": 1.0
+     },
+     "accelerator": {
+      "n": 80,
+      "tpr": 0.075,
+      "auc": 0.804925
+     },
+     "masq_correlated_signal": {
+      "n": 80,
+      "tpr": 0.0125,
+      "auc": 0.740525
+     },
+     "masq_max_speedometer": {
+      "n": 80,
+      "tpr": 0.85,
+      "auc": 0.9931
+     },
+     "masq_reverse_light_off": {
+      "n": 80,
+      "tpr": 0.8375,
+      "auc": 0.9940625
+     },
+     "masq_reverse_light_on": {
+      "n": 80,
+      "tpr": 0.7,
+      "auc": 0.9889125
+     }
+    }
+   },
+   "conf": {
+    "threshold": 0.8410918353796005,
+    "normal_fpr": 0.01,
+    "coverage": 1.0,
+    "macro_tpr": 0.01,
+    "macro_auc": 0.648155,
+    "macro_tpr_no_accel": 0.011111111111111112,
+    "macro_auc_no_accel": 0.6557833333333334,
+    "per_class": {
+     "correlated_signal": {
+      "n": 80,
+      "tpr": 0.0,
+      "auc": 0.5196
+     },
+     "max_speedometer": {
+      "n": 80,
+      "tpr": 0.0125,
+      "auc": 0.73695
+     },
+     "reverse_light_off": {
+      "n": 80,
+      "tpr": 0.0,
+      "auc": 0.5855375
+     },
+     "reverse_light_on": {
+      "n": 80,
+      "tpr": 0.0375,
+      "auc": 0.8617
+     },
+     "fuzzing": {
+      "n": 40,
+      "tpr": 0.0,
+      "auc": 0.51975
+     },
+     "accelerator": {
+      "n": 80,
+      "tpr": 0.0,
+      "auc": 0.5795
+     },
+     "masq_correlated_signal": {
+      "n": 80,
+      "tpr": 0.0125,
+      "auc": 0.4734375
+     },
+     "masq_max_speedometer": {
+      "n": 80,
+      "tpr": 0.0,
+      "auc": 0.7141
+     },
+     "masq_reverse_light_off": {
+      "n": 80,
+      "tpr": 0.0,
+      "auc": 0.617275
+     },
+     "masq_reverse_light_on": {
+      "n": 80,
+      "tpr": 0.0375,
+      "auc": 0.8737
+     }
+    }
+   },
+   "conf-nofill": {
+    "threshold": 0.8410918353796005,
+    "normal_fpr": 0.01,
+    "coverage": 1.0,
+    "macro_tpr": 0.01,
+    "macro_auc": 0.648155,
+    "macro_tpr_no_accel": 0.011111111111111112,
+    "macro_auc_no_accel": 0.6557833333333334,
+    "per_class": {
+     "correlated_signal": {
+      "n": 80,
+      "tpr": 0.0,
+      "auc": 0.5196
+     },
+     "max_speedometer": {
+      "n": 80,
+      "tpr": 0.0125,
+      "auc": 0.73695
+     },
+     "reverse_light_off": {
+      "n": 80,
+      "tpr": 0.0,
+      "auc": 0.5855375
+     },
+     "reverse_light_on": {
+      "n": 80,
+      "tpr": 0.0375,
+      "auc": 0.8617
+     },
+     "fuzzing": {
+      "n": 40,
+      "tpr": 0.0,
+      "auc": 0.51975
+     },
+     "accelerator": {
+      "n": 80,
+      "tpr": 0.0,
+      "auc": 0.5795
+     },
+     "masq_correlated_signal": {
+      "n": 80,
+      "tpr": 0.0125,
+      "auc": 0.4734375
+     },
+     "masq_max_speedometer": {
+      "n": 80,
+      "tpr": 0.0,
+      "auc": 0.7141
+     },
+     "masq_reverse_light_off": {
+      "n": 80,
+      "tpr": 0.0,
+      "auc": 0.617275
+     },
+     "masq_reverse_light_on": {
+      "n": 80,
+      "tpr": 0.0375,
+      "auc": 0.8737
+     }
+    }
+   }
+  },
+  "v2-amb-seg4-s2": {
+   "nll": {
+    "threshold": 5.88990042591095,
+    "normal_fpr": 0.01,
+    "coverage": 1.0,
+    "macro_tpr": 0.565,
+    "macro_auc": 0.9434175,
+    "macro_tpr_no_accel": 0.6152777777777777,
+    "macro_auc_no_accel": 0.9541069444444444,
+    "per_class": {
+     "correlated_signal": {
+      "n": 80,
+      "tpr": 0.175,
+      "auc": 0.9430375
+     },
+     "max_speedometer": {
+      "n": 80,
+      "tpr": 0.7,
+      "auc": 0.9834375
+     },
+     "reverse_light_off": {
+      "n": 80,
+      "tpr": 0.75,
+      "auc": 0.985575
+     },
+     "reverse_light_on": {
+      "n": 80,
+      "tpr": 0.2625,
+      "auc": 0.9451
+     },
+     "fuzzing": {
+      "n": 40,
+      "tpr": 1.0,
+      "auc": 1.0
+     },
+     "accelerator": {
+      "n": 80,
+      "tpr": 0.1125,
+      "auc": 0.8472125
+     },
+     "masq_correlated_signal": {
+      "n": 80,
+      "tpr": 0.0125,
+      "auc": 0.7467875
+     },
+     "masq_max_speedometer": {
+      "n": 80,
+      "tpr": 0.975,
+      "auc": 0.9976125
+     },
+     "masq_reverse_light_off": {
+      "n": 80,
+      "tpr": 0.925,
+      "auc": 0.9945125
+     },
+     "masq_reverse_light_on": {
+      "n": 80,
+      "tpr": 0.7375,
+      "auc": 0.9909
+     }
+    }
+   },
+   "nll-nofill": {
+    "threshold": 5.88990042591095,
+    "normal_fpr": 0.01,
+    "coverage": 1.0,
+    "macro_tpr": 0.565,
+    "macro_auc": 0.9434175,
+    "macro_tpr_no_accel": 0.6152777777777777,
+    "macro_auc_no_accel": 0.9541069444444444,
+    "per_class": {
+     "correlated_signal": {
+      "n": 80,
+      "tpr": 0.175,
+      "auc": 0.9430375
+     },
+     "max_speedometer": {
+      "n": 80,
+      "tpr": 0.7,
+      "auc": 0.9834375
+     },
+     "reverse_light_off": {
+      "n": 80,
+      "tpr": 0.75,
+      "auc": 0.985575
+     },
+     "reverse_light_on": {
+      "n": 80,
+      "tpr": 0.2625,
+      "auc": 0.9451
+     },
+     "fuzzing": {
+      "n": 40,
+      "tpr": 1.0,
+      "auc": 1.0
+     },
+     "accelerator": {
+      "n": 80,
+      "tpr": 0.1125,
+      "auc": 0.8472125
+     },
+     "masq_correlated_signal": {
+      "n": 80,
+      "tpr": 0.0125,
+      "auc": 0.7467875
+     },
+     "masq_max_speedometer": {
+      "n": 80,
+      "tpr": 0.975,
+      "auc": 0.9976125
+     },
+     "masq_reverse_light_off": {
+      "n": 80,
+      "tpr": 0.925,
+      "auc": 0.9945125
+     },
+     "masq_reverse_light_on": {
+      "n": 80,
+      "tpr": 0.7375,
+      "auc": 0.9909
+     }
+    }
+   },
+   "conf": {
+    "threshold": 0.8408641718626022,
+    "normal_fpr": 0.01,
+    "coverage": 1.0,
+    "macro_tpr": 0.01875,
+    "macro_auc": 0.6266075,
+    "macro_tpr_no_accel": 0.020833333333333332,
+    "macro_auc_no_accel": 0.6367347222222223,
+    "per_class": {
+     "correlated_signal": {
+      "n": 80,
+      "tpr": 0.0,
+      "auc": 0.4939875
+     },
+     "max_speedometer": {
+      "n": 80,
+      "tpr": 0.0125,
+      "auc": 0.72815
+     },
+     "reverse_light_off": {
+      "n": 80,
+      "tpr": 0.0,
+      "auc": 0.5466625
+     },
+     "reverse_light_on": {
+      "n": 80,
+      "tpr": 0.1125,
+      "auc": 0.806275
+     },
+     "fuzzing": {
+      "n": 40,
+      "tpr": 0.0,
+      "auc": 0.581175
+     },
+     "accelerator": {
+      "n": 80,
+      "tpr": 0.0,
+      "auc": 0.5354625
+     },
+     "masq_correlated_signal": {
+      "n": 80,
+      "tpr": 0.0125,
+      "auc": 0.4628625
+     },
+     "masq_max_speedometer": {
+      "n": 80,
+      "tpr": 0.0,
+      "auc": 0.701025
+     },
+     "masq_reverse_light_off": {
+      "n": 80,
+      "tpr": 0.0,
+      "auc": 0.56665
+     },
+     "masq_reverse_light_on": {
+      "n": 80,
+      "tpr": 0.05,
+      "auc": 0.843825
+     }
+    }
+   },
+   "conf-nofill": {
+    "threshold": 0.8408641718626022,
+    "normal_fpr": 0.01,
+    "coverage": 1.0,
+    "macro_tpr": 0.01875,
+    "macro_auc": 0.6266075,
+    "macro_tpr_no_accel": 0.020833333333333332,
+    "macro_auc_no_accel": 0.6367347222222223,
+    "per_class": {
+     "correlated_signal": {
+      "n": 80,
+      "tpr": 0.0,
+      "auc": 0.4939875
+     },
+     "max_speedometer": {
+      "n": 80,
+      "tpr": 0.0125,
+      "auc": 0.72815
+     },
+     "reverse_light_off": {
+      "n": 80,
+      "tpr": 0.0,
+      "auc": 0.5466625
+     },
+     "reverse_light_on": {
+      "n": 80,
+      "tpr": 0.1125,
+      "auc": 0.806275
+     },
+     "fuzzing": {
+      "n": 40,
+      "tpr": 0.0,
+      "auc": 0.581175
+     },
+     "accelerator": {
+      "n": 80,
+      "tpr": 0.0,
+      "auc": 0.5354625
+     },
+     "masq_correlated_signal": {
+      "n": 80,
+      "tpr": 0.0125,
+      "auc": 0.4628625
+     },
+     "masq_max_speedometer": {
+      "n": 80,
+      "tpr": 0.0,
+      "auc": 0.701025
+     },
+     "masq_reverse_light_off": {
+      "n": 80,
+      "tpr": 0.0,
+      "auc": 0.56665
+     },
+     "masq_reverse_light_on": {
+      "n": 80,
+      "tpr": 0.05,
+      "auc": 0.843825
+     }
+    }
+   }
+  },
+  "scr-m30-s0": {
+   "nll": {
+    "threshold": 6.165837471961974,
+    "normal_fpr": 0.01,
+    "coverage": 1.0,
+    "macro_tpr": 0.40499999999999997,
+    "macro_auc": 0.9265825,
+    "macro_tpr_no_accel": 0.4402777777777777,
+    "macro_auc_no_accel": 0.9365861111111111,
+    "per_class": {
+     "correlated_signal": {
+      "n": 80,
+      "tpr": 0.125,
+      "auc": 0.9250625
+     },
+     "max_speedometer": {
+      "n": 80,
+      "tpr": 0.3875,
+      "auc": 0.9579625
+     },
+     "reverse_light_off": {
+      "n": 80,
+      "tpr": 0.325,
+      "auc": 0.967975
+     },
+     "reverse_light_on": {
+      "n": 80,
+      "tpr": 0.05,
+      "auc": 0.87795
+     },
+     "fuzzing": {
+      "n": 40,
+      "tpr": 1.0,
+      "auc": 1.0
+     },
+     "accelerator": {
+      "n": 80,
+      "tpr": 0.0875,
+      "auc": 0.83655
+     },
+     "masq_correlated_signal": {
+      "n": 80,
+      "tpr": 0.0125,
+      "auc": 0.7416625
+     },
+     "masq_max_speedometer": {
+      "n": 80,
+      "tpr": 0.7,
+      "auc": 0.9891625
+     },
+     "masq_reverse_light_off": {
+      "n": 80,
+      "tpr": 0.8125,
+      "auc": 0.9882625
+     },
+     "masq_reverse_light_on": {
+      "n": 80,
+      "tpr": 0.55,
+      "auc": 0.9812375
+     }
+    }
+   },
+   "nll-nofill": {
+    "threshold": 6.165837471961974,
+    "normal_fpr": 0.01,
+    "coverage": 1.0,
+    "macro_tpr": 0.40499999999999997,
+    "macro_auc": 0.9265825,
+    "macro_tpr_no_accel": 0.4402777777777777,
+    "macro_auc_no_accel": 0.9365861111111111,
+    "per_class": {
+     "correlated_signal": {
+      "n": 80,
+      "tpr": 0.125,
+      "auc": 0.9250625
+     },
+     "max_speedometer": {
+      "n": 80,
+      "tpr": 0.3875,
+      "auc": 0.9579625
+     },
+     "reverse_light_off": {
+      "n": 80,
+      "tpr": 0.325,
+      "auc": 0.967975
+     },
+     "reverse_light_on": {
+      "n": 80,
+      "tpr": 0.05,
+      "auc": 0.87795
+     },
+     "fuzzing": {
+      "n": 40,
+      "tpr": 1.0,
+      "auc": 1.0
+     },
+     "accelerator": {
+      "n": 80,
+      "tpr": 0.0875,
+      "auc": 0.83655
+     },
+     "masq_correlated_signal": {
+      "n": 80,
+      "tpr": 0.0125,
+      "auc": 0.7416625
+     },
+     "masq_max_speedometer": {
+      "n": 80,
+      "tpr": 0.7,
+      "auc": 0.9891625
+     },
+     "masq_reverse_light_off": {
+      "n": 80,
+      "tpr": 0.8125,
+      "auc": 0.9882625
+     },
+     "masq_reverse_light_on": {
+      "n": 80,
+      "tpr": 0.55,
+      "auc": 0.9812375
+     }
+    }
+   },
+   "conf": {
+    "threshold": 0.8334073277711869,
+    "normal_fpr": 0.01,
+    "coverage": 1.0,
+    "macro_tpr": 0.02375,
+    "macro_auc": 0.6635387500000001,
+    "macro_tpr_no_accel": 0.026388888888888892,
+    "macro_auc_no_accel": 0.6684805555555555,
+    "per_class": {
+     "correlated_signal": {
+      "n": 80,
+      "tpr": 0.0125,
+      "auc": 0.5215
+     },
+     "max_speedometer": {
+      "n": 80,
+      "tpr": 0.0125,
+      "auc": 0.76215
+     },
+     "reverse_light_off": {
+      "n": 80,
+      "tpr": 0.0,
+      "auc": 0.650825
+     },
+     "reverse_light_on": {
+      "n": 80,
+      "tpr": 0.075,
+      "auc": 0.8720875
+     },
+     "fuzzing": {
+      "n": 40,
+      "tpr": 0.0,
+      "auc": 0.585875
+     },
+     "accelerator": {
+      "n": 80,
+      "tpr": 0.0,
+      "auc": 0.6190625
+     },
+     "masq_correlated_signal": {
+      "n": 80,
+      "tpr": 0.0,
+      "auc": 0.4727125
+     },
+     "masq_max_speedometer": {
+      "n": 80,
+      "tpr": 0.0,
+      "auc": 0.685975
+     },
+     "masq_reverse_light_off": {
+      "n": 80,
+      "tpr": 0.0,
+      "auc": 0.5588375
+     },
+     "masq_reverse_light_on": {
+      "n": 80,
+      "tpr": 0.1375,
+      "auc": 0.9063625
+     }
+    }
+   },
+   "conf-nofill": {
+    "threshold": 0.8334073277711869,
+    "normal_fpr": 0.01,
+    "coverage": 1.0,
+    "macro_tpr": 0.02375,
+    "macro_auc": 0.6635387500000001,
+    "macro_tpr_no_accel": 0.026388888888888892,
+    "macro_auc_no_accel": 0.6684805555555555,
+    "per_class": {
+     "correlated_signal": {
+      "n": 80,
+      "tpr": 0.0125,
+      "auc": 0.5215
+     },
+     "max_speedometer": {
+      "n": 80,
+      "tpr": 0.0125,
+      "auc": 0.76215
+     },
+     "reverse_light_off": {
+      "n": 80,
+      "tpr": 0.0,
+      "auc": 0.650825
+     },
+     "reverse_light_on": {
+      "n": 80,
+      "tpr": 0.075,
+      "auc": 0.8720875
+     },
+     "fuzzing": {
+      "n": 40,
+      "tpr": 0.0,
+      "auc": 0.585875
+     },
+     "accelerator": {
+      "n": 80,
+      "tpr": 0.0,
+      "auc": 0.6190625
+     },
+     "masq_correlated_signal": {
+      "n": 80,
+      "tpr": 0.0,
+      "auc": 0.4727125
+     },
+     "masq_max_speedometer": {
+      "n": 80,
+      "tpr": 0.0,
+      "auc": 0.685975
+     },
+     "masq_reverse_light_off": {
+      "n": 80,
+      "tpr": 0.0,
+      "auc": 0.5588375
+     },
+     "masq_reverse_light_on": {
+      "n": 80,
+      "tpr": 0.1375,
+      "auc": 0.9063625
+     }
+    }
+   }
+  },
+  "scr-ep3-s0": {
+   "nll": {
+    "threshold": 5.954073837280274,
+    "normal_fpr": 0.01,
+    "coverage": 1.0,
+    "macro_tpr": 0.6525,
+    "macro_auc": 0.9668224999999999,
+    "macro_tpr_no_accel": 0.7069444444444444,
+    "macro_auc_no_accel": 0.9741777777777778,
+    "per_class": {
+     "correlated_signal": {
+      "n": 80,
+      "tpr": 0.4625,
+      "auc": 0.9871
+     },
+     "max_speedometer": {
+      "n": 80,
+      "tpr": 0.75,
+      "auc": 0.9934125
+     },
+     "reverse_light_off": {
+      "n": 80,
+      "tpr": 0.85,
+      "auc": 0.9955875
+     },
+     "reverse_light_on": {
+      "n": 80,
+      "tpr": 0.4625,
+      "auc": 0.983925
+     },
+     "fuzzing": {
+      "n": 40,
+      "tpr": 1.0,
+      "auc": 1.0
+     },
+     "accelerator": {
+      "n": 80,
+      "tpr": 0.1625,
+      "auc": 0.900625
+     },
+     "masq_correlated_signal": {
+      "n": 80,
+      "tpr": 0.0125,
+      "auc": 0.812625
+     },
+     "masq_max_speedometer": {
+      "n": 80,
+      "tpr": 0.9375,
+      "auc": 0.998575
+     },
+     "masq_reverse_light_off": {
+      "n": 80,
+      "tpr": 0.95,
+      "auc": 0.99865
+     },
+     "masq_reverse_light_on": {
+      "n": 80,
+      "tpr": 0.9375,
+      "auc": 0.997725
+     }
+    }
+   },
+   "nll-nofill": {
+    "threshold": 5.954073837280274,
+    "normal_fpr": 0.01,
+    "coverage": 1.0,
+    "macro_tpr": 0.6525,
+    "macro_auc": 0.9668287499999998,
+    "macro_tpr_no_accel": 0.7069444444444444,
+    "macro_auc_no_accel": 0.9741819444444444,
+    "per_class": {
+     "correlated_signal": {
+      "n": 80,
+      "tpr": 0.4625,
+      "auc": 0.9871
+     },
+     "max_speedometer": {
+      "n": 80,
+      "tpr": 0.75,
+      "auc": 0.9934125
+     },
+     "reverse_light_off": {
+      "n": 80,
+      "tpr": 0.85,
+      "auc": 0.9955875
+     },
+     "reverse_light_on": {
+      "n": 80,
+      "tpr": 0.4625,
+      "auc": 0.983925
+     },
+     "fuzzing": {
+      "n": 40,
+      "tpr": 1.0,
+      "auc": 1.0
+     },
+     "accelerator": {
+      "n": 80,
+      "tpr": 0.1625,
+      "auc": 0.90065
+     },
+     "masq_correlated_signal": {
+      "n": 80,
+      "tpr": 0.0125,
+      "auc": 0.8126625
+     },
+     "masq_max_speedometer": {
+      "n": 80,
+      "tpr": 0.9375,
+      "auc": 0.998575
+     },
+     "masq_reverse_light_off": {
+      "n": 80,
+      "tpr": 0.95,
+      "auc": 0.99865
+     },
+     "masq_reverse_light_on": {
+      "n": 80,
+      "tpr": 0.9375,
+      "auc": 0.997725
+     }
+    }
+   },
+   "conf": {
+    "threshold": 0.8065561566352843,
+    "normal_fpr": 0.01,
+    "coverage": 1.0,
+    "macro_tpr": 0.03375,
+    "macro_auc": 0.69148,
+    "macro_tpr_no_accel": 0.037500000000000006,
+    "macro_auc_no_accel": 0.7047861111111112,
+    "per_class": {
+     "correlated_signal": {
+      "n": 80,
+      "tpr": 0.0,
+      "auc": 0.5772625
+     },
+     "max_speedometer": {
+      "n": 80,
+      "tpr": 0.0125,
+      "auc": 0.76705
+     },
+     "reverse_light_off": {
+      "n": 80,
+      "tpr": 0.0,
+      "auc": 0.6151625
+     },
+     "reverse_light_on": {
+      "n": 80,
+      "tpr": 0.125,
+      "auc": 0.909725
+     },
+     "fuzzing": {
+      "n": 40,
+      "tpr": 0.025,
+      "auc": 0.60875
+     },
+     "accelerator": {
+      "n": 80,
+      "tpr": 0.0,
+      "auc": 0.571725
+     },
+     "masq_correlated_signal": {
+      "n": 80,
+      "tpr": 0.0,
+      "auc": 0.455675
+     },
+     "masq_max_speedometer": {
+      "n": 80,
+      "tpr": 0.0,
+      "auc": 0.8087
+     },
+     "masq_reverse_light_off": {
+      "n": 80,
+      "tpr": 0.0,
+      "auc": 0.6633
+     },
+     "masq_reverse_light_on": {
+      "n": 80,
+      "tpr": 0.175,
+      "auc": 0.93745
+     }
+    }
+   },
+   "conf-nofill": {
+    "threshold": 0.8065561566352843,
+    "normal_fpr": 0.01,
+    "coverage": 1.0,
+    "macro_tpr": 0.03375,
+    "macro_auc": 0.69148,
+    "macro_tpr_no_accel": 0.037500000000000006,
+    "macro_auc_no_accel": 0.7047861111111112,
+    "per_class": {
+     "correlated_signal": {
+      "n": 80,
+      "tpr": 0.0,
+      "auc": 0.5772625
+     },
+     "max_speedometer": {
+      "n": 80,
+      "tpr": 0.0125,
+      "auc": 0.76705
+     },
+     "reverse_light_off": {
+      "n": 80,
+      "tpr": 0.0,
+      "auc": 0.6151625
+     },
+     "reverse_light_on": {
+      "n": 80,
+      "tpr": 0.125,
+      "auc": 0.909725
+     },
+     "fuzzing": {
+      "n": 40,
+      "tpr": 0.025,
+      "auc": 0.60875
+     },
+     "accelerator": {
+      "n": 80,
+      "tpr": 0.0,
+      "auc": 0.571725
+     },
+     "masq_correlated_signal": {
+      "n": 80,
+      "tpr": 0.0,
+      "auc": 0.455675
+     },
+     "masq_max_speedometer": {
+      "n": 80,
+      "tpr": 0.0,
+      "auc": 0.8087
+     },
+     "masq_reverse_light_off": {
+      "n": 80,
+      "tpr": 0.0,
+      "auc": 0.6633
+     },
+     "masq_reverse_light_on": {
+      "n": 80,
+      "tpr": 0.175,
+      "auc": 0.93745
+     }
+    }
+   }
+  },
+  "scr-data-s0": {
+   "nll": {
+    "threshold": 5.768109190940856,
+    "normal_fpr": 0.01,
+    "coverage": 1.0,
+    "macro_tpr": 0.7412500000000001,
+    "macro_auc": 0.9720062500000001,
+    "macro_tpr_no_accel": 0.7930555555555556,
+    "macro_auc_no_accel": 0.9783180555555556,
+    "per_class": {
+     "correlated_signal": {
+      "n": 80,
+      "tpr": 0.75,
+      "auc": 0.9906125
+     },
+     "max_speedometer": {
+      "n": 80,
+      "tpr": 0.8625,
+      "auc": 0.995175
+     },
+     "reverse_light_off": {
+      "n": 80,
+      "tpr": 0.9875,
+      "auc": 0.9988875
+     },
+     "reverse_light_on": {
+      "n": 80,
+      "tpr": 0.55,
+      "auc": 0.9875625
+     },
+     "fuzzing": {
+      "n": 40,
+      "tpr": 1.0,
+      "auc": 1.0
+     },
+     "accelerator": {
+      "n": 80,
+      "tpr": 0.275,
+      "auc": 0.9152
+     },
+     "masq_correlated_signal": {
+      "n": 80,
+      "tpr": 0.0125,
+      "auc": 0.834775
+     },
+     "masq_max_speedometer": {
+      "n": 80,
+      "tpr": 0.9875,
+      "auc": 0.9992
+     },
+     "masq_reverse_light_off": {
+      "n": 80,
+      "tpr": 0.9875,
+      "auc": 0.999425
+     },
+     "masq_reverse_light_on": {
+      "n": 80,
+      "tpr": 1.0,
+      "auc": 0.999225
+     }
+    }
+   },
+   "nll-nofill": {
+    "threshold": 5.768109190940856,
+    "normal_fpr": 0.01,
+    "coverage": 1.0,
+    "macro_tpr": 0.7412500000000001,
+    "macro_auc": 0.97201375,
+    "macro_tpr_no_accel": 0.7930555555555556,
+    "macro_auc_no_accel": 0.9783236111111111,
+    "per_class": {
+     "correlated_signal": {
+      "n": 80,
+      "tpr": 0.75,
+      "auc": 0.9906125
+     },
+     "max_speedometer": {
+      "n": 80,
+      "tpr": 0.8625,
+      "auc": 0.995175
+     },
+     "reverse_light_off": {
+      "n": 80,
+      "tpr": 0.9875,
+      "auc": 0.9988875
+     },
+     "reverse_light_on": {
+      "n": 80,
+      "tpr": 0.55,
+      "auc": 0.9875625
+     },
+     "fuzzing": {
+      "n": 40,
+      "tpr": 1.0,
+      "auc": 1.0
+     },
+     "accelerator": {
+      "n": 80,
+      "tpr": 0.275,
+      "auc": 0.915225
+     },
+     "masq_correlated_signal": {
+      "n": 80,
+      "tpr": 0.0125,
+      "auc": 0.834825
+     },
+     "masq_max_speedometer": {
+      "n": 80,
+      "tpr": 0.9875,
+      "auc": 0.9992
+     },
+     "masq_reverse_light_off": {
+      "n": 80,
+      "tpr": 0.9875,
+      "auc": 0.999425
+     },
+     "masq_reverse_light_on": {
+      "n": 80,
+      "tpr": 1.0,
+      "auc": 0.999225
+     }
+    }
+   },
+   "conf": {
+    "threshold": 0.7883472166061402,
+    "normal_fpr": 0.01,
+    "coverage": 1.0,
+    "macro_tpr": 0.03125,
+    "macro_auc": 0.68840375,
+    "macro_tpr_no_accel": 0.034722222222222224,
+    "macro_auc_no_accel": 0.7015972222222223,
+    "per_class": {
+     "correlated_signal": {
+      "n": 80,
+      "tpr": 0.0,
+      "auc": 0.570325
+     },
+     "max_speedometer": {
+      "n": 80,
+      "tpr": 0.05,
+      "auc": 0.8164625
+     },
+     "reverse_light_off": {
+      "n": 80,
+      "tpr": 0.0,
+      "auc": 0.5385125
+     },
+     "reverse_light_on": {
+      "n": 80,
+      "tpr": 0.0875,
+      "auc": 0.87745
+     },
+     "fuzzing": {
+      "n": 40,
+      "tpr": 0.0,
+      "auc": 0.576675
+     },
+     "accelerator": {
+      "n": 80,
+      "tpr": 0.0,
+      "auc": 0.5696625
+     },
+     "masq_correlated_signal": {
+      "n": 80,
+      "tpr": 0.0,
+      "auc": 0.5293375
+     },
+     "masq_max_speedometer": {
+      "n": 80,
+      "tpr": 0.0125,
+      "auc": 0.8301125
+     },
+     "masq_reverse_light_off": {
+      "n": 80,
+      "tpr": 0.0125,
+      "auc": 0.6401125
+     },
+     "masq_reverse_light_on": {
+      "n": 80,
+      "tpr": 0.15,
+      "auc": 0.9353875
+     }
+    }
+   },
+   "conf-nofill": {
+    "threshold": 0.7883472166061402,
+    "normal_fpr": 0.01,
+    "coverage": 1.0,
+    "macro_tpr": 0.03125,
+    "macro_auc": 0.6883687500000001,
+    "macro_tpr_no_accel": 0.034722222222222224,
+    "macro_auc_no_accel": 0.7015972222222223,
+    "per_class": {
+     "correlated_signal": {
+      "n": 80,
+      "tpr": 0.0,
+      "auc": 0.570325
+     },
+     "max_speedometer": {
+      "n": 80,
+      "tpr": 0.05,
+      "auc": 0.8164625
+     },
+     "reverse_light_off": {
+      "n": 80,
+      "tpr": 0.0,
+      "auc": 0.5385125
+     },
+     "reverse_light_on": {
+      "n": 80,
+      "tpr": 0.0875,
+      "auc": 0.87745
+     },
+     "fuzzing": {
+      "n": 40,
+      "tpr": 0.0,
+      "auc": 0.576675
+     },
+     "accelerator": {
+      "n": 80,
+      "tpr": 0.0,
+      "auc": 0.5693125
+     },
+     "masq_correlated_signal": {
+      "n": 80,
+      "tpr": 0.0,
+      "auc": 0.5293375
+     },
+     "masq_max_speedometer": {
+      "n": 80,
+      "tpr": 0.0125,
+      "auc": 0.8301125
+     },
+     "masq_reverse_light_off": {
+      "n": 80,
+      "tpr": 0.0125,
+      "auc": 0.6401125
+     },
+     "masq_reverse_light_on": {
+      "n": 80,
+      "tpr": 0.15,
+      "auc": 0.9353875
+     }
+    }
+   }
+  }
+ },
+ "consistency": {
+  "v2-amb-seg4-s0": {
+   "same_windows": true,
+   "max_abs_diff": 1.9218167679468934e-07
+  },
+  "v2-amb-seg4-s1": {
+   "same_windows": true,
+   "max_abs_diff": 1.90987731407688e-07
+  },
+  "v2-amb-seg4-s2": {
+   "same_windows": true,
+   "max_abs_diff": 1.7223941117805452e-07
+  }
+ },
+ "R1": {
+  "chosen": "nll",
+  "vs_nll": {
+   "nll-nofill": {
+    "d_macro_tpr": 0.0,
+    "seeds_better": 0,
+    "d_macro_auc": 4.166666668359298e-07,
+    "adopt": false
+   },
+   "conf": {
+    "d_macro_tpr": -0.4845833333333333,
+    "seeds_better": 0,
+    "d_macro_auc": -0.2977529166666666,
+    "adopt": false
+   },
+   "conf-nofill": {
+    "d_macro_tpr": -0.4845833333333333,
+    "seeds_better": 0,
+    "d_macro_auc": -0.2977529166666666,
+    "adopt": false
+   }
+  }
+ },
+ "R2": {
+  "band": [
+   0.40249999999999997,
+   0.565
+  ],
+  "base_mean_auc": 0.9372216666666665
+ },
+ "R3": {
+  "candidates": {
+   "scr-m30-s0": {
+    "macro_tpr": 0.40499999999999997,
+    "macro_auc": 0.9265825,
+    "promising": false
+   },
+   "scr-ep3-s0": {
+    "macro_tpr": 0.6525,
+    "macro_auc": 0.9668224999999999,
+    "promising": true
+   },
+   "scr-data-s0": {
+    "macro_tpr": 0.7412500000000001,
+    "macro_auc": 0.9720062500000001,
+    "promising": true
+   }
+  },
+  "frozen": "scr-data-s0",
+  "variant": "nll"
+ }
+}

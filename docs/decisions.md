@@ -405,7 +405,7 @@ Codex 第二次同步時指出 10 個問題。1–3 由使用者決定（都照 
 | 從零訓練 | 跟主力完全一樣的超參數和步數；另補一組學習率 5e-4 當敏感度 | El Boukkouri 2022：兩邊用完全一樣的超參數（全文確認）；沒有論文是兩邊各自調學習率的。從零訓練常用的學習率：ModernBERT 8e-4、RoBERTa 6e-4 |
 | 只用 [MASK] | 不做 80/10/10 | Wettig 2023（全文確認） |
 | 長度 | 1.5 個 epoch（主力 922 次更新），每次訓練最多 70 分鐘 | 實測約 16,000 詞元／秒；驗證損失 20 次更新就從 2.95 降到 0.89，收斂很快 |
-| 窗口分數 | 平均（主要）、最大值、前 5 條平均 | 前 5 條：LAnoBERT 用前 5 名的誤差（11/16 補核對 arXiv 2111.09564 全文：第 4.3.4 節「the values calculated from the Top-k number of log keys were used… In this study, k is set to 5」、式 (4) 取最高 k 個的平均；系統日誌，不是 CAN。全文放在論文文件 08-參考文獻/論文庫/07） |
+| 窗口分數 | 平均（主要）、最大值、前 5 條平均 | 前 5 條：LAnoBERT 用前 5 名的誤差（11/16 補核對 arXiv 2111.09564 全文：第 4.3.4 節「the values calculated from the Top-k number of log keys were used… In this study, k is set to 5」、式 (4) 取最高 k 個的平均；系統日誌，不是 CAN。全文放在論文文件 08-參考文獻/論文庫/07。**注意**：LAnoBERT 的 top-k 是一條日誌裡的詞元；我們先把每條報文的詞元 NLL 平均，再取窗口裡最高 5 條報文，是受它啟發的兩層聚合延伸（11/16 指導教授角色審查，`docs/advisor-review-2026-11-16.md`）） |
 | 門檻 | 驗證組正常窗口的第 99 百分位 | INDRA 2020 用 99.9、CANShield 2023 用 95／99（全文確認） |
 | 挑遮蓋比例 | 15% 和 30% 各練一個，用驗證組（正常 1,000＋每種攻擊 150）的 AUC 挑 | D34；不碰測試組 |
 | 評估集 | 測試組正常 1,000＋每種攻擊 400（固定種子）；敏感度用 0.4 倍 | 時間：一個窗口打分約 0.23 秒 |
@@ -575,4 +575,17 @@ Car-Hacking 的老師訓練完後，使用者問「Car-Hacking 是不是證明�
 | 驗證 | 改之前、改之後各算一次 ROAD v1、v2 的指紋（片段、塊、窗口、評估集、驗證組攻擊、窗口文字、各組統計），完全一樣；測試、ruff 都過 |
 | 沒動的 | 這份決策紀錄的舊決策（紀錄，不刪）；`docs/implementation-plan.md`、`docs/plan.html`（使用者的看板）；`proposal.md`、`interfaces.md`、`handover.md`、文獻調查、`docs/reports/` 其餘 3 頁、2.2-9 到 2.2-13 的紀錄（裡面提到 Car-Hacking 的地方是當時的紀錄）；`main` 分支（還有 POC 和 Car-Hacking，等 `2.2-teacher` 合回去才會跟著拿掉） |
 
+**補充（11/16）**：使用者：「markplane 也幫我拿掉」。`.markplane/`（11/07 起停用的任務追蹤，155 個檔）和只靠它的 `scripts/plan_dashboard.py`、產生的 `docs/plan-dashboard.html` 也拿掉；任務檔在同一個 tag。`.markplane/` 裡沒進 git 的檔都是 `markplane sync` 自動產生的（INDEX、context、lock），直接刪。筆電上的 Markplane 程式本身沒動。
+
 舊文件裡提到被拿掉的檔案時，用 `git show archive/poc-car-hacking:<路徑>` 看。
+
+## D45 2.2-14 篩選實驗：訓練量、遮蓋率、分數算法、錄製隔離（2026-11-16）
+
+使用者（11/16）：「好 那你跑跑看 並且做紀錄」——照 `docs/advisor-review-2026-11-16.md`（Codex 扮指導教授的 3 輪討論）的 6 GPU 小時計畫。規則在看結果前寫在 `docs/steps/2.2-14-screening.md`：
+
+- 開發集＝原 1,000 個驗證正常＋760 個驗證攻擊窗口，主指標是 10 類攻擊偵測率的平均（門檻＝各自開發正常窗口第 99 百分位）；校準集＝其餘 8,334 個驗證正常窗口；測試集只在凍結後評一次。
+- 候選（只有種子 0）：全部公開正常窗口、3 個 epoch、遮蓋 30%；分數變體：NLL／confidence × 計不計 ROAD 的填充報文。訓練候選要超過基線 3 個種子的最大值才算有希望。
+- 錄製隔離一折（種子 0 挑的）：`benign_anomaly`、`extended_short`、`highway_long` 測試，`extended_long` 校準，只評開頭 2 分鐘，不拿來挑方法。
+- 程式的預設值都不變（`--ckpt-val first`、不留出），舊腳本照舊重現。
+
+**結果（11/16 15:16，`docs/steps/2.2-14-screening.md`）**：分數變體維持原做法（排除填充報文沒差、confidence 差很多）；遮蓋 30% 沒幫助；**全部 28,909 個公開正常窗口**（`scr-data-s0`）開發集 macro TPR 0.741、AUROC 0.972，超出基線 3 種子（0.402–0.565），凍結後測試 AUC 0.9467（基線 0.9082），相同誤報率下偵測率約翻倍（1%：25.3%→49.1%）。校準門檻在測試集誤報 2.0%，一半來自 `benign_anomaly`。只有種子 0，要補種子和錄製隔離再改主表。錄製隔離（原設定）：沒看過的錄製誤報 0.7%／1.2%／3.4%。

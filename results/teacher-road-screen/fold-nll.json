@@ -1,0 +1,31 @@
+{
+ "variant": "nll",
+ "thr_a_cal_rec_q99": 6.257154182434085,
+ "thr_b_dev_fit_q99": 6.266245071411133,
+ "dev_fit_n": 508,
+ "dev_fit_fpr_at_a": 0.013779527559055118,
+ "cal_n": 1209,
+ "test": {
+  "ambient_dyno_drive_benign_anomaly": {
+   "n": 846,
+   "fpr_at_a": 0.0070921985815602835,
+   "fpr_at_b": 0.0070921985815602835,
+   "band_b": "沒有崩潰的跡象",
+   "q99": 6.179920120239258
+  },
+  "ambient_dyno_drive_extended_short": {
+   "n": 1990,
+   "fpr_at_a": 0.033668341708542715,
+   "fpr_at_b": 0.033668341708542715,
+   "band_b": "有退化",
+   "q99": 6.533275323867798
+  },
+  "ambient_highway_street_driving_long": {
+   "n": 2239,
+   "fpr_at_a": 0.012505582849486378,
+   "fpr_at_b": 0.01205895489057615,
+   "band_b": "沒有崩潰的跡象",
+   "q99": 6.319145534515381
+  }
+ }
+}

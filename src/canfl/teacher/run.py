@@ -25,7 +25,7 @@ import numpy as np
 import torch
 
 from canfl import baselines, metrics
-from canfl.teacher import capture, dataset, mlm, road
+from canfl.teacher import capture, dataset, mlm, road, screen
 from canfl.teacher.text import FIELDS, WINDOW
 
 ROOT = Path.home() / "data" / "can-fl"
@@ -172,9 +172,31 @@ def cmd_train(a):
         )
         pool &= keep
         val = val[keep[val]]
+    rec = np.array([screen.recording(segs[int(s)].name) for s in wins["seg"]])
+    if a.holdout:
+        # 2.2-14 錄製隔離：這些正常錄製整檔不進訓練，也不進選 checkpoint 的窗口
+        held = set(a.holdout.split(","))
+        unknown = held - set(rec)
+        if unknown:
+            raise SystemExit(f"--holdout 找不到這些錄製：{sorted(unknown)}")
+        out_rec = np.isin(rec, sorted(held))
+        pool &= ~out_rec
+        val = val[~out_rec[val]]
+    if a.only_recs:
+        # 2.2-15 對齊 Moriano 2026 §4.4（只用 highway_long）：訓練和選 checkpoint 都只用這些錄製
+        only = set(a.only_recs.split(","))
+        unknown = only - set(rec)
+        if unknown:
+            raise SystemExit(f"--only-recs 找不到這些錄製：{sorted(unknown)}")
+        in_rec = np.isin(rec, sorted(only))
+        pool &= in_rec
+        val = val[in_rec[val]]
     tr = np.nonzero(pool)[0]
     tr = rng.permutation(tr)[: a.max_train] if a.max_train else rng.permutation(tr)
-    val = val[: a.n_val]
+    if a.ckpt_val == "strat":
+        val = screen.strat_pick(val, rec[val], a.n_val)  # 2.2-14：按錄製分層，不再全是台架
+    else:
+        val = val[: a.n_val]
     torch.manual_seed(a.seed)  # 從零訓練的初始權重也跟著種子變（D38 多個種子）
     t = mlm.Teacher(a.kind, scratch=a.scratch)
     seg = a.segments or (4 if a.kind == "bert" else 1)
@@ -227,6 +249,74 @@ def _score_run(name, kind, window, decimals, idx, segs, wins, t=None, nseg=None,
     if n_nan:
         log(f"warning: {n_nan} windows have no frame score")
     return np.nanmean(msg, 1), np.nanmax(msg, 1), sec, t, top_k(msg)
+
+
+def holdout_windows(segs, wins, rec_name: str, max_s: float) -> np.ndarray:
+    """某個正常錄製從頭開始 max_s 秒內的正常窗口（不分組別），照時間排好。"""
+    rec = np.array([screen.recording(segs[int(s)].name) for s in wins["seg"]])
+    idx = np.nonzero((rec == rec_name) & (wins["label"] == 0))[0]
+    if not len(idx):
+        raise SystemExit(f"找不到錄製 {rec_name} 的正常窗口")
+    idx = idx[np.lexsort((wins["start"][idx], wins["seg"][idx]))]
+    t0 = min(float(segs[int(s)].frames.ts[0]) for s in np.unique(wins["seg"][idx]))
+    ts = np.array([float(segs[int(w["seg"])].frames.ts[int(w["start"])]) for w in wins[idx]])
+    return idx[ts - t0 < max_s]
+
+
+def cmd_msgscore(a):
+    """2.2-14：存每條報文的分數（NLL、confidence）和是不是填充報文，給筆電算各種窗口分數。"""
+    torch.cuda.set_per_process_memory_fraction(GPU_FRACTION)
+    cfg = json.loads((RUNS / a.name / "config.json").read_text(encoding="utf-8"))
+    window, decimals, kind = cfg["window"], cfg["decimals"], cfg["kind"]
+    split = cfg.get("split", "v1")
+    fields = cfg.get("fields", "ibg")
+    segs, _, wins = load(window, split)
+    ok = normal_ok(segs, wins, split)
+    val, test = eval_sets(wins, ok=ok)
+    want = [s for s in a.sets.split(",") if s]
+    sets = {}
+    if "dev" in want:  # 原 1,000 個驗證正常＋760 個驗證攻擊（2.2-14 的開發集）
+        sets["dev"] = np.concatenate([val, val_attacks(wins)])
+    if "devnormal" in want:
+        sets["devnormal"] = val
+    if "cal" in want:  # 驗證組其餘的正常窗口（只取正常錄製），設定凍結後才定門檻
+        m = (wins["part"] == "val") & (wins["label"] == 0)
+        if ok is not None:
+            m &= ok
+        sets["cal"] = np.setdiff1d(np.nonzero(m)[0], val)
+    if "test" in want:
+        sets["test"] = test
+    for r in [r for r in a.holdout_recs.split(",") if r]:
+        sets[f"rec_{r}"] = holdout_windows(segs, wins, r, a.holdout_minutes * 60)
+    t = mlm.Teacher(kind, path=str(RUNS / a.name / "best"))
+    nseg = cfg.get("segments") or (4 if kind == "bert" else 1)
+    out = {}
+    for key, idx in sets.items():
+        log(f"msgscore {a.name} {key}: {len(idx)} windows")
+        seqs = mlm.encode(t.tok, texts(segs, wins, idx, window, decimals, fields), kind, nseg)
+        t0 = time.time()
+        nll, conf = mlm.score_grouped_stats(
+            t, seqs, len(idx), window, seqs_per_batch=2 if nseg == 1 else 8
+        )
+        sec = (time.time() - t0) / max(len(idx), 1)
+        fr = [
+            dataset.window_frames(segs, int(w["seg"]), int(w["start"]), window) for w in wins[idx]
+        ]
+        out[f"{key}_idx"] = idx
+        out[f"{key}_nll"] = nll.astype(np.float32)
+        out[f"{key}_conf"] = conf.astype(np.float32)
+        out[f"{key}_fff"] = np.stack([screen.is_filler(f.can_id, f.data) for f in fr])
+        out[f"{key}_label"] = wins["label"][idx]
+        out[f"{key}_rec"] = np.array(
+            [screen.recording(segs[int(s)].name) for s in wins["seg"][idx]]
+        )
+        out[f"{key}_sec_per_window"] = np.array(sec)
+        log(f"msgscore {a.name} {key}: {sec * 1000:.0f} ms/window")
+    np.savez_compressed(RUNS / a.name / f"msgscores-{a.tag}.npz", **out)
+    write_json(
+        RUNS / a.name / f"msgscores-{a.tag}.json",
+        {"name": a.name, "sets": {k: int(len(v)) for k, v in sets.items()}, "commit": commit()},
+    )
 
 
 def top_k(msg: np.ndarray, k: int = 5) -> np.ndarray:
@@ -635,6 +725,22 @@ def main(argv=None):
         choices=("all", "ambient", "dyno"),
         help="ambient：只用正常錄製訓練（ROAD，D40）；dyno：只用台架上的正常錄製（D42 對照）",
     )
+    t.add_argument(
+        "--ckpt-val",
+        default="first",
+        choices=("first", "strat"),
+        help="選 checkpoint 的窗口：first＝排序後前 n 個（舊做法），strat＝按錄製分層（2.2-14）",
+    )
+    t.add_argument("--holdout", default="", help="這些正常錄製整檔不進訓練（逗號分隔，2.2-14）")
+    t.add_argument(
+        "--only-recs", default="", help="只用這些正常錄製訓練（逗號分隔，2.2-15 對齊 Moriano 2026）"
+    )
+    s = sub.add_parser("msgscore")
+    s.add_argument("--name", required=True)
+    s.add_argument("--sets", default="dev", help="逗號分隔：dev、devnormal、cal、test")
+    s.add_argument("--holdout-recs", default="", help="另外打分這些錄製開頭的正常窗口")
+    s.add_argument("--holdout-minutes", type=float, default=2.0)
+    s.add_argument("--tag", default="dev")
     for name in ("score", "pll", "pack"):
         s = sub.add_parser(name)
         s.add_argument("--name", required=True)
@@ -676,6 +782,7 @@ def main(argv=None):
         "table": cmd_table,
         "choose": cmd_choose,
         "capture": cmd_capture,
+        "msgscore": cmd_msgscore,
     }[a.cmd](a)
 
 

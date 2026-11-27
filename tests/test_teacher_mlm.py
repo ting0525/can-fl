@@ -15,6 +15,24 @@ def test_char_and_token_message_map():
     assert mlm.token_msgs(offsets, cmap).tolist() == [-1, 0, -1, 1]
 
 
+def _char_tok(texts, return_offsets_mapping=True, add_special_tokens=True):
+    """假的斷詞器：每個字一個詞元，前後各加一個特殊詞元（offset (0,0)）。"""
+    ids = [[1, *(ord(c) for c in t), 2] for t in texts]
+    offs = [[(0, 0), *((i, i + 1) for i in range(len(t))), (0, 0)] for t in texts]
+    return {"input_ids": ids, "offset_mapping": offs}
+
+
+def test_encode_in_chunks_gives_same_result(monkeypatch):
+    windows = [[f"{i:04x} 0{j} {j}" for j in range(8)] for i in range(5)]
+    whole = mlm.encode(_char_tok, windows, "modernbert", segments=4)
+    monkeypatch.setattr(mlm, "ENCODE_CHUNK", 3)  # 20 段分成 7 批
+    parts = mlm.encode(_char_tok, windows, "modernbert", segments=4)
+    assert len(whole) == len(parts) == 20
+    for a, b in zip(whole, parts, strict=True):
+        assert a.win == b.win and np.array_equal(a.ids, b.ids) and np.array_equal(a.msg, b.msg)
+    assert parts[5].win == 1 and parts[5].msg.max() == 3  # 第 2 個窗口的第 2 段：報文 2、3
+
+
 def test_mask_whole_messages():
     seq = mlm.Seq(0, np.arange(10, dtype=np.int32), np.array([-1, 0, 0, 1, 1, 1, 2, 2, 3, -1]))
     inp, lab = mlm.mask_messages(seq, 0.25, np.random.default_rng(0), mask_id=99)
