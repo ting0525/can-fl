@@ -1,0 +1,14 @@
+{
+  "status": "pass",
+  "evidence_checks": "passed",
+  "browser_checks": [
+    "desktop: source lines, token selection, mapping, masks, groups, threshold, AUC, JSON download, presentation controls",
+    "viewport 1440: no document or principal content overflow",
+    "viewport 1024: no document or principal content overflow",
+    "viewport 768: no document or principal content overflow",
+    "viewport 390: no document or principal content overflow",
+    "viewport 320: no document or principal content overflow",
+    "format, gradient-accumulation teaching, and eight-group animation completed"
+  ],
+  "page_errors": []
+}

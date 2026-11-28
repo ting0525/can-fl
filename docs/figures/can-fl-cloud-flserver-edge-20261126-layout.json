@@ -1,0 +1,1625 @@
+{
+  "width": 1800,
+  "height": 1970,
+  "items": [
+    {
+      "kind": "text",
+      "id": "title",
+      "x": 60,
+      "y": 30,
+      "w": 1680,
+      "h": 60,
+      "lines": [
+        "以 ModernBERT 知識引導之車用 CAN 聯邦入侵偵測系統"
+      ],
+      "fs": 34,
+      "color": "#21364c",
+      "bold": true,
+      "align": "left",
+      "bg": null
+    },
+    {
+      "kind": "text",
+      "id": "subtitle",
+      "x": 60,
+      "y": 96,
+      "w": 1680,
+      "h": 34,
+      "lines": [
+        "系統目標架構｜Cloud 產生知識 → FL Server 協調共同學習 → Edge 本地訓練與持續偵測"
+      ],
+      "fs": 23,
+      "color": "#5d7187",
+      "bold": false,
+      "align": "left",
+      "bg": null
+    },
+    {
+      "kind": "node",
+      "id": "cloud",
+      "x": 60,
+      "y": 160,
+      "w": 1680,
+      "h": 300,
+      "title": "01  雲端 Cloud｜Teacher 與知識產生",
+      "body": [],
+      "fill": "#edf5ff",
+      "stroke": "#517caf",
+      "parent": "1",
+      "planned": false,
+      "group": true,
+      "fs": 26
+    },
+    {
+      "kind": "node",
+      "id": "public",
+      "x": 95,
+      "y": 250,
+      "w": 280,
+      "h": 115,
+      "title": "公開 CAN 資料",
+      "body": [
+        "正常窗口：供 Teacher 訓練",
+        "公開窗口：供知識產生"
+      ],
+      "fill": "#ffffff",
+      "stroke": "#8797a8",
+      "parent": "cloud",
+      "planned": false,
+      "group": false,
+      "fs": 20
+    },
+    {
+      "kind": "node",
+      "id": "prep",
+      "x": 440,
+      "y": 250,
+      "w": 260,
+      "h": 115,
+      "title": "前處理與窗口",
+      "body": [
+        "ID＋bytes＋同 ID 間隔",
+        "128 筆窗口 → 4 × 32 筆"
+      ],
+      "fill": "#ffffff",
+      "stroke": "#8797a8",
+      "parent": "cloud",
+      "planned": false,
+      "group": false,
+      "fs": 21
+    },
+    {
+      "kind": "node",
+      "id": "teacher",
+      "x": 765,
+      "y": 235,
+      "w": 380,
+      "h": 145,
+      "title": "ModernBERT Teacher",
+      "body": [
+        "正常報文 MLM 適應訓練",
+        "公開窗口分組遮蓋評分",
+        "已有實作與實驗"
+      ],
+      "fill": "#e0f1e9",
+      "stroke": "#277855",
+      "parent": "cloud",
+      "planned": false,
+      "group": false,
+      "fs": 21
+    },
+    {
+      "kind": "node",
+      "id": "pack",
+      "x": 1210,
+      "y": 235,
+      "w": 490,
+      "h": 145,
+      "title": "Teacher 知識包",
+      "body": [
+        "公開報文窗口＋異常分數",
+        "Teacher／資料版本資訊",
+        "新候選模型的產包方式待定"
+      ],
+      "fill": "#ffffff",
+      "stroke": "#8797a8",
+      "parent": "cloud",
+      "planned": true,
+      "group": false,
+      "fs": 21
+    },
+    {
+      "kind": "edge",
+      "id": "cloud1",
+      "src": "public",
+      "dst": "prep",
+      "points": [
+        [
+          375,
+          307
+        ],
+        [
+          440,
+          307
+        ]
+      ],
+      "color": "#65788c",
+      "both": false,
+      "dashed": false,
+      "width": 2.5,
+      "arrow": true
+    },
+    {
+      "kind": "edge",
+      "id": "cloud2",
+      "src": "prep",
+      "dst": "teacher",
+      "points": [
+        [
+          700,
+          307
+        ],
+        [
+          765,
+          307
+        ]
+      ],
+      "color": "#65788c",
+      "both": false,
+      "dashed": false,
+      "width": 2.5,
+      "arrow": true
+    },
+    {
+      "kind": "edge",
+      "id": "cloud3",
+      "src": "teacher",
+      "dst": "pack",
+      "points": [
+        [
+          1145,
+          307
+        ],
+        [
+          1210,
+          307
+        ]
+      ],
+      "color": "#277855",
+      "both": false,
+      "dashed": false,
+      "width": 2.5,
+      "arrow": true
+    },
+    {
+      "kind": "text",
+      "id": "cloudnote",
+      "x": 95,
+      "y": 405,
+      "w": 1560,
+      "h": 28,
+      "lines": [
+        "Teacher 留在雲端；只用正常錄製更新參數。Teacher 本身不參與 FedAvg。"
+      ],
+      "fs": 20,
+      "color": "#47647e",
+      "bold": false,
+      "align": "left",
+      "bg": null
+    },
+    {
+      "kind": "node",
+      "id": "server",
+      "x": 60,
+      "y": 555,
+      "w": 1680,
+      "h": 425,
+      "title": "02  FL Server｜知識分發、聯邦協調與全域學生模型管理",
+      "body": [],
+      "fill": "#f0edfa",
+      "stroke": "#8060ac",
+      "parent": "1",
+      "planned": false,
+      "group": true,
+      "fs": 26
+    },
+    {
+      "kind": "node",
+      "id": "packrepo",
+      "x": 95,
+      "y": 650,
+      "w": 350,
+      "h": 140,
+      "title": "知識包管理",
+      "body": [
+        "接收雲端 Teacher 知識包",
+        "提供各 Edge 下載",
+        "版本號與完整性檢查"
+      ],
+      "fill": "#ffffff",
+      "stroke": "#8797a8",
+      "parent": "server",
+      "planned": true,
+      "group": false,
+      "fs": 21
+    },
+    {
+      "kind": "node",
+      "id": "coordinator",
+      "x": 650,
+      "y": 650,
+      "w": 470,
+      "h": 140,
+      "title": "聯邦協調器",
+      "body": [
+        "輪次／截止時間／心跳",
+        "接收更新、檢查基底版本",
+        "依剩餘時間安排本地工作"
+      ],
+      "fill": "#ffffff",
+      "stroke": "#8797a8",
+      "parent": "server",
+      "planned": true,
+      "group": false,
+      "fs": 21
+    },
+    {
+      "kind": "node",
+      "id": "fedavg",
+      "x": 1320,
+      "y": 650,
+      "w": 380,
+      "h": 140,
+      "title": "FedAvg 聚合器",
+      "body": [
+        "聚合各 Edge 學生參數",
+        "依本地樣本數加權",
+        "本輪無更新：保持版本"
+      ],
+      "fill": "#ffffff",
+      "stroke": "#8797a8",
+      "parent": "server",
+      "planned": true,
+      "group": false,
+      "fs": 21
+    },
+    {
+      "kind": "node",
+      "id": "global",
+      "x": 1320,
+      "y": 850,
+      "w": 380,
+      "h": 90,
+      "title": "全域學生模型倉庫",
+      "body": [
+        "保存 v₀、v₁、… 並提供下載"
+      ],
+      "fill": "#ffffff",
+      "stroke": "#8797a8",
+      "parent": "server",
+      "planned": true,
+      "group": false,
+      "fs": 21
+    },
+    {
+      "kind": "text",
+      "id": "srvnote",
+      "x": 600,
+      "y": 850,
+      "w": 570,
+      "h": 75,
+      "lines": [
+        "只聚合小型 Transformer 學生參數。",
+        "Teacher 分數透過知識包傳遞。"
+      ],
+      "fs": 21,
+      "color": "#66577d",
+      "bold": false,
+      "align": "left",
+      "bg": null
+    },
+    {
+      "kind": "edge",
+      "id": "packupload",
+      "src": "pack",
+      "dst": "packrepo",
+      "points": [
+        [
+          1455,
+          380
+        ],
+        [
+          1455,
+          505
+        ],
+        [
+          1720,
+          505
+        ],
+        [
+          1720,
+          625
+        ],
+        [
+          270,
+          625
+        ],
+        [
+          270,
+          650
+        ]
+      ],
+      "color": "#2867ad",
+      "both": false,
+      "dashed": false,
+      "width": 2.5,
+      "arrow": true
+    },
+    {
+      "kind": "text",
+      "id": "packupload-label",
+      "x": 1100,
+      "y": 477,
+      "w": 320,
+      "h": 36,
+      "lines": [
+        "① Teacher 知識包"
+      ],
+      "fs": 22,
+      "color": "#2867ad",
+      "bold": false,
+      "align": "center",
+      "bg": "#ffffff"
+    },
+    {
+      "kind": "edge",
+      "id": "accepted",
+      "src": "coordinator",
+      "dst": "fedavg",
+      "points": [
+        [
+          1120,
+          720
+        ],
+        [
+          1320,
+          720
+        ]
+      ],
+      "color": "#bc6528",
+      "both": false,
+      "dashed": false,
+      "width": 2.5,
+      "arrow": true
+    },
+    {
+      "kind": "text",
+      "id": "accepted-label",
+      "x": 1130,
+      "y": 675,
+      "w": 180,
+      "h": 36,
+      "lines": [
+        "接受的學生更新"
+      ],
+      "fs": 19,
+      "color": "#bc6528",
+      "bold": false,
+      "align": "center",
+      "bg": null
+    },
+    {
+      "kind": "edge",
+      "id": "newglobal",
+      "src": "fedavg",
+      "dst": "global",
+      "points": [
+        [
+          1510,
+          790
+        ],
+        [
+          1510,
+          850
+        ]
+      ],
+      "color": "#2867ad",
+      "both": false,
+      "dashed": false,
+      "width": 2.5,
+      "arrow": true
+    },
+    {
+      "kind": "text",
+      "id": "newglobal-label",
+      "x": 1535,
+      "y": 805,
+      "w": 170,
+      "h": 30,
+      "lines": [
+        "產生 v(t+1)"
+      ],
+      "fs": 19,
+      "color": "#2867ad",
+      "bold": false,
+      "align": "left",
+      "bg": "#f0edfa"
+    },
+    {
+      "kind": "node",
+      "id": "download-left",
+      "x": 267,
+      "y": 1037,
+      "w": 6,
+      "h": 6,
+      "title": "",
+      "body": [],
+      "fill": "#ffffff",
+      "stroke": "#8797a8",
+      "parent": "1",
+      "planned": false,
+      "group": false,
+      "fs": 1
+    },
+    {
+      "kind": "node",
+      "id": "download-end",
+      "x": 1507,
+      "y": 1037,
+      "w": 6,
+      "h": 6,
+      "title": "",
+      "body": [],
+      "fill": "#ffffff",
+      "stroke": "#8797a8",
+      "parent": "1",
+      "planned": false,
+      "group": false,
+      "fs": 1
+    },
+    {
+      "kind": "node",
+      "id": "upload-left",
+      "x": 492,
+      "y": 1097,
+      "w": 6,
+      "h": 6,
+      "title": "",
+      "body": [],
+      "fill": "#ffffff",
+      "stroke": "#8797a8",
+      "parent": "1",
+      "planned": false,
+      "group": false,
+      "fs": 1
+    },
+    {
+      "kind": "node",
+      "id": "upload-right",
+      "x": 1577,
+      "y": 1097,
+      "w": 6,
+      "h": 6,
+      "title": "",
+      "body": [],
+      "fill": "#ffffff",
+      "stroke": "#8797a8",
+      "parent": "1",
+      "planned": false,
+      "group": false,
+      "fs": 1
+    },
+    {
+      "kind": "edge",
+      "id": "packdown",
+      "src": "packrepo",
+      "dst": "download-left",
+      "points": [
+        [
+          270,
+          790
+        ],
+        [
+          270,
+          1040
+        ]
+      ],
+      "color": "#2867ad",
+      "both": false,
+      "dashed": false,
+      "width": 2.5,
+      "arrow": false
+    },
+    {
+      "kind": "edge",
+      "id": "modeldown",
+      "src": "global",
+      "dst": "download-end",
+      "points": [
+        [
+          1510,
+          940
+        ],
+        [
+          1510,
+          1040
+        ]
+      ],
+      "color": "#2867ad",
+      "both": false,
+      "dashed": false,
+      "width": 2.5,
+      "arrow": false
+    },
+    {
+      "kind": "edge",
+      "id": "downbus",
+      "src": "download-left",
+      "dst": "download-end",
+      "points": [
+        [
+          270,
+          1040
+        ],
+        [
+          1510,
+          1040
+        ]
+      ],
+      "color": "#2867ad",
+      "both": false,
+      "dashed": false,
+      "width": 2.5,
+      "arrow": false
+    },
+    {
+      "kind": "edge",
+      "id": "upbus",
+      "src": "upload-left",
+      "dst": "upload-right",
+      "points": [
+        [
+          495,
+          1100
+        ],
+        [
+          1580,
+          1100
+        ]
+      ],
+      "color": "#bc6528",
+      "both": false,
+      "dashed": false,
+      "width": 2.5,
+      "arrow": false
+    },
+    {
+      "kind": "edge",
+      "id": "upserver",
+      "src": "upload-right",
+      "dst": "coordinator",
+      "points": [
+        [
+          1580,
+          1100
+        ],
+        [
+          1190,
+          1100
+        ],
+        [
+          1190,
+          755
+        ],
+        [
+          1120,
+          755
+        ]
+      ],
+      "color": "#bc6528",
+      "both": false,
+      "dashed": false,
+      "width": 2.5,
+      "arrow": true
+    },
+    {
+      "kind": "text",
+      "id": "down-label",
+      "x": 350,
+      "y": 991,
+      "w": 840,
+      "h": 36,
+      "lines": [
+        "② 下發：知識包＋全域學生模型"
+      ],
+      "fs": 22,
+      "color": "#2867ad",
+      "bold": false,
+      "align": "left",
+      "bg": "#ffffff"
+    },
+    {
+      "kind": "text",
+      "id": "up-label",
+      "x": 605,
+      "y": 1063,
+      "w": 815,
+      "h": 36,
+      "lines": [
+        "③ 上傳：學生參數＋訓練摘要（原始 CAN 不上傳）"
+      ],
+      "fs": 21,
+      "color": "#bc6528",
+      "bold": false,
+      "align": "left",
+      "bg": "#ffffff"
+    },
+    {
+      "kind": "node",
+      "id": "edge",
+      "x": 60,
+      "y": 1170,
+      "w": 1680,
+      "h": 650,
+      "title": "03  Edge 端",
+      "body": [],
+      "fill": "#edf6f2",
+      "stroke": "#4c8b75",
+      "parent": "1",
+      "planned": false,
+      "group": true,
+      "fs": 26
+    },
+    {
+      "kind": "node",
+      "id": "car1",
+      "x": 90,
+      "y": 1255,
+      "w": 760,
+      "h": 520,
+      "title": "車輛 1｜展開內部流程",
+      "body": [],
+      "fill": "#edf6f2",
+      "stroke": "#4c8b75",
+      "parent": "edge",
+      "planned": false,
+      "group": true,
+      "fs": 23
+    },
+    {
+      "kind": "node",
+      "id": "agent1",
+      "x": 120,
+      "y": 1320,
+      "w": 700,
+      "h": 65,
+      "title": "Edge Agent｜同步輪次、下載、上傳、訓練安排與版本管理",
+      "body": [],
+      "fill": "#ffffff",
+      "stroke": "#8797a8",
+      "parent": "car1",
+      "planned": true,
+      "group": false,
+      "fs": 20
+    },
+    {
+      "kind": "node",
+      "id": "local1",
+      "x": 120,
+      "y": 1435,
+      "w": 205,
+      "h": 85,
+      "title": "本地 CAN 報文",
+      "body": [
+        "訓練資料僅正常流量"
+      ],
+      "fill": "#ffffff",
+      "stroke": "#8797a8",
+      "parent": "car1",
+      "planned": false,
+      "group": false,
+      "fs": 19
+    },
+    {
+      "kind": "node",
+      "id": "pre1",
+      "x": 400,
+      "y": 1435,
+      "w": 200,
+      "h": 85,
+      "title": "前處理／窗口",
+      "body": [
+        "ID＋bytes＋間隔"
+      ],
+      "fill": "#ffffff",
+      "stroke": "#8797a8",
+      "parent": "car1",
+      "planned": true,
+      "group": false,
+      "fs": 19
+    },
+    {
+      "kind": "node",
+      "id": "infer1",
+      "x": 150,
+      "y": 1580,
+      "w": 300,
+      "h": 95,
+      "title": "線上異常偵測",
+      "body": [
+        "目前使用的學生模型",
+        "小型 Transformer"
+      ],
+      "fill": "#e8f0ff",
+      "stroke": "#527caf",
+      "parent": "car1",
+      "planned": true,
+      "group": false,
+      "fs": 20
+    },
+    {
+      "kind": "node",
+      "id": "train1",
+      "x": 510,
+      "y": 1580,
+      "w": 300,
+      "h": 95,
+      "title": "背景本地訓練",
+      "body": [
+        "本地正常資料自監督",
+        "＋模仿 Teacher 分數"
+      ],
+      "fill": "#fff4e5",
+      "stroke": "#c58c3d",
+      "parent": "car1",
+      "planned": true,
+      "group": false,
+      "fs": 20
+    },
+    {
+      "kind": "node",
+      "id": "alert1",
+      "x": 150,
+      "y": 1720,
+      "w": 300,
+      "h": 40,
+      "title": "異常分數／警示",
+      "body": [],
+      "fill": "#ffffff",
+      "stroke": "#8797a8",
+      "parent": "car1",
+      "planned": true,
+      "group": false,
+      "fs": 19
+    },
+    {
+      "kind": "node",
+      "id": "switch1",
+      "x": 510,
+      "y": 1720,
+      "w": 300,
+      "h": 40,
+      "title": "新模型載入與切換",
+      "body": [],
+      "fill": "#ffffff",
+      "stroke": "#8797a8",
+      "parent": "car1",
+      "planned": true,
+      "group": false,
+      "fs": 19
+    },
+    {
+      "kind": "edge",
+      "id": "can-pre",
+      "src": "local1",
+      "dst": "pre1",
+      "points": [
+        [
+          325,
+          1477
+        ],
+        [
+          400,
+          1477
+        ]
+      ],
+      "color": "#65788c",
+      "both": false,
+      "dashed": false,
+      "width": 2.5,
+      "arrow": true
+    },
+    {
+      "kind": "edge",
+      "id": "pre-infer",
+      "src": "pre1",
+      "dst": "infer1",
+      "points": [
+        [
+          460,
+          1520
+        ],
+        [
+          460,
+          1550
+        ],
+        [
+          300,
+          1550
+        ],
+        [
+          300,
+          1580
+        ]
+      ],
+      "color": "#65788c",
+      "both": false,
+      "dashed": false,
+      "width": 2.5,
+      "arrow": true
+    },
+    {
+      "kind": "edge",
+      "id": "pre-train",
+      "src": "pre1",
+      "dst": "train1",
+      "points": [
+        [
+          600,
+          1477
+        ],
+        [
+          660,
+          1477
+        ],
+        [
+          660,
+          1580
+        ]
+      ],
+      "color": "#65788c",
+      "both": false,
+      "dashed": false,
+      "width": 2.5,
+      "arrow": true
+    },
+    {
+      "kind": "text",
+      "id": "infer-input",
+      "x": 145,
+      "y": 1522,
+      "w": 240,
+      "h": 27,
+      "lines": [
+        "線上報文窗口"
+      ],
+      "fs": 18,
+      "color": "#486d9a",
+      "bold": false,
+      "align": "left",
+      "bg": "#edf6f2"
+    },
+    {
+      "kind": "text",
+      "id": "train-input",
+      "x": 670,
+      "y": 1500,
+      "w": 155,
+      "h": 54,
+      "lines": [
+        "正常訓練",
+        "窗口"
+      ],
+      "fs": 17,
+      "color": "#996e2d",
+      "bold": false,
+      "align": "left",
+      "bg": "#edf6f2"
+    },
+    {
+      "kind": "edge",
+      "id": "infer-alert",
+      "src": "infer1",
+      "dst": "alert1",
+      "points": [
+        [
+          300,
+          1675
+        ],
+        [
+          300,
+          1720
+        ]
+      ],
+      "color": "#2867ad",
+      "both": false,
+      "dashed": false,
+      "width": 2.5,
+      "arrow": true
+    },
+    {
+      "kind": "edge",
+      "id": "agenttrain",
+      "src": "agent1",
+      "dst": "train1",
+      "points": [
+        [
+          760,
+          1385
+        ],
+        [
+          760,
+          1580
+        ]
+      ],
+      "color": "#2867ad",
+      "both": false,
+      "dashed": false,
+      "width": 2.5,
+      "arrow": true
+    },
+    {
+      "kind": "text",
+      "id": "agenttrain-label",
+      "x": 644,
+      "y": 1400,
+      "w": 180,
+      "h": 27,
+      "lines": [
+        "知識包／起始權重"
+      ],
+      "fs": 16,
+      "color": "#2867ad",
+      "bold": false,
+      "align": "left",
+      "bg": "#edf6f2"
+    },
+    {
+      "kind": "edge",
+      "id": "train-agent",
+      "src": "train1",
+      "dst": "agent1",
+      "points": [
+        [
+          810,
+          1627
+        ],
+        [
+          830,
+          1627
+        ],
+        [
+          830,
+          1410
+        ],
+        [
+          800,
+          1410
+        ],
+        [
+          800,
+          1385
+        ]
+      ],
+      "color": "#bc6528",
+      "both": false,
+      "dashed": false,
+      "width": 2.5,
+      "arrow": true
+    },
+    {
+      "kind": "text",
+      "id": "upload-local-label",
+      "x": 787,
+      "y": 1490,
+      "w": 50,
+      "h": 75,
+      "lines": [
+        "參",
+        "數",
+        "↑"
+      ],
+      "fs": 17,
+      "color": "#bc6528",
+      "bold": false,
+      "align": "center",
+      "bg": "#edf6f2"
+    },
+    {
+      "kind": "edge",
+      "id": "agent-switch",
+      "src": "agent1",
+      "dst": "switch1",
+      "points": [
+        [
+          820,
+          1352
+        ],
+        [
+          845,
+          1352
+        ],
+        [
+          845,
+          1740
+        ],
+        [
+          810,
+          1740
+        ]
+      ],
+      "color": "#2867ad",
+      "both": false,
+      "dashed": true,
+      "width": 2.5,
+      "arrow": true
+    },
+    {
+      "kind": "edge",
+      "id": "switch-infer",
+      "src": "switch1",
+      "dst": "infer1",
+      "points": [
+        [
+          510,
+          1740
+        ],
+        [
+          480,
+          1740
+        ],
+        [
+          480,
+          1627
+        ],
+        [
+          450,
+          1627
+        ]
+      ],
+      "color": "#2867ad",
+      "both": false,
+      "dashed": true,
+      "width": 2.5,
+      "arrow": true
+    },
+    {
+      "kind": "node",
+      "id": "car2",
+      "x": 920,
+      "y": 1255,
+      "w": 340,
+      "h": 520,
+      "title": "車輛 2",
+      "body": [],
+      "fill": "#edf6f2",
+      "stroke": "#4c8b75",
+      "parent": "edge",
+      "planned": false,
+      "group": true,
+      "fs": 23
+    },
+    {
+      "kind": "node",
+      "id": "agent2",
+      "x": 940,
+      "y": 1320,
+      "w": 300,
+      "h": 65,
+      "title": "Edge Agent",
+      "body": [],
+      "fill": "#ffffff",
+      "stroke": "#8797a8",
+      "parent": "car2",
+      "planned": true,
+      "group": false,
+      "fs": 21
+    },
+    {
+      "kind": "node",
+      "id": "local2",
+      "x": 940,
+      "y": 1435,
+      "w": 300,
+      "h": 85,
+      "title": "本地 CAN 資料",
+      "body": [
+        "原始資料保留在車端"
+      ],
+      "fill": "#ffffff",
+      "stroke": "#8797a8",
+      "parent": "car2",
+      "planned": false,
+      "group": false,
+      "fs": 20
+    },
+    {
+      "kind": "node",
+      "id": "student2",
+      "x": 940,
+      "y": 1580,
+      "w": 300,
+      "h": 95,
+      "title": "小型 Transformer",
+      "body": [
+        "背景訓練 ∥ 線上偵測"
+      ],
+      "fill": "#ffffff",
+      "stroke": "#8797a8",
+      "parent": "car2",
+      "planned": true,
+      "group": false,
+      "fs": 20
+    },
+    {
+      "kind": "node",
+      "id": "alert2",
+      "x": 940,
+      "y": 1720,
+      "w": 300,
+      "h": 40,
+      "title": "異常分數／警示",
+      "body": [],
+      "fill": "#ffffff",
+      "stroke": "#8797a8",
+      "parent": "car2",
+      "planned": true,
+      "group": false,
+      "fs": 19
+    },
+    {
+      "kind": "edge",
+      "id": "data2",
+      "src": "local2",
+      "dst": "student2",
+      "points": [
+        [
+          1090,
+          1520
+        ],
+        [
+          1090,
+          1580
+        ]
+      ],
+      "color": "#65788c",
+      "both": false,
+      "dashed": false,
+      "width": 2.5,
+      "arrow": true
+    },
+    {
+      "kind": "edge",
+      "id": "alertflow2",
+      "src": "student2",
+      "dst": "alert2",
+      "points": [
+        [
+          1090,
+          1675
+        ],
+        [
+          1090,
+          1720
+        ]
+      ],
+      "color": "#2867ad",
+      "both": false,
+      "dashed": false,
+      "width": 2.5,
+      "arrow": true
+    },
+    {
+      "kind": "edge",
+      "id": "agentloop2",
+      "src": "agent2",
+      "dst": "student2",
+      "points": [
+        [
+          1235,
+          1385
+        ],
+        [
+          1245,
+          1385
+        ],
+        [
+          1245,
+          1627
+        ],
+        [
+          1240,
+          1627
+        ]
+      ],
+      "color": "#8965aa",
+      "both": true,
+      "dashed": true,
+      "width": 2.5,
+      "arrow": true
+    },
+    {
+      "kind": "node",
+      "id": "car3",
+      "x": 1370,
+      "y": 1255,
+      "w": 340,
+      "h": 520,
+      "title": "車輛 N",
+      "body": [],
+      "fill": "#edf6f2",
+      "stroke": "#4c8b75",
+      "parent": "edge",
+      "planned": false,
+      "group": true,
+      "fs": 23
+    },
+    {
+      "kind": "node",
+      "id": "agent3",
+      "x": 1390,
+      "y": 1320,
+      "w": 300,
+      "h": 65,
+      "title": "Edge Agent",
+      "body": [],
+      "fill": "#ffffff",
+      "stroke": "#8797a8",
+      "parent": "car3",
+      "planned": true,
+      "group": false,
+      "fs": 21
+    },
+    {
+      "kind": "node",
+      "id": "local3",
+      "x": 1390,
+      "y": 1435,
+      "w": 300,
+      "h": 85,
+      "title": "本地 CAN 資料",
+      "body": [
+        "原始資料保留在車端"
+      ],
+      "fill": "#ffffff",
+      "stroke": "#8797a8",
+      "parent": "car3",
+      "planned": false,
+      "group": false,
+      "fs": 20
+    },
+    {
+      "kind": "node",
+      "id": "student3",
+      "x": 1390,
+      "y": 1580,
+      "w": 300,
+      "h": 95,
+      "title": "小型 Transformer",
+      "body": [
+        "背景訓練 ∥ 線上偵測"
+      ],
+      "fill": "#ffffff",
+      "stroke": "#8797a8",
+      "parent": "car3",
+      "planned": true,
+      "group": false,
+      "fs": 20
+    },
+    {
+      "kind": "node",
+      "id": "alert3",
+      "x": 1390,
+      "y": 1720,
+      "w": 300,
+      "h": 40,
+      "title": "異常分數／警示",
+      "body": [],
+      "fill": "#ffffff",
+      "stroke": "#8797a8",
+      "parent": "car3",
+      "planned": true,
+      "group": false,
+      "fs": 19
+    },
+    {
+      "kind": "edge",
+      "id": "data3",
+      "src": "local3",
+      "dst": "student3",
+      "points": [
+        [
+          1540,
+          1520
+        ],
+        [
+          1540,
+          1580
+        ]
+      ],
+      "color": "#65788c",
+      "both": false,
+      "dashed": false,
+      "width": 2.5,
+      "arrow": true
+    },
+    {
+      "kind": "edge",
+      "id": "alertflow3",
+      "src": "student3",
+      "dst": "alert3",
+      "points": [
+        [
+          1540,
+          1675
+        ],
+        [
+          1540,
+          1720
+        ]
+      ],
+      "color": "#2867ad",
+      "both": false,
+      "dashed": false,
+      "width": 2.5,
+      "arrow": true
+    },
+    {
+      "kind": "edge",
+      "id": "agentloop3",
+      "src": "agent3",
+      "dst": "student3",
+      "points": [
+        [
+          1685,
+          1385
+        ],
+        [
+          1695,
+          1385
+        ],
+        [
+          1695,
+          1627
+        ],
+        [
+          1690,
+          1627
+        ]
+      ],
+      "color": "#8965aa",
+      "both": true,
+      "dashed": true,
+      "width": 2.5,
+      "arrow": true
+    },
+    {
+      "kind": "text",
+      "id": "ellipsis",
+      "x": 1270,
+      "y": 1490,
+      "w": 90,
+      "h": 60,
+      "lines": [
+        "…"
+      ],
+      "fs": 40,
+      "color": "#678474",
+      "bold": false,
+      "align": "center",
+      "bg": null
+    },
+    {
+      "kind": "edge",
+      "id": "download1",
+      "src": null,
+      "dst": "car1",
+      "points": [
+        [
+          425,
+          1040
+        ],
+        [
+          425,
+          1255
+        ]
+      ],
+      "color": "#2867ad",
+      "both": false,
+      "dashed": false,
+      "width": 2.5,
+      "arrow": true
+    },
+    {
+      "kind": "edge",
+      "id": "upload1",
+      "src": "car1",
+      "dst": null,
+      "points": [
+        [
+          495,
+          1255
+        ],
+        [
+          495,
+          1100
+        ]
+      ],
+      "color": "#bc6528",
+      "both": false,
+      "dashed": false,
+      "width": 2.5,
+      "arrow": true
+    },
+    {
+      "kind": "edge",
+      "id": "download2",
+      "src": null,
+      "dst": "car2",
+      "points": [
+        [
+          1055,
+          1040
+        ],
+        [
+          1055,
+          1255
+        ]
+      ],
+      "color": "#2867ad",
+      "both": false,
+      "dashed": false,
+      "width": 2.5,
+      "arrow": true
+    },
+    {
+      "kind": "edge",
+      "id": "upload2",
+      "src": "car2",
+      "dst": null,
+      "points": [
+        [
+          1125,
+          1255
+        ],
+        [
+          1125,
+          1100
+        ]
+      ],
+      "color": "#bc6528",
+      "both": false,
+      "dashed": false,
+      "width": 2.5,
+      "arrow": true
+    },
+    {
+      "kind": "edge",
+      "id": "download3",
+      "src": null,
+      "dst": "car3",
+      "points": [
+        [
+          1510,
+          1040
+        ],
+        [
+          1510,
+          1255
+        ]
+      ],
+      "color": "#2867ad",
+      "both": false,
+      "dashed": false,
+      "width": 2.5,
+      "arrow": true
+    },
+    {
+      "kind": "edge",
+      "id": "upload3",
+      "src": "car3",
+      "dst": null,
+      "points": [
+        [
+          1580,
+          1255
+        ],
+        [
+          1580,
+          1100
+        ]
+      ],
+      "color": "#bc6528",
+      "both": false,
+      "dashed": false,
+      "width": 2.5,
+      "arrow": true
+    },
+    {
+      "kind": "edge",
+      "id": "control",
+      "src": "coordinator",
+      "dst": "agent1",
+      "points": [
+        [
+          650,
+          760
+        ],
+        [
+          565,
+          760
+        ],
+        [
+          565,
+          1150
+        ],
+        [
+          875,
+          1150
+        ],
+        [
+          875,
+          1352
+        ],
+        [
+          820,
+          1352
+        ]
+      ],
+      "color": "#8965aa",
+      "both": true,
+      "dashed": true,
+      "width": 2.5,
+      "arrow": true
+    },
+    {
+      "kind": "text",
+      "id": "control-label",
+      "x": 580,
+      "y": 1120,
+      "w": 815,
+      "h": 32,
+      "lines": [
+        "④ 控制／狀態：輪次、版本、截止時間、心跳（適用所有 Edge）"
+      ],
+      "fs": 19,
+      "color": "#8965aa",
+      "bold": false,
+      "align": "left",
+      "bg": "#ffffff"
+    },
+    {
+      "kind": "text",
+      "id": "privacy",
+      "x": 90,
+      "y": 1850,
+      "w": 1670,
+      "h": 36,
+      "lines": [
+        "資料邊界：本地原始 CAN 不離開車端；公開報文可隨知識包下發。線上偵測與背景訓練使用分離的工作路徑。"
+      ],
+      "fs": 22,
+      "color": "#21364c",
+      "bold": true,
+      "align": "left",
+      "bg": null
+    },
+    {
+      "kind": "text",
+      "id": "legend",
+      "x": 90,
+      "y": 1898,
+      "w": 1660,
+      "h": 60,
+      "lines": [
+        "圖例：藍色＝知識／模型傳遞（藍色虛線：模型載入與切換）　橘色＝學生參數上傳　紫色虛線＝控制／狀態",
+        "虛線框＝規劃／待定模組；此圖為目標架構，不表示學生與平台已完成。三個區域為邏輯角色，不限定三台實體主機。"
+      ],
+      "fs": 18,
+      "color": "#5e7185",
+      "bold": false,
+      "align": "left",
+      "bg": null
+    }
+  ]
+}
