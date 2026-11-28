@@ -37,4 +37,4 @@
 
 ## 相關
 
-`docs/steps/2.2-12-injection-fusion.md`（另一個工作階段的紀錄，還沒提交）、`docs/advisor-review-2026-11-16.md`、C02。
+`docs/steps/2.2-12-injection-fusion.md`（另一個工作階段沒做完的紀錄，沒進 git；11/29 搬到筆電的 `C:\Users\asd45\data\can-fl\archive\2.2-12-wip-20261129\`，路徑照舊）、`docs/advisor-review-2026-11-16.md`、C02。

@@ -14,7 +14,7 @@
 |---|---|---|
 | 1 | `docs/handover.md` | 摘要、閱讀順序、**給 Codex 的規則** |
 | 2 | `docs/implementation-plan.md` | 四個問題（討論到哪、哪些模組可以開工、實作進度、能不能跟教授報告）、每個模組的狀態、介面、假的對方、驗收、步驟、拓樸、組合、待討論；是使用者「CAN-FL 規劃與進度」看板的文字版。**代理不要改它，也不要改 `docs/plan.html`**：使用者在線上看板改，Claude 同步回 repo 後用 `python scripts/export_plan.py` 重新產生 |
-| 3 | `docs/decisions.md` | 決策 D00–D44（D42 新切分 v2、D43 只用 ROAD、D44 拿掉 POC 和 Car-Hacking）；新規劃是 D25–D37，老師、學生、輸入看 D32，模組化看 D33，老師的細節看 D34、D36、D37（ROAD），環境看 D35。改方向前先看有沒有相關決策 |
+| 3 | `docs/decisions.md` | 決策 D00–D45（D42 新切分 v2、D43 只用 ROAD、D44 拿掉 POC 和 Car-Hacking、D45 2.2-14 篩選實驗）；新規劃是 D25–D37，老師、學生、輸入看 D32，模組化看 D33，老師的細節看 D34、D36、D37（ROAD），環境看 D35。改方向前先看有沒有相關決策 |
 | 4 | `docs/lit-survey-20261104.md` | 資料集角色（D30）的根據、反證；老師和學生的部分已被 D32 取代 |
 | 5 | `docs/proposal.md` | 完整規劃：研究問題、6 個 Part、資料、不做的事、要讀的論文 |
 | 6 | `docs/interfaces.md` | 7 個介面和開發用的假對方；模組之間只靠這些溝通（D33） |
@@ -57,8 +57,8 @@
 2. **使用者說「同步」或「收工」**：`powershell -ExecutionPolicy Bypass -File scripts\sync.ps1 -Push -Message "<一句英文摘要>"`（Claude 另加 `-Trailer "Co-Authored-By: …"`）。腳本先拉、列出要提交的檔、提交、推送。**這是使用者 11/28 給的固定授權**；其他時候提交、推送照舊要使用者明確說。
 3. 腳本停下來（衝突、單檔超過 50 MB、不在 `main`）就告訴使用者。不要強制推送，不要自己丟掉另一台的改動。
 4. 同一個檔不要兩台同時改。改完就同步：小步、常推。
-5. 不進 git 的照舊（`.gitignore`）：資料、權重、分數（`*.npz`）、`outputs/`、`*.drawio`。大檔放主機的 `~/data/can-fl`。
-6. 筆電上另一個工作階段沒完成的 2.2-12 檔案列在筆電的 `.git/info/exclude`，同步不會帶上去。
+5. 不進 git 的照舊（`.gitignore`）：資料、權重、分數（`*.npz`）、`outputs/`。大檔放主機的 `~/data/can-fl`。draw.io 原始檔（`.drawio`）11/29 起進 git，放在 `docs/figures/`，在哪台畫都會同步。
+6. 另一個工作階段沒做完的 2.2-12（注入融合）檔案，11/29 搬出 repo，放在筆電的 `C:\Users\asd45\data\can-fl\archive\2.2-12-wip-20261129\`（照原路徑保留，附 sha256）。要繼續做再照原路徑搬回來。
 7. 主機一桌面的 `can-fl-20261121-old` 是 11/21 的舊快照（不是 git），只留作備份，不要在那裡工作。
 
 ## 怎麼開發、怎麼跑

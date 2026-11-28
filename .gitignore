@@ -21,9 +21,6 @@ venv/
 *.parquet
 *.csv.gz
 
-# 架構圖的中間檔（只留匯出的 PNG，PNG 內含可編輯的圖）
-*.drawio
-
 # 編輯器與系統
 .vscode/
 .idea/
