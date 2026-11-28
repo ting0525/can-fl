@@ -1,5 +1,7 @@
 # 給 AI 代理的交接說明
 
+**先讀 [專案進度](docs/project-status.md)。** 這頁紀錄目前階段、採用的分支和下一項工作。[實驗數據](results/README.md)保留每次實驗的設定、紀錄與結果，[文獻數據](results/literature/README.md)列出原文數字與評估條件。完成新實驗後，將可版本化的設定與結果放到 `results/`，在 `docs/steps/` 留下重現方式，再更新進度與結果索引。
+
 這份給接手這個 repo 的代理（Codex、Claude 等）看。詳細內容都在 `docs/`，這裡只放規則、現況和該去哪裡找。2026-10-24 由 Claude 寫，2026-11-04 更新成 6 個 Part 的新規劃，2026-11-06 更新到 D32（老師改 BERT 系列、輸入改報文序列、學生改小 Transformer），**2026-11-07 更新到 D33**（模組化：各模組用假的對方各自開發，最後組合），**2026-11-16 更新到 D44**（只用 ROAD；POC 和 Car-Hacking 的檔案從 `2.2-teacher` 拿掉）。哪些模組可以開工、每個模組的狀態和步驟、待討論，都看 `docs/implementation-plan.md`（使用者看板的文字版）；Markplane 11/07 起停用，11/16 從 repo 拿掉（D44）。
 
 ## 專案一句話

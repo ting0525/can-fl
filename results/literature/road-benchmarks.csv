@@ -1,0 +1,185 @@
+study,year,method,dataset,evaluation_scope,attack_class,metric,statistic,value,unit,window_length,window_step,window_unit,source_locator,source_url
+Moriano et al.,2026,Matrix Correlation Distribution,ROAD,masquerade,correlated_signal,AUROC,mean_across_configurations,0.53,proportion,,,,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Matrix Correlation Distribution,ROAD,masquerade,correlated_signal,AUROC,sd_across_configurations,0.06,proportion,,,,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Matrix Correlation Distribution,ROAD,masquerade,correlated_signal,AUROC,median_across_configurations,0.53,proportion,,,,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Matrix Correlation Distribution,ROAD,masquerade,correlated_signal,AUROC,min_configuration,0.38,proportion,200,190,100_Hz_sample,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Matrix Correlation Distribution,ROAD,masquerade,correlated_signal,AUROC,max_configuration,0.77,proportion,300,270,100_Hz_sample,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Matrix Correlation Correlation,ROAD,masquerade,correlated_signal,AUROC,mean_across_configurations,0.71,proportion,,,,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Matrix Correlation Correlation,ROAD,masquerade,correlated_signal,AUROC,sd_across_configurations,0.07,proportion,,,,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Matrix Correlation Correlation,ROAD,masquerade,correlated_signal,AUROC,median_across_configurations,0.72,proportion,,,,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Matrix Correlation Correlation,ROAD,masquerade,correlated_signal,AUROC,min_configuration,0.54,proportion,400,120,100_Hz_sample,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Matrix Correlation Correlation,ROAD,masquerade,correlated_signal,AUROC,max_configuration,0.88,proportion,150,130,100_Hz_sample,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Ganesan17,ROAD,masquerade,correlated_signal,AUROC,mean_across_configurations,0.49,proportion,,,,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Ganesan17,ROAD,masquerade,correlated_signal,AUROC,sd_across_configurations,0.07,proportion,,,,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Ganesan17,ROAD,masquerade,correlated_signal,AUROC,median_across_configurations,0.49,proportion,,,,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Ganesan17,ROAD,masquerade,correlated_signal,AUROC,min_configuration,0.31,proportion,300,110,100_Hz_sample,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Ganesan17,ROAD,masquerade,correlated_signal,AUROC,max_configuration,0.66,proportion,400,170,100_Hz_sample,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Moriano22,ROAD,masquerade,correlated_signal,AUROC,mean_across_configurations,0.35,proportion,,,,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Moriano22,ROAD,masquerade,correlated_signal,AUROC,sd_across_configurations,0.08,proportion,,,,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Moriano22,ROAD,masquerade,correlated_signal,AUROC,median_across_configurations,0.34,proportion,,,,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Moriano22,ROAD,masquerade,correlated_signal,AUROC,min_configuration,0.15,proportion,250,110,100_Hz_sample,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Moriano22,ROAD,masquerade,correlated_signal,AUROC,max_configuration,0.6,proportion,300,180,100_Hz_sample,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Matrix Correlation Distribution,ROAD,masquerade,max_engine_coolant_temp,AUROC,mean_across_configurations,0.36,proportion,,,,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Matrix Correlation Distribution,ROAD,masquerade,max_engine_coolant_temp,AUROC,sd_across_configurations,0.11,proportion,,,,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Matrix Correlation Distribution,ROAD,masquerade,max_engine_coolant_temp,AUROC,median_across_configurations,0.36,proportion,,,,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Matrix Correlation Distribution,ROAD,masquerade,max_engine_coolant_temp,AUROC,min_configuration,0.03,proportion,350,210,100_Hz_sample,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Matrix Correlation Distribution,ROAD,masquerade,max_engine_coolant_temp,AUROC,max_configuration,0.68,proportion,400,230,100_Hz_sample,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Matrix Correlation Correlation,ROAD,masquerade,max_engine_coolant_temp,AUROC,mean_across_configurations,0.38,proportion,,,,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Matrix Correlation Correlation,ROAD,masquerade,max_engine_coolant_temp,AUROC,sd_across_configurations,0.09,proportion,,,,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Matrix Correlation Correlation,ROAD,masquerade,max_engine_coolant_temp,AUROC,median_across_configurations,0.37,proportion,,,,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Matrix Correlation Correlation,ROAD,masquerade,max_engine_coolant_temp,AUROC,min_configuration,0.15,proportion,150,140,100_Hz_sample,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Matrix Correlation Correlation,ROAD,masquerade,max_engine_coolant_temp,AUROC,max_configuration,0.83,proportion,400,400,100_Hz_sample,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Ganesan17,ROAD,masquerade,max_engine_coolant_temp,AUROC,mean_across_configurations,0.31,proportion,,,,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Ganesan17,ROAD,masquerade,max_engine_coolant_temp,AUROC,sd_across_configurations,0.11,proportion,,,,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Ganesan17,ROAD,masquerade,max_engine_coolant_temp,AUROC,median_across_configurations,0.29,proportion,,,,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Ganesan17,ROAD,masquerade,max_engine_coolant_temp,AUROC,min_configuration,0.04,proportion,400,240,100_Hz_sample,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Ganesan17,ROAD,masquerade,max_engine_coolant_temp,AUROC,max_configuration,0.63,proportion,300,270,100_Hz_sample,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Moriano22,ROAD,masquerade,max_engine_coolant_temp,AUROC,mean_across_configurations,0.66,proportion,,,,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Moriano22,ROAD,masquerade,max_engine_coolant_temp,AUROC,sd_across_configurations,0.13,proportion,,,,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Moriano22,ROAD,masquerade,max_engine_coolant_temp,AUROC,median_across_configurations,0.67,proportion,,,,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Moriano22,ROAD,masquerade,max_engine_coolant_temp,AUROC,min_configuration,0,proportion,400,380,100_Hz_sample,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Moriano22,ROAD,masquerade,max_engine_coolant_temp,AUROC,max_configuration,1,proportion,400,400,100_Hz_sample,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Matrix Correlation Distribution,ROAD,masquerade,max_speedometer,AUROC,mean_across_configurations,0.44,proportion,,,,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Matrix Correlation Distribution,ROAD,masquerade,max_speedometer,AUROC,sd_across_configurations,0.04,proportion,,,,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Matrix Correlation Distribution,ROAD,masquerade,max_speedometer,AUROC,median_across_configurations,0.43,proportion,,,,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Matrix Correlation Distribution,ROAD,masquerade,max_speedometer,AUROC,min_configuration,0.3,proportion,400,360,100_Hz_sample,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Matrix Correlation Distribution,ROAD,masquerade,max_speedometer,AUROC,max_configuration,0.58,proportion,350,290,100_Hz_sample,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Matrix Correlation Correlation,ROAD,masquerade,max_speedometer,AUROC,mean_across_configurations,0.32,proportion,,,,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Matrix Correlation Correlation,ROAD,masquerade,max_speedometer,AUROC,sd_across_configurations,0.03,proportion,,,,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Matrix Correlation Correlation,ROAD,masquerade,max_speedometer,AUROC,median_across_configurations,0.31,proportion,,,,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Matrix Correlation Correlation,ROAD,masquerade,max_speedometer,AUROC,min_configuration,0.22,proportion,300,270,100_Hz_sample,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Matrix Correlation Correlation,ROAD,masquerade,max_speedometer,AUROC,max_configuration,0.4,proportion,400,220,100_Hz_sample,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Ganesan17,ROAD,masquerade,max_speedometer,AUROC,mean_across_configurations,0.64,proportion,,,,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Ganesan17,ROAD,masquerade,max_speedometer,AUROC,sd_across_configurations,0.03,proportion,,,,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Ganesan17,ROAD,masquerade,max_speedometer,AUROC,median_across_configurations,0.64,proportion,,,,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Ganesan17,ROAD,masquerade,max_speedometer,AUROC,min_configuration,0.56,proportion,400,350,100_Hz_sample,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Ganesan17,ROAD,masquerade,max_speedometer,AUROC,max_configuration,0.74,proportion,400,380,100_Hz_sample,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Moriano22,ROAD,masquerade,max_speedometer,AUROC,mean_across_configurations,0.49,proportion,,,,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Moriano22,ROAD,masquerade,max_speedometer,AUROC,sd_across_configurations,0.03,proportion,,,,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Moriano22,ROAD,masquerade,max_speedometer,AUROC,median_across_configurations,0.49,proportion,,,,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Moriano22,ROAD,masquerade,max_speedometer,AUROC,min_configuration,0.42,proportion,300,100,100_Hz_sample,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Moriano22,ROAD,masquerade,max_speedometer,AUROC,max_configuration,0.62,proportion,400,300,100_Hz_sample,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Matrix Correlation Distribution,ROAD,masquerade,reverse_light_off,AUROC,mean_across_configurations,0.68,proportion,,,,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Matrix Correlation Distribution,ROAD,masquerade,reverse_light_off,AUROC,sd_across_configurations,0.05,proportion,,,,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Matrix Correlation Distribution,ROAD,masquerade,reverse_light_off,AUROC,median_across_configurations,0.69,proportion,,,,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Matrix Correlation Distribution,ROAD,masquerade,reverse_light_off,AUROC,min_configuration,0.51,proportion,250,240,100_Hz_sample,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Matrix Correlation Distribution,ROAD,masquerade,reverse_light_off,AUROC,max_configuration,0.76,proportion,400,400,100_Hz_sample,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Matrix Correlation Correlation,ROAD,masquerade,reverse_light_off,AUROC,mean_across_configurations,0.59,proportion,,,,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Matrix Correlation Correlation,ROAD,masquerade,reverse_light_off,AUROC,sd_across_configurations,0.06,proportion,,,,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Matrix Correlation Correlation,ROAD,masquerade,reverse_light_off,AUROC,median_across_configurations,0.58,proportion,,,,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Matrix Correlation Correlation,ROAD,masquerade,reverse_light_off,AUROC,min_configuration,0.45,proportion,350,300,100_Hz_sample,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Matrix Correlation Correlation,ROAD,masquerade,reverse_light_off,AUROC,max_configuration,0.72,proportion,150,150,100_Hz_sample,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Ganesan17,ROAD,masquerade,reverse_light_off,AUROC,mean_across_configurations,0.34,proportion,,,,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Ganesan17,ROAD,masquerade,reverse_light_off,AUROC,sd_across_configurations,0.05,proportion,,,,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Ganesan17,ROAD,masquerade,reverse_light_off,AUROC,median_across_configurations,0.35,proportion,,,,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Ganesan17,ROAD,masquerade,reverse_light_off,AUROC,min_configuration,0.24,proportion,300,290,100_Hz_sample,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Ganesan17,ROAD,masquerade,reverse_light_off,AUROC,max_configuration,0.45,proportion,350,340,100_Hz_sample,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Moriano22,ROAD,masquerade,reverse_light_off,AUROC,mean_across_configurations,0.61,proportion,,,,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Moriano22,ROAD,masquerade,reverse_light_off,AUROC,sd_across_configurations,0.06,proportion,,,,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Moriano22,ROAD,masquerade,reverse_light_off,AUROC,median_across_configurations,0.61,proportion,,,,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Moriano22,ROAD,masquerade,reverse_light_off,AUROC,min_configuration,0.44,proportion,400,400,100_Hz_sample,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Moriano22,ROAD,masquerade,reverse_light_off,AUROC,max_configuration,0.75,proportion,150,140,100_Hz_sample,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Matrix Correlation Distribution,ROAD,masquerade,reverse_light_on,AUROC,mean_across_configurations,0.42,proportion,,,,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Matrix Correlation Distribution,ROAD,masquerade,reverse_light_on,AUROC,sd_across_configurations,0.03,proportion,,,,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Matrix Correlation Distribution,ROAD,masquerade,reverse_light_on,AUROC,median_across_configurations,0.43,proportion,,,,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Matrix Correlation Distribution,ROAD,masquerade,reverse_light_on,AUROC,min_configuration,0.29,proportion,400,270,100_Hz_sample,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Matrix Correlation Distribution,ROAD,masquerade,reverse_light_on,AUROC,max_configuration,0.55,proportion,400,340,100_Hz_sample,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Matrix Correlation Correlation,ROAD,masquerade,reverse_light_on,AUROC,mean_across_configurations,0.42,proportion,,,,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Matrix Correlation Correlation,ROAD,masquerade,reverse_light_on,AUROC,sd_across_configurations,0.03,proportion,,,,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Matrix Correlation Correlation,ROAD,masquerade,reverse_light_on,AUROC,median_across_configurations,0.41,proportion,,,,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Matrix Correlation Correlation,ROAD,masquerade,reverse_light_on,AUROC,min_configuration,0.28,proportion,350,300,100_Hz_sample,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Matrix Correlation Correlation,ROAD,masquerade,reverse_light_on,AUROC,max_configuration,0.51,proportion,300,290,100_Hz_sample,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Ganesan17,ROAD,masquerade,reverse_light_on,AUROC,mean_across_configurations,0.49,proportion,,,,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Ganesan17,ROAD,masquerade,reverse_light_on,AUROC,sd_across_configurations,0.03,proportion,,,,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Ganesan17,ROAD,masquerade,reverse_light_on,AUROC,median_across_configurations,0.49,proportion,,,,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Ganesan17,ROAD,masquerade,reverse_light_on,AUROC,min_configuration,0.42,proportion,300,180,100_Hz_sample,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Ganesan17,ROAD,masquerade,reverse_light_on,AUROC,max_configuration,0.59,proportion,400,290,100_Hz_sample,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Moriano22,ROAD,masquerade,reverse_light_on,AUROC,mean_across_configurations,0.59,proportion,,,,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Moriano22,ROAD,masquerade,reverse_light_on,AUROC,sd_across_configurations,0.03,proportion,,,,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Moriano22,ROAD,masquerade,reverse_light_on,AUROC,median_across_configurations,0.59,proportion,,,,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Moriano22,ROAD,masquerade,reverse_light_on,AUROC,min_configuration,0.51,proportion,250,190,100_Hz_sample,Table 2,https://arxiv.org/html/2406.13778v3
+Moriano et al.,2026,Moriano22,ROAD,masquerade,reverse_light_on,AUROC,max_configuration,0.69,proportion,400,290,100_Hz_sample,Table 2,https://arxiv.org/html/2406.13778v3
+Ameen et al.,2026,PhantoMasq,ROAD,masquerade,correlated_signal,AUROC,mean_across_configurations,0.999,proportion,,,,Section VII-A,https://arxiv.org/html/2611.26094v1
+Ameen et al.,2026,PhantoMasq,ROAD,masquerade,max_engine_coolant_temp,AUROC,mean_across_configurations,0.831,proportion,,,,Section VII-A,https://arxiv.org/html/2611.26094v1
+Ameen et al.,2026,PhantoMasq,ROAD,masquerade,max_speedometer,AUROC,mean_across_configurations,0.988,proportion,,,,Section VII-A,https://arxiv.org/html/2611.26094v1
+Ameen et al.,2026,PhantoMasq,ROAD,masquerade,reverse_light_off,AUROC,mean_across_configurations,0.913,proportion,,,,Section VII-A,https://arxiv.org/html/2611.26094v1
+Ameen et al.,2026,PhantoMasq,ROAD,masquerade,reverse_light_on,AUROC,mean_across_configurations,0.888,proportion,,,,Section VII-A,https://arxiv.org/html/2611.26094v1
+Ameen et al.,2026,PhantoMasq,ROAD,masquerade,correlated_signal,AUROC,best_AUROC_configuration,1,proportion,250,100,CAN_frame,Table III,https://arxiv.org/html/2611.26094v1
+Ameen et al.,2026,PhantoMasq,ROAD,masquerade,correlated_signal,AUC-PR,best_AUROC_configuration,1,proportion,250,100,CAN_frame,Table III,https://arxiv.org/html/2611.26094v1
+Ameen et al.,2026,PhantoMasq,ROAD,masquerade,correlated_signal,prevalence,best_AUROC_configuration,0.244,proportion,250,100,CAN_frame,Table III,https://arxiv.org/html/2611.26094v1
+Ameen et al.,2026,PhantoMasq,ROAD,masquerade,correlated_signal,model_TTW,best_AUROC_configuration,0.218,ms,250,100,CAN_frame,Table III,https://arxiv.org/html/2611.26094v1
+Ameen et al.,2026,PhantoMasq,ROAD,masquerade,correlated_signal,window_TTW,best_AUROC_configuration,4.64,ms,250,100,CAN_frame,Table III,https://arxiv.org/html/2611.26094v1
+Ameen et al.,2026,PhantoMasq,ROAD,masquerade,correlated_signal,throughput,best_AUROC_configuration,216,windows_per_second,250,100,CAN_frame,Table III,https://arxiv.org/html/2611.26094v1
+Ameen et al.,2026,PhantoMasq,ROAD,masquerade,max_engine_coolant_temp,AUROC,best_AUROC_configuration,0.889,proportion,400,150,CAN_frame,Table III,https://arxiv.org/html/2611.26094v1
+Ameen et al.,2026,PhantoMasq,ROAD,masquerade,max_engine_coolant_temp,AUC-PR,best_AUROC_configuration,0.299,proportion,400,150,CAN_frame,Table III,https://arxiv.org/html/2611.26094v1
+Ameen et al.,2026,PhantoMasq,ROAD,masquerade,max_engine_coolant_temp,prevalence,best_AUROC_configuration,0.053,proportion,400,150,CAN_frame,Table III,https://arxiv.org/html/2611.26094v1
+Ameen et al.,2026,PhantoMasq,ROAD,masquerade,max_engine_coolant_temp,model_TTW,best_AUROC_configuration,0.255,ms,400,150,CAN_frame,Table III,https://arxiv.org/html/2611.26094v1
+Ameen et al.,2026,PhantoMasq,ROAD,masquerade,max_engine_coolant_temp,window_TTW,best_AUROC_configuration,5.06,ms,400,150,CAN_frame,Table III,https://arxiv.org/html/2611.26094v1
+Ameen et al.,2026,PhantoMasq,ROAD,masquerade,max_engine_coolant_temp,throughput,best_AUROC_configuration,198,windows_per_second,400,150,CAN_frame,Table III,https://arxiv.org/html/2611.26094v1
+Ameen et al.,2026,PhantoMasq,ROAD,masquerade,max_speedometer,AUROC,best_AUROC_configuration,0.999,proportion,150,50,CAN_frame,Table III,https://arxiv.org/html/2611.26094v1
+Ameen et al.,2026,PhantoMasq,ROAD,masquerade,max_speedometer,AUC-PR,best_AUROC_configuration,0.997,proportion,150,50,CAN_frame,Table III,https://arxiv.org/html/2611.26094v1
+Ameen et al.,2026,PhantoMasq,ROAD,masquerade,max_speedometer,prevalence,best_AUROC_configuration,0.31,proportion,150,50,CAN_frame,Table III,https://arxiv.org/html/2611.26094v1
+Ameen et al.,2026,PhantoMasq,ROAD,masquerade,max_speedometer,model_TTW,best_AUROC_configuration,0.189,ms,150,50,CAN_frame,Table III,https://arxiv.org/html/2611.26094v1
+Ameen et al.,2026,PhantoMasq,ROAD,masquerade,max_speedometer,window_TTW,best_AUROC_configuration,3.95,ms,150,50,CAN_frame,Table III,https://arxiv.org/html/2611.26094v1
+Ameen et al.,2026,PhantoMasq,ROAD,masquerade,max_speedometer,throughput,best_AUROC_configuration,253,windows_per_second,150,50,CAN_frame,Table III,https://arxiv.org/html/2611.26094v1
+Ameen et al.,2026,PhantoMasq,ROAD,masquerade,reverse_light_off,AUROC,best_AUROC_configuration,0.949,proportion,50,50,CAN_frame,Table III,https://arxiv.org/html/2611.26094v1
+Ameen et al.,2026,PhantoMasq,ROAD,masquerade,reverse_light_off,AUC-PR,best_AUROC_configuration,0.794,proportion,50,50,CAN_frame,Table III,https://arxiv.org/html/2611.26094v1
+Ameen et al.,2026,PhantoMasq,ROAD,masquerade,reverse_light_off,prevalence,best_AUROC_configuration,0.196,proportion,50,50,CAN_frame,Table III,https://arxiv.org/html/2611.26094v1
+Ameen et al.,2026,PhantoMasq,ROAD,masquerade,reverse_light_off,model_TTW,best_AUROC_configuration,0.165,ms,50,50,CAN_frame,Table III,https://arxiv.org/html/2611.26094v1
+Ameen et al.,2026,PhantoMasq,ROAD,masquerade,reverse_light_off,window_TTW,best_AUROC_configuration,2.44,ms,50,50,CAN_frame,Table III,https://arxiv.org/html/2611.26094v1
+Ameen et al.,2026,PhantoMasq,ROAD,masquerade,reverse_light_off,throughput,best_AUROC_configuration,410,windows_per_second,50,50,CAN_frame,Table III,https://arxiv.org/html/2611.26094v1
+Ameen et al.,2026,PhantoMasq,ROAD,masquerade,reverse_light_on,AUROC,best_AUROC_configuration,0.936,proportion,250,100,CAN_frame,Table III,https://arxiv.org/html/2611.26094v1
+Ameen et al.,2026,PhantoMasq,ROAD,masquerade,reverse_light_on,AUC-PR,best_AUROC_configuration,0.808,proportion,250,100,CAN_frame,Table III,https://arxiv.org/html/2611.26094v1
+Ameen et al.,2026,PhantoMasq,ROAD,masquerade,reverse_light_on,prevalence,best_AUROC_configuration,0.237,proportion,250,100,CAN_frame,Table III,https://arxiv.org/html/2611.26094v1
+Ameen et al.,2026,PhantoMasq,ROAD,masquerade,reverse_light_on,model_TTW,best_AUROC_configuration,0.182,ms,250,100,CAN_frame,Table III,https://arxiv.org/html/2611.26094v1
+Ameen et al.,2026,PhantoMasq,ROAD,masquerade,reverse_light_on,window_TTW,best_AUROC_configuration,4.86,ms,250,100,CAN_frame,Table III,https://arxiv.org/html/2611.26094v1
+Ameen et al.,2026,PhantoMasq,ROAD,masquerade,reverse_light_on,throughput,best_AUROC_configuration,216,windows_per_second,250,100,CAN_frame,Table III,https://arxiv.org/html/2611.26094v1
+Ameen et al.,2026,PhantoMasq,ROAD,masquerade,correlated_signal,AUROC,range_min,0.994,proportion,,,,Table V,https://arxiv.org/html/2611.26094v1
+Ameen et al.,2026,PhantoMasq,ROAD,masquerade,correlated_signal,AUROC,range_max,1,proportion,,,,Table V,https://arxiv.org/html/2611.26094v1
+Ameen et al.,2026,Marfo et al. artifacts,ROAD,masquerade,correlated_signal,AUROC,range_min,0.6,proportion,,,,Table V,https://arxiv.org/html/2611.26094v1
+Ameen et al.,2026,Marfo et al. artifacts,ROAD,masquerade,correlated_signal,AUROC,range_max,0.84,proportion,,,,Table V,https://arxiv.org/html/2611.26094v1
+Ameen et al.,2026,PhantoMasq,ROAD,masquerade,max_engine_coolant_temp,AUROC,range_min,0.727,proportion,,,,Table V,https://arxiv.org/html/2611.26094v1
+Ameen et al.,2026,PhantoMasq,ROAD,masquerade,max_engine_coolant_temp,AUROC,range_max,0.889,proportion,,,,Table V,https://arxiv.org/html/2611.26094v1
+Ameen et al.,2026,Marfo et al. artifacts,ROAD,masquerade,max_engine_coolant_temp,AUROC,range_min,0.24,proportion,,,,Table V,https://arxiv.org/html/2611.26094v1
+Ameen et al.,2026,Marfo et al. artifacts,ROAD,masquerade,max_engine_coolant_temp,AUROC,range_max,0.97,proportion,,,,Table V,https://arxiv.org/html/2611.26094v1
+Ameen et al.,2026,PhantoMasq,ROAD,masquerade,max_speedometer,AUROC,range_min,0.961,proportion,,,,Table V,https://arxiv.org/html/2611.26094v1
+Ameen et al.,2026,PhantoMasq,ROAD,masquerade,max_speedometer,AUROC,range_max,0.999,proportion,,,,Table V,https://arxiv.org/html/2611.26094v1
+Ameen et al.,2026,Marfo et al. artifacts,ROAD,masquerade,max_speedometer,AUROC,range_min,0.52,proportion,,,,Table V,https://arxiv.org/html/2611.26094v1
+Ameen et al.,2026,Marfo et al. artifacts,ROAD,masquerade,max_speedometer,AUROC,range_max,0.7,proportion,,,,Table V,https://arxiv.org/html/2611.26094v1
+Ameen et al.,2026,PhantoMasq,ROAD,masquerade,reverse_light_off,AUROC,range_min,0.877,proportion,,,,Table V,https://arxiv.org/html/2611.26094v1
+Ameen et al.,2026,PhantoMasq,ROAD,masquerade,reverse_light_off,AUROC,range_max,0.949,proportion,,,,Table V,https://arxiv.org/html/2611.26094v1
+Ameen et al.,2026,Marfo et al. artifacts,ROAD,masquerade,reverse_light_off,AUROC,range_min,0.58,proportion,,,,Table V,https://arxiv.org/html/2611.26094v1
+Ameen et al.,2026,Marfo et al. artifacts,ROAD,masquerade,reverse_light_off,AUROC,range_max,0.81,proportion,,,,Table V,https://arxiv.org/html/2611.26094v1
+Ameen et al.,2026,PhantoMasq,ROAD,masquerade,reverse_light_on,AUROC,range_min,0.798,proportion,,,,Table V,https://arxiv.org/html/2611.26094v1
+Ameen et al.,2026,PhantoMasq,ROAD,masquerade,reverse_light_on,AUROC,range_max,0.936,proportion,,,,Table V,https://arxiv.org/html/2611.26094v1
+Ameen et al.,2026,Marfo et al. artifacts,ROAD,masquerade,reverse_light_on,AUROC,range_min,0.52,proportion,,,,Table V,https://arxiv.org/html/2611.26094v1
+Ameen et al.,2026,Marfo et al. artifacts,ROAD,masquerade,reverse_light_on,AUROC,range_max,0.72,proportion,,,,Table V,https://arxiv.org/html/2611.26094v1
+Shahriar et al.,2023,CANShield-Ens,ROAD,masquerade,all,AUROC,approximate,1,proportion,,,,Section VI-B,https://pmoriano.com/docs/IEEE-IOTJ-23.pdf
+Shahriar et al.,2023,CANShield-Ens,ROAD,masquerade,all,AUPRC,approximate,1,proportion,,,,Section VI-B,https://pmoriano.com/docs/IEEE-IOTJ-23.pdf
+Koltai et al.,2026,AssocRules,ROAD,ROAD flow-based evaluation,all,balanced_accuracy,reported,0.5775,proportion,,,,Table III,https://arxiv.org/html/2606.30430v1
+Koltai et al.,2026,AssocRules,ROAD,ROAD flow-based evaluation,all,F1,reported,0.6812,proportion,,,,Table III,https://arxiv.org/html/2606.30430v1
+Koltai et al.,2026,AssocRules,ROAD,ROAD flow-based evaluation,all,MCC,reported,0.2696,proportion,,,,Table III,https://arxiv.org/html/2606.30430v1
+Koltai et al.,2026,FlowNGram,ROAD,ROAD flow-based evaluation,all,balanced_accuracy,reported,0.556,proportion,,,,Table III,https://arxiv.org/html/2606.30430v1
+Koltai et al.,2026,FlowNGram,ROAD,ROAD flow-based evaluation,all,F1,reported,0.633,proportion,,,,Table III,https://arxiv.org/html/2606.30430v1
+Koltai et al.,2026,FlowNGram,ROAD,ROAD flow-based evaluation,all,MCC,reported,0.1161,proportion,,,,Table III,https://arxiv.org/html/2606.30430v1
+Koltai et al.,2026,MBA-OCSVM,ROAD,ROAD flow-based evaluation,all,balanced_accuracy,reported,0.9649,proportion,,,,Table III,https://arxiv.org/html/2606.30430v1
+Koltai et al.,2026,MBA-OCSVM,ROAD,ROAD flow-based evaluation,all,F1,reported,0.9632,proportion,,,,Table III,https://arxiv.org/html/2606.30430v1
+Koltai et al.,2026,MBA-OCSVM,ROAD,ROAD flow-based evaluation,all,MCC,reported,0.9328,proportion,,,,Table III,https://arxiv.org/html/2606.30430v1
+Koltai et al.,2026,CANet-LSTM-AE,ROAD,ROAD signal-based evaluation,all,balanced_accuracy,reported,0.6965,proportion,,,,Table III,https://arxiv.org/html/2606.30430v1
+Koltai et al.,2026,CANet-LSTM-AE,ROAD,ROAD signal-based evaluation,all,F1,reported,0.1557,proportion,,,,Table III,https://arxiv.org/html/2606.30430v1
+Koltai et al.,2026,CANet-LSTM-AE,ROAD,ROAD signal-based evaluation,all,MCC,reported,0.1718,proportion,,,,Table III,https://arxiv.org/html/2606.30430v1
+Koltai et al.,2026,CANShield-CNN-AE,ROAD,ROAD signal-based evaluation,all,balanced_accuracy,reported,0.7624,proportion,,,,Table III,https://arxiv.org/html/2606.30430v1
+Koltai et al.,2026,CANShield-CNN-AE,ROAD,ROAD signal-based evaluation,all,F1,reported,0.6569,proportion,,,,Table III,https://arxiv.org/html/2606.30430v1
+Koltai et al.,2026,CANShield-CNN-AE,ROAD,ROAD signal-based evaluation,all,MCC,reported,0.5015,proportion,,,,Table III,https://arxiv.org/html/2606.30430v1
+Blevins et al.,2021,Mean,ROAD,message-level injection,all,AUC-PR,with_training_outliers,0.689,proportion,,,,Table II,https://www.ndss-symposium.org/wp-content/uploads/autosec2021_23013_paper.pdf
+Blevins et al.,2021,Mean,ROAD,message-level injection,all,AUC-PR,without_training_outliers,0.6905,proportion,,,,Table II,https://www.ndss-symposium.org/wp-content/uploads/autosec2021_23013_paper.pdf
+Blevins et al.,2021,Mean,ROAD,message-level injection,all,F1,best_threshold,0.986,proportion,,,,Section III,https://www.ndss-symposium.org/wp-content/uploads/autosec2021_23013_paper.pdf
+Blevins et al.,2021,Binning,ROAD,message-level injection,all,AUC-PR,with_training_outliers,0.8763,proportion,,,,Table II,https://www.ndss-symposium.org/wp-content/uploads/autosec2021_23013_paper.pdf
+Blevins et al.,2021,Binning,ROAD,message-level injection,all,AUC-PR,without_training_outliers,0.8218,proportion,,,,Table II,https://www.ndss-symposium.org/wp-content/uploads/autosec2021_23013_paper.pdf
+Blevins et al.,2021,Binning,ROAD,message-level injection,all,F1,best_threshold,0.99,proportion,,,,Section III,https://www.ndss-symposium.org/wp-content/uploads/autosec2021_23013_paper.pdf
+Blevins et al.,2021,Gaussian,ROAD,message-level injection,all,AUC-PR,with_training_outliers,0.0,proportion,,,,Table II,https://www.ndss-symposium.org/wp-content/uploads/autosec2021_23013_paper.pdf
+Blevins et al.,2021,Gaussian,ROAD,message-level injection,all,AUC-PR,without_training_outliers,0.0899,proportion,,,,Table II,https://www.ndss-symposium.org/wp-content/uploads/autosec2021_23013_paper.pdf
+Blevins et al.,2021,Gaussian,ROAD,message-level injection,all,F1,best_threshold,0.2599,proportion,,,,Section III,https://www.ndss-symposium.org/wp-content/uploads/autosec2021_23013_paper.pdf
+Blevins et al.,2021,KDE,ROAD,message-level injection,all,AUC-PR,with_training_outliers,0.0002,proportion,,,,Table II,https://www.ndss-symposium.org/wp-content/uploads/autosec2021_23013_paper.pdf
+Blevins et al.,2021,KDE,ROAD,message-level injection,all,AUC-PR,without_training_outliers,0.1388,proportion,,,,Table II,https://www.ndss-symposium.org/wp-content/uploads/autosec2021_23013_paper.pdf
+Blevins et al.,2021,KDE,ROAD,message-level injection,all,F1,best_threshold,0.2779,proportion,,,,Section III,https://www.ndss-symposium.org/wp-content/uploads/autosec2021_23013_paper.pdf
