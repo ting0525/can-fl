@@ -14,7 +14,7 @@ Teacher 使用預訓練 ModernBERT，在 ROAD v2 的公開正常錄製窗口上�
 ## 重現入口
 
 - 1.5 epochs 三種子設定與評估流程見 [篩選腳本](../scripts/teacher_road_screen.sh) 和 [實驗紀錄](steps/2.2-16-scr-data-seeds.md)。
-- 3 epochs 的參數以[原始訓練設定](../results/teacher-road-screen/ep3-20261127/config.json)為準。實驗主機紀錄為 `033a52b+dirty`，重跑前需核對工作樹差異。
+- 3 epochs 的參數以[原始訓練設定](../results/teacher-road-screen/ep3-20261127/config.json)為準。設定裡記的是 `033a52b+dirty`。11/28 把主機二的 `src/` 逐檔跟 `main` 比對過，內容相同（`road.py` 只有換行符號不同），所以用 `main` 就能重跑。它是 11/27 四個候選裡在開發集上挑出來的，見[四個候選的比較](../results/teacher-road-screen/variants-20261127.md)。
 - [ROAD v2 資料切分](steps/2.2-13-road-split-v2.md)記錄正常錄製按時間塊分組、攻擊錄製整檔分組的方式。
 - [比較索引](../results/README.md)保留模型與欄位消融、錄製隔離、訓練量篩選，以及 Moriano、Koltai 和 Blevins 的文獻評估。已對齊 Moriano 規則的數值來自既有 Teacher，兩個 `scr-data` 設定仍需各自重算。
 

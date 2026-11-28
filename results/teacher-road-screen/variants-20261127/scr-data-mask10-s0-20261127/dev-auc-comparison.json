@@ -1,0 +1,72 @@
+{
+  "metric": "development macro AUROC, NLL Top-5",
+  "baseline": "scr-data-s0",
+  "candidate": "scr-data-mask10-s0-20261127",
+  "macro_auc": {
+    "baseline": 0.9720062500000001,
+    "candidate": 0.9724800000000002,
+    "delta": 0.00047375000000016154
+  },
+  "per_class_auc": {
+    "correlated_signal": {
+      "n": 80,
+      "baseline": 0.9906125,
+      "candidate": 0.988725,
+      "delta": -0.001887500000000042
+    },
+    "max_speedometer": {
+      "n": 80,
+      "baseline": 0.995175,
+      "candidate": 0.994275,
+      "delta": -0.0009000000000000119
+    },
+    "reverse_light_off": {
+      "n": 80,
+      "baseline": 0.9988875,
+      "candidate": 0.9983375,
+      "delta": -0.0005500000000000504
+    },
+    "reverse_light_on": {
+      "n": 80,
+      "baseline": 0.9875625,
+      "candidate": 0.9870125,
+      "delta": -0.0005500000000000504
+    },
+    "fuzzing": {
+      "n": 40,
+      "baseline": 1.0,
+      "candidate": 1.0,
+      "delta": 0.0
+    },
+    "accelerator": {
+      "n": 80,
+      "baseline": 0.9152,
+      "candidate": 0.9154875,
+      "delta": 0.0002874999999999961
+    },
+    "masq_correlated_signal": {
+      "n": 80,
+      "baseline": 0.834775,
+      "candidate": 0.842175,
+      "delta": 0.007399999999999962
+    },
+    "masq_max_speedometer": {
+      "n": 80,
+      "baseline": 0.9992,
+      "candidate": 0.999775,
+      "delta": 0.0005749999999999922
+    },
+    "masq_reverse_light_off": {
+      "n": 80,
+      "baseline": 0.999425,
+      "candidate": 0.9994125,
+      "delta": -1.2499999999970868e-05
+    },
+    "masq_reverse_light_on": {
+      "n": 80,
+      "baseline": 0.999225,
+      "candidate": 0.9996,
+      "delta": 0.0003750000000000142
+    }
+  }
+}

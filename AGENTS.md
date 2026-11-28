@@ -39,21 +39,39 @@
 
 使用者可能同時開著 Claude 的工作階段，也在動這個 repo 和主機一。開工前：
 
-1. 筆電 repo：`git status`、`git branch -a`、`git log origin/main -5`。有別人沒提交的改動，先問使用者。
+1. repo：先跑 `scripts\sync.ps1`（拉最新，見下一節），再看 `git status`。有別人沒提交的改動，先問使用者。
 2. 主機一有沒有工作在跑：`scripts/host1_job.sh status <名稱>`，或看 `~/logs/*.pid` 指的行程還在不在、`nvidia-smi` 的顯存。
-3. 自己的工作用新分支，必要時用 `git worktree` 開另一個資料夾，不要切換別人正在用的分支。
+3. 要做大改動才開新分支（先跟使用者說），必要時用 `git worktree` 開另一個資料夾；不要切換別人正在用的分支。
+
+## 兩台電腦同步（筆電、主機一；2026-11-28 起）
+
+使用者會分別在筆電（Claude）和主機一（Codex）上工作。GitHub 的 `main` 是中心，兩台都是 `main` 的 git 資料夾：
+
+| 機器 | 工作資料夾 | 推送權限 |
+|---|---|---|
+| 筆電 | `C:\Users\asd45\Desktop\can-fl` | 使用者的 GitHub 帳號（`gh` 已登入） |
+| 主機一（Windows） | `C:\Users\tim\Desktop\can-fl` | 只對 can-fl 有效的可寫 deploy key `C:\Users\tim\.ssh\id_canfl_github`，設在這個資料夾的 `core.sshCommand`（用 git 自帶的 ssh；Windows 內建的 ssh 會讓 clone 卡住） |
+| 主機一（WSL）`~/can-fl` | 只拿來跑實驗，唯讀 deploy key，不在那裡改程式 | 不能推 |
+
+1. **開工先拉**：`powershell -ExecutionPolicy Bypass -File scripts\sync.ps1`（`-Status` 只看狀態）。
+2. **使用者說「同步」或「收工」**：`powershell -ExecutionPolicy Bypass -File scripts\sync.ps1 -Push -Message "<一句英文摘要>"`（Claude 另加 `-Trailer "Co-Authored-By: …"`）。腳本先拉、列出要提交的檔、提交、推送。**這是使用者 11/28 給的固定授權**；其他時候提交、推送照舊要使用者明確說。
+3. 腳本停下來（衝突、單檔超過 50 MB、不在 `main`）就告訴使用者。不要強制推送，不要自己丟掉另一台的改動。
+4. 同一個檔不要兩台同時改。改完就同步：小步、常推。
+5. 不進 git 的照舊（`.gitignore`）：資料、權重、分數（`*.npz`）、`outputs/`、`*.drawio`。大檔放主機的 `~/data/can-fl`。
+6. 筆電上另一個工作階段沒完成的 2.2-12 檔案列在筆電的 `.git/info/exclude`，同步不會帶上去。
+7. 主機一桌面的 `can-fl-20261121-old` 是 11/21 的舊快照（不是 git），只留作備份，不要在那裡工作。
 
 ## 怎麼開發、怎麼跑
 
 - **筆電**（Windows 11，Git Bash／PowerShell）：repo 在 `C:\Users\asd45\Desktop\can-fl`（2026-11-04 從 `C:\Users\asd45\thesis\can-fl` 搬來，舊紀錄裡的舊路徑一律換成新的）。寫程式、提交、推上 GitHub（私人 repo `ting0525/can-fl`，`gh` 已登入）。
   - uv 環境只支援 Linux x86_64（D14），**筆電不能 `uv sync`**。lint 用 `uvx ruff@0.14 check .` 和 `uvx ruff@0.14 format --check .`；測試到主機一跑。只用 numpy 的模組可以在筆電用 `uvx --python 3.11 --with numpy pytest` 測。
 - **主機一 `fl-cloud`**（Windows＋WSL2 Ubuntu-24.04，RTX 5060 Ti 16 GB）：所有實驗都在這台的 WSL 裡跑。
-  - 程式在 `~/can-fl`，用唯讀 deploy key 從 GitHub 拉，**只在筆電推**。
+  - 程式在 `~/can-fl`，用唯讀 deploy key 從 GitHub 拉，只拿來跑實驗、不在那裡改。改程式和文件在筆電或主機一 Windows 的 `C:\Users\tim\Desktop\can-fl`（見「兩台電腦同步」）。
   - 從筆電執行：`ssh fl-cloud "wsl -d Ubuntu-24.04 -- bash -lc '<指令>'"`；指令複雜時先 base64（`scripts/host1_job.sh` 裡有現成的寫法）。
   - **WSL 在 SSH 登出後會關**：超過幾分鐘的工作一律用 `scripts/host1_job.sh start <名稱> '<指令>'`，輸出在 `~/logs/<名稱>.log`（D15）。
   - GPU：顯存不夠時 WSL 不會報錯，而是借系統記憶體拖慢整台桌機，峰值控制在約 10 GB 以內（D19）。
 - **主機二 `fl-fleet`**（Ubuntu 22.04，3 × RTX 4060 Ti 16 GB）：模擬車隊，共用機器，規則見 `docs/hosts.md`。sudo 密碼還沒拿到（5.0）。GPU 閒置時可以跑平行的訓練實驗（D39）：`scripts/host2_sync.sh` 複製程式、`scripts/host2_job.sh start` 開工作（只挑沒人用的卡）。論文要報的時間只在主機一量。
-- **分支**：每個模組一個分支（例如 `2.2-teacher`；哪些是舊分支見 `docs/branches.md`），做完寫紀錄、告訴使用者；**提交、推送、合回 `main` 都要使用者明確說**。`main` 隨時要能跑。提交訊息用英文。
+- **分支**：日常進度直接在 `main` 上，用同步腳本在兩台之間同步（見「兩台電腦同步」）；要開新分支做大改動先跟使用者說（舊分支見 `docs/branches.md`）。做完寫紀錄、告訴使用者；**提交、推送都要使用者明確說**（說「同步」或「收工」就算）。`main` 隨時要能跑。提交訊息用英文。
 - **CI**（GitHub Actions）：`ruff check`、`ruff format --check`、`pytest`，用 CPU 版 torch。
 - **每一步收尾**：在筆電跑 `scripts/sync_laptop.sh`，把主機一的 `~/data/can-fl` 同步到筆電的 `C:\Users\asd45\data\can-fl`，結果 JSON 複製到 `results/`，跟紀錄一起提交（D21）。
 

@@ -13,6 +13,7 @@
 | [teacher-road-v2/](teacher-road-v2/) | 2.2-13 | v2 台架＋上路、僅台架、僅 highway_long、簡單基準、29 段錄製逐檔結果、切分統計與誤報稽核。[結果摘要](teacher-road-v2/summary.md) |
 | [teacher-road-lit-v2/](teacher-road-lit-v2/) | 2.2-13 | 既有 v2 Teacher 依 Moriano、Koltai、Blevins 規則重算。 |
 | [teacher-road-screen/](teacher-road-screen/) | 2.2-14、2.2-16 | [開發集篩選](teacher-road-screen/dev.md)、[錄製隔離](teacher-road-screen/fold-nll.md)、[凍結後測試](teacher-road-screen/final.md)、[門檻與混淆矩陣](teacher-road-screen/basic-metrics.md)、[三種子比較](teacher-road-screen/seeds.md)。 |
+| [2026-11-27 的四個候選設定](teacher-road-screen/variants-20261127.md) | Teacher 收尾 | 3 epochs、遮蓋 10%、學習率 5e-5、每窗切 2 段，各跟 `scr-data-s0` 比開發集 AUROC；只有 3 epochs 接著打測試集 |
 | [2026-11-27 的 3 epochs 對照](teacher-road-screen/ep3-20261127.md) | Teacher 收尾 | 同一個 ROAD v2 測試集的 1.5／3 epochs、seed 0 比較，含 12 類 AUROC 及主機匯出的設定、訓練紀錄和原始結果 |
 | [moriano-rerun/](moriano-rerun/) | 2.2-15 | [重現與規則對照](moriano-rerun/compare.md)，包括逐窗口稽核、highway_long Teacher 對照與 TTW。[數據](moriano-rerun/compare.json) |
 

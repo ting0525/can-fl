@@ -28,6 +28,7 @@ Host fl-carla
   - 2026-10-21 裝好 WSL2：發行版 `Ubuntu-24.04`（預設），使用者 `tim`（sudo 免密碼），systemd 已開，20 核、15 GB 記憶體，看得到 5060 Ti。細節見 `steps/S01-wsl.md`。
   - 從筆電執行 WSL 裡的指令：`ssh fl-cloud "wsl -d Ubuntu-24.04 -- bash -lc '<指令>'"`；指令複雜時先 base64 編碼。
   - WSL 裡：程式在 `~/can-fl`（唯讀 deploy key 從 GitHub 拉），資料在 `~/data/can-fl`，長時間工作的輸出在 `~/logs/`。uv 0.13.4 在 `~/.local/bin`。
+  - Windows 端（2026-11-28）：工作資料夾 `C:\Users\tim\Desktop\can-fl` 是 `main` 的 git clone，給 Codex 用；可寫 deploy key `C:\Users\tim\.ssh\id_canfl_github`（GitHub 上叫「fl-cloud Windows (read-write)」，只對 can-fl 有效），用 git 自帶的 ssh（`...\OpenClaw\deps\portable-git\usr\bin\ssh.exe`，設在 `core.sshCommand`）。Windows 內建的 OpenSSH 從 SSH 工作階段跑 `git clone` 會卡住不動。同步方式見 `AGENTS.md`「兩台電腦同步」。
   - 長時間工作（安裝、訓練）用 `scripts/host1_job.sh start|status|stop`，SSH 登出後會繼續跑（D15）。
   - GPU：桌面平常占約 1.5 GB 顯存。顯存不夠時 WSL 不會報錯，而是借系統記憶體，會拖慢整台桌機，工作的顯存峰值控制在約 10 GB 以內（D19）。
 - **主機二**（2026-11-03 查看，還沒動手清除）：
@@ -44,6 +45,7 @@ Host fl-carla
   - 資料在 `~/data/can-fl`（目前只有 ROAD：`raw/road`、`teacher-road/frames-cache`），Hugging Face 模型在 `~/.cache/huggingface`。`~/data`、`~/can-fl`、`~/logs`、`~/jobs` 都是 700。
   - 工作用 `scripts/host2_job.sh start <名稱> '<指令>' [GPU]`：只挑沒人用的卡（沒有運算程式、顯存 < 1 GB、使用率 < 10%），一個工作一張卡，`nice -n 10`。`scripts/host2_job.sh gpus` 看每張卡誰在用。
   - 非互動 SSH 的 PATH 沒有 `~/.local/bin`，指令裡用完整路徑或 `host2_job.sh`（它會加）。
+  - **系統記憶體只有 31 GB、沒有 swap，三個工作同時跑時每個要控制在約 6 GB 以內**。11/14 的事故：2.2-12 ② 打分時一次把 13 萬個小窗口斷詞，每個程式約 10 GB，三張卡同時跑把記憶體用光，主機二約 11:50–13:20 SSH、Tailscale 都連不上（K8s 等別人的服務也受影響），系統在 13:20 殺掉其中一個程式。已改成分批斷詞（`scripts/teacher_road_views.py` 的 `CHUNK`）。開新工作前先看 `free -g` 的 available。
   - 根目錄剩約 48 GB（90%）：模型權重只留最後一份，結果抓回筆電後清掉。
   - `pytest` 有 2 個 `test_show` 會失敗：它們讀 `results/`，主機二沒有複製，不影響訓練。
   - **驗證（11/07 22:51）**：在主機二照 mb15-seg4（種子 0）重跑一次 `mb15-seg4-h2`。最低驗證損失 1.3989（主機一 1.3959），測試 AUC（前 5 條）0.920、偽裝攻擊 0.872；主機一同設定三個種子是 0.905–0.921、0.861–0.879，落在範圍內。同一個種子換一張卡結果不會一模一樣（GPU 運算的非確定性，差距跟換種子差不多），所以同一張表裡互相比較的組別要在同一種卡上跑（D39）。訓練 25.6 分鐘（主機一 19.8），每窗口打分 212 ms（主機一 188–223）。
