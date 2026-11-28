@@ -1,0 +1,397 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" agent="CAN-FL architecture generator" version="26.0.0">
+  <diagram id="cloud-flserver-edge" name="Cloud・FL Server・Edge">
+    <mxGraphModel dx="1800" dy="1940" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1800" pageHeight="1970" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="以 ModernBERT 知識引導之車用 CAN 聯邦入侵偵測系統" style="shape=label;strokeColor=none;fillColor=none;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Microsoft JhengHei;fontSize=34;fontColor=#21364c;fontStyle=1;spacing=2;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="60" y="30" width="1680" height="60" />
+        </mxCell>
+        <mxCell id="subtitle" value="系統目標架構｜Cloud 產生知識 → FL Server 協調共同學習 → Edge 本地訓練與持續偵測" style="shape=label;strokeColor=none;fillColor=none;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Microsoft JhengHei;fontSize=23;fontColor=#5d7187;fontStyle=0;spacing=2;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="60" y="96" width="1680" height="34" />
+        </mxCell>
+        <mxCell id="cloud" value="&lt;b&gt;01  雲端 Cloud｜Teacher 與知識產生&lt;/b&gt;" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Microsoft JhengHei;fontSize=26;fontColor=#21364c;strokeColor=#517caf;fillColor=#edf5ff;strokeWidth=1.6;spacing=10;shape=swimlane;startSize=64;horizontal=1;align=left;spacingLeft=20;verticalAlign=middle;fontStyle=1;collapsible=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="60" y="160" width="1680" height="300" />
+        </mxCell>
+        <mxCell id="public" value="&lt;b&gt;公開 CAN 資料&lt;/b&gt;&lt;br&gt;正常窗口：供 Teacher 訓練&lt;br&gt;公開窗口：供知識產生" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Microsoft JhengHei;fontSize=20;fontColor=#21364c;strokeColor=#8797a8;fillColor=#ffffff;strokeWidth=1.6;spacing=10;" vertex="1" parent="cloud">
+          <mxGeometry as="geometry" x="35" y="90" width="280" height="115" />
+        </mxCell>
+        <mxCell id="prep" value="&lt;b&gt;前處理與窗口&lt;/b&gt;&lt;br&gt;ID＋bytes＋同 ID 間隔&lt;br&gt;128 筆窗口 → 4 × 32 筆" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Microsoft JhengHei;fontSize=21;fontColor=#21364c;strokeColor=#8797a8;fillColor=#ffffff;strokeWidth=1.6;spacing=10;" vertex="1" parent="cloud">
+          <mxGeometry as="geometry" x="380" y="90" width="260" height="115" />
+        </mxCell>
+        <mxCell id="teacher" value="&lt;b&gt;ModernBERT Teacher&lt;/b&gt;&lt;br&gt;正常報文 MLM 適應訓練&lt;br&gt;公開窗口分組遮蓋評分&lt;br&gt;已有實作與實驗" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Microsoft JhengHei;fontSize=21;fontColor=#21364c;strokeColor=#277855;fillColor=#e0f1e9;strokeWidth=1.6;spacing=10;" vertex="1" parent="cloud">
+          <mxGeometry as="geometry" x="705" y="75" width="380" height="145" />
+        </mxCell>
+        <mxCell id="pack" value="&lt;b&gt;Teacher 知識包&lt;/b&gt;&lt;br&gt;公開報文窗口＋異常分數&lt;br&gt;Teacher／資料版本資訊&lt;br&gt;新候選模型的產包方式待定" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Microsoft JhengHei;fontSize=21;fontColor=#21364c;strokeColor=#8797a8;fillColor=#ffffff;strokeWidth=1.6;spacing=10;dashed=1;dashPattern=6 4;" vertex="1" parent="cloud">
+          <mxGeometry as="geometry" x="1150" y="75" width="490" height="145" />
+        </mxCell>
+        <mxCell id="cloud1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#65788c;strokeWidth=2.5;endArrow=block;endFill=1;jumpStyle=arc;jumpSize=8;exitX=1.0;exitY=0.4956521739130435;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0;entryY=0.4956521739130435;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="public" target="prep">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="375" y="307" />
+            <mxPoint as="targetPoint" x="440" y="307" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="cloud2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#65788c;strokeWidth=2.5;endArrow=block;endFill=1;jumpStyle=arc;jumpSize=8;exitX=1.0;exitY=0.4956521739130435;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0;entryY=0.496551724137931;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="prep" target="teacher">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="700" y="307" />
+            <mxPoint as="targetPoint" x="765" y="307" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="cloud3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#277855;strokeWidth=2.5;endArrow=block;endFill=1;jumpStyle=arc;jumpSize=8;exitX=1.0;exitY=0.496551724137931;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0;entryY=0.496551724137931;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="teacher" target="pack">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="1145" y="307" />
+            <mxPoint as="targetPoint" x="1210" y="307" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="cloudnote" value="Teacher 留在雲端；只用正常錄製更新參數。Teacher 本身不參與 FedAvg。" style="shape=label;strokeColor=none;fillColor=none;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Microsoft JhengHei;fontSize=20;fontColor=#47647e;fontStyle=0;spacing=2;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="95" y="405" width="1560" height="28" />
+        </mxCell>
+        <mxCell id="server" value="&lt;b&gt;02  FL Server｜知識分發、聯邦協調與全域學生模型管理&lt;/b&gt;" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Microsoft JhengHei;fontSize=26;fontColor=#21364c;strokeColor=#8060ac;fillColor=#f0edfa;strokeWidth=1.6;spacing=10;shape=swimlane;startSize=64;horizontal=1;align=left;spacingLeft=20;verticalAlign=middle;fontStyle=1;collapsible=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="60" y="555" width="1680" height="425" />
+        </mxCell>
+        <mxCell id="packrepo" value="&lt;b&gt;知識包管理&lt;/b&gt;&lt;br&gt;接收雲端 Teacher 知識包&lt;br&gt;提供各 Edge 下載&lt;br&gt;版本號與完整性檢查" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Microsoft JhengHei;fontSize=21;fontColor=#21364c;strokeColor=#8797a8;fillColor=#ffffff;strokeWidth=1.6;spacing=10;dashed=1;dashPattern=6 4;" vertex="1" parent="server">
+          <mxGeometry as="geometry" x="35" y="95" width="350" height="140" />
+        </mxCell>
+        <mxCell id="coordinator" value="&lt;b&gt;聯邦協調器&lt;/b&gt;&lt;br&gt;輪次／截止時間／心跳&lt;br&gt;接收更新、檢查基底版本&lt;br&gt;依剩餘時間安排本地工作" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Microsoft JhengHei;fontSize=21;fontColor=#21364c;strokeColor=#8797a8;fillColor=#ffffff;strokeWidth=1.6;spacing=10;dashed=1;dashPattern=6 4;" vertex="1" parent="server">
+          <mxGeometry as="geometry" x="590" y="95" width="470" height="140" />
+        </mxCell>
+        <mxCell id="fedavg" value="&lt;b&gt;FedAvg 聚合器&lt;/b&gt;&lt;br&gt;聚合各 Edge 學生參數&lt;br&gt;依本地樣本數加權&lt;br&gt;本輪無更新：保持版本" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Microsoft JhengHei;fontSize=21;fontColor=#21364c;strokeColor=#8797a8;fillColor=#ffffff;strokeWidth=1.6;spacing=10;dashed=1;dashPattern=6 4;" vertex="1" parent="server">
+          <mxGeometry as="geometry" x="1260" y="95" width="380" height="140" />
+        </mxCell>
+        <mxCell id="global" value="&lt;b&gt;全域學生模型倉庫&lt;/b&gt;&lt;br&gt;保存 v₀、v₁、… 並提供下載" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Microsoft JhengHei;fontSize=21;fontColor=#21364c;strokeColor=#8797a8;fillColor=#ffffff;strokeWidth=1.6;spacing=10;dashed=1;dashPattern=6 4;" vertex="1" parent="server">
+          <mxGeometry as="geometry" x="1260" y="295" width="380" height="90" />
+        </mxCell>
+        <mxCell id="srvnote" value="只聚合小型 Transformer 學生參數。&lt;br&gt;Teacher 分數透過知識包傳遞。" style="shape=label;strokeColor=none;fillColor=none;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Microsoft JhengHei;fontSize=21;fontColor=#66577d;fontStyle=0;spacing=2;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="600" y="850" width="570" height="75" />
+        </mxCell>
+        <mxCell id="packupload" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#2867ad;strokeWidth=2.5;endArrow=block;endFill=1;jumpStyle=arc;jumpSize=8;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="pack" target="packrepo">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="1455" y="380" />
+            <mxPoint as="targetPoint" x="270" y="650" />
+            <Array as="points">
+              <mxPoint x="1455" y="505" />
+              <mxPoint x="1720" y="505" />
+              <mxPoint x="1720" y="625" />
+              <mxPoint x="270" y="625" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="packupload-label" value="① Teacher 知識包" style="shape=label;strokeColor=none;fillColor=none;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=Microsoft JhengHei;fontSize=22;fontColor=#2867ad;fontStyle=0;spacing=2;fillColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1100" y="477" width="320" height="36" />
+        </mxCell>
+        <mxCell id="accepted" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bc6528;strokeWidth=2.5;endArrow=block;endFill=1;jumpStyle=arc;jumpSize=8;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="coordinator" target="fedavg">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="1120" y="720" />
+            <mxPoint as="targetPoint" x="1320" y="720" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="accepted-label" value="接受的學生更新" style="shape=label;strokeColor=none;fillColor=none;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=Microsoft JhengHei;fontSize=19;fontColor=#bc6528;fontStyle=0;spacing=2;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1130" y="675" width="180" height="36" />
+        </mxCell>
+        <mxCell id="newglobal" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#2867ad;strokeWidth=2.5;endArrow=block;endFill=1;jumpStyle=arc;jumpSize=8;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="fedavg" target="global">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="1510" y="790" />
+            <mxPoint as="targetPoint" x="1510" y="850" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="newglobal-label" value="產生 v(t+1)" style="shape=label;strokeColor=none;fillColor=none;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Microsoft JhengHei;fontSize=19;fontColor=#2867ad;fontStyle=0;spacing=2;fillColor=#f0edfa;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1535" y="805" width="170" height="30" />
+        </mxCell>
+        <mxCell id="download-left" value="&lt;b&gt;&lt;/b&gt;" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Microsoft JhengHei;fontSize=1;fontColor=#21364c;strokeColor=#8797a8;fillColor=#ffffff;strokeWidth=1.6;spacing=10;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="267" y="1037" width="6" height="6" />
+        </mxCell>
+        <mxCell id="download-end" value="&lt;b&gt;&lt;/b&gt;" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Microsoft JhengHei;fontSize=1;fontColor=#21364c;strokeColor=#8797a8;fillColor=#ffffff;strokeWidth=1.6;spacing=10;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1507" y="1037" width="6" height="6" />
+        </mxCell>
+        <mxCell id="upload-left" value="&lt;b&gt;&lt;/b&gt;" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Microsoft JhengHei;fontSize=1;fontColor=#21364c;strokeColor=#8797a8;fillColor=#ffffff;strokeWidth=1.6;spacing=10;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="492" y="1097" width="6" height="6" />
+        </mxCell>
+        <mxCell id="upload-right" value="&lt;b&gt;&lt;/b&gt;" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Microsoft JhengHei;fontSize=1;fontColor=#21364c;strokeColor=#8797a8;fillColor=#ffffff;strokeWidth=1.6;spacing=10;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1577" y="1097" width="6" height="6" />
+        </mxCell>
+        <mxCell id="packdown" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#2867ad;strokeWidth=2.5;endArrow=none;endFill=1;jumpStyle=arc;jumpSize=8;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="packrepo" target="download-left">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="270" y="790" />
+            <mxPoint as="targetPoint" x="270" y="1040" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="modeldown" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#2867ad;strokeWidth=2.5;endArrow=none;endFill=1;jumpStyle=arc;jumpSize=8;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="global" target="download-end">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="1510" y="940" />
+            <mxPoint as="targetPoint" x="1510" y="1040" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="downbus" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#2867ad;strokeWidth=2.5;endArrow=none;endFill=1;jumpStyle=arc;jumpSize=8;exitX=0.5;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="download-left" target="download-end">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="270" y="1040" />
+            <mxPoint as="targetPoint" x="1510" y="1040" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="upbus" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bc6528;strokeWidth=2.5;endArrow=none;endFill=1;jumpStyle=arc;jumpSize=8;exitX=0.5;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="upload-left" target="upload-right">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="495" y="1100" />
+            <mxPoint as="targetPoint" x="1580" y="1100" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="upserver" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bc6528;strokeWidth=2.5;endArrow=block;endFill=1;jumpStyle=arc;jumpSize=8;exitX=0.5;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1.0;entryY=0.75;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="upload-right" target="coordinator">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="1580" y="1100" />
+            <mxPoint as="targetPoint" x="1120" y="755" />
+            <Array as="points">
+              <mxPoint x="1190" y="1100" />
+              <mxPoint x="1190" y="755" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="down-label" value="② 下發：知識包＋全域學生模型" style="shape=label;strokeColor=none;fillColor=none;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Microsoft JhengHei;fontSize=22;fontColor=#2867ad;fontStyle=0;spacing=2;fillColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="350" y="991" width="840" height="36" />
+        </mxCell>
+        <mxCell id="up-label" value="③ 上傳：學生參數＋訓練摘要（原始 CAN 不上傳）" style="shape=label;strokeColor=none;fillColor=none;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Microsoft JhengHei;fontSize=21;fontColor=#bc6528;fontStyle=0;spacing=2;fillColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="605" y="1063" width="815" height="36" />
+        </mxCell>
+        <mxCell id="edge" value="&lt;b&gt;03  Edge 端&lt;/b&gt;" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Microsoft JhengHei;fontSize=26;fontColor=#21364c;strokeColor=#4c8b75;fillColor=#edf6f2;strokeWidth=1.6;spacing=10;shape=swimlane;startSize=64;horizontal=1;align=left;spacingLeft=20;verticalAlign=middle;fontStyle=1;collapsible=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="60" y="1170" width="1680" height="650" />
+        </mxCell>
+        <mxCell id="car1" value="&lt;b&gt;車輛 1｜展開內部流程&lt;/b&gt;" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Microsoft JhengHei;fontSize=23;fontColor=#21364c;strokeColor=#4c8b75;fillColor=#edf6f2;strokeWidth=1.6;spacing=10;shape=swimlane;startSize=64;horizontal=1;align=left;spacingLeft=20;verticalAlign=middle;fontStyle=1;collapsible=0;" vertex="1" parent="edge">
+          <mxGeometry as="geometry" x="30" y="85" width="760" height="520" />
+        </mxCell>
+        <mxCell id="agent1" value="&lt;b&gt;Edge Agent｜同步輪次、下載、上傳、訓練安排與版本管理&lt;/b&gt;" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Microsoft JhengHei;fontSize=20;fontColor=#21364c;strokeColor=#8797a8;fillColor=#ffffff;strokeWidth=1.6;spacing=10;dashed=1;dashPattern=6 4;" vertex="1" parent="car1">
+          <mxGeometry as="geometry" x="30" y="65" width="700" height="65" />
+        </mxCell>
+        <mxCell id="local1" value="&lt;b&gt;本地 CAN 報文&lt;/b&gt;&lt;br&gt;訓練資料僅正常流量" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Microsoft JhengHei;fontSize=19;fontColor=#21364c;strokeColor=#8797a8;fillColor=#ffffff;strokeWidth=1.6;spacing=10;" vertex="1" parent="car1">
+          <mxGeometry as="geometry" x="30" y="180" width="205" height="85" />
+        </mxCell>
+        <mxCell id="pre1" value="&lt;b&gt;前處理／窗口&lt;/b&gt;&lt;br&gt;ID＋bytes＋間隔" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Microsoft JhengHei;fontSize=19;fontColor=#21364c;strokeColor=#8797a8;fillColor=#ffffff;strokeWidth=1.6;spacing=10;dashed=1;dashPattern=6 4;" vertex="1" parent="car1">
+          <mxGeometry as="geometry" x="310" y="180" width="200" height="85" />
+        </mxCell>
+        <mxCell id="infer1" value="&lt;b&gt;線上異常偵測&lt;/b&gt;&lt;br&gt;目前使用的學生模型&lt;br&gt;小型 Transformer" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Microsoft JhengHei;fontSize=20;fontColor=#21364c;strokeColor=#527caf;fillColor=#e8f0ff;strokeWidth=1.6;spacing=10;dashed=1;dashPattern=6 4;" vertex="1" parent="car1">
+          <mxGeometry as="geometry" x="60" y="325" width="300" height="95" />
+        </mxCell>
+        <mxCell id="train1" value="&lt;b&gt;背景本地訓練&lt;/b&gt;&lt;br&gt;本地正常資料自監督&lt;br&gt;＋模仿 Teacher 分數" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Microsoft JhengHei;fontSize=20;fontColor=#21364c;strokeColor=#c58c3d;fillColor=#fff4e5;strokeWidth=1.6;spacing=10;dashed=1;dashPattern=6 4;" vertex="1" parent="car1">
+          <mxGeometry as="geometry" x="420" y="325" width="300" height="95" />
+        </mxCell>
+        <mxCell id="alert1" value="&lt;b&gt;異常分數／警示&lt;/b&gt;" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Microsoft JhengHei;fontSize=19;fontColor=#21364c;strokeColor=#8797a8;fillColor=#ffffff;strokeWidth=1.6;spacing=10;dashed=1;dashPattern=6 4;" vertex="1" parent="car1">
+          <mxGeometry as="geometry" x="60" y="465" width="300" height="40" />
+        </mxCell>
+        <mxCell id="switch1" value="&lt;b&gt;新模型載入與切換&lt;/b&gt;" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Microsoft JhengHei;fontSize=19;fontColor=#21364c;strokeColor=#8797a8;fillColor=#ffffff;strokeWidth=1.6;spacing=10;dashed=1;dashPattern=6 4;" vertex="1" parent="car1">
+          <mxGeometry as="geometry" x="420" y="465" width="300" height="40" />
+        </mxCell>
+        <mxCell id="can-pre" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#65788c;strokeWidth=2.5;endArrow=block;endFill=1;jumpStyle=arc;jumpSize=8;exitX=1.0;exitY=0.49411764705882355;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0;entryY=0.49411764705882355;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="local1" target="pre1">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="325" y="1477" />
+            <mxPoint as="targetPoint" x="400" y="1477" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="pre-infer" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#65788c;strokeWidth=2.5;endArrow=block;endFill=1;jumpStyle=arc;jumpSize=8;exitX=0.3;exitY=1.0;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="pre1" target="infer1">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="460" y="1520" />
+            <mxPoint as="targetPoint" x="300" y="1580" />
+            <Array as="points">
+              <mxPoint x="460" y="1550" />
+              <mxPoint x="300" y="1550" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="pre-train" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#65788c;strokeWidth=2.5;endArrow=block;endFill=1;jumpStyle=arc;jumpSize=8;exitX=1.0;exitY=0.49411764705882355;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="pre1" target="train1">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="600" y="1477" />
+            <mxPoint as="targetPoint" x="660" y="1580" />
+            <Array as="points">
+              <mxPoint x="660" y="1477" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="infer-input" value="線上報文窗口" style="shape=label;strokeColor=none;fillColor=none;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Microsoft JhengHei;fontSize=18;fontColor=#486d9a;fontStyle=0;spacing=2;fillColor=#edf6f2;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="145" y="1522" width="240" height="27" />
+        </mxCell>
+        <mxCell id="train-input" value="正常訓練&lt;br&gt;窗口" style="shape=label;strokeColor=none;fillColor=none;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Microsoft JhengHei;fontSize=17;fontColor=#996e2d;fontStyle=0;spacing=2;fillColor=#edf6f2;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="670" y="1500" width="155" height="54" />
+        </mxCell>
+        <mxCell id="infer-alert" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#2867ad;strokeWidth=2.5;endArrow=block;endFill=1;jumpStyle=arc;jumpSize=8;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="infer1" target="alert1">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="300" y="1675" />
+            <mxPoint as="targetPoint" x="300" y="1720" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="agenttrain" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#2867ad;strokeWidth=2.5;endArrow=block;endFill=1;jumpStyle=arc;jumpSize=8;exitX=0.9142857142857143;exitY=1.0;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.8333333333333334;entryY=0.0;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="agent1" target="train1">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="760" y="1385" />
+            <mxPoint as="targetPoint" x="760" y="1580" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="agenttrain-label" value="知識包／起始權重" style="shape=label;strokeColor=none;fillColor=none;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Microsoft JhengHei;fontSize=16;fontColor=#2867ad;fontStyle=0;spacing=2;fillColor=#edf6f2;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="644" y="1400" width="180" height="27" />
+        </mxCell>
+        <mxCell id="train-agent" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bc6528;strokeWidth=2.5;endArrow=block;endFill=1;jumpStyle=arc;jumpSize=8;exitX=1.0;exitY=0.49473684210526314;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.9714285714285714;entryY=1.0;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="train1" target="agent1">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="810" y="1627" />
+            <mxPoint as="targetPoint" x="800" y="1385" />
+            <Array as="points">
+              <mxPoint x="830" y="1627" />
+              <mxPoint x="830" y="1410" />
+              <mxPoint x="800" y="1410" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="upload-local-label" value="參&lt;br&gt;數&lt;br&gt;↑" style="shape=label;strokeColor=none;fillColor=none;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=Microsoft JhengHei;fontSize=17;fontColor=#bc6528;fontStyle=0;spacing=2;fillColor=#edf6f2;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="787" y="1490" width="50" height="75" />
+        </mxCell>
+        <mxCell id="agent-switch" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#2867ad;strokeWidth=2.5;endArrow=block;endFill=1;jumpStyle=arc;jumpSize=8;dashed=1;dashPattern=6 4;exitX=1.0;exitY=0.49230769230769234;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1.0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="agent1" target="switch1">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="820" y="1352" />
+            <mxPoint as="targetPoint" x="810" y="1740" />
+            <Array as="points">
+              <mxPoint x="845" y="1352" />
+              <mxPoint x="845" y="1740" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="switch-infer" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#2867ad;strokeWidth=2.5;endArrow=block;endFill=1;jumpStyle=arc;jumpSize=8;dashed=1;dashPattern=6 4;exitX=0.0;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1.0;entryY=0.49473684210526314;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="switch1" target="infer1">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="510" y="1740" />
+            <mxPoint as="targetPoint" x="450" y="1627" />
+            <Array as="points">
+              <mxPoint x="480" y="1740" />
+              <mxPoint x="480" y="1627" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="car2" value="&lt;b&gt;車輛 2&lt;/b&gt;" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Microsoft JhengHei;fontSize=23;fontColor=#21364c;strokeColor=#4c8b75;fillColor=#edf6f2;strokeWidth=1.6;spacing=10;shape=swimlane;startSize=64;horizontal=1;align=left;spacingLeft=20;verticalAlign=middle;fontStyle=1;collapsible=0;" vertex="1" parent="edge">
+          <mxGeometry as="geometry" x="860" y="85" width="340" height="520" />
+        </mxCell>
+        <mxCell id="agent2" value="&lt;b&gt;Edge Agent&lt;/b&gt;" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Microsoft JhengHei;fontSize=21;fontColor=#21364c;strokeColor=#8797a8;fillColor=#ffffff;strokeWidth=1.6;spacing=10;dashed=1;dashPattern=6 4;" vertex="1" parent="car2">
+          <mxGeometry as="geometry" x="20" y="65" width="300" height="65" />
+        </mxCell>
+        <mxCell id="local2" value="&lt;b&gt;本地 CAN 資料&lt;/b&gt;&lt;br&gt;原始資料保留在車端" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Microsoft JhengHei;fontSize=20;fontColor=#21364c;strokeColor=#8797a8;fillColor=#ffffff;strokeWidth=1.6;spacing=10;" vertex="1" parent="car2">
+          <mxGeometry as="geometry" x="20" y="180" width="300" height="85" />
+        </mxCell>
+        <mxCell id="student2" value="&lt;b&gt;小型 Transformer&lt;/b&gt;&lt;br&gt;背景訓練 ∥ 線上偵測" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Microsoft JhengHei;fontSize=20;fontColor=#21364c;strokeColor=#8797a8;fillColor=#ffffff;strokeWidth=1.6;spacing=10;dashed=1;dashPattern=6 4;" vertex="1" parent="car2">
+          <mxGeometry as="geometry" x="20" y="325" width="300" height="95" />
+        </mxCell>
+        <mxCell id="alert2" value="&lt;b&gt;異常分數／警示&lt;/b&gt;" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Microsoft JhengHei;fontSize=19;fontColor=#21364c;strokeColor=#8797a8;fillColor=#ffffff;strokeWidth=1.6;spacing=10;dashed=1;dashPattern=6 4;" vertex="1" parent="car2">
+          <mxGeometry as="geometry" x="20" y="465" width="300" height="40" />
+        </mxCell>
+        <mxCell id="data2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#65788c;strokeWidth=2.5;endArrow=block;endFill=1;jumpStyle=arc;jumpSize=8;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="local2" target="student2">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="1090" y="1520" />
+            <mxPoint as="targetPoint" x="1090" y="1580" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="alertflow2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#2867ad;strokeWidth=2.5;endArrow=block;endFill=1;jumpStyle=arc;jumpSize=8;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="student2" target="alert2">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="1090" y="1675" />
+            <mxPoint as="targetPoint" x="1090" y="1720" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="agentloop2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#8965aa;strokeWidth=2.5;endArrow=block;endFill=1;jumpStyle=arc;jumpSize=8;startArrow=block;startFill=1;dashed=1;dashPattern=6 4;exitX=0.9833333333333333;exitY=1.0;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1.0;entryY=0.49473684210526314;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="agent2" target="student2">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="1235" y="1385" />
+            <mxPoint as="targetPoint" x="1240" y="1627" />
+            <Array as="points">
+              <mxPoint x="1245" y="1385" />
+              <mxPoint x="1245" y="1627" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="car3" value="&lt;b&gt;車輛 N&lt;/b&gt;" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Microsoft JhengHei;fontSize=23;fontColor=#21364c;strokeColor=#4c8b75;fillColor=#edf6f2;strokeWidth=1.6;spacing=10;shape=swimlane;startSize=64;horizontal=1;align=left;spacingLeft=20;verticalAlign=middle;fontStyle=1;collapsible=0;" vertex="1" parent="edge">
+          <mxGeometry as="geometry" x="1310" y="85" width="340" height="520" />
+        </mxCell>
+        <mxCell id="agent3" value="&lt;b&gt;Edge Agent&lt;/b&gt;" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Microsoft JhengHei;fontSize=21;fontColor=#21364c;strokeColor=#8797a8;fillColor=#ffffff;strokeWidth=1.6;spacing=10;dashed=1;dashPattern=6 4;" vertex="1" parent="car3">
+          <mxGeometry as="geometry" x="20" y="65" width="300" height="65" />
+        </mxCell>
+        <mxCell id="local3" value="&lt;b&gt;本地 CAN 資料&lt;/b&gt;&lt;br&gt;原始資料保留在車端" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Microsoft JhengHei;fontSize=20;fontColor=#21364c;strokeColor=#8797a8;fillColor=#ffffff;strokeWidth=1.6;spacing=10;" vertex="1" parent="car3">
+          <mxGeometry as="geometry" x="20" y="180" width="300" height="85" />
+        </mxCell>
+        <mxCell id="student3" value="&lt;b&gt;小型 Transformer&lt;/b&gt;&lt;br&gt;背景訓練 ∥ 線上偵測" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Microsoft JhengHei;fontSize=20;fontColor=#21364c;strokeColor=#8797a8;fillColor=#ffffff;strokeWidth=1.6;spacing=10;dashed=1;dashPattern=6 4;" vertex="1" parent="car3">
+          <mxGeometry as="geometry" x="20" y="325" width="300" height="95" />
+        </mxCell>
+        <mxCell id="alert3" value="&lt;b&gt;異常分數／警示&lt;/b&gt;" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Microsoft JhengHei;fontSize=19;fontColor=#21364c;strokeColor=#8797a8;fillColor=#ffffff;strokeWidth=1.6;spacing=10;dashed=1;dashPattern=6 4;" vertex="1" parent="car3">
+          <mxGeometry as="geometry" x="20" y="465" width="300" height="40" />
+        </mxCell>
+        <mxCell id="data3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#65788c;strokeWidth=2.5;endArrow=block;endFill=1;jumpStyle=arc;jumpSize=8;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="local3" target="student3">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="1540" y="1520" />
+            <mxPoint as="targetPoint" x="1540" y="1580" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="alertflow3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#2867ad;strokeWidth=2.5;endArrow=block;endFill=1;jumpStyle=arc;jumpSize=8;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="student3" target="alert3">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="1540" y="1675" />
+            <mxPoint as="targetPoint" x="1540" y="1720" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="agentloop3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#8965aa;strokeWidth=2.5;endArrow=block;endFill=1;jumpStyle=arc;jumpSize=8;startArrow=block;startFill=1;dashed=1;dashPattern=6 4;exitX=0.9833333333333333;exitY=1.0;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1.0;entryY=0.49473684210526314;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="agent3" target="student3">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="1685" y="1385" />
+            <mxPoint as="targetPoint" x="1690" y="1627" />
+            <Array as="points">
+              <mxPoint x="1695" y="1385" />
+              <mxPoint x="1695" y="1627" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ellipsis" value="…" style="shape=label;strokeColor=none;fillColor=none;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=Microsoft JhengHei;fontSize=40;fontColor=#678474;fontStyle=0;spacing=2;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1270" y="1490" width="90" height="60" />
+        </mxCell>
+        <mxCell id="download1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#2867ad;strokeWidth=2.5;endArrow=block;endFill=1;jumpStyle=arc;jumpSize=8;entryX=0.4407894736842105;entryY=0.0;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" target="car1">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="425" y="1040" />
+            <mxPoint as="targetPoint" x="425" y="1255" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="upload1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bc6528;strokeWidth=2.5;endArrow=block;endFill=1;jumpStyle=arc;jumpSize=8;exitX=0.5328947368421053;exitY=0.0;exitDx=0;exitDy=0;exitPerimeter=0;" edge="1" parent="1" source="car1">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="495" y="1255" />
+            <mxPoint as="targetPoint" x="495" y="1100" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="download2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#2867ad;strokeWidth=2.5;endArrow=block;endFill=1;jumpStyle=arc;jumpSize=8;entryX=0.39705882352941174;entryY=0.0;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" target="car2">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="1055" y="1040" />
+            <mxPoint as="targetPoint" x="1055" y="1255" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="upload2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bc6528;strokeWidth=2.5;endArrow=block;endFill=1;jumpStyle=arc;jumpSize=8;exitX=0.6029411764705882;exitY=0.0;exitDx=0;exitDy=0;exitPerimeter=0;" edge="1" parent="1" source="car2">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="1125" y="1255" />
+            <mxPoint as="targetPoint" x="1125" y="1100" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="download3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#2867ad;strokeWidth=2.5;endArrow=block;endFill=1;jumpStyle=arc;jumpSize=8;entryX=0.4117647058823529;entryY=0.0;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" target="car3">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="1510" y="1040" />
+            <mxPoint as="targetPoint" x="1510" y="1255" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="upload3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bc6528;strokeWidth=2.5;endArrow=block;endFill=1;jumpStyle=arc;jumpSize=8;exitX=0.6176470588235294;exitY=0.0;exitDx=0;exitDy=0;exitPerimeter=0;" edge="1" parent="1" source="car3">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="1580" y="1255" />
+            <mxPoint as="targetPoint" x="1580" y="1100" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="control" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#8965aa;strokeWidth=2.5;endArrow=block;endFill=1;jumpStyle=arc;jumpSize=8;startArrow=block;startFill=1;dashed=1;dashPattern=6 4;exitX=0.0;exitY=0.7857142857142857;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1.0;entryY=0.49230769230769234;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="coordinator" target="agent1">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="650" y="760" />
+            <mxPoint as="targetPoint" x="820" y="1352" />
+            <Array as="points">
+              <mxPoint x="565" y="760" />
+              <mxPoint x="565" y="1150" />
+              <mxPoint x="875" y="1150" />
+              <mxPoint x="875" y="1352" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="control-label" value="④ 控制／狀態：輪次、版本、截止時間、心跳（適用所有 Edge）" style="shape=label;strokeColor=none;fillColor=none;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Microsoft JhengHei;fontSize=19;fontColor=#8965aa;fontStyle=0;spacing=2;fillColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="580" y="1120" width="815" height="32" />
+        </mxCell>
+        <mxCell id="privacy" value="資料邊界：本地原始 CAN 不離開車端；公開報文可隨知識包下發。線上偵測與背景訓練使用分離的工作路徑。" style="shape=label;strokeColor=none;fillColor=none;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Microsoft JhengHei;fontSize=22;fontColor=#21364c;fontStyle=1;spacing=2;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="90" y="1850" width="1670" height="36" />
+        </mxCell>
+        <mxCell id="legend" value="圖例：藍色＝知識／模型傳遞（藍色虛線：模型載入與切換）　橘色＝學生參數上傳　紫色虛線＝控制／狀態&lt;br&gt;虛線框＝規劃／待定模組；此圖為目標架構，不表示學生與平台已完成。三個區域為邏輯角色，不限定三台實體主機。" style="shape=label;strokeColor=none;fillColor=none;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Microsoft JhengHei;fontSize=18;fontColor=#5e7185;fontStyle=0;spacing=2;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="90" y="1898" width="1660" height="60" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
