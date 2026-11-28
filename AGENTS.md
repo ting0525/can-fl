@@ -2,7 +2,7 @@
 
 **先讀 [專案進度](docs/project-status.md)。** 這頁紀錄目前階段、採用的分支和下一項工作。[實驗數據](results/README.md)保留每次實驗的設定、紀錄與結果，[文獻數據](results/literature/README.md)列出原文數字與評估條件。完成新實驗後，將可版本化的設定與結果放到 `results/`，在 `docs/steps/` 留下重現方式，再更新進度與結果索引。
 
-這份給接手這個 repo 的代理（Codex、Claude 等）看。詳細內容都在 `docs/`，這裡只放規則、現況和該去哪裡找。2026-10-24 由 Claude 寫，2026-11-04 更新成 6 個 Part 的新規劃，2026-11-06 更新到 D32（老師改 BERT 系列、輸入改報文序列、學生改小 Transformer），**2026-11-07 更新到 D33**（模組化：各模組用假的對方各自開發，最後組合），**2026-11-16 更新到 D44**（只用 ROAD；POC 和 Car-Hacking 的檔案從 `2.2-teacher` 拿掉）。哪些模組可以開工、每個模組的狀態和步驟、待討論，都看 `docs/implementation-plan.md`（使用者看板的文字版）；Markplane 11/07 起停用，11/16 從 repo 拿掉（D44）。
+這份文件記錄代理合作方式與程式入口。預設分支 `main` 收錄現行工作成果。模組設計與介面見 `docs/implementation-plan.md`，歷次設計決策見 `docs/decisions.md`。
 
 ## 專案一句話
 
@@ -19,7 +19,7 @@
 | 5 | `docs/proposal.md` | 完整規劃：研究問題、6 個 Part、資料、不做的事、要讀的論文 |
 | 6 | `docs/interfaces.md` | 7 個介面和開發用的假對方；模組之間只靠這些溝通（D33） |
 
-參考：`docs/hosts.md`（三台主機）、`docs/steps/`（2.2-9 起老師各步的紀錄）、`docs/code-walkthrough.md`（老師程式逐行導讀）、`docs/branches.md`（分支和 tag）、`README.md`（環境和老師的指令）。Markplane（`.markplane/`、`scripts/plan_dashboard.py`）11/16 拿掉了，舊的任務檔在 tag `archive/poc-car-hacking`。
+參考：`docs/hosts.md`（主機）、`docs/steps/`（實驗紀錄）、`docs/code-walkthrough.md`（Teacher 程式導讀）、`docs/branches.md`（分支與 tag）、`README.md`（環境和指令）。Markplane 任務與腳本可從 `archive/poc-car-hacking` 查閱。
 
 **已拿掉**（D44）：POC 的步驟表和紀錄（`docs/poc-plan.md`、`docs/steps/S*.md`）、`docs/blocks.md`、`docs/milestones.md`、`docs/experiments.md`、`docs/data.md`（Car-Hacking），以及 POC 和 Car-Hacking 的程式、結果；都在 tag `archive/poc-car-hacking`，用 `git show archive/poc-car-hacking:<路徑>` 看。`C:\Users\asd45\reports\` 裡 10/12–13 的舊選題報告（AIoTtalk、ZTFM）也不用，不要拿來質疑現在的規劃。
 
@@ -76,17 +76,9 @@
 - 不要在步驟之外覆蓋 `outputs/`、`checkpoints/`、`knowledge/`、`features/`；試東西請寫到別的地方（例如 `demo-runs/`）。
 - 主機一有其他工作在跑、或顯存不夠時，不要開新的 GPU 工作。
 
-## 現況（2026-11-16）
+## 現況
 
-> **11/21 的最新狀況看 `docs/status-2026-11-21.md`**（2.2-14 到 2.2-16 的結果、跟 Moriano 2026 的驗收、等使用者決定的事、待做清單）。下面是 11/16 的，以那份為準。
-
-- **2.2 老師進行中**（分支 `2.2-teacher`，還沒合回 `main`）：只用 ROAD（D43）。ModernBERT-base 預訓練、每 32 條一段讀、只在正常錄製上遮蓋填空（D34、D37、D38、D40）。新切分 v2（D42：正常錄製 15 秒一塊、攻擊錄製整檔分）的主要老師測試 AUC 0.911 ± 0.007，誤報率 1.33%；細節、文獻規則對照、限制在 `docs/steps/2.2-13-road-split-v2.md`，結果在 `results/teacher-road-v2/`。程式：`uv run python -m canfl.teacher.run <階段>`，在主機二跑（`scripts/teacher_road_v2.sh`）。
-- **2.2-12**（注入攻擊融合，`perid.py`、`teacher_road_injection.py`、`teacher_road_views.*`）是另一個工作階段 11/14 的，還沒提交；不要動。
-- **11/16 拿掉 POC 和 Car-Hacking**（D44）：只在 `2.2-teacher`；`main` 還有。POC（S0–S12b，10/20–10/23）的結論是論文的動機，紀錄在 tag 的 `docs/steps/`。
-- **2.1**：老師要用的指標和三個簡單基準先做了（`canfl.metrics`、`canfl.baselines`）。
-- **先放著**：2.3 學生、4.3b 偵測要先跟使用者討論，見 `docs/implementation-plan.md` 的「待討論」；5.0 等使用者給主機二的 sudo 密碼。
-- **11/13 指導教授報告**：簡報原始檔在 `論文文件\04-簡報\2026-11-13 碩論進度報告-原始檔\`；討論和待確認記在 D41。11/16 的新切分簡報在 `論文文件\04-簡報\2026-11-16 ROAD 新切分-原始檔\`。
-- **要跟指導教授確認**：ROAD 當主力（D43）、車端沒有攻擊標籤、拿掉時間序列模型、標題放 foundation model 但結果可能是「預訓練幫助有限」；網路找到的論文正式引用前要核對。
+[專案進度](docs/project-status.md)集中紀錄目前階段、已驗證結果、待確認事項與下一步。Teacher 的設定和知識包交接見 [Teacher 階段交接](docs/teacher-handoff.md)。2.2-12 的注入融合屬早期工作階段，背景保留於 [11/21 歷史快照](docs/status-2026-11-21.md)。
 
 ## repo 外的東西
 

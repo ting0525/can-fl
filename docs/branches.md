@@ -1,17 +1,17 @@
 # Git 分支和 tag
 
-2026-11-16 整理（D44）。GitHub 私人 repo `ting0525/can-fl`。
+2026-11-28 更新。GitHub 私人 repo `ting0525/can-fl`。
 
 ## 現在用的
 
 | 分支 | 內容 |
 |---|---|
-| `2.2-teacher` | 現在的工作分支：ROAD 上的老師（2.2-9 到 2.2-13）。11/16 拿掉了 POC 和 Car-Hacking（D44）。還沒合回 `main` |
-| `main` | 合到 11/07 為止（POC、D32–D34 的規劃）。**`main` 裡還有 POC 和 Car-Hacking 的檔案**，等 `2.2-teacher` 合回去時才會跟著拿掉；要不要合由使用者決定 |
+| `main` | 預設分支，收錄 ROAD Teacher 成果、實驗與文獻數據。最新狀態見 [專案進度](project-status.md)。 |
+| `2.2-teacher` | ROAD Teacher 的歷史開發分支，成果已合入 `main`。 |
 
 ## 舊的（GitHub 上還在，不再更新）
 
-都已經合進 `main`，內容在 `main` 和 tag `archive/poc-car-hacking` 都找得到。筆電上同名的分支 11/16 刪了，GitHub 上的保留（使用者決定）。
+2026-11-28 已核對下表 **21 個遠端舊分支**的最新提交，都能從 `main` 的歷史與 `archive/poc-car-hacking` 找到，且當時沒有開放中的 PR 使用它們。這 21 個分支可列入清理。Teacher 開發分支 `2.2-teacher` 的提交由 `main` 保留，也可移除分支名稱。實際清理前應再核對有無新增提交或 PR。
 
 | 分支 | 最後一次提交 | 內容 |
 |---|---|---|
@@ -38,7 +38,7 @@
 
 | tag | 指到 | 用途 |
 |---|---|---|
-| `archive/poc-car-hacking` | `7fc39cc`（`2.2-teacher`，11/16 拿掉之前的最後一版） | 找回被拿掉的 POC 和 Car-Hacking 檔案 |
+| `archive/poc-car-hacking` | `7fc39cc`（D44 前的封存快照） | 查閱 POC、Car-Hacking 結果、Markplane 與舊儀表板腳本 |
 
 找回的方法（筆電 Git Bash，repo 資料夾）：
 

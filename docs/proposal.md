@@ -348,8 +348,7 @@
 
 ### 工具
 
-- **Markplane**：筆電 `%LOCALAPPDATA%\markplane\markplane.exe`（v0.1.8）。`ls`、`show <ID>`、`start <ID>`、`done <ID>`、`check`、`serve --open`。大量改檔前先停掉 `serve`，否則 Windows 會偶發 `os error 5`。舊規劃的卡都在 Archive（`markplane ls --archived`）。
-- **規劃儀表板**：`python scripts/plan_dashboard.py --open`。
+- **研究進度**：[專案進度](project-status.md)列出目前階段與成果，[實作規劃](implementation-plan.md)記錄模組與介面。舊 Markplane 任務和儀表板腳本保存在 `archive/poc-car-hacking`。
 - **讀 PDF**：筆電有 PyMuPDF（`python -c "import fitz; print(''.join(p.get_text() for p in fitz.open(r'<路徑>')))"`）和 pdftotext（Git Bash 的 `/mingw64/bin/pdftotext`）。
 - **論文文件**：`C:\Users\asd45\thesis\論文文件\`，`bash 更新.sh` 會把 repo 文件複製進去。
 
@@ -434,13 +433,12 @@ ROAD 是「先做」的執行決定，不代表教授已同意；整份提案都
 | 內容 | 位置 |
 |---|---|
 | 這份提案 | repo `docs/proposal.md` |
-| 交接摘要和 Codex 工作階段 | `docs/handover.md` |
-| 任務 | Markplane（`.markplane/`） |
-| 規劃儀表板 | `python scripts/plan_dashboard.py --open` |
-| 決策 D00–D32 | `docs/decisions.md`（新規劃是 D25–D32） |
-| POC 每一步的紀錄 | `docs/steps/` |
+| 最新進度與代理交接 | [專案進度](project-status.md)、[AGENTS.md](../AGENTS.md) |
+| 模組規劃 | [實作規劃](implementation-plan.md) |
+| 決策 | [決策紀錄](decisions.md) |
+| 實驗紀錄 | [實驗步驟](steps/)、[實驗結果](../results/README.md) |
 | 主機 | `docs/hosts.md` |
-| 資料集 | `docs/data.md`、`docs/dataset-survey.md` |
-| 舊規劃（歷史） | `docs/poc-plan.md`、`docs/blocks.md`、`docs/milestones.md`、`docs/experiments.md` |
+| 資料集 | [資料集調查](dataset-survey.md)、[ROAD v2 切分紀錄](steps/2.2-13-road-split-v2.md) |
+| 舊規劃與 POC | [分支與封存標記](branches.md) |
 | 論文和報告 | `C:\Users\asd45\thesis\論文文件\`（目錄在 `README.md`） |
 | 使用者的整理資料夾 | `C:\Users\asd45\Desktop\CAN-FL 碩論\`：規劃的捷徑、要讀的論文、工具（打開 Codex、Markplane、儀表板）、POC 封存 |

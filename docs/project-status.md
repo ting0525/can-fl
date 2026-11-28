@@ -1,6 +1,6 @@
 # CAN-FL 專案進度
 
-更新日期為 **2026-11-28**。目前工作分支為 **`2.2-teacher`**，研究主線使用 ROAD v2、ModernBERT Teacher 與規劃中的邊端 Student。
+更新日期為 **2026-11-28**。預設分支 **`main`** 收錄現行 ROAD v2、ModernBERT Teacher 的成果與邊端 Student 的規劃。
 
 ## 目前階段
 

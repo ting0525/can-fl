@@ -1,5 +1,7 @@
 # 交接摘要（2026-11-04，11/07 更新到 D33；Claude → Codex）
 
+> 此頁保留早期交接紀錄。現行進度見 [專案進度](project-status.md)，代理工作規則見 [AGENTS.md](../AGENTS.md)。
+
 完整規劃在 `docs/proposal.md`，這份只放摘要、給 Codex 的規則和工作階段的資訊。
 
 ## 先讀這些（照順序）

@@ -4,9 +4,9 @@
 
 雲端的預訓練語言模型 ModernBERT 當老師：把 CAN 報文寫成文字（ID＋位元組＋同 ID 間隔），只在正常流量上做遮蓋填空，填不回去的程度當異常分數（D32、D34）。老師的分數做成知識包送到車上，教車端的小模型學生；各車本地訓練、FedAvg 聚合，原始 CAN 資料不出車。完整規劃在 `docs/proposal.md`、`docs/implementation-plan.md`。
 
-**目前在收尾 2.2 Teacher**（分支 `2.2-teacher`），使用 ROAD v2。新接手的 agent 請從 [專案進度](docs/project-status.md) 開始，再依需要查看 [實驗數據](results/README.md)、[文獻數據](results/literature/README.md) 與 [Teacher 階段交接](docs/teacher-handoff.md)。
+**目前在收尾 2.2 Teacher**。預設分支 `main` 收錄 ROAD v2 的現行程式與結果。新接手的 agent 請從 [專案進度](docs/project-status.md) 開始，再依需要查看 [實驗數據](results/README.md)、[文獻數據](results/literature/README.md) 與 [Teacher 階段交接](docs/teacher-handoff.md)。
 
-> 2026-11-16 起（D44），POC（S00–S12b：MOMENT 老師、LSTM 學生、蒸餾）和 Car-Hacking 的程式、文件、結果都從這個分支拿掉了。要看或拿回舊檔，見 `docs/branches.md`（tag `archive/poc-car-hacking`）。
+> 舊 POC（MOMENT、LSTM 與早期蒸餾）、Car-Hacking 和停用的 Markplane 已存入 [封存版本](https://github.com/ting0525/can-fl/tree/7fc39ccd7a6a8127eb5383ecfe3c96c54e355c56)。復原方式見[分支與 tag](docs/branches.md)。
 
 ## 目錄
 
