@@ -1,0 +1,141 @@
+{
+  "manifest": {
+    "commit": "03ab26ef8286e045fb713dbdec3f3a74c17b2e3c",
+    "window_table_hash": "6e914da7908611c5f0e939f1919bb9199d580a3f962d2d82d77c06912d46cc1f",
+    "kind": "mixed",
+    "held_family": "correlated_signal",
+    "split": "v2",
+    "teacher": "scr-data-ep3-s0-20261127",
+    "teacher_sha256": "9973f76e97fe8710c4c272a73b6313c8c266b238ea0ad7a0e547e24fef856e28",
+    "teacher_score_settings": {
+      "window": 128,
+      "segments": 4,
+      "fields": "ibg",
+      "decimals": 0,
+      "kind": "modernbert"
+    },
+    "id_vocab_size": 106,
+    "windows": 1248,
+    "window_uid_sha256": "53ae654afbd77346f4004b2a12caaeec77cb3569888de8d91a7d6aeecdc2ad75",
+    "normal_windows": 768,
+    "attack_windows": 480,
+    "teacher_seen": 768,
+    "recordings": {
+      "accelerator_attack_drive_1": 76,
+      "ambient_dyno_drive_basic_long": 95,
+      "ambient_dyno_drive_basic_short": 31,
+      "ambient_dyno_drive_benign_anomaly": 33,
+      "ambient_dyno_drive_extended_long": 49,
+      "ambient_dyno_drive_extended_short": 28,
+      "ambient_dyno_drive_radio_infotainment": 27,
+      "ambient_dyno_drive_winter": 2,
+      "ambient_dyno_exercise_all_bits": 141,
+      "ambient_dyno_idle_radio_infotainment": 53,
+      "ambient_dyno_reverse": 4,
+      "ambient_highway_street_driving_diagnostics": 44,
+      "ambient_highway_street_driving_long": 261,
+      "fuzzing_attack_1": 48,
+      "max_speedometer_attack_3": 69,
+      "max_speedometer_attack_3_masquerade": 68,
+      "reverse_light_off_attack_3": 57,
+      "reverse_light_off_attack_3_masquerade": 53,
+      "reverse_light_on_attack_3": 56,
+      "reverse_light_on_attack_3_masquerade": 53
+    },
+    "attack_families": {
+      "accelerator": 76,
+      "fuzzing": 48,
+      "max_speedometer": 137,
+      "reverse_light_off": 110,
+      "reverse_light_on": 109
+    },
+    "inherited_scores": 1152,
+    "audit_window_uids": [
+      197603,
+      188965,
+      124885,
+      3207,
+      212746,
+      213745,
+      189031,
+      213779
+    ],
+    "audit_max_top5_error": 0.0,
+    "seen_bias_reference": {
+      "train_normal_median": 3.4891,
+      "dev_normal_median": 3.7631,
+      "auc": 0.616
+    }
+  },
+  "selection": {
+    "A-prime": {
+      "step": 156,
+      "deployment": {
+        "correlated_signal": {
+          "n": 80,
+          "auc": 0.3780625
+        },
+        "masq_correlated_signal": {
+          "n": 80,
+          "auc": 0.4017375
+        }
+      },
+      "common": {
+        "correlated_signal": {
+          "n": 80,
+          "auc": 0.3780625
+        },
+        "masq_correlated_signal": {
+          "n": 80,
+          "auc": 0.4017375
+        }
+      }
+    },
+    "B": {
+      "step": 156,
+      "deployment": {
+        "correlated_signal": {
+          "n": 80,
+          "auc": 0.912975
+        },
+        "masq_correlated_signal": {
+          "n": 80,
+          "auc": 0.86725
+        }
+      },
+      "common": {
+        "correlated_signal": {
+          "n": 80,
+          "auc": 0.3756875
+        },
+        "masq_correlated_signal": {
+          "n": 80,
+          "auc": 0.3962125
+        }
+      }
+    },
+    "C": {
+      "step": 936,
+      "deployment": {
+        "correlated_signal": {
+          "n": 80,
+          "auc": 0.9960375
+        },
+        "masq_correlated_signal": {
+          "n": 80,
+          "auc": 0.9943375
+        }
+      },
+      "common": {
+        "correlated_signal": {
+          "n": 80,
+          "auc": 0.34661875
+        },
+        "masq_correlated_signal": {
+          "n": 80,
+          "auc": 0.36605
+        }
+      }
+    }
+  }
+}

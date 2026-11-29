@@ -8,7 +8,7 @@
 |---|---|---|
 | ROAD v2 資料與評估 | 已完成 Teacher 所需流程 | 正常錄製按時間塊分組，攻擊錄製整檔分組。[切分紀錄](steps/2.2-13-road-split-v2.md) |
 | ModernBERT Teacher | 訓練與比較已完成，準備交接 | 1.5 epochs 三種子結果及 3 epochs 單種子結果已上傳。[Teacher 交接](teacher-handoff.md) |
-| 知識蒸餾 | 第 1 階段進行中，Teacher 確認通過 | 固定最新 3 epochs seed 0 Teacher。已驗證本機建包欄位和冒煙測試，正式建包與 Student 訓練等待可部署的乾淨 commit。[事前登記](steps/2.3-0-student-road-preregistration.md) · [實作與驗收](steps/2.3-1-student-road-implementation.md) |
+| 知識蒸餾 | 第 0–4 階段均已完成 | 72 個 Student 訓練與一次保留測試完成。混合包蒸餾 B 的偽裝五類 AUROC 0.9505 ± 0.0278，整體 0.9814 ± 0.0096，q99 誤報率 2.00%、偵測率 88.60%。[正式結果](../results/student-road-d25-20261129/stage4/README.md) |
 | Student 集中式訓練 | 12/28–1/10，待知識蒸餾驗收 | 比較有／無蒸餾，建立集中式基準。 |
 | Student 聯邦訓練 | 1/11–1/24，待集中式基準 | 單機多車比較 FedAvg 與 FedAvg＋蒸餾。 |
 | 補跑與整理 | 1/25–1/31 | 核對模型、設定、逐輪曲線與最終比較表。 |

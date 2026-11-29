@@ -1,0 +1,121 @@
+{
+  "commit": "03ab26ef8286e045fb713dbdec3f3a74c17b2e3c",
+  "development_window_count": 1760,
+  "registered_checkpoints": 24,
+  "complete": true,
+  "formal_test_result_exists": false,
+  "runs": {
+    "A": {
+      "selected_step": 468,
+      "deployment_macro_auc": 0.427209375,
+      "common_macro_auc": 0.427209375,
+      "checkpoint_macro_auc": {
+        "156": 0.37681,
+        "312": 0.387285,
+        "468": 0.427209375,
+        "936": 0.419249375
+      },
+      "training_and_development_seconds": 9.42575468996074,
+      "teacher_spearman": null
+    },
+    "A-prime": {
+      "selected_step": 156,
+      "deployment_macro_auc": 0.36652125,
+      "common_macro_auc": 0.36652125,
+      "checkpoint_macro_auc": {
+        "156": 0.36652125,
+        "312": 0.35011875,
+        "468": 0.35902375,
+        "936": 0.36301
+      },
+      "training_and_development_seconds": 32.32765862700762,
+      "teacher_spearman": null
+    },
+    "B": {
+      "selected_step": 156,
+      "deployment_macro_auc": 0.99592625,
+      "common_macro_auc": 0.37562562499999996,
+      "checkpoint_macro_auc": {
+        "156": 0.99592625,
+        "312": 0.9929175,
+        "468": 0.99024125,
+        "936": 0.9812725
+      },
+      "training_and_development_seconds": 35.48909019399434,
+      "teacher_spearman": {
+        "all": 0.7618571534979776,
+        "normal": 0.15666249666249668,
+        "attack": 0.15122156775858248
+      }
+    },
+    "C": {
+      "selected_step": 156,
+      "deployment_macro_auc": 0.99946,
+      "common_macro_auc": 0.409375625,
+      "checkpoint_macro_auc": {
+        "156": 0.99946,
+        "312": 0.99906375,
+        "468": 0.999225,
+        "936": 0.9965525
+      },
+      "training_and_development_seconds": 27.186858980043326,
+      "teacher_spearman": null
+    },
+    "A-prime-normal": {
+      "selected_step": 936,
+      "deployment_macro_auc": 0.44630375,
+      "common_macro_auc": 0.44630375,
+      "checkpoint_macro_auc": {
+        "156": 0.38257125000000003,
+        "312": 0.40670375,
+        "468": 0.421009375,
+        "936": 0.44630375
+      },
+      "training_and_development_seconds": 9.286389865039382,
+      "teacher_spearman": null
+    },
+    "E": {
+      "selected_step": 312,
+      "deployment_macro_auc": 0.571075,
+      "common_macro_auc": 0.400428125,
+      "checkpoint_macro_auc": {
+        "156": 0.56283125,
+        "312": 0.571075,
+        "468": 0.52761625,
+        "936": 0.55011625
+      },
+      "training_and_development_seconds": 10.780469992023427,
+      "teacher_spearman": {
+        "all": 0.20317006156880038,
+        "normal": 0.3241649281649282,
+        "attack": 0.0033562530770528194
+      }
+    }
+  },
+  "contrasts": {
+    "A-prime minus A": {
+      "deployment_macro_auc": -0.06068812499999998,
+      "common_macro_auc": -0.06068812499999998
+    },
+    "B minus A-prime": {
+      "deployment_macro_auc": 0.629405,
+      "common_macro_auc": 0.009104374999999942
+    },
+    "A-prime minus A-prime-normal": {
+      "deployment_macro_auc": -0.07978249999999998,
+      "common_macro_auc": -0.07978249999999998
+    },
+    "B minus E": {
+      "deployment_macro_auc": 0.42485125,
+      "common_macro_auc": -0.02480250000000006
+    },
+    "E minus A-prime-normal": {
+      "deployment_macro_auc": 0.12477125,
+      "common_macro_auc": -0.045875624999999975
+    },
+    "B minus C": {
+      "deployment_macro_auc": -0.003533750000000002,
+      "common_macro_auc": -0.03375000000000006
+    }
+  }
+}

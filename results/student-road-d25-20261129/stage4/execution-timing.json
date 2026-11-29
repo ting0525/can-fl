@@ -1,0 +1,746 @@
+{
+  "phases": {
+    "1": {
+      "start": "2026-11-29T10:39:42+08:00",
+      "end": "2026-11-29T10:42:09+08:00",
+      "seconds": 147.0
+    },
+    "2": {
+      "start": "2026-11-29T10:44:49+08:00",
+      "end": "2026-11-29T10:45:59+08:00",
+      "seconds": 70.0
+    },
+    "3": {
+      "start": "2026-11-29T10:49:53+08:00",
+      "end": "2026-11-29T11:05:20+08:00",
+      "seconds": 927.0
+    },
+    "4": {
+      "start": "2026-11-29T11:05:27+08:00",
+      "end": "2026-11-29T11:06:36+08:00",
+      "seconds": 69.0
+    }
+  },
+  "jobs": {
+    "prepare": {
+      "prepare-mixed-accelerator": {
+        "start": "2026-11-29T10:53:29+08:00",
+        "gpu": 2,
+        "available_memory_gib": 27,
+        "wall_seconds": 17.89,
+        "max_rss_kib": 2476264,
+        "exit_code": 0
+      },
+      "prepare-mixed-correlated-signal": {
+        "start": "2026-11-29T10:51:12+08:00",
+        "gpu": 1,
+        "available_memory_gib": 27,
+        "wall_seconds": 30.41,
+        "max_rss_kib": 2483980,
+        "exit_code": 0
+      },
+      "prepare-mixed-fuzzing": {
+        "start": "2026-11-29T10:53:29+08:00",
+        "gpu": 0,
+        "available_memory_gib": 24,
+        "wall_seconds": 17.92,
+        "max_rss_kib": 2458284,
+        "exit_code": 0
+      },
+      "prepare-mixed-max-speedometer": {
+        "start": "2026-11-29T10:53:00+08:00",
+        "gpu": 0,
+        "available_memory_gib": 27,
+        "wall_seconds": 28.54,
+        "max_rss_kib": 2486148,
+        "exit_code": 0
+      },
+      "prepare-mixed-reverse-light-off": {
+        "start": "2026-11-29T10:53:00+08:00",
+        "gpu": 1,
+        "available_memory_gib": 27,
+        "wall_seconds": 28.67,
+        "max_rss_kib": 2507096,
+        "exit_code": 0
+      },
+      "prepare-mixed-reverse-light-on": {
+        "start": "2026-11-29T10:53:00+08:00",
+        "gpu": 2,
+        "available_memory_gib": 27,
+        "wall_seconds": 28.66,
+        "max_rss_kib": 2489360,
+        "exit_code": 0
+      },
+      "prepare-mixed": {
+        "start": "2026-11-29T10:39:50+08:00",
+        "gpu": 0,
+        "available_memory_gib": 27,
+        "wall_seconds": 7.67,
+        "max_rss_kib": 2458556,
+        "exit_code": 0
+      },
+      "prepare-normal": {
+        "start": "2026-11-29T10:39:50+08:00",
+        "gpu": 1,
+        "available_memory_gib": 27,
+        "wall_seconds": 110.36,
+        "max_rss_kib": 2523888,
+        "exit_code": 0
+      }
+    },
+    "smoke": {
+      "smoke-A-0": {
+        "start": "2026-11-29T10:41:41+08:00",
+        "gpu": 1,
+        "available_memory_gib": 27,
+        "wall_seconds": 3.68,
+        "max_rss_kib": 1871080,
+        "exit_code": 0
+      },
+      "smoke-A-prime-0": {
+        "start": "2026-11-29T10:41:41+08:00",
+        "gpu": 2,
+        "available_memory_gib": 27,
+        "wall_seconds": 3.67,
+        "max_rss_kib": 1886080,
+        "exit_code": 0
+      },
+      "smoke-A-prime-normal-0": {
+        "start": "2026-11-29T10:42:05+08:00",
+        "gpu": 0,
+        "available_memory_gib": 27,
+        "wall_seconds": 3.15,
+        "max_rss_kib": 1886356,
+        "exit_code": 0
+      },
+      "smoke-B-0": {
+        "start": "2026-11-29T10:41:41+08:00",
+        "gpu": 0,
+        "available_memory_gib": 27,
+        "wall_seconds": 3.78,
+        "max_rss_kib": 1951852,
+        "exit_code": 0
+      },
+      "smoke-C-0": {
+        "start": "2026-11-29T10:41:44+08:00",
+        "gpu": 0,
+        "available_memory_gib": 26,
+        "wall_seconds": 3.4,
+        "max_rss_kib": 1915444,
+        "exit_code": 0
+      },
+      "smoke-E-0": {
+        "start": "2026-11-29T10:41:45+08:00",
+        "gpu": 1,
+        "available_memory_gib": 27,
+        "wall_seconds": 3.38,
+        "max_rss_kib": 1962956,
+        "exit_code": 0
+      }
+    },
+    "train": {
+      "train-A-0": {
+        "start": "2026-11-29T10:44:49+08:00",
+        "gpu": 0,
+        "available_memory_gib": 27,
+        "wall_seconds": 14.0,
+        "max_rss_kib": 1939172,
+        "exit_code": 0
+      },
+      "train-A-1": {
+        "start": "2026-11-29T10:49:53+08:00",
+        "gpu": 0,
+        "available_memory_gib": 27,
+        "wall_seconds": 10.08,
+        "max_rss_kib": 1942732,
+        "exit_code": 0
+      },
+      "train-A-2": {
+        "start": "2026-11-29T10:50:28+08:00",
+        "gpu": 0,
+        "available_memory_gib": 26,
+        "wall_seconds": 9.91,
+        "max_rss_kib": 1943528,
+        "exit_code": 0
+      },
+      "train-A-prime-0-accelerator": {
+        "start": "2026-11-29T11:02:34+08:00",
+        "gpu": 0,
+        "available_memory_gib": 25,
+        "wall_seconds": 39.63,
+        "max_rss_kib": 1970712,
+        "exit_code": 0
+      },
+      "train-A-prime-0-correlated-signal": {
+        "start": "2026-11-29T10:52:11+08:00",
+        "gpu": 1,
+        "available_memory_gib": 27,
+        "wall_seconds": 43.96,
+        "max_rss_kib": 1960600,
+        "exit_code": 0
+      },
+      "train-A-prime-0-fuzzing": {
+        "start": "2026-11-29T11:00:55+08:00",
+        "gpu": 2,
+        "available_memory_gib": 24,
+        "wall_seconds": 23.15,
+        "max_rss_kib": 1956208,
+        "exit_code": 0
+      },
+      "train-A-prime-0-max-speedometer": {
+        "start": "2026-11-29T10:55:17+08:00",
+        "gpu": 1,
+        "available_memory_gib": 26,
+        "wall_seconds": 28.0,
+        "max_rss_kib": 1957496,
+        "exit_code": 0
+      },
+      "train-A-prime-0-reverse-light-off": {
+        "start": "2026-11-29T10:57:16+08:00",
+        "gpu": 1,
+        "available_memory_gib": 27,
+        "wall_seconds": 30.07,
+        "max_rss_kib": 1982480,
+        "exit_code": 0
+      },
+      "train-A-prime-0-reverse-light-on": {
+        "start": "2026-11-29T10:58:50+08:00",
+        "gpu": 2,
+        "available_memory_gib": 27,
+        "wall_seconds": 35.89,
+        "max_rss_kib": 1974028,
+        "exit_code": 0
+      },
+      "train-A-prime-0": {
+        "start": "2026-11-29T10:44:49+08:00",
+        "gpu": 1,
+        "available_memory_gib": 27,
+        "wall_seconds": 36.2,
+        "max_rss_kib": 1957692,
+        "exit_code": 0
+      },
+      "train-A-prime-1-accelerator": {
+        "start": "2026-11-29T11:03:33+08:00",
+        "gpu": 2,
+        "available_memory_gib": 24,
+        "wall_seconds": 26.52,
+        "max_rss_kib": 1959236,
+        "exit_code": 0
+      },
+      "train-A-prime-1-correlated-signal": {
+        "start": "2026-11-29T10:53:47+08:00",
+        "gpu": 1,
+        "available_memory_gib": 27,
+        "wall_seconds": 42.7,
+        "max_rss_kib": 1967296,
+        "exit_code": 0
+      },
+      "train-A-prime-1-fuzzing": {
+        "start": "2026-11-29T11:01:18+08:00",
+        "gpu": 2,
+        "available_memory_gib": 25,
+        "wall_seconds": 40.28,
+        "max_rss_kib": 1954988,
+        "exit_code": 0
+      },
+      "train-A-prime-1-max-speedometer": {
+        "start": "2026-11-29T10:55:45+08:00",
+        "gpu": 0,
+        "available_memory_gib": 26,
+        "wall_seconds": 30.95,
+        "max_rss_kib": 1961608,
+        "exit_code": 0
+      },
+      "train-A-prime-1-reverse-light-off": {
+        "start": "2026-11-29T10:57:46+08:00",
+        "gpu": 0,
+        "available_memory_gib": 26,
+        "wall_seconds": 22.63,
+        "max_rss_kib": 1970756,
+        "exit_code": 0
+      },
+      "train-A-prime-1-reverse-light-on": {
+        "start": "2026-11-29T10:59:26+08:00",
+        "gpu": 1,
+        "available_memory_gib": 26,
+        "wall_seconds": 24.8,
+        "max_rss_kib": 1957900,
+        "exit_code": 0
+      },
+      "train-A-prime-1": {
+        "start": "2026-11-29T10:49:53+08:00",
+        "gpu": 1,
+        "available_memory_gib": 27,
+        "wall_seconds": 16.49,
+        "max_rss_kib": 1978320,
+        "exit_code": 0
+      },
+      "train-A-prime-2-accelerator": {
+        "start": "2026-11-29T11:04:00+08:00",
+        "gpu": 1,
+        "available_memory_gib": 26,
+        "wall_seconds": 40.63,
+        "max_rss_kib": 1952824,
+        "exit_code": 0
+      },
+      "train-A-prime-2-correlated-signal": {
+        "start": "2026-11-29T10:54:50+08:00",
+        "gpu": 2,
+        "available_memory_gib": 24,
+        "wall_seconds": 27.28,
+        "max_rss_kib": 1963364,
+        "exit_code": 0
+      },
+      "train-A-prime-2-fuzzing": {
+        "start": "2026-11-29T11:01:59+08:00",
+        "gpu": 0,
+        "available_memory_gib": 27,
+        "wall_seconds": 34.91,
+        "max_rss_kib": 1953004,
+        "exit_code": 0
+      },
+      "train-A-prime-2-max-speedometer": {
+        "start": "2026-11-29T10:56:37+08:00",
+        "gpu": 2,
+        "available_memory_gib": 24,
+        "wall_seconds": 39.3,
+        "max_rss_kib": 1957744,
+        "exit_code": 0
+      },
+      "train-A-prime-2-reverse-light-off": {
+        "start": "2026-11-29T10:58:09+08:00",
+        "gpu": 0,
+        "available_memory_gib": 25,
+        "wall_seconds": 41.39,
+        "max_rss_kib": 1969244,
+        "exit_code": 0
+      },
+      "train-A-prime-2-reverse-light-on": {
+        "start": "2026-11-29T11:00:11+08:00",
+        "gpu": 2,
+        "available_memory_gib": 25,
+        "wall_seconds": 43.86,
+        "max_rss_kib": 1953036,
+        "exit_code": 0
+      },
+      "train-A-prime-2": {
+        "start": "2026-11-29T10:50:32+08:00",
+        "gpu": 2,
+        "available_memory_gib": 26,
+        "wall_seconds": 21.56,
+        "max_rss_kib": 1968024,
+        "exit_code": 0
+      },
+      "train-A-prime-normal-0": {
+        "start": "2026-11-29T10:45:45+08:00",
+        "gpu": 0,
+        "available_memory_gib": 27,
+        "wall_seconds": 12.57,
+        "max_rss_kib": 1958508,
+        "exit_code": 0
+      },
+      "train-A-prime-normal-1": {
+        "start": "2026-11-29T10:50:09+08:00",
+        "gpu": 1,
+        "available_memory_gib": 26,
+        "wall_seconds": 23.18,
+        "max_rss_kib": 1954308,
+        "exit_code": 0
+      },
+      "train-A-prime-normal-2": {
+        "start": "2026-11-29T10:50:54+08:00",
+        "gpu": 1,
+        "available_memory_gib": 26,
+        "wall_seconds": 16.42,
+        "max_rss_kib": 1959476,
+        "exit_code": 0
+      },
+      "train-B-0-accelerator": {
+        "start": "2026-11-29T11:03:26+08:00",
+        "gpu": 1,
+        "available_memory_gib": 26,
+        "wall_seconds": 30.72,
+        "max_rss_kib": 2037272,
+        "exit_code": 0
+      },
+      "train-B-0-correlated-signal": {
+        "start": "2026-11-29T10:52:12+08:00",
+        "gpu": 0,
+        "available_memory_gib": 27,
+        "wall_seconds": 46.03,
+        "max_rss_kib": 2025256,
+        "exit_code": 0
+      },
+      "train-B-0-fuzzing": {
+        "start": "2026-11-29T11:01:11+08:00",
+        "gpu": 1,
+        "available_memory_gib": 26,
+        "wall_seconds": 42.5,
+        "max_rss_kib": 2027072,
+        "exit_code": 0
+      },
+      "train-B-0-max-speedometer": {
+        "start": "2026-11-29T10:55:07+08:00",
+        "gpu": 0,
+        "available_memory_gib": 26,
+        "wall_seconds": 26.2,
+        "max_rss_kib": 2027188,
+        "exit_code": 0
+      },
+      "train-B-0-reverse-light-off": {
+        "start": "2026-11-29T10:57:35+08:00",
+        "gpu": 2,
+        "available_memory_gib": 24,
+        "wall_seconds": 26.62,
+        "max_rss_kib": 2025600,
+        "exit_code": 0
+      },
+      "train-B-0-reverse-light-on": {
+        "start": "2026-11-29T10:59:37+08:00",
+        "gpu": 0,
+        "available_memory_gib": 26,
+        "wall_seconds": 28.7,
+        "max_rss_kib": 2027332,
+        "exit_code": 0
+      },
+      "train-B-0": {
+        "start": "2026-11-29T10:44:49+08:00",
+        "gpu": 2,
+        "available_memory_gib": 27,
+        "wall_seconds": 39.53,
+        "max_rss_kib": 2026756,
+        "exit_code": 0
+      },
+      "train-B-1-accelerator": {
+        "start": "2026-11-29T11:03:57+08:00",
+        "gpu": 0,
+        "available_memory_gib": 26,
+        "wall_seconds": 37.7,
+        "max_rss_kib": 2048712,
+        "exit_code": 0
+      },
+      "train-B-1-correlated-signal": {
+        "start": "2026-11-29T10:53:47+08:00",
+        "gpu": 2,
+        "available_memory_gib": 27,
+        "wall_seconds": 45.87,
+        "max_rss_kib": 2038784,
+        "exit_code": 0
+      },
+      "train-B-1-fuzzing": {
+        "start": "2026-11-29T11:02:14+08:00",
+        "gpu": 2,
+        "available_memory_gib": 24,
+        "wall_seconds": 40.32,
+        "max_rss_kib": 2025280,
+        "exit_code": 0
+      },
+      "train-B-1-max-speedometer": {
+        "start": "2026-11-29T10:55:53+08:00",
+        "gpu": 2,
+        "available_memory_gib": 26,
+        "wall_seconds": 37.2,
+        "max_rss_kib": 2025992,
+        "exit_code": 0
+      },
+      "train-B-1-reverse-light-off": {
+        "start": "2026-11-29T10:58:02+08:00",
+        "gpu": 1,
+        "available_memory_gib": 26,
+        "wall_seconds": 43.16,
+        "max_rss_kib": 2036220,
+        "exit_code": 0
+      },
+      "train-B-1-reverse-light-on": {
+        "start": "2026-11-29T11:00:06+08:00",
+        "gpu": 0,
+        "available_memory_gib": 26,
+        "wall_seconds": 39.09,
+        "max_rss_kib": 2036040,
+        "exit_code": 0
+      },
+      "train-B-1": {
+        "start": "2026-11-29T10:51:12+08:00",
+        "gpu": 2,
+        "available_memory_gib": 27,
+        "wall_seconds": 34.05,
+        "max_rss_kib": 2023552,
+        "exit_code": 0
+      },
+      "train-B-2-accelerator": {
+        "start": "2026-11-29T11:04:35+08:00",
+        "gpu": 0,
+        "available_memory_gib": 24,
+        "wall_seconds": 25.65,
+        "max_rss_kib": 2025604,
+        "exit_code": 0
+      },
+      "train-B-2-correlated-signal": {
+        "start": "2026-11-29T10:54:33+08:00",
+        "gpu": 1,
+        "available_memory_gib": 27,
+        "wall_seconds": 33.62,
+        "max_rss_kib": 2051248,
+        "exit_code": 0
+      },
+      "train-B-2-fuzzing": {
+        "start": "2026-11-29T11:02:54+08:00",
+        "gpu": 2,
+        "available_memory_gib": 24,
+        "wall_seconds": 31.63,
+        "max_rss_kib": 2037868,
+        "exit_code": 0
+      },
+      "train-B-2-max-speedometer": {
+        "start": "2026-11-29T10:56:30+08:00",
+        "gpu": 1,
+        "available_memory_gib": 27,
+        "wall_seconds": 44.29,
+        "max_rss_kib": 2026308,
+        "exit_code": 0
+      },
+      "train-B-2-reverse-light-off": {
+        "start": "2026-11-29T10:59:05+08:00",
+        "gpu": 0,
+        "available_memory_gib": 24,
+        "wall_seconds": 31.89,
+        "max_rss_kib": 2024784,
+        "exit_code": 0
+      },
+      "train-B-2-reverse-light-on": {
+        "start": "2026-11-29T11:00:45+08:00",
+        "gpu": 0,
+        "available_memory_gib": 24,
+        "wall_seconds": 26.41,
+        "max_rss_kib": 2030476,
+        "exit_code": 0
+      },
+      "train-B-2": {
+        "start": "2026-11-29T10:51:43+08:00",
+        "gpu": 1,
+        "available_memory_gib": 24,
+        "wall_seconds": 26.63,
+        "max_rss_kib": 2059780,
+        "exit_code": 0
+      },
+      "train-C-0-accelerator": {
+        "start": "2026-11-29T11:04:02+08:00",
+        "gpu": 2,
+        "available_memory_gib": 25,
+        "wall_seconds": 43.16,
+        "max_rss_kib": 1996520,
+        "exit_code": 0
+      },
+      "train-C-0-correlated-signal": {
+        "start": "2026-11-29T10:52:12+08:00",
+        "gpu": 2,
+        "available_memory_gib": 27,
+        "wall_seconds": 46.88,
+        "max_rss_kib": 1983440,
+        "exit_code": 0
+      },
+      "train-C-0-fuzzing": {
+        "start": "2026-11-29T11:01:58+08:00",
+        "gpu": 1,
+        "available_memory_gib": 26,
+        "wall_seconds": 35.6,
+        "max_rss_kib": 2000084,
+        "exit_code": 0
+      },
+      "train-C-0-max-speedometer": {
+        "start": "2026-11-29T10:55:25+08:00",
+        "gpu": 2,
+        "available_memory_gib": 24,
+        "wall_seconds": 26.78,
+        "max_rss_kib": 1985976,
+        "exit_code": 0
+      },
+      "train-C-0-reverse-light-off": {
+        "start": "2026-11-29T10:57:15+08:00",
+        "gpu": 0,
+        "available_memory_gib": 26,
+        "wall_seconds": 30.37,
+        "max_rss_kib": 1985728,
+        "exit_code": 0
+      },
+      "train-C-0-reverse-light-on": {
+        "start": "2026-11-29T10:59:46+08:00",
+        "gpu": 2,
+        "available_memory_gib": 24,
+        "wall_seconds": 24.15,
+        "max_rss_kib": 1998332,
+        "exit_code": 0
+      },
+      "train-C-0": {
+        "start": "2026-11-29T10:45:03+08:00",
+        "gpu": 0,
+        "available_memory_gib": 24,
+        "wall_seconds": 31.55,
+        "max_rss_kib": 1986120,
+        "exit_code": 0
+      },
+      "train-C-1-accelerator": {
+        "start": "2026-11-29T11:04:46+08:00",
+        "gpu": 1,
+        "available_memory_gib": 26,
+        "wall_seconds": 20.02,
+        "max_rss_kib": 2003384,
+        "exit_code": 0
+      },
+      "train-C-1-correlated-signal": {
+        "start": "2026-11-29T10:53:47+08:00",
+        "gpu": 0,
+        "available_memory_gib": 27,
+        "wall_seconds": 45.44,
+        "max_rss_kib": 1987608,
+        "exit_code": 0
+      },
+      "train-C-1-fuzzing": {
+        "start": "2026-11-29T11:02:34+08:00",
+        "gpu": 1,
+        "available_memory_gib": 26,
+        "wall_seconds": 42.88,
+        "max_rss_kib": 1987564,
+        "exit_code": 0
+      },
+      "train-C-1-max-speedometer": {
+        "start": "2026-11-29T10:55:52+08:00",
+        "gpu": 1,
+        "available_memory_gib": 26,
+        "wall_seconds": 37.88,
+        "max_rss_kib": 2020572,
+        "exit_code": 0
+      },
+      "train-C-1-reverse-light-off": {
+        "start": "2026-11-29T10:58:05+08:00",
+        "gpu": 2,
+        "available_memory_gib": 25,
+        "wall_seconds": 44.72,
+        "max_rss_kib": 1987800,
+        "exit_code": 0
+      },
+      "train-C-1-reverse-light-on": {
+        "start": "2026-11-29T11:00:10+08:00",
+        "gpu": 1,
+        "available_memory_gib": 26,
+        "wall_seconds": 45.61,
+        "max_rss_kib": 1997756,
+        "exit_code": 0
+      },
+      "train-C-1": {
+        "start": "2026-11-29T10:50:03+08:00",
+        "gpu": 0,
+        "available_memory_gib": 26,
+        "wall_seconds": 24.85,
+        "max_rss_kib": 1989260,
+        "exit_code": 0
+      },
+      "train-C-2-accelerator": {
+        "start": "2026-11-29T11:05:06+08:00",
+        "gpu": 0,
+        "available_memory_gib": 27,
+        "wall_seconds": 12.65,
+        "max_rss_kib": 1987684,
+        "exit_code": 0
+      },
+      "train-C-2-correlated-signal": {
+        "start": "2026-11-29T10:54:33+08:00",
+        "gpu": 0,
+        "available_memory_gib": 26,
+        "wall_seconds": 32.62,
+        "max_rss_kib": 1987164,
+        "exit_code": 0
+      },
+      "train-C-2-fuzzing": {
+        "start": "2026-11-29T11:03:17+08:00",
+        "gpu": 0,
+        "available_memory_gib": 26,
+        "wall_seconds": 25.23,
+        "max_rss_kib": 1999164,
+        "exit_code": 0
+      },
+      "train-C-2-max-speedometer": {
+        "start": "2026-11-29T10:56:30+08:00",
+        "gpu": 0,
+        "available_memory_gib": 26,
+        "wall_seconds": 44.53,
+        "max_rss_kib": 2011708,
+        "exit_code": 0
+      },
+      "train-C-2-reverse-light-off": {
+        "start": "2026-11-29T10:58:50+08:00",
+        "gpu": 1,
+        "available_memory_gib": 26,
+        "wall_seconds": 35.67,
+        "max_rss_kib": 2009496,
+        "exit_code": 0
+      },
+      "train-C-2-reverse-light-on": {
+        "start": "2026-11-29T11:01:16+08:00",
+        "gpu": 0,
+        "available_memory_gib": 24,
+        "wall_seconds": 42.51,
+        "max_rss_kib": 1997668,
+        "exit_code": 0
+      },
+      "train-C-2": {
+        "start": "2026-11-29T10:50:38+08:00",
+        "gpu": 0,
+        "available_memory_gib": 26,
+        "wall_seconds": 24.88,
+        "max_rss_kib": 1988828,
+        "exit_code": 0
+      },
+      "train-E-0": {
+        "start": "2026-11-29T10:45:28+08:00",
+        "gpu": 1,
+        "available_memory_gib": 26,
+        "wall_seconds": 14.63,
+        "max_rss_kib": 2027624,
+        "exit_code": 0
+      },
+      "train-E-1": {
+        "start": "2026-11-29T10:51:12+08:00",
+        "gpu": 0,
+        "available_memory_gib": 27,
+        "wall_seconds": 34.09,
+        "max_rss_kib": 2042388,
+        "exit_code": 0
+      },
+      "train-E-2": {
+        "start": "2026-11-29T10:51:47+08:00",
+        "gpu": 0,
+        "available_memory_gib": 26,
+        "wall_seconds": 24.81,
+        "max_rss_kib": 2026628,
+        "exit_code": 0
+      }
+    },
+    "test": {
+      "test-0": {
+        "start": "2026-11-29T11:05:32+08:00",
+        "gpu": 2,
+        "available_memory_gib": 27,
+        "wall_seconds": 59.59,
+        "max_rss_kib": 2165396,
+        "exit_code": 0
+      },
+      "test-1": {
+        "start": "2026-11-29T11:05:32+08:00",
+        "gpu": 1,
+        "available_memory_gib": 27,
+        "wall_seconds": 63.3,
+        "max_rss_kib": 2165848,
+        "exit_code": 0
+      },
+      "test-2": {
+        "start": "2026-11-29T11:05:31+08:00",
+        "gpu": 0,
+        "available_memory_gib": 27,
+        "wall_seconds": 62.67,
+        "max_rss_kib": 2165168,
+        "exit_code": 0
+      }
+    }
+  }
+}

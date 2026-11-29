@@ -13,6 +13,7 @@ mkdir -p "$HOME/jobs" "$HOME/logs"
 run_one() (
     job=$1
     id=${job//:/-}
+    id=${id//_/-}
     [[ $id =~ ^[a-zA-Z0-9-]+$ ]]
     mark="$HOME/jobs/$name-$id.gpu"
     log="$HOME/logs/$name-$id.log"

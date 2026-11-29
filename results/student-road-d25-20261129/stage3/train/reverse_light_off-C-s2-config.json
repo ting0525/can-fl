@@ -1,0 +1,34 @@
+{
+  "group": "C",
+  "seed": 2,
+  "smoke": false,
+  "commit": "03ab26ef8286e045fb713dbdec3f3a74c17b2e3c",
+  "device": "cuda",
+  "gpu_model": "NVIDIA GeForce RTX 4060 Ti",
+  "teacher_sha256": null,
+  "pack": "/home/tim/data/can-fl/student-road/runs/road-student-d25-20261129/packs/reverse_light_off",
+  "public_uid_sha256": "2541f439711c4671813f6a136fd41644f387455398f08d185b7809a4be6af6c6",
+  "local_uid_sha256": "c79c17c956f92110898314e5b9f8fe6b26bfbeae0de8ff1884e46702c8f74bc4",
+  "window_table_hash": "6e914da7908611c5f0e939f1919bb9199d580a3f962d2d82d77c06912d46cc1f",
+  "vocabulary_size": 106,
+  "vocabulary_sha256": "cddb29ee81bf79d233fe995e7c762c792b592722615a0b32cd79310ee8208244",
+  "parameters": 105760,
+  "optimizer": {
+    "name": "AdamW",
+    "learning_rate": 0.001,
+    "weight_decay": 0.01,
+    "gradient_clip": 1.0,
+    "batch": 32
+  },
+  "local_mask_seed": 12,
+  "public_mask_seed": 22,
+  "public_order_seed": 32,
+  "checkpoints": [
+    156,
+    312,
+    468,
+    936
+  ],
+  "target_normalization": null,
+  "held_family": "reverse_light_off"
+}

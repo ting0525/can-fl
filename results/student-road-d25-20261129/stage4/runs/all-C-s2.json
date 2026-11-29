@@ -1,0 +1,155 @@
+{
+  "config": {
+    "group": "C",
+    "seed": 2,
+    "smoke": false,
+    "commit": "03ab26ef8286e045fb713dbdec3f3a74c17b2e3c",
+    "device": "cuda",
+    "gpu_model": "NVIDIA GeForce RTX 4060 Ti",
+    "teacher_sha256": null,
+    "pack": "/home/tim/data/can-fl/student-road/runs/road-student-d25-20261129/packs/mixed",
+    "public_uid_sha256": "fe2089658f8e0216db3a045c17836dca125da8523f3bd5cf470cd91c4c114dcf",
+    "local_uid_sha256": "c79c17c956f92110898314e5b9f8fe6b26bfbeae0de8ff1884e46702c8f74bc4",
+    "window_table_hash": "6e914da7908611c5f0e939f1919bb9199d580a3f962d2d82d77c06912d46cc1f",
+    "vocabulary_size": 106,
+    "vocabulary_sha256": "cddb29ee81bf79d233fe995e7c762c792b592722615a0b32cd79310ee8208244",
+    "parameters": 105760,
+    "optimizer": {
+      "name": "AdamW",
+      "learning_rate": 0.001,
+      "weight_decay": 0.01,
+      "gradient_clip": 1.0,
+      "batch": 32
+    },
+    "local_mask_seed": 12,
+    "public_mask_seed": 22,
+    "public_order_seed": 32,
+    "checkpoints": [
+      156,
+      312,
+      468,
+      936
+    ],
+    "target_normalization": null,
+    "held_family": null
+  },
+  "step": 312,
+  "common": {
+    "pooled_auc": 0.27126076555023926,
+    "macro_auc": 0.2731200751144899,
+    "masquerade_macro_auc": 0.27208130032681666,
+    "masquerade_without_coolant_macro_auc": 0.2588748812224743,
+    "per_class": {
+      "correlated_signal": {
+        "n": 246,
+        "auc": 0.35283333333333333
+      },
+      "max_engine_coolant_temp": {
+        "n": 43,
+        "auc": 0.316046511627907
+      },
+      "max_speedometer": {
+        "n": 250,
+        "auc": 0.221424
+      },
+      "reverse_light_off": {
+        "n": 132,
+        "auc": 0.2568939393939394
+      },
+      "reverse_light_on": {
+        "n": 250,
+        "auc": 0.195238
+      },
+      "fuzzing": {
+        "n": 13,
+        "auc": 0.2123846153846154
+      },
+      "accelerator": {
+        "n": 250,
+        "auc": 0.362214
+      },
+      "masq_correlated_signal": {
+        "n": 236,
+        "auc": 0.319364406779661
+      },
+      "masq_max_engine_coolant_temp": {
+        "n": 43,
+        "auc": 0.32490697674418606
+      },
+      "masq_max_speedometer": {
+        "n": 250,
+        "auc": 0.232664
+      },
+      "masq_reverse_light_off": {
+        "n": 127,
+        "auc": 0.27005511811023625
+      },
+      "masq_reverse_light_on": {
+        "n": 250,
+        "auc": 0.213416
+      }
+    },
+    "q99": 6.755477643013001,
+    "fpr": 0.008,
+    "tpr": 0.0014354066985645933
+  },
+  "deployment": {
+    "pooled_auc": 0.9736129186602871,
+    "macro_auc": 0.8972447021178881,
+    "masquerade_macro_auc": 0.8749705756516934,
+    "masquerade_without_coolant_macro_auc": 0.9980504288669425,
+    "per_class": {
+      "correlated_signal": {
+        "n": 246,
+        "auc": 0.9999918699186991
+      },
+      "max_engine_coolant_temp": {
+        "n": 43,
+        "auc": 0.40686046511627905
+      },
+      "max_speedometer": {
+        "n": 250,
+        "auc": 0.999952
+      },
+      "reverse_light_off": {
+        "n": 132,
+        "auc": 0.9863712121212121
+      },
+      "reverse_light_on": {
+        "n": 250,
+        "auc": 0.999988
+      },
+      "fuzzing": {
+        "n": 13,
+        "auc": 1.0
+      },
+      "accelerator": {
+        "n": 250,
+        "auc": 0.99892
+      },
+      "masq_correlated_signal": {
+        "n": 236,
+        "auc": 0.9999957627118644
+      },
+      "masq_max_engine_coolant_temp": {
+        "n": 43,
+        "auc": 0.38265116279069766
+      },
+      "masq_max_speedometer": {
+        "n": 250,
+        "auc": 0.999948
+      },
+      "masq_reverse_light_off": {
+        "n": 127,
+        "auc": 0.9923779527559055
+      },
+      "masq_reverse_light_on": {
+        "n": 250,
+        "auc": 0.99988
+      }
+    },
+    "q99": -6.946256551742553,
+    "fpr": 0.03,
+    "tpr": 0.9545454545454546
+  }
+}

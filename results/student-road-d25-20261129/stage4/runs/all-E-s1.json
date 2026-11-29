@@ -1,0 +1,163 @@
+{
+  "config": {
+    "group": "E",
+    "seed": 1,
+    "smoke": false,
+    "commit": "03ab26ef8286e045fb713dbdec3f3a74c17b2e3c",
+    "device": "cuda",
+    "gpu_model": "NVIDIA GeForce RTX 4060 Ti",
+    "teacher_sha256": "9973f76e97fe8710c4c272a73b6313c8c266b238ea0ad7a0e547e24fef856e28",
+    "pack": "/home/tim/data/can-fl/student-road/runs/road-student-d25-20261129/packs/normal",
+    "public_uid_sha256": "ee4741c414b442b5300f8e95b6485ec288c8c08485807b6618a7e805f7485895",
+    "local_uid_sha256": "c79c17c956f92110898314e5b9f8fe6b26bfbeae0de8ff1884e46702c8f74bc4",
+    "window_table_hash": "6e914da7908611c5f0e939f1919bb9199d580a3f962d2d82d77c06912d46cc1f",
+    "vocabulary_size": 106,
+    "vocabulary_sha256": "cddb29ee81bf79d233fe995e7c762c792b592722615a0b32cd79310ee8208244",
+    "parameters": 105760,
+    "optimizer": {
+      "name": "AdamW",
+      "learning_rate": 0.001,
+      "weight_decay": 0.01,
+      "gradient_clip": 1.0,
+      "batch": 32
+    },
+    "local_mask_seed": 11,
+    "public_mask_seed": 21,
+    "public_order_seed": 31,
+    "checkpoints": [
+      156,
+      312,
+      468,
+      936
+    ],
+    "target_normalization": {
+      "mean": 3.527280330657959,
+      "std": 0.6870638728141785
+    },
+    "held_family": null
+  },
+  "step": 312,
+  "common": {
+    "pooled_auc": 0.26866794258373206,
+    "macro_auc": 0.27720158952024115,
+    "masquerade_macro_auc": 0.2591416267399961,
+    "masquerade_without_coolant_macro_auc": 0.2551712194715068,
+    "per_class": {
+      "correlated_signal": {
+        "n": 246,
+        "auc": 0.3022459349593496
+      },
+      "max_engine_coolant_temp": {
+        "n": 43,
+        "auc": 0.2699186046511628
+      },
+      "max_speedometer": {
+        "n": 250,
+        "auc": 0.265288
+      },
+      "reverse_light_off": {
+        "n": 132,
+        "auc": 0.2356439393939394
+      },
+      "reverse_light_on": {
+        "n": 250,
+        "auc": 0.203508
+      },
+      "fuzzing": {
+        "n": 13,
+        "auc": 0.39153846153846156
+      },
+      "accelerator": {
+        "n": 250,
+        "auc": 0.362568
+      },
+      "masq_correlated_signal": {
+        "n": 236,
+        "auc": 0.26854661016949155
+      },
+      "masq_max_engine_coolant_temp": {
+        "n": 43,
+        "auc": 0.2750232558139535
+      },
+      "masq_max_speedometer": {
+        "n": 250,
+        "auc": 0.267268
+      },
+      "masq_reverse_light_off": {
+        "n": 127,
+        "auc": 0.2578582677165354
+      },
+      "masq_reverse_light_on": {
+        "n": 250,
+        "auc": 0.227012
+      }
+    },
+    "q99": 6.807081260681152,
+    "fpr": 0.016,
+    "tpr": 0.0
+  },
+  "deployment": {
+    "pooled_auc": 0.5142143540669857,
+    "macro_auc": 0.5470321809953382,
+    "masquerade_macro_auc": 0.5292477406211689,
+    "masquerade_without_coolant_macro_auc": 0.502321303683438,
+    "per_class": {
+      "correlated_signal": {
+        "n": 246,
+        "auc": 0.36271544715447157
+      },
+      "max_engine_coolant_temp": {
+        "n": 43,
+        "auc": 0.6257906976744186
+      },
+      "max_speedometer": {
+        "n": 250,
+        "auc": 0.649156
+      },
+      "reverse_light_off": {
+        "n": 132,
+        "auc": 0.5113939393939394
+      },
+      "reverse_light_on": {
+        "n": 250,
+        "auc": 0.506936
+      },
+      "fuzzing": {
+        "n": 13,
+        "auc": 0.7346153846153847
+      },
+      "accelerator": {
+        "n": 250,
+        "auc": 0.52754
+      },
+      "masq_correlated_signal": {
+        "n": 236,
+        "auc": 0.3577584745762712
+      },
+      "masq_max_engine_coolant_temp": {
+        "n": 43,
+        "auc": 0.636953488372093
+      },
+      "masq_max_speedometer": {
+        "n": 250,
+        "auc": 0.619088
+      },
+      "masq_reverse_light_off": {
+        "n": 127,
+        "auc": 0.5210787401574803
+      },
+      "masq_reverse_light_on": {
+        "n": 250,
+        "auc": 0.51136
+      }
+    },
+    "q99": 1.3085267210006715,
+    "fpr": 0.007,
+    "tpr": 0.0033492822966507177,
+    "teacher_spearman": {
+      "all": 0.06345382164522988,
+      "normal": 0.2608925128925129,
+      "attack": 0.047227380127125296
+    }
+  }
+}
