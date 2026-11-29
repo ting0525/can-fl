@@ -68,6 +68,73 @@ PY
             --lock "$lock" --teacher-scores "$root/teacher-test-reference.npz" --out "$root/test" \
             --shard-count 3 --shard-index "$shard"
         ;;
+    followup-score)
+        index=${1:?missing shard index}
+        "$python" -m canfl.student.followup_packs score --plan "$root/exp1/pack-plan.json" \
+            --index "$index" --shards 3 --out "$root/exp1/scoring/shard-$index.npz"
+        ;;
+    followup-fit)
+        pack=${1:?missing P0, P1, or P2}
+        group=${2:?missing B or C}
+        seed=${3:?missing seed}
+        family=${4:?missing family or all}
+        baseline="$HOME/data/can-fl/student-road/runs/road-student-d25-20261129"
+        "$python" -m canfl.student.experiment train --shared "$baseline/shared" --followup-early \
+            --pack "$root/exp1/packs/$pack/$family" --group "$group" --seed "$seed" \
+            --out "$root/exp1/train/$pack-$family-$group-s$seed"
+        ;;
+    followup-dense)
+        pack=${1:?missing selected pack}
+        group=${2:?missing B or E}
+        seed=${3:?missing seed}
+        family=${4:?missing family or all}
+        baseline="$HOME/data/can-fl/student-road/runs/road-student-d25-20261129"
+        input="$root/exp1/packs/$pack/$family"
+        if [[ $group == E ]]; then input="$root/exp2/normal-pack"; fi
+        "$python" -m canfl.student.experiment train --shared "$baseline/shared" --followup-dense \
+            --pack "$input" --group "$group" --seed "$seed" \
+            --out "$root/exp2/train/$family-$group-s$seed"
+        ;;
+    followup-local)
+        variant=${1:?missing A variant}
+        seed=${2:?missing seed}
+        "$python" -m canfl.student.experiment train --shared "$root/exp3/shared" \
+            --group A --seed "$seed" --local-variant "$variant" \
+            --out "$root/exp3/train/$variant-s$seed"
+        ;;
+    followup-recording-teacher)
+        exp="$root/exp4"
+        digest=$(<"$exp/approved.sha256")
+        [[ $digest =~ ^[0-9a-f]{64}$ ]]
+        printf '%s  %s\n' "$digest" "$exp/window-plan.json" | sha256sum -c -
+        "$python" -m canfl.teacher.run train --split v2 --kind modernbert \
+            --name scr-data-ep3-s0-followup-recording-holdout-20261129 \
+            --ratio 0.15 --window 128 --decimals 0 --fields ibg --seed 0 --epochs 3 \
+            --lr 0.0001 --batch 16 --accum 4 --max-train 0 --n-val 300 --max-minutes 210 \
+            --eval-every 100 --segments 4 --train-source ambient --ckpt-val strat \
+            --holdout ambient_dyno_drive_benign_anomaly,ambient_dyno_drive_extended_short,ambient_highway_street_driving_long,ambient_dyno_drive_extended_long
+        ;;
+    followup-recording-prepare|followup-recording-eval)
+        exp="$root/exp4"
+        digest=$(<"$exp/approved.sha256")
+        options=(--plan "$exp/window-plan.json" --out "$exp" --approval-digest "$digest")
+        if [[ $mode == followup-recording-prepare ]]; then
+            pack=${1:?missing selected pack}
+            baseline="$HOME/data/can-fl/student-road/runs/road-student-d25-20261129"
+            "$python" -m canfl.student.followup_holdout prepare "${options[@]}" \
+                --source-pack "$root/exp1/packs/$pack/all" --shared "$baseline/shared"
+        else
+            "$python" -m canfl.student.followup_holdout "${1:?mode}" "${options[@]}"
+        fi
+        ;;
+    followup-recording-fit)
+        group=${1:?missing B or C}
+        seed=${2:?missing seed}
+        exp="$root/exp4"
+        "$python" -m canfl.student.experiment train --shared "$exp/shared" \
+            --followup-holdout --pack "$exp/pack" --group "$group" --seed "$seed" \
+            --out "$exp/train/$group-s$seed"
+        ;;
     *)
         echo "Unknown mode: $mode" >&2
         exit 2

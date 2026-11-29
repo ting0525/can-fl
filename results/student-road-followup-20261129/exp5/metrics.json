@@ -1,0 +1,787 @@
+{
+  "design": "exploratory_second_analysis_normal_test_only",
+  "calibration_windows": 8334,
+  "test_normal_windows": 1000,
+  "local_threshold_covered_test_windows": 985,
+  "global_q99": {
+    "Teacher": 5.773038120269776,
+    "all-B-s0": -0.20146834656596171,
+    "all-B-s1": -0.18444853603839853,
+    "all-B-s2": -0.03402687281370133,
+    "all-C-s0": -5.840671062469482,
+    "all-C-s1": -4.278999166488647,
+    "all-C-s2": -6.946256551742553
+  },
+  "recomputed_global_calibration_q99": {
+    "Teacher": 5.773038120269776,
+    "all-B-s0": -0.20146834656596171,
+    "all-B-s1": -0.18444853603839853,
+    "all-B-s2": -0.03402687281370133,
+    "all-C-s0": -5.840671062469482,
+    "all-C-s1": -4.278999166488647,
+    "all-C-s2": -6.946256551742553
+  },
+  "global_false_positives": {
+    "Teacher": 25,
+    "all-B-s0": 14,
+    "all-B-s1": 20,
+    "all-B-s2": 26,
+    "all-C-s0": 24,
+    "all-C-s1": 14,
+    "all-C-s2": 30
+  },
+  "global_group_fpr_pct": {
+    "Teacher": 2.5,
+    "B": 2.0,
+    "C": 2.266666666666667
+  },
+  "covered_global_group_fpr_pct": {
+    "Teacher": 2.5380710659898478,
+    "B": 1.3536379018612523,
+    "C": 1.5228426395939085
+  },
+  "covered_recording_group_fpr_pct": {
+    "Teacher": 2.8426395939086295,
+    "B": 5.0761421319796955,
+    "C": 4.703891708967852
+  },
+  "recordings": [
+    {
+      "recording": "ambient_dyno_drive_basic_long",
+      "calibration_windows": 1007,
+      "calibration_share_pct": 12.083033357331413,
+      "test_normal_windows": 131,
+      "test_normal_share_pct": 13.1,
+      "calibration_lt_100": false,
+      "global_false_positives": {
+        "Teacher": 1,
+        "all-B-s0": 0,
+        "all-B-s1": 0,
+        "all-B-s2": 3,
+        "all-C-s0": 0,
+        "all-C-s1": 3,
+        "all-C-s2": 2
+      },
+      "global_group_false_positives": {
+        "Teacher": 1.0,
+        "B": 1.0,
+        "C": 1.6666666666666667
+      },
+      "global_group_fpr_pct": {
+        "Teacher": 0.7633587786259542,
+        "B": 0.7633587786259542,
+        "C": 1.272264631043257
+      },
+      "global_group_contribution_pp": {
+        "Teacher": 0.1,
+        "B": 0.1,
+        "C": 0.16666666666666669
+      },
+      "recording_q99": {
+        "Teacher": 5.376848948478698,
+        "all-B-s0": -0.3220453453063965,
+        "all-B-s1": -0.3143194025754932,
+        "all-B-s2": 0.07347550660371707,
+        "all-C-s0": -5.9309130382537845,
+        "all-C-s1": 2.200972201824092,
+        "all-C-s2": -6.944444122314454
+      },
+      "recording_false_positives": {
+        "Teacher": 4,
+        "all-B-s0": 11,
+        "all-B-s1": 2,
+        "all-B-s2": 0,
+        "all-C-s0": 0,
+        "all-C-s1": 1,
+        "all-C-s2": 2
+      },
+      "recording_group_false_positives": {
+        "Teacher": 4.0,
+        "B": 4.333333333333333,
+        "C": 1.0
+      },
+      "recording_group_fpr_pct": {
+        "Teacher": 3.053435114503817,
+        "B": 3.3078880407124682,
+        "C": 0.7633587786259542
+      }
+    },
+    {
+      "recording": "ambient_dyno_drive_basic_short",
+      "calibration_windows": 495,
+      "calibration_share_pct": 5.939524838012959,
+      "test_normal_windows": 33,
+      "test_normal_share_pct": 3.3,
+      "calibration_lt_100": false,
+      "global_false_positives": {
+        "Teacher": 1,
+        "all-B-s0": 0,
+        "all-B-s1": 1,
+        "all-B-s2": 1,
+        "all-C-s0": 0,
+        "all-C-s1": 0,
+        "all-C-s2": 0
+      },
+      "global_group_false_positives": {
+        "Teacher": 1.0,
+        "B": 0.6666666666666666,
+        "C": 0.0
+      },
+      "global_group_fpr_pct": {
+        "Teacher": 3.0303030303030303,
+        "B": 2.02020202020202,
+        "C": 0.0
+      },
+      "global_group_contribution_pp": {
+        "Teacher": 0.1,
+        "B": 0.06666666666666665,
+        "C": 0.0
+      },
+      "recording_q99": {
+        "Teacher": 5.361957498550415,
+        "all-B-s0": -0.13903741419315335,
+        "all-B-s1": -0.14393361479043956,
+        "all-B-s2": 0.07140297412872315,
+        "all-C-s0": -6.019277563095093,
+        "all-C-s1": -1.3495470738410946,
+        "all-C-s2": -7.008132219314575
+      },
+      "recording_false_positives": {
+        "Teacher": 1,
+        "all-B-s0": 0,
+        "all-B-s1": 0,
+        "all-B-s2": 0,
+        "all-C-s0": 2,
+        "all-C-s1": 0,
+        "all-C-s2": 0
+      },
+      "recording_group_false_positives": {
+        "Teacher": 1.0,
+        "B": 0.0,
+        "C": 0.6666666666666666
+      },
+      "recording_group_fpr_pct": {
+        "Teacher": 3.0303030303030303,
+        "B": 0.0,
+        "C": 2.02020202020202
+      }
+    },
+    {
+      "recording": "ambient_dyno_drive_benign_anomaly",
+      "calibration_windows": 251,
+      "calibration_share_pct": 3.011759059275258,
+      "test_normal_windows": 34,
+      "test_normal_share_pct": 3.4,
+      "calibration_lt_100": false,
+      "global_false_positives": {
+        "Teacher": 11,
+        "all-B-s0": 0,
+        "all-B-s1": 2,
+        "all-B-s2": 0,
+        "all-C-s0": 0,
+        "all-C-s1": 1,
+        "all-C-s2": 0
+      },
+      "global_group_false_positives": {
+        "Teacher": 11.0,
+        "B": 0.6666666666666666,
+        "C": 0.3333333333333333
+      },
+      "global_group_fpr_pct": {
+        "Teacher": 32.35294117647059,
+        "B": 1.96078431372549,
+        "C": 0.980392156862745
+      },
+      "global_group_contribution_pp": {
+        "Teacher": 1.1,
+        "B": 0.06666666666666665,
+        "C": 0.033333333333333326
+      },
+      "recording_q99": {
+        "Teacher": 5.351772356033326,
+        "all-B-s0": -0.6273265182971954,
+        "all-B-s1": -0.31523406505584717,
+        "all-B-s2": -0.37835419178009033,
+        "all-C-s0": -6.143524885177612,
+        "all-C-s1": -8.596904754638672,
+        "all-C-s2": -7.416292428970337
+      },
+      "recording_false_positives": {
+        "Teacher": 11,
+        "all-B-s0": 6,
+        "all-B-s1": 5,
+        "all-B-s2": 12,
+        "all-C-s0": 11,
+        "all-C-s1": 12,
+        "all-C-s2": 9
+      },
+      "recording_group_false_positives": {
+        "Teacher": 11.0,
+        "B": 7.666666666666667,
+        "C": 10.666666666666666
+      },
+      "recording_group_fpr_pct": {
+        "Teacher": 32.35294117647059,
+        "B": 22.54901960784314,
+        "C": 31.37254901960784
+      }
+    },
+    {
+      "recording": "ambient_dyno_drive_extended_long",
+      "calibration_windows": 508,
+      "calibration_share_pct": 6.095512359011279,
+      "test_normal_windows": 46,
+      "test_normal_share_pct": 4.6,
+      "calibration_lt_100": false,
+      "global_false_positives": {
+        "Teacher": 6,
+        "all-B-s0": 1,
+        "all-B-s1": 1,
+        "all-B-s2": 2,
+        "all-C-s0": 2,
+        "all-C-s1": 3,
+        "all-C-s2": 3
+      },
+      "global_group_false_positives": {
+        "Teacher": 6.0,
+        "B": 1.3333333333333333,
+        "C": 2.6666666666666665
+      },
+      "global_group_fpr_pct": {
+        "Teacher": 13.043478260869565,
+        "B": 2.8985507246376807,
+        "C": 5.797101449275361
+      },
+      "global_group_contribution_pp": {
+        "Teacher": 0.6,
+        "B": 0.1333333333333333,
+        "C": 0.2666666666666666
+      },
+      "recording_q99": {
+        "Teacher": 5.825266005516053,
+        "all-B-s0": -0.2373851934075355,
+        "all-B-s1": -0.17852659851312627,
+        "all-B-s2": 0.010461667776107788,
+        "all-C-s0": -6.00646418094635,
+        "all-C-s1": 2.3696706962585465,
+        "all-C-s2": -6.631485309600829
+      },
+      "recording_false_positives": {
+        "Teacher": 6,
+        "all-B-s0": 1,
+        "all-B-s1": 1,
+        "all-B-s2": 2,
+        "all-C-s0": 4,
+        "all-C-s1": 2,
+        "all-C-s2": 2
+      },
+      "recording_group_false_positives": {
+        "Teacher": 6.0,
+        "B": 1.3333333333333333,
+        "C": 2.6666666666666665
+      },
+      "recording_group_fpr_pct": {
+        "Teacher": 13.043478260869565,
+        "B": 2.8985507246376807,
+        "C": 5.797101449275361
+      }
+    },
+    {
+      "recording": "ambient_dyno_drive_extended_short",
+      "calibration_windows": 102,
+      "calibration_share_pct": 1.2239020878329734,
+      "test_normal_windows": 40,
+      "test_normal_share_pct": 4.0,
+      "calibration_lt_100": false,
+      "global_false_positives": {
+        "Teacher": 0,
+        "all-B-s0": 0,
+        "all-B-s1": 1,
+        "all-B-s2": 3,
+        "all-C-s0": 3,
+        "all-C-s1": 1,
+        "all-C-s2": 0
+      },
+      "global_group_false_positives": {
+        "Teacher": 0.0,
+        "B": 1.3333333333333333,
+        "C": 1.3333333333333333
+      },
+      "global_group_fpr_pct": {
+        "Teacher": 0.0,
+        "B": 3.333333333333333,
+        "C": 3.333333333333333
+      },
+      "global_group_contribution_pp": {
+        "Teacher": 0.0,
+        "B": 0.1333333333333333,
+        "C": 0.1333333333333333
+      },
+      "recording_q99": {
+        "Teacher": 5.989520217895507,
+        "all-B-s0": -0.340511687397957,
+        "all-B-s1": -0.03175517112016688,
+        "all-B-s2": -0.01788783023133881,
+        "all-C-s0": -5.774418358802795,
+        "all-C-s1": -7.713806304931641,
+        "all-C-s2": -7.174218397140503
+      },
+      "recording_false_positives": {
+        "Teacher": 0,
+        "all-B-s0": 2,
+        "all-B-s1": 0,
+        "all-B-s2": 3,
+        "all-C-s0": 2,
+        "all-C-s1": 2,
+        "all-C-s2": 0
+      },
+      "recording_group_false_positives": {
+        "Teacher": 0.0,
+        "B": 1.6666666666666667,
+        "C": 1.3333333333333333
+      },
+      "recording_group_fpr_pct": {
+        "Teacher": 0.0,
+        "B": 4.166666666666667,
+        "C": 3.333333333333333
+      }
+    },
+    {
+      "recording": "ambient_dyno_drive_radio_infotainment",
+      "calibration_windows": 247,
+      "calibration_share_pct": 2.9637628989680826,
+      "test_normal_windows": 36,
+      "test_normal_share_pct": 3.6,
+      "calibration_lt_100": false,
+      "global_false_positives": {
+        "Teacher": 0,
+        "all-B-s0": 1,
+        "all-B-s1": 0,
+        "all-B-s2": 2,
+        "all-C-s0": 0,
+        "all-C-s1": 0,
+        "all-C-s2": 0
+      },
+      "global_group_false_positives": {
+        "Teacher": 0.0,
+        "B": 1.0,
+        "C": 0.0
+      },
+      "global_group_fpr_pct": {
+        "Teacher": 0.0,
+        "B": 2.7777777777777777,
+        "C": 0.0
+      },
+      "global_group_contribution_pp": {
+        "Teacher": 0.0,
+        "B": 0.1,
+        "C": 0.0
+      },
+      "recording_q99": {
+        "Teacher": 5.770823633193969,
+        "all-B-s0": -0.691414247751236,
+        "all-B-s1": -0.474488372206688,
+        "all-B-s2": -0.41932388722896596,
+        "all-C-s0": -6.086292572021485,
+        "all-C-s1": -8.123232517242432,
+        "all-C-s2": -7.411538982391358
+      },
+      "recording_false_positives": {
+        "Teacher": 0,
+        "all-B-s0": 20,
+        "all-B-s1": 4,
+        "all-B-s2": 6,
+        "all-C-s0": 1,
+        "all-C-s1": 3,
+        "all-C-s2": 3
+      },
+      "recording_group_false_positives": {
+        "Teacher": 0.0,
+        "B": 10.0,
+        "C": 2.3333333333333335
+      },
+      "recording_group_fpr_pct": {
+        "Teacher": 0.0,
+        "B": 27.77777777777778,
+        "C": 6.481481481481482
+      }
+    },
+    {
+      "recording": "ambient_dyno_drive_winter",
+      "calibration_windows": 0,
+      "calibration_share_pct": 0.0,
+      "test_normal_windows": 7,
+      "test_normal_share_pct": 0.7,
+      "calibration_lt_100": true,
+      "global_false_positives": {
+        "Teacher": 0,
+        "all-B-s0": 0,
+        "all-B-s1": 0,
+        "all-B-s2": 1,
+        "all-C-s0": 4,
+        "all-C-s1": 0,
+        "all-C-s2": 2
+      },
+      "global_group_false_positives": {
+        "Teacher": 0.0,
+        "B": 0.3333333333333333,
+        "C": 2.0
+      },
+      "global_group_fpr_pct": {
+        "Teacher": 0.0,
+        "B": 4.761904761904761,
+        "C": 28.571428571428573
+      },
+      "global_group_contribution_pp": {
+        "Teacher": 0.0,
+        "B": 0.033333333333333326,
+        "C": 0.2
+      },
+      "recording_q99": null,
+      "recording_false_positives": null,
+      "recording_group_false_positives": null,
+      "recording_group_fpr_pct": null
+    },
+    {
+      "recording": "ambient_dyno_exercise_all_bits",
+      "calibration_windows": 1480,
+      "calibration_share_pct": 17.75857931365491,
+      "test_normal_windows": 194,
+      "test_normal_share_pct": 19.4,
+      "calibration_lt_100": false,
+      "global_false_positives": {
+        "Teacher": 4,
+        "all-B-s0": 4,
+        "all-B-s1": 6,
+        "all-B-s2": 4,
+        "all-C-s0": 2,
+        "all-C-s1": 4,
+        "all-C-s2": 7
+      },
+      "global_group_false_positives": {
+        "Teacher": 4.0,
+        "B": 4.666666666666667,
+        "C": 4.333333333333333
+      },
+      "global_group_fpr_pct": {
+        "Teacher": 2.0618556701030926,
+        "B": 2.4054982817869415,
+        "C": 2.2336769759450172
+      },
+      "global_group_contribution_pp": {
+        "Teacher": 0.4,
+        "B": 0.4666666666666667,
+        "C": 0.4333333333333333
+      },
+      "recording_q99": {
+        "Teacher": 5.6445531229972845,
+        "all-B-s0": -0.42822780698537827,
+        "all-B-s1": -0.1500334203243255,
+        "all-B-s2": -0.2780948022007942,
+        "all-C-s0": -5.707825236320495,
+        "all-C-s1": -4.671126384735107,
+        "all-C-s2": -7.36630078792572
+      },
+      "recording_false_positives": {
+        "Teacher": 4,
+        "all-B-s0": 20,
+        "all-B-s1": 4,
+        "all-B-s2": 37,
+        "all-C-s0": 2,
+        "all-C-s1": 5,
+        "all-C-s2": 53
+      },
+      "recording_group_false_positives": {
+        "Teacher": 4.0,
+        "B": 20.333333333333332,
+        "C": 20.0
+      },
+      "recording_group_fpr_pct": {
+        "Teacher": 2.0618556701030926,
+        "B": 10.481099656357388,
+        "C": 10.309278350515465
+      }
+    },
+    {
+      "recording": "ambient_dyno_idle_radio_infotainment",
+      "calibration_windows": 499,
+      "calibration_share_pct": 5.987520998320134,
+      "test_normal_windows": 57,
+      "test_normal_share_pct": 5.7,
+      "calibration_lt_100": false,
+      "global_false_positives": {
+        "Teacher": 0,
+        "all-B-s0": 0,
+        "all-B-s1": 0,
+        "all-B-s2": 0,
+        "all-C-s0": 0,
+        "all-C-s1": 0,
+        "all-C-s2": 0
+      },
+      "global_group_false_positives": {
+        "Teacher": 0.0,
+        "B": 0.0,
+        "C": 0.0
+      },
+      "global_group_fpr_pct": {
+        "Teacher": 0.0,
+        "B": 0.0,
+        "C": 0.0
+      },
+      "global_group_contribution_pp": {
+        "Teacher": 0.0,
+        "B": 0.0,
+        "C": 0.0
+      },
+      "recording_q99": {
+        "Teacher": 5.70522594451904,
+        "all-B-s0": -0.33681363344192516,
+        "all-B-s1": 0.03703577876090986,
+        "all-B-s2": -0.43109592080116277,
+        "all-C-s0": -5.874770069122315,
+        "all-C-s1": -5.593578481674196,
+        "all-C-s2": -7.404026107788086
+      },
+      "recording_false_positives": {
+        "Teacher": 0,
+        "all-B-s0": 0,
+        "all-B-s1": 0,
+        "all-B-s2": 0,
+        "all-C-s0": 0,
+        "all-C-s1": 0,
+        "all-C-s2": 3
+      },
+      "recording_group_false_positives": {
+        "Teacher": 0.0,
+        "B": 0.0,
+        "C": 1.0
+      },
+      "recording_group_fpr_pct": {
+        "Teacher": 0.0,
+        "B": 0.0,
+        "C": 1.7543859649122806
+      }
+    },
+    {
+      "recording": "ambient_dyno_reverse",
+      "calibration_windows": 0,
+      "calibration_share_pct": 0.0,
+      "test_normal_windows": 8,
+      "test_normal_share_pct": 0.8,
+      "calibration_lt_100": true,
+      "global_false_positives": {
+        "Teacher": 0,
+        "all-B-s0": 6,
+        "all-B-s1": 5,
+        "all-B-s2": 8,
+        "all-C-s0": 7,
+        "all-C-s1": 2,
+        "all-C-s2": 8
+      },
+      "global_group_false_positives": {
+        "Teacher": 0.0,
+        "B": 6.333333333333333,
+        "C": 5.666666666666667
+      },
+      "global_group_fpr_pct": {
+        "Teacher": 0.0,
+        "B": 79.16666666666666,
+        "C": 70.83333333333334
+      },
+      "global_group_contribution_pp": {
+        "Teacher": 0.0,
+        "B": 0.6333333333333333,
+        "C": 0.5666666666666668
+      },
+      "recording_q99": null,
+      "recording_false_positives": null,
+      "recording_group_false_positives": null,
+      "recording_group_fpr_pct": null
+    },
+    {
+      "recording": "ambient_highway_street_driving_diagnostics",
+      "calibration_windows": 505,
+      "calibration_share_pct": 6.0595152387808975,
+      "test_normal_windows": 43,
+      "test_normal_share_pct": 4.3,
+      "calibration_lt_100": false,
+      "global_false_positives": {
+        "Teacher": 0,
+        "all-B-s0": 0,
+        "all-B-s1": 1,
+        "all-B-s2": 0,
+        "all-C-s0": 2,
+        "all-C-s1": 0,
+        "all-C-s2": 1
+      },
+      "global_group_false_positives": {
+        "Teacher": 0.0,
+        "B": 0.3333333333333333,
+        "C": 1.0
+      },
+      "global_group_fpr_pct": {
+        "Teacher": 0.0,
+        "B": 0.7751937984496123,
+        "C": 2.3255813953488373
+      },
+      "global_group_contribution_pp": {
+        "Teacher": 0.0,
+        "B": 0.033333333333333326,
+        "C": 0.1
+      },
+      "recording_q99": {
+        "Teacher": 6.0617725563049305,
+        "all-B-s0": -0.17105448246002203,
+        "all-B-s1": -0.16329526960849775,
+        "all-B-s2": -0.02408625960350077,
+        "all-C-s0": -5.944532012939454,
+        "all-C-s1": -7.957331314086916,
+        "all-C-s2": -6.564522705078125
+      },
+      "recording_false_positives": {
+        "Teacher": 0,
+        "all-B-s0": 0,
+        "all-B-s1": 1,
+        "all-B-s2": 0,
+        "all-C-s0": 2,
+        "all-C-s1": 1,
+        "all-C-s2": 0
+      },
+      "recording_group_false_positives": {
+        "Teacher": 0.0,
+        "B": 0.3333333333333333,
+        "C": 1.0
+      },
+      "recording_group_fpr_pct": {
+        "Teacher": 0.0,
+        "B": 0.7751937984496123,
+        "C": 2.3255813953488373
+      }
+    },
+    {
+      "recording": "ambient_highway_street_driving_long",
+      "calibration_windows": 3240,
+      "calibration_share_pct": 38.8768898488121,
+      "test_normal_windows": 371,
+      "test_normal_share_pct": 37.1,
+      "calibration_lt_100": false,
+      "global_false_positives": {
+        "Teacher": 2,
+        "all-B-s0": 2,
+        "all-B-s1": 3,
+        "all-B-s2": 2,
+        "all-C-s0": 4,
+        "all-C-s1": 0,
+        "all-C-s2": 7
+      },
+      "global_group_false_positives": {
+        "Teacher": 2.0,
+        "B": 2.3333333333333335,
+        "C": 3.6666666666666665
+      },
+      "global_group_fpr_pct": {
+        "Teacher": 0.5390835579514824,
+        "B": 0.6289308176100629,
+        "C": 0.9883198562443845
+      },
+      "global_group_contribution_pp": {
+        "Teacher": 0.2,
+        "B": 0.23333333333333334,
+        "C": 0.36666666666666664
+      },
+      "recording_q99": {
+        "Teacher": 5.814024010658271,
+        "all-B-s0": -0.13367477759718882,
+        "all-B-s1": -0.2516173624992366,
+        "all-B-s2": -0.10275178372859928,
+        "all-C-s0": -5.998802824020386,
+        "all-C-s1": -8.113453559875488,
+        "all-C-s2": -6.864758114814758
+      },
+      "recording_false_positives": {
+        "Teacher": 2,
+        "all-B-s0": 2,
+        "all-B-s1": 5,
+        "all-B-s2": 6,
+        "all-C-s0": 9,
+        "all-C-s1": 4,
+        "all-C-s2": 4
+      },
+      "recording_group_false_positives": {
+        "Teacher": 2.0,
+        "B": 4.333333333333333,
+        "C": 5.666666666666667
+      },
+      "recording_group_fpr_pct": {
+        "Teacher": 0.5390835579514824,
+        "B": 1.1680143755615453,
+        "C": 1.5274034141958672
+      }
+    }
+  ],
+  "top20_sources": {
+    "Teacher": {
+      "recordings_by_rank": [
+        "ambient_dyno_drive_benign_anomaly",
+        "ambient_dyno_drive_benign_anomaly",
+        "ambient_dyno_drive_benign_anomaly",
+        "ambient_dyno_drive_benign_anomaly",
+        "ambient_dyno_drive_benign_anomaly",
+        "ambient_dyno_drive_benign_anomaly",
+        "ambient_dyno_drive_benign_anomaly",
+        "ambient_dyno_drive_benign_anomaly",
+        "ambient_dyno_drive_extended_long",
+        "ambient_dyno_drive_extended_long",
+        "ambient_dyno_drive_benign_anomaly",
+        "ambient_dyno_drive_extended_long",
+        "ambient_dyno_drive_extended_long",
+        "ambient_dyno_drive_extended_long",
+        "ambient_dyno_drive_basic_long",
+        "ambient_dyno_drive_basic_short",
+        "ambient_dyno_drive_extended_long",
+        "ambient_dyno_exercise_all_bits",
+        "ambient_dyno_exercise_all_bits",
+        "ambient_dyno_drive_benign_anomaly"
+      ],
+      "recording_counts": {
+        "ambient_dyno_drive_benign_anomaly": 10,
+        "ambient_dyno_drive_extended_long": 6,
+        "ambient_dyno_drive_basic_long": 1,
+        "ambient_dyno_drive_basic_short": 1,
+        "ambient_dyno_exercise_all_bits": 2
+      }
+    },
+    "all-B-s0": {
+      "recordings_by_rank": [
+        "ambient_dyno_exercise_all_bits",
+        "ambient_dyno_reverse",
+        "ambient_dyno_reverse",
+        "ambient_highway_street_driving_long",
+        "ambient_dyno_reverse",
+        "ambient_dyno_reverse",
+        "ambient_dyno_reverse",
+        "ambient_dyno_exercise_all_bits",
+        "ambient_highway_street_driving_long",
+        "ambient_dyno_exercise_all_bits",
+        "ambient_dyno_drive_radio_infotainment",
+        "ambient_dyno_reverse",
+        "ambient_dyno_exercise_all_bits",
+        "ambient_dyno_drive_extended_long",
+        "ambient_dyno_exercise_all_bits",
+        "ambient_highway_street_driving_long",
+        "ambient_dyno_exercise_all_bits",
+        "ambient_dyno_drive_extended_short",
+        "ambient_highway_street_driving_long",
+        "ambient_highway_street_driving_long"
+      ],
+      "recording_counts": {
+        "ambient_dyno_exercise_all_bits": 6,
+        "ambient_dyno_reverse": 6,
+        "ambient_highway_street_driving_long": 5,
+        "ambient_dyno_drive_radio_infotainment": 1,
+        "ambient_dyno_drive_extended_long": 1,
+        "ambient_dyno_drive_extended_short": 1
+      }
+    }
+  }
+}

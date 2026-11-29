@@ -73,12 +73,14 @@ def prepare_shared(context, out, commit):
     )
 
 
-def teacher_scorer(context):
-    root = run.RUNS / data.TEACHER
+def teacher_scorer(
+    context, *, per_message=False, name=data.TEACHER, weight_sha=data.TEACHER_SHA256
+):
+    root = run.RUNS / name
     cfg = json.loads((root / "config.json").read_text())
     with (root / "best" / "model.safetensors").open("rb") as stream:
         digest = hashlib.file_digest(stream, "sha256").hexdigest()
-    if digest != data.TEACHER_SHA256:
+    if digest != weight_sha:
         raise ValueError("Frozen Teacher weights do not match their registered fingerprint.")
     torch.cuda.set_per_process_memory_fraction(run.GPU_FRACTION)
     teacher = mlm.Teacher(cfg["kind"], path=str(root / "best"))
@@ -96,7 +98,8 @@ def teacher_scorer(context):
             )
             if not np.isfinite(nll).all():
                 raise ValueError("Teacher did not score every frame.")
-            values.append(screen.window_scores(nll.astype(np.float32), k=5).astype(np.float32))
+            nll = nll.astype(np.float32)
+            values.append(nll if per_message else screen.window_scores(nll, k=5).astype(np.float32))
             print(f"Teacher scored {min(first + 128, len(ids))}/{len(ids)} requested windows.")
         return np.concatenate(values)
 

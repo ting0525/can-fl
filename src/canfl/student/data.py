@@ -186,7 +186,14 @@ def encode(raw, vocab) -> Windows:
     )
 
 
-def load_public(group: str, path: Path | None, vocab):
+def load_public(
+    group: str,
+    path: Path | None,
+    vocab,
+    *,
+    expected_count=NORMAL_COUNT + ATTACK_COUNT,
+    teacher_sha256=TEACHER_SHA256,
+):
     """Only the selected group's permitted target file is opened."""
     kind = GROUP_PACK_KIND[group]
     if kind is None:
@@ -196,11 +203,11 @@ def load_public(group: str, path: Path | None, vocab):
     if path is None:
         raise ValueError(f"{group} requires a {kind} public pack.")
     manifest = json.loads((path / "manifest.json").read_text(encoding="utf-8"))
-    if manifest["kind"] != kind or manifest["teacher_sha256"] != TEACHER_SHA256:
+    if manifest["kind"] != kind or manifest["teacher_sha256"] != teacher_sha256:
         raise ValueError("Public pack kind or Teacher does not match the experiment.")
     raw = read_npz(path / "windows.npz", ("window_uid", *WINDOW_FIELDS))
     uids = raw["window_uid"]
-    if len(uids) != NORMAL_COUNT + ATTACK_COUNT or len(np.unique(uids)) != len(uids):
+    if len(uids) != expected_count or len(np.unique(uids)) != len(uids):
         raise ValueError("Invalid public window count or duplicate UIDs.")
     if "window_uids" in manifest:
         np.testing.assert_array_equal(uids, manifest["window_uids"])

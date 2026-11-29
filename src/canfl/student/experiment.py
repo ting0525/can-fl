@@ -12,9 +12,17 @@ from scipy.stats import spearmanr
 from torch.nn import functional as F
 
 from canfl.student import data
-from canfl.student.model import Student, random_mask
+from canfl.student.model import DenseStudent, Student, random_mask
 from canfl.student.prepare import save_npz
 from canfl.teacher import road, run, screen
+
+LOCAL_VARIANTS = {
+    "A-936": (936, 64, 2),
+    "A-1x": (3519, 64, 2),
+    "A-3x": (10557, 64, 2),
+    "A-1x-L": (3519, 128, 4),
+    "A-3x-L": (10557, 128, 4),
+}
 
 
 def save_checkpoint(path, model):
@@ -97,7 +105,42 @@ def train(args, defaults, device):
     commit = run.commit()
     if not args.smoke and (len(commit) != 40 or any(c not in "0123456789abcdef" for c in commit)):
         raise ValueError("Formal training requires an exported clean Git commit.")
-    public, targets, pack = data.load_public(group, args.pack, vocab)
+    early = getattr(args, "followup_early", False)
+    dense = getattr(args, "followup_dense", False)
+    variant = getattr(args, "local_variant", None)
+    holdout = getattr(args, "followup_holdout", False)
+    followup = early or dense or holdout
+    if variant and (group != "A" or followup or args.smoke):
+        raise ValueError("Local-only variants require a formal A run without follow-up packs.")
+    public_options = {}
+    if followup:
+        groups = ("B", "E") if dense else ("B", "C")
+        if (
+            sum((early, dense, holdout)) != 1
+            or group not in groups
+            or args.pack is None
+            or args.smoke
+        ):
+            raise ValueError("Invalid follow-up mode, group, or pack.")
+        planned = json.loads((args.pack / "manifest.json").read_text(encoding="utf-8"))
+        if planned.get("pack") not in ("P0", "P1", "P2") or planned.get("commit") != commit:
+            raise ValueError("Expected a registered follow-up pack from the current commit.")
+        public_options["expected_count"] = planned["windows"]
+        if holdout:
+            if defaults["approval_digest"] != planned["approval_digest"]:
+                raise ValueError(
+                    "Holdout pack and local pool require the same approved window plan."
+                )
+            public_options["teacher_sha256"] = defaults["fold_teacher_sha256"]
+    reader = {"B": "A-prime", "E": "A-prime-normal"}[group] if dense else group
+    public, targets, pack = data.load_public(reader, args.pack, vocab, **public_options)
+    if dense:
+        target_data = data.read_npz(args.pack / "message_scores.npz", ("window_uid", "msg_nll"))
+        if data.uid_digest(target_data["window_uid"]) != pack["window_uid_sha256"]:
+            raise ValueError("Per-message targets do not match the window order.")
+        targets = target_data["msg_nll"]
+        if targets.shape != (len(public.ids), data.WINDOW) or not np.isfinite(targets).all():
+            raise ValueError("Per-message targets are incomplete or nonfinite.")
     if pack is not None and pack["window_table_hash"] != defaults["window_table_hash"]:
         raise ValueError("Shared corpus and public pack use distinct window tables.")
     torch.manual_seed(seed)
@@ -109,7 +152,13 @@ def train(args, defaults, device):
     del local_raw
     out = args.out
     out.mkdir(parents=True)
-    network = make_model(defaults, device)
+    if variant:
+        last, width, layers = LOCAL_VARIANTS[variant]
+        if len(local.ids) != 112613:
+            raise ValueError("Local-only variants require the full 112,613-window pool.")
+        network = Student(len(vocab), width=width, layers=layers).to(device)
+    else:
+        network = DenseStudent(len(vocab)).to(device) if dense else make_model(defaults, device)
     optimizer = torch.optim.AdamW(network.parameters(), lr=0.001, weight_decay=0.01)
     if group in ("B", "E"):
         mean, std = float(targets.mean()), float(targets.std())
@@ -122,6 +171,10 @@ def train(args, defaults, device):
     if targets is not None:
         targets = torch.as_tensor(targets, dtype=torch.float32)
     when = (2,) if args.smoke else data.STEPS
+    if followup:
+        when = tuple(range(39, 937, 39))
+    if variant:
+        when = tuple([s for i in range(1, 13) if (s := round(i * 3519 / 4)) < last] + [last])
     dev = None if args.smoke else load_eval(args.shared / "dev.npz", vocab)
     if dev is not None and data.uid_digest(dev[2]) != defaults["dev_uid_sha256"]:
         raise ValueError("Development IDs differ from the registered shared manifest.")
@@ -133,7 +186,7 @@ def train(args, defaults, device):
         "commit": commit,
         "device": str(device),
         "gpu_model": torch.cuda.get_device_name(device) if device.type == "cuda" else None,
-        "teacher_sha256": data.TEACHER_SHA256 if group in ("B", "E") else None,
+        "teacher_sha256": pack["teacher_sha256"] if group in ("B", "E") else None,
         "pack": str(args.pack) if args.pack is not None else None,
         "public_uid_sha256": pack.get("window_uid_sha256") if pack else None,
         "local_uid_sha256": local_hash,
@@ -155,19 +208,31 @@ def train(args, defaults, device):
         "target_normalization": target_info,
         "held_family": pack["held_family"] if pack else None,
     }
+    if followup:
+        config["followup_pack"] = pack["pack"]
+        config["dense"] = dense
+    if holdout:
+        config["approval_digest"] = defaults["approval_digest"]
+    if variant:
+        config.update({"local_variant": variant, "width": width, "layers": layers})
+        dyno = np.asarray(defaults["development_dyno"], dtype=bool)
+        if dyno.shape != dev[1].shape:
+            raise ValueError("Development dyno flags must match the registered UID order.")
     data.write_json(out / "config.json", config)
     local_mask_rng = torch.Generator().manual_seed(seed + 10)
     public_mask_rng = torch.Generator().manual_seed(seed + 20)
     perm_rng = torch.Generator().manual_seed(seed + 30)
     public_batches = public_iterator(len(public.ids), perm_rng) if public is not None else None
-    logs, history = [], {}
+    logs, history, held_history = [], {}, {}
     started = time.monotonic()
     for step in range(1, when[-1] + 1):
         network.train()
-        begin = (step - 1) * data.BATCH
-        local_batch = local.take(slice(begin, begin + data.BATCH), device)
+        local_step = (step - 1) % 3519 if variant else step - 1
+        begin = local_step * data.BATCH
+        end = len(local.ids) if variant and local_step == 3518 else begin + data.BATCH
+        local_batch = local.take(slice(begin, end), device)
         local_loss = network.masked_nll(
-            local_batch, random_mask(data.BATCH, local_mask_rng, device)
+            local_batch, random_mask(len(local_batch.ids), local_mask_rng, device)
         ).mean()
         terms = {"local_mlm": local_loss}
         if public_batches is not None:
@@ -177,7 +242,7 @@ def train(args, defaults, device):
                 batch, random_mask(len(idx), public_mask_rng, device)
             ).mean()
             if targets is not None:
-                prediction = network(batch)
+                prediction = network.message_scores(batch) if dense else network(batch)
                 target = targets[idx].to(device)
                 if group in ("B", "E"):
                     terms["teacher_mse"] = F.mse_loss(prediction, target)
@@ -200,6 +265,20 @@ def train(args, defaults, device):
                 held = config["held_family"]
                 ignore = [k for k, n in road.ATTACKS.items() if n.removeprefix("masq_") == held]
                 m = basic_metrics(scores, labels, ignore)
+                if variant:
+                    main = dyno | (labels > 0)
+                    m["dyno_only_normals"] = basic_metrics(scores[main], labels[main])
+                    normal = labels == 0
+                    m["road_vs_dyno_normal_auc"] = screen._auc(
+                        scores[normal & dyno], scores[normal & ~dyno]
+                    )
+                if followup and ignore:
+                    per_class = basic_metrics(scores, labels)["per_class"]
+                    held_history[step] = {
+                        name: row
+                        for name, row in per_class.items()
+                        if name.removeprefix("masq_") == held
+                    }
                 save_npz(
                     out / f"dev-step-{step}.npz", window_uid=ids, labels=labels, deployment=scores
                 )
@@ -209,8 +288,14 @@ def train(args, defaults, device):
                     flush=True,
                 )
     summary = {"seconds": time.monotonic() - started, "loss": logs, "development": history}
+    if followup:
+        summary["held_development"] = held_history
     if history:
-        selected = max(history, key=lambda step: (history[step]["macro_auc"], -step))
+        selected = (
+            when[-1]
+            if variant
+            else max(history, key=lambda step: (history[step]["macro_auc"], -step))
+        )
         summary["selected_step"] = selected
         network.load_state_dict(
             torch.load(out / f"step-{selected}.pt", map_location=device, weights_only=True)
@@ -219,16 +304,41 @@ def train(args, defaults, device):
         selected_scores = predict(network, windows, device, group)
         save_npz(out / "development-selected.npz", window_uid=ids, labels=labels, **selected_scores)
         summary["selected_common"] = basic_metrics(selected_scores["common"], labels, ignore)
-        if group in ("B", "E"):
+        if variant:
+            torch.set_num_threads(2)
+            cpu = torch.device("cpu")
+            network.to(cpu)
+            sample = windows.take(slice(0, 128), cpu)
+            predict(network, sample, cpu, group, common=False)
+            timer = time.perf_counter()
+            predict(network, sample, cpu, group, common=False)
+            summary["cpu_ms_per_window"] = 1000 * (time.perf_counter() - timer) / len(sample.ids)
+        if group in ("B", "E") and not holdout:
             reference = run.RUNS / data.TEACHER / "msgscores-dev.npz"
             with np.load(reference) as teacher:
                 np.testing.assert_array_equal(ids, teacher["dev_idx"])
                 np.testing.assert_array_equal(labels, teacher["dev_label"])
                 teacher_scores = screen.window_scores(teacher["dev_nll"], k=5)
+                teacher_messages = teacher["dev_nll"] if dense else None
             keep = ~np.isin(labels, ignore)
             summary["teacher_spearman"] = concordance(
                 selected_scores["deployment"][keep], teacher_scores[keep], labels[keep]
             )
+            if dense:
+                with torch.inference_mode():
+                    predicted = np.concatenate(
+                        [
+                            network.message_scores(windows.take(slice(i, i + data.BATCH), device))
+                            .cpu()
+                            .numpy()
+                            for i in range(0, len(ids), data.BATCH)
+                        ]
+                    )
+                summary["message_spearman"] = concordance(
+                    predicted[keep].reshape(-1),
+                    teacher_messages[keep].reshape(-1),
+                    np.repeat(labels[keep], data.WINDOW),
+                )
         print(f"{group} seed={seed} selected step {selected} on the development set.", flush=True)
     data.write_json(out / "metrics.json", summary)
 
@@ -317,6 +427,10 @@ def main():
     train_cli.add_argument("--seed", type=int, choices=(0, 1, 2), required=True)
     train_cli.add_argument("--pack", type=Path)
     train_cli.add_argument("--smoke", action="store_true")
+    train_cli.add_argument("--followup-early", action="store_true")
+    train_cli.add_argument("--followup-dense", action="store_true")
+    train_cli.add_argument("--followup-holdout", action="store_true")
+    train_cli.add_argument("--local-variant", choices=tuple(LOCAL_VARIANTS))
     test_cli = actions.add_parser("formal-evaluate")
     test_cli.add_argument("--lock", type=Path, required=True)
     test_cli.add_argument("--teacher-scores", type=Path, required=True)

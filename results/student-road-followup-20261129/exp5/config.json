@@ -1,0 +1,22 @@
+{
+  "commit": "03ab26ef8286e045fb713dbdec3f3a74c17b2e3c",
+  "commit_role": "locked model and calibration inference source",
+  "analysis_script_sha256": "f15f72a7e3222ff44962953cba66451a0416163e019540e7ae5ee613089ede35",
+  "normal_inputs_sha256": "c5a87cf3996c7bf66033a6c3c1de1155e580821567ede6f0d9378e6e00bb3609",
+  "calibration_windows": 8334,
+  "test_normal_windows": 1000,
+  "quantile": 0.99,
+  "quantile_method": "linear",
+  "alarm_operator": ">",
+  "models": [
+    "Teacher",
+    "all-B-s0",
+    "all-B-s1",
+    "all-B-s2",
+    "all-C-s0",
+    "all-C-s1",
+    "all-C-s2"
+  ],
+  "minimum_flagged_calibration_windows": 100,
+  "test_scores": "existing formal scores, normal subset only"
+}

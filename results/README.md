@@ -17,6 +17,7 @@
 | [2026-11-27 的 3 epochs 對照](teacher-road-screen/ep3-20261127.md) | Teacher 收尾 | 同一個 ROAD v2 測試集的 1.5／3 epochs、seed 0 比較，含 12 類 AUROC 及主機匯出的設定、訓練紀錄和原始結果 |
 | [2026-11-28 Student 試跑](student-road-pilot-20261128/README.md) | 2.3-0 | 純分數回歸、Student 正常錄製留出、兩模型共同留出及同窗口 Teacher 診斷，含結果 JSON、歷史腳本與來源雜湊。 |
 | [ROAD Student D25](student-road-d25-20261129/README.md) | 2.3-0 至 2.3-4 | Teacher 確認、72 個 Student 訓練、六家族留出和一次正式保留測試。[正式結果與逐類比較](student-road-d25-20261129/stage4/README.md) |
+| [ROAD Student 後續實驗 5](student-road-followup-20261129/exp5/README.md) | 2.3-5、2.3-6 | 探索性第二次分析。依錄製拆解正常窗誤報，並比較全域與逐錄製 q99。 |
 | [moriano-rerun/](moriano-rerun/) | 2.2-15 | [重現與規則對照](moriano-rerun/compare.md)，包括逐窗口稽核、highway_long Teacher 對照與 TTW。[數據](moriano-rerun/compare.json) |
 
 舊 POC 與 Car-Hacking 結果仍可從 [GitHub 封存結果](https://github.com/ting0525/can-fl/tree/7fc39ccd7a6a8127eb5383ecfe3c96c54e355c56/results)查閱，包含 S06–S12b、早期蒸餾和 Car-Hacking Teacher。標記資訊見 [分支與 tag](../docs/branches.md)。
