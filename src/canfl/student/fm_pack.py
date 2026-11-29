@@ -236,11 +236,16 @@ def build(args):
     context = data.RoadWindows.load()
     order = public_order(context)
     exclude = tuple(args.exclude_recordings or ())
-    names = ["all", *data.FAMILIES] if not exclude else ["holdout"]
-    plans = {
-        name: select(context, order, None if name in ("all", "holdout") else name, exclude)
-        for name in names
-    }
+    if args.ids_file:
+        # Reference pack with a given window list (e.g. the label-stratified P0 of 2.3-1).
+        with np.load(args.ids_file) as given:
+            plans = {args.ids_name: np.sort(given["window_uid"])}
+    else:
+        names = ["all", *data.FAMILIES] if not exclude else ["holdout"]
+        plans = {
+            name: select(context, order, None if name in ("all", "holdout") else name, exclude)
+            for name in names
+        }
     for name, ids in plans.items():
         context.validate_training(ids, "public")
         if exclude and np.isin(context.recordings[ids], exclude).any():
@@ -281,8 +286,9 @@ def build(args):
     for name, ids in plans.items():
         rows = np.array([position[u] for u in ids.tolist()])
         meta = {
-            "kind": "label-free",
-            "held_family": None if name in ("all", "holdout") else name,
+            "kind": "given-list" if args.ids_file else "label-free",
+            "ids_file": str(args.ids_file) if args.ids_file else None,
+            "held_family": name if name in data.FAMILIES else None,
             "excluded_recordings": list(exclude),
             "audit_union_rows": audit.tolist(),
             "audit_max_top5_error": error,
@@ -300,6 +306,8 @@ def main():
     b.add_argument("--fm-sha", default=data.TEACHER_SHA256)
     b.add_argument("--score-cache", type=Path, nargs="*")
     b.add_argument("--exclude-recordings", nargs="*")
+    b.add_argument("--ids-file", type=Path, help="npz with window_uid for a given-list pack")
+    b.add_argument("--ids-name", default="P0")
     args = parser.parse_args()
     if args.out.exists():
         raise FileExistsError(args.out)
