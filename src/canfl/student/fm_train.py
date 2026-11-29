@@ -1,0 +1,420 @@
+"""2.3-11 centralized training: FM-guided self-supervised Students and their baselines.
+
+Groups (registered in docs/steps/2.3-11-student-fm-guided-preregistration.md):
+S1 local masked filling only; S1+score adds FM score distillation; S1+feat adds FM feature
+distillation; main adds both; C adds true labels instead of the FM (reference only); LSTM
+predicts the next frame. No group fills in knowledge-pack windows, because the pack contains
+attack windows. Deployment fuses the filling score and the score head through calibration
+percentiles (half A) and takes the q99 of the fused score on calibration half B.
+"""
+
+import argparse
+import json
+import time
+from pathlib import Path
+
+import numpy as np
+import torch
+from torch import nn
+from torch.nn import functional as F
+
+from canfl.student import data
+from canfl.student.model import BYTE_PAD, MAX_DLC, Student, Windows, random_mask
+from canfl.student.prepare import save_npz
+from canfl.teacher import road, run, screen
+
+GROUPS = {
+    # name: (score distillation, feature distillation, true labels, LSTM)
+    "S1": (False, False, False, False),
+    "S1+score": (True, False, False, False),
+    "S1+feat": (False, True, False, False),
+    "main": (True, True, False, False),
+    "C": (False, False, True, False),
+    "LSTM": (False, False, False, True),
+}
+SIZES = {"S": (64, 2), "M": (128, 4)}
+FEATS = {"msg32": 32, "win64": 64}
+LOCAL_PASS = 3519  # 112,613 local windows: 3,518 batches of 32 and a final batch of 37
+LONG = 3 * LOCAL_PASS
+PHASE2 = 2048
+CAL_SEED = 2312
+LSTM_HIDDEN = 96
+
+
+class FMStudent(Student):
+    """Student with an optional FM feature head on top of the shared encoder."""
+
+    def __init__(self, n_ids, *, width, layers, feat=None):
+        super().__init__(n_ids, width=width, layers=layers)
+        self.feat = feat
+        self.feat_head = nn.Linear(width, FEATS[feat]) if feat else None
+
+    def pack_outputs(self, x: Windows):
+        hidden = self.features(x)
+        pooled = hidden.mean(dim=1)
+        score = self.score_head(pooled).squeeze(-1)
+        feat = None
+        if self.feat == "msg32":
+            feat = self.feat_head(hidden)
+        elif self.feat == "win64":
+            feat = self.feat_head(pooled)
+        return score, feat
+
+
+class NextFrameLSTM(nn.Module):
+    """Unidirectional LSTM that predicts frame t+1 (ID and valid bytes) from frames <= t."""
+
+    def __init__(self, n_ids, hidden=LSTM_HIDDEN):
+        super().__init__()
+        self.ids = nn.Embedding(n_ids + 1, 24)
+        self.bytes = nn.Embedding(BYTE_PAD + 1, 8, padding_idx=BYTE_PAD)
+        self.dlc = nn.Embedding(MAX_DLC + 1, 4)
+        self.project = nn.Linear(24 + 8 * 8 + 4 + 2, 64)
+        self.lstm = nn.LSTM(64, hidden, batch_first=True)
+        self.id_head = nn.Linear(hidden, n_ids + 1)
+        self.byte_features = nn.Linear(hidden, 8 * 16)
+        self.byte_head = nn.Linear(16, BYTE_PAD)
+
+    def frame_nll(self, x: Windows) -> torch.Tensor:
+        token = torch.cat(
+            (self.ids(x.ids), self.bytes(x.payload).flatten(2), self.dlc(x.dlc), x.timing),
+            dim=-1,
+        )
+        out, _ = self.lstm(self.project(token))
+        out = out[:, :-1]
+        ids, payload, dlc = x.ids[:, 1:], x.payload[:, 1:], x.dlc[:, 1:]
+        id_loss = F.cross_entropy(self.id_head(out).transpose(1, 2), ids, reduction="none")
+        logits = self.byte_head(self.byte_features(out).reshape(*out.shape[:2], MAX_DLC, 16))
+        byte_loss = F.cross_entropy(
+            logits.permute(0, 3, 1, 2), payload, ignore_index=BYTE_PAD, reduction="none"
+        )
+        return (id_loss + byte_loss.sum(dim=-1)) / (1 + dlc)
+
+    @torch.inference_mode()
+    def top5_nll(self, x: Windows) -> torch.Tensor:
+        return self.frame_nll(x).topk(5, dim=1).values.mean(dim=1)
+
+
+def percentiles(reference, values):
+    ref = np.sort(np.asarray(reference))
+    return np.searchsorted(ref, np.asarray(values), side="right") / len(ref)
+
+
+def fuse(cal_a, scores, how="max"):
+    """Convert each score to calibration-half-A percentiles; fuse by max (registered) or mean."""
+    parts = [percentiles(cal_a[key], scores[key]) for key in ("fill", "head") if key in scores]
+    stacked = np.stack(parts)
+    return stacked.max(axis=0) if how == "max" else stacked.mean(axis=0)
+
+
+def auc_metrics(score, labels, dyno=None, ignore=()):
+    normal = labels == 0
+    classes = {}
+    for label, name in road.ATTACKS.items():
+        attack = labels == label
+        if attack.any() and label not in ignore:
+            classes[name] = screen._auc(score[normal], score[attack])
+    out = {"macro_auc": float(np.mean(list(classes.values()))), "per_class": classes}
+    if dyno is not None:
+        bench = normal & dyno
+        out["dyno_macro_auc"] = float(
+            np.mean(
+                [
+                    screen._auc(score[bench], score[labels == k])
+                    for k in road.ATTACKS
+                    if (labels == k).any() and k not in ignore
+                ]
+            )
+        )
+        out["road_vs_dyno_normal_auc"] = screen._auc(score[bench], score[normal & ~dyno])
+    return out
+
+
+@torch.inference_mode()
+def score_windows(model, windows, device, head, batch=128):
+    model.eval()
+    fill, scalar = [], []
+    for start in range(0, len(windows.ids), batch):
+        part = windows.take(slice(start, start + batch), device)
+        fill.append(model.top5_nll(part).float().cpu().numpy())
+        if head:
+            scalar.append(model.pack_outputs(part)[0].float().cpu().numpy())
+    out = {"fill": np.concatenate(fill)}
+    if head:
+        out["head"] = np.concatenate(scalar)
+    if any(not np.isfinite(v).all() for v in out.values()):
+        raise ValueError("Nonfinite Student score.")
+    return out
+
+
+def calibration_halves(n):
+    order = np.random.default_rng(CAL_SEED).permutation(n)
+    return np.sort(order[: n // 2]), np.sort(order[n // 2 :])
+
+
+def held_labels(family):
+    if family is None:
+        return ()
+    return tuple(k for k, n in road.ATTACKS.items() if n.removeprefix("masq_") == family)
+
+
+def schedule(group, name):
+    score = GROUPS[group][0] or GROUPS[group][2]
+    if not score or name == "J":
+        last = LONG
+        every = 256 if score else LOCAL_PASS // 4
+        steps = list(range(every, last + 1, every))
+        if steps[-1] != last:
+            steps.append(last)
+        return last, 1 if score else None, steps
+    last = LONG + PHASE2
+    return last, LONG + 1, [LONG, *range(LONG + 128, last + 1, 128)]
+
+
+def load_windows(path, vocab, extra=()):
+    raw = data.read_npz(path, ("window_uid", *data.WINDOW_FIELDS, *extra))
+    return data.encode(raw, vocab), raw
+
+
+def train(args):
+    score_on, feat_on, label_on, is_lstm = GROUPS[args.group]
+    commit = run.commit()
+    if not args.smoke and (len(commit) != 40 or any(c not in "0123456789abcdef" for c in commit)):
+        raise ValueError("Formal training requires an exported clean Git commit.")
+    if feat_on != bool(args.feat):
+        raise ValueError("--feat is required exactly for groups with feature distillation.")
+    if is_lstm and args.size != "S":
+        raise ValueError("The LSTM baseline is registered at the S size only.")
+    device = torch.device(args.device)
+    shared = json.loads((args.shared / "manifest.json").read_text(encoding="utf-8"))
+    vocab = np.asarray(shared["id_vocab"])
+    local, local_raw = load_windows(args.shared / "local.npz", vocab)
+    if not args.smoke and data.uid_digest(local_raw["window_uid"]) != shared["local_uid_sha256"]:
+        raise ValueError("Local window order differs from the registered manifest.")
+    del local_raw
+    dev, dev_raw = load_windows(args.shared / "dev.npz", vocab, ("label", "recording_group"))
+    dev_labels = dev_raw["label"]
+    dyno = np.asarray(shared["development_dyno"], dtype=bool)
+    cal, cal_raw = load_windows(args.calibration, vocab, ("label", "recording_group"))
+    if not np.all(cal_raw["label"] == 0):
+        raise ValueError("Calibration windows must be normal.")
+    half_a, half_b = calibration_halves(len(cal.ids))
+    cal_a = Windows(*(t[half_a] for t in cal))
+    cal_b = Windows(*(t[half_b] for t in cal))
+    if args.exclude_dev_recordings:
+        keep = ~np.isin(dev_raw["recording_group"], args.exclude_dev_recordings) | (dev_labels > 0)
+        dev = Windows(*(t[keep] for t in dev))
+        dev_labels, dyno = dev_labels[keep], dyno[keep]
+    pack_meta, pack, target, feat_target = None, None, None, None
+    if score_on or feat_on or label_on:
+        pack_meta = json.loads((args.pack / "manifest.json").read_text(encoding="utf-8"))
+        pack, pack_raw = load_windows(args.pack / "windows.npz", vocab)
+        uids = pack_raw["window_uid"]
+        if data.uid_digest(uids) != pack_meta["window_uid_sha256"]:
+            raise ValueError("Pack windows differ from their manifest.")
+        if score_on:
+            scores = data.read_npz(
+                args.pack / "fm_scores.npz", ("window_uid", "score_top5", "teacher_seen")
+            )
+            np.testing.assert_array_equal(scores["window_uid"], uids)
+            raw_target = scores["score_top5"].astype(np.float32)
+            target = (raw_target - raw_target.mean()) / raw_target.std()
+        if label_on:
+            labels = data.read_npz(
+                args.pack / "labels.npz", ("window_uid", "is_attack", "family", "recording_group")
+            )
+            np.testing.assert_array_equal(labels["window_uid"], uids)
+            target = labels["is_attack"].astype(np.float32)
+        if feat_on:
+            feats = data.read_npz(args.pack / f"fm_feat_{args.feat}.npz", ("window_uid", "feat"))
+            np.testing.assert_array_equal(feats["window_uid"], uids)
+            feat_target = torch.as_tensor(feats["feat"].astype(np.float32))
+        if target is not None:
+            target = torch.as_tensor(target)
+    torch.manual_seed(args.seed)
+    width, layers = SIZES[args.size]
+    if is_lstm:
+        model = NextFrameLSTM(len(vocab)).to(device)
+    else:
+        model = FMStudent(len(vocab), width=width, layers=layers, feat=args.feat).to(device)
+    optimizer = torch.optim.AdamW(model.parameters(), lr=1e-3, weight_decay=0.01)
+    last, score_from, checkpoints = schedule(args.group, args.schedule)
+    if args.smoke:
+        last, checkpoints = 4, [2, 4]
+        score_from = 1 if score_from else None
+    head = (score_on or label_on) and not is_lstm
+    params = sum(p.numel() for p in model.parameters())
+    config = {
+        "group": args.group,
+        "size": args.size,
+        "feat": args.feat,
+        "schedule": args.schedule,
+        "seed": args.seed,
+        "smoke": args.smoke,
+        "commit": commit,
+        "gpu": torch.cuda.get_device_name(device) if device.type == "cuda" else None,
+        "parameters": params,
+        "pack": str(args.pack) if pack is not None else None,
+        "pack_uid_sha256": pack_meta["window_uid_sha256"] if pack_meta else None,
+        "pack_fm_sha256": pack_meta["fm_sha256"] if pack_meta else None,
+        "held_family": args.held_family,
+        "exclude_dev_recordings": args.exclude_dev_recordings,
+        "local_uid_sha256": shared["local_uid_sha256"],
+        "steps": last,
+        "score_from_step": score_from,
+        "checkpoints": checkpoints,
+        "loss_weights": {"beta": 1.0, "gamma": 1.0},
+        "optimizer": {"name": "AdamW", "lr": 1e-3, "weight_decay": 0.01, "clip": 1.0},
+        "seeds": {"init": args.seed, "local_mask": args.seed + 10, "pack_order": args.seed + 30},
+        "calibration_seed": CAL_SEED,
+    }
+    args.out.mkdir(parents=True)
+    data.write_json(args.out / "config.json", config)
+    mask_rng = torch.Generator().manual_seed(args.seed + 10)
+    order_rng = torch.Generator().manual_seed(args.seed + 30)
+    batches = None
+    if pack is not None:
+
+        def pack_batches():
+            while True:
+                yield from torch.randperm(len(pack.ids), generator=order_rng).split(data.BATCH)
+
+        batches = pack_batches()
+    ignore = held_labels(args.held_family)
+    history, logs = {}, []
+    started = time.monotonic()
+    for step in range(1, last + 1):
+        model.train()
+        local_step = (step - 1) % LOCAL_PASS
+        begin = local_step * data.BATCH
+        end = len(local.ids) if local_step == LOCAL_PASS - 1 else begin + data.BATCH
+        batch = local.take(slice(begin, end), device)
+        if is_lstm:
+            terms = {"local_next": model.frame_nll(batch).mean()}
+        else:
+            mask = random_mask(len(batch.ids), mask_rng, device)
+            terms = {"local_mlm": model.masked_nll(batch, mask).mean()}
+        if batches is not None:
+            idx = next(batches)
+            part = pack.take(idx, device)
+            score, feat = model.pack_outputs(part)
+            if feat_on:
+                terms["fm_feat"] = F.mse_loss(feat, feat_target[idx].to(device))
+            if (score_on or label_on) and step >= score_from:
+                goal = target[idx].to(device)
+                if score_on:
+                    terms["fm_score"] = F.mse_loss(score, goal)
+                else:
+                    terms["label_bce"] = F.binary_cross_entropy_with_logits(score, goal)
+        loss = sum(terms.values())
+        if not torch.isfinite(loss):
+            raise ValueError(f"Nonfinite loss at step {step}.")
+        optimizer.zero_grad(set_to_none=True)
+        loss.backward()
+        torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0, error_if_nonfinite=True)
+        optimizer.step()
+        if step % 100 == 0 or step in checkpoints:
+            logs.append({"step": step, **{k: float(v.detach()) for k, v in terms.items()}})
+        if step in checkpoints:
+            torch.save(
+                {k: v.detach().cpu() for k, v in model.state_dict().items()},
+                args.out / f"step-{step}.pt",
+            )
+            dev_scores = score_windows(model, dev, device, head)
+            ref = score_windows(model, cal_a, device, head)
+            fused = fuse(ref, dev_scores)
+            row = auc_metrics(fused, dev_labels, dyno, ignore)
+            row["components"] = {
+                k: auc_metrics(v, dev_labels, dyno, ignore) for k, v in dev_scores.items()
+            }
+            history[step] = row
+            save_npz(
+                args.out / f"dev-step-{step}.npz", labels=dev_labels, fused=fused, **dev_scores
+            )
+            print(
+                f"{args.group} {args.size} seed={args.seed} step={step} "
+                f"fused macro={row['macro_auc']:.4f} dyno={row['dyno_macro_auc']:.4f} "
+                f"{ {k: round(float(v.detach()), 4) for k, v in terms.items()} }",
+                flush=True,
+            )
+    selected = max(history, key=lambda s: (history[s]["macro_auc"], -s))
+    for step in checkpoints:
+        if step not in (selected, last):
+            (args.out / f"step-{step}.pt").unlink()
+    model.load_state_dict(torch.load(args.out / f"step-{selected}.pt", weights_only=True))
+    dev_scores = score_windows(model, dev, device, head)
+    ref_a = score_windows(model, cal_a, device, head)
+    ref_b = score_windows(model, cal_b, device, head)
+    final = {}
+    for how in ("max", "mean"):
+        fused_dev, fused_b = fuse(ref_a, dev_scores, how), fuse(ref_a, ref_b, how)
+        threshold = float(np.quantile(fused_b, 0.99))
+        row = auc_metrics(fused_dev, dev_labels, dyno, ignore)
+        alarms = fused_dev > threshold
+        row["q99"] = threshold
+        row["fpr"] = float(alarms[dev_labels == 0].mean())
+        row["tpr_per_class"] = {
+            name: float(alarms[dev_labels == k].mean())
+            for k, name in road.ATTACKS.items()
+            if (dev_labels == k).any()
+        }
+        final[how] = row
+    held = {}
+    if ignore:
+        for how in ("max", "mean"):
+            fused_dev = fuse(ref_a, dev_scores, how)
+            normal = dev_labels == 0
+            held[how] = {
+                road.ATTACKS[k]: {
+                    "auc": screen._auc(fused_dev[normal], fused_dev[dev_labels == k]),
+                    "tpr": float((fused_dev[dev_labels == k] > final[how]["q99"]).mean()),
+                }
+                for k in ignore
+                if (dev_labels == k).any()
+            }
+    torch.set_num_threads(2)
+    cpu = torch.device("cpu")
+    model.to(cpu)
+    sample = dev.take(slice(0, 128), cpu)
+    score_windows(model, sample, cpu, head, batch=32)
+    timer = time.perf_counter()
+    score_windows(model, sample, cpu, head, batch=32)
+    cpu_ms = 1000 * (time.perf_counter() - timer) / len(sample.ids)
+    summary = {
+        "seconds": time.monotonic() - started,
+        "parameters": params,
+        "selected_step": selected,
+        "development": history,
+        "selected": final,
+        "held_family_development": held,
+        "selected_components": {
+            k: auc_metrics(v, dev_labels, dyno, ignore) for k, v in dev_scores.items()
+        },
+        "cpu_ms_per_window": cpu_ms,
+        "loss": logs,
+    }
+    data.write_json(args.out / "metrics.json", summary)
+    print(f"{args.group} {args.size} seed={args.seed} selected {selected}; done.", flush=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--group", choices=tuple(GROUPS), required=True)
+    parser.add_argument("--size", choices=tuple(SIZES), required=True)
+    parser.add_argument("--feat", choices=tuple(FEATS))
+    parser.add_argument("--schedule", choices=("J", "T"), default="J")
+    parser.add_argument("--seed", type=int, required=True)
+    parser.add_argument("--shared", type=Path, required=True)
+    parser.add_argument("--calibration", type=Path, required=True)
+    parser.add_argument("--pack", type=Path)
+    parser.add_argument("--held-family", choices=data.FAMILIES)
+    parser.add_argument("--exclude-dev-recordings", nargs="*")
+    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--device", default="cuda")
+    parser.add_argument("--smoke", action="store_true")
+    args = parser.parse_args()
+    train(args)
+
+
+if __name__ == "__main__":
+    main()

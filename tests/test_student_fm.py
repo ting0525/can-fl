@@ -1,0 +1,97 @@
+"""2.3-11 FM-guided Student: shapes, parameter budgets, fusion, schedules, PCA and pack nesting."""
+
+from types import SimpleNamespace
+
+import numpy as np
+import torch
+
+from canfl.student import fm_pack, fm_train
+from canfl.student.model import BYTE_PAD, WINDOW, Windows
+
+
+def fake_windows(n, n_ids=106, seed=0):
+    g = torch.Generator().manual_seed(seed)
+    dlc = torch.randint(0, 9, (n, WINDOW), generator=g)
+    payload = torch.randint(0, 256, (n, WINDOW, 8), generator=g)
+    payload = torch.where(torch.arange(8) < dlc[..., None], payload, BYTE_PAD)
+    return Windows(
+        torch.randint(0, n_ids + 1, (n, WINDOW), generator=g),
+        payload,
+        dlc,
+        torch.rand((n, WINDOW, 2), generator=g),
+    )
+
+
+def count(model):
+    return sum(p.numel() for p in model.parameters())
+
+
+def test_student_sizes_match_registered_parameter_counts():
+    assert count(fm_train.FMStudent(106, width=64, layers=2)) == 105_760
+    assert count(fm_train.FMStudent(106, width=128, layers=4)) == 598_304
+    with_msg = fm_train.FMStudent(106, width=64, layers=2, feat="msg32")
+    assert count(with_msg) == 105_760 + 64 * 32 + 32
+
+
+def test_lstm_budget_is_close_to_small_student():
+    lstm = fm_train.NextFrameLSTM(106)
+    assert abs(count(lstm) - 105_760) / 105_760 < 0.10
+
+
+def test_pack_outputs_and_scores_have_expected_shapes():
+    x = fake_windows(3)
+    for feat, shape in (("msg32", (3, WINDOW, 32)), ("win64", (3, 64))):
+        model = fm_train.FMStudent(106, width=64, layers=2, feat=feat)
+        score, out = model.pack_outputs(x)
+        assert score.shape == (3,) and out.shape == shape
+    lstm = fm_train.NextFrameLSTM(106)
+    assert lstm.frame_nll(x).shape == (3, WINDOW - 1)
+    assert lstm.top5_nll(x).shape == (3,)
+
+
+def test_fusion_uses_calibration_percentiles():
+    cal = {"fill": np.arange(100.0), "head": np.arange(100.0) * 2}
+    scores = {"fill": np.array([0.0, 50.0, 200.0]), "head": np.array([150.0, 0.0, -5.0])}
+    fused = fm_train.fuse(cal, scores, "max")
+    assert np.allclose(fused, [0.76, 0.51, 1.0])
+    mean = fm_train.fuse(cal, scores, "mean")
+    assert np.all(mean <= fused)
+    only = fm_train.fuse({"fill": cal["fill"]}, {"fill": scores["fill"]})
+    assert np.allclose(only, [0.01, 0.51, 1.0])
+
+
+def test_schedules_follow_the_registration():
+    last, start, steps = fm_train.schedule("main", "J")
+    assert (last, start) == (10_557, 1) and steps[0] == 256 and steps[-1] == 10_557
+    last, start, steps = fm_train.schedule("main", "T")
+    assert (last, start) == (10_557 + 2048, 10_558)
+    assert steps[0] == 10_557 and steps[1] == 10_557 + 128 and steps[-1] == last
+    last, start, steps = fm_train.schedule("S1", "T")
+    assert start is None and last == 10_557 and steps[0] == 879
+
+
+def test_pca_whitens_leading_components():
+    rng = np.random.default_rng(0)
+    x = rng.normal(size=(5000, 6)) * np.array([5.0, 3.0, 1.0, 0.5, 0.2, 0.1])
+    mean, comp, scale, share = fm_pack.fit_pca([x[:2500], x[2500:]], 2)
+    z = fm_pack.project(x, mean, comp, scale)
+    assert z.shape == (5000, 2)
+    assert np.allclose(z.std(axis=0), 1.0, atol=0.05)
+    assert 0.9 < share < 1.0
+
+
+def test_label_free_packs_nest_inside_one_permutation():
+    names = (
+        ["ambient_a"] * 6000 + ["fuzzing_attack_1"] * 3000 + ["accelerator_attack_drive_1"] * 3000
+    )
+    table = np.zeros(len(names), dtype=[("part", "U8")])
+    table["part"] = "public"
+    context = SimpleNamespace(table=table, recordings=np.array(names))
+    order = fm_pack.public_order(context)
+    full = fm_pack.select(context, order)
+    held = fm_pack.select(context, order, "fuzzing")
+    assert len(full) == len(held) == fm_pack.PACK_SIZE
+    recordings = context.recordings
+    assert not np.char.startswith(recordings[held], "fuzzing").any()
+    kept = full[~np.char.startswith(recordings[full], "fuzzing")]
+    assert np.isin(kept, held).all()
