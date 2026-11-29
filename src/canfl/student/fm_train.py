@@ -267,6 +267,8 @@ def train(args):
         "optimizer": {"name": "AdamW", "lr": 1e-3, "weight_decay": 0.01, "clip": 1.0},
         "seeds": {"init": args.seed, "local_mask": args.seed + 10, "pack_order": args.seed + 30},
         "calibration_seed": CAL_SEED,
+        "local_windows": len(local.ids),
+        "local_batches_per_pass": len(local.ids) // data.BATCH,
     }
     args.out.mkdir(parents=True)
     data.write_json(args.out / "config.json", config)
@@ -283,11 +285,14 @@ def train(args):
     ignore = held_labels(args.held_family)
     history, logs = {}, []
     started = time.monotonic()
+    # Batches per pass over the local pool; the last batch of a pass takes the remainder
+    # (112,613 windows: 3,519 batches, the last one has 37 windows, as in experiment 3).
+    per_pass = len(local.ids) // data.BATCH
     for step in range(1, last + 1):
         model.train()
-        local_step = (step - 1) % LOCAL_PASS
+        local_step = (step - 1) % per_pass
         begin = local_step * data.BATCH
-        end = len(local.ids) if local_step == LOCAL_PASS - 1 else begin + data.BATCH
+        end = len(local.ids) if local_step == per_pass - 1 else begin + data.BATCH
         batch = local.take(slice(begin, end), device)
         if is_lstm:
             terms = {"local_next": model.frame_nll(batch).mean()}
