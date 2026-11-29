@@ -149,17 +149,19 @@ def main():
             "rule": "main fused macro; tie<=0.005 -> S",
         }
     else:
+        # Arms are group-size (for example main-S); the M runs came from the size check (2.3-11).
         held = defaultdict(dict)
         for name, m in runs.items():
             family, group_size_seed = name.split("-", 1)
             group, size, seed = group_size_seed.rsplit("-", 2)
             classes = m["held_family_development"]["max"]
-            held[(family, group)][seed] = {
+            held[(family, f"{group}-{size}")][seed] = {
                 "auc": float(np.mean([v["auc"] for v in classes.values()])),
                 "tpr": float(np.mean([v["tpr"] for v in classes.values()])),
                 "seen_fused_macro": m["selected"]["max"]["macro_auc"],
             }
         families = sorted({f for f, _ in held})
+        arms = sorted({g for _, g in held})
         rows = {}
         for family in families:
             rows[family] = {
@@ -167,10 +169,17 @@ def main():
                     k: mean_sd([held[(family, g)][s][k] for s in sorted(held[(family, g)])])
                     for k in ("auc", "tpr", "seen_fused_macro")
                 }
-                for g in ("main", "S1+score", "C")
+                for g in arms
                 if (family, g) in held
             }
         report["families"] = rows
+        report["mean_over_families"] = {
+            g: {
+                k: float(np.mean([rows[f][g][k][0] for f in families if g in rows[f]]))
+                for k in ("auc", "tpr")
+            }
+            for g in arms
+        }
 
         def pairs(a, b, key):
             xs, ys = [], []
@@ -181,11 +190,21 @@ def main():
                         ys.append(held[(family, b)][s][key])
             return paired(xs, ys)
 
+        comparisons = [(f"main-{z}", f"{g}-{z}") for z in ("S", "M") for g in ("C", "S1+score")]
+        comparisons.append(("main-M", "main-S"))
         report["paired"] = {
             f"{a} minus {b} ({k})": pairs(a, b, k)
-            for a, b in (("main", "C"), ("main", "S1+score"))
+            for a, b in comparisons
+            if a in arms and b in arms
             for k in ("auc", "tpr")
         }
+        if "main-M" in arms and "main-S" in arms:
+            gap = report["paired"]["main-M minus main-S (auc)"]["mean"]
+            report["decision"] = {
+                "size": "M" if gap >= 0.01 else "S",
+                "M_minus_S_held_auc": gap,
+                "rule": "held-family development AUROC, paired mean; >= 0.01 -> M, else S",
+            }
     print(json.dumps(report, indent=2, ensure_ascii=False))
 
 

@@ -72,7 +72,9 @@ def main():
     parser.add_argument("--feat", choices=("msg32", "win64"))
     parser.add_argument("--schedule", choices=("J", "T"))
     parser.add_argument("--size", choices=("S", "M"))
+    parser.add_argument("--groups", help="comma-separated subset of the c2loo/c2rec groups")
     args = parser.parse_args()
+    picked = tuple(args.groups.split(",")) if args.groups else None
     full = STUDY / "K/all"
     lines = []
     if args.stage == "c1a1":
@@ -123,7 +125,7 @@ def main():
             )
     elif args.stage == "c2loo":
         for family in FAMILIES:
-            for group in ("main", "S1+score", "C"):
+            for group in picked or ("main", "S1+score", "C"):
                 for s in SEEDS:
                     lines.append(
                         job(
@@ -140,7 +142,7 @@ def main():
                     )
     else:
         holdout = STUDY / "shared-holdout"
-        for group in ("main", "S1"):
+        for group in picked or ("main", "S1"):
             for s in SEEDS:
                 lines.append(
                     job(
