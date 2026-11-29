@@ -1,0 +1,12 @@
+{
+  "car01_highway_long_A": ["ambient_highway_street_driving_long:A"],
+  "car02_highway_long_B": ["ambient_highway_street_driving_long:B"],
+  "car03_highway_diagnostics": ["ambient_highway_street_driving_diagnostics"],
+  "car04_exercise_all_bits": ["ambient_dyno_exercise_all_bits"],
+  "car05_basic_long": ["ambient_dyno_drive_basic_long"],
+  "car06_basic_and_extended_short": ["ambient_dyno_drive_basic_short", "ambient_dyno_drive_extended_short"],
+  "car07_extended_long": ["ambient_dyno_drive_extended_long"],
+  "car08_infotainment": ["ambient_dyno_idle_radio_infotainment", "ambient_dyno_drive_radio_infotainment"],
+  "car09_benign_anomaly": ["ambient_dyno_drive_benign_anomaly"],
+  "car10_winter_and_reverse": ["ambient_dyno_drive_winter", "ambient_dyno_reverse"]
+}

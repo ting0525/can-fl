@@ -95,3 +95,28 @@ def test_label_free_packs_nest_inside_one_permutation():
     assert not np.char.startswith(recordings[held], "fuzzing").any()
     kept = full[~np.char.startswith(recordings[full], "fuzzing")]
     assert np.isin(kept, held).all()
+
+
+def test_cars_partition_local_windows_and_split_by_time():
+    from canfl.student import fm_fl
+
+    n = 20
+    table = np.zeros(n, dtype=[("seg", "i8"), ("start", "i8")])
+    table["seg"] = np.repeat([0, 1], 10)
+    table["start"] = np.tile(np.arange(10), 2)[::-1]
+    names = np.array(["hwy"] * 12 + ["dyno"] * 8)
+    context = SimpleNamespace(table=table, recordings=names)
+    uids = np.arange(n)
+    cars = fm_fl.car_indices(context, uids, {"a": ["hwy:A"], "b": ["hwy:B"], "c": ["dyno"]})
+    assert sorted(np.concatenate(list(cars.values())).tolist()) == list(range(n))
+    assert len(cars["a"]) == len(cars["b"]) == 6
+    key = table["seg"] * 1000 + table["start"]
+    assert key[cars["a"]].max() < key[cars["b"]].min()
+
+
+def test_fedavg_weights_by_window_count():
+    from canfl.student import fm_fl
+
+    states = [{"w": torch.tensor([0.0, 0.0])}, {"w": torch.tensor([4.0, 8.0])}]
+    out = fm_fl.average(states, [3, 1])
+    assert torch.allclose(out["w"], torch.tensor([1.0, 2.0]))
