@@ -34,23 +34,33 @@ decide() {  # stage, dir, key, [extra args]
         "$STUDY/report-$stage.json" "$key"
 }
 
-log "wait for C1a feature runs (queue c1a1)"
-while ! grep -q "queue finished" "$HOME/logs/fmg-c1a1-queue.log" 2>/dev/null; do
-    if grep -q "did not finish" "$HOME/logs/fmg-c1a1-queue.log" 2>/dev/null; then exit 1; fi
-    sleep 30
-done
-if ls "$JOBS/c1a1"/*.failed > /dev/null 2>&1; then log "c1a1 failed"; exit 1; fi
+if [ "${FROM:-c1a}" = c1a ]; then
+    log "wait for C1a feature runs (queue c1a1)"
+    while ! grep -q "queue finished" "$HOME/logs/fmg-c1a1-queue.log" 2>/dev/null; do
+        if grep -q "did not finish" "$HOME/logs/fmg-c1a1-queue.log" 2>/dev/null; then exit 1; fi
+        sleep 30
+    done
+    if ls "$JOBS/c1a1"/*.failed > /dev/null 2>&1; then log "c1a1 failed"; exit 1; fi
+    FEAT=$(decide c1a1 "$STUDY/C1a" feature)
+    log "decision: feature version $FEAT"
+    "$PY" scripts/student_fm_jobs.py c1a2 --feat "$FEAT" > "$JOBS/c1a2.tsv"
+    run_queue c1a2 "$JOBS/c1a2.tsv"
+    SCHED=$(decide c1a2 "$STUDY/C1a" schedule --feat "$FEAT")
+    log "decision: schedule $SCHED"
+else
+    # Resume from C1b with decisions fixed earlier (see 2.3-11, changes after registration).
+    log "resume from C1b with feature $FEAT and schedule $SCHED"
+fi
 
-FEAT=$(decide c1a1 "$STUDY/C1a" feature)
-log "decision: feature version $FEAT"
-
-"$PY" scripts/student_fm_jobs.py c1a2 --feat "$FEAT" > "$JOBS/c1a2.tsv"
-run_queue c1a2 "$JOBS/c1a2.tsv"
-SCHED=$(decide c1a2 "$STUDY/C1a" schedule --feat "$FEAT")
-log "decision: schedule $SCHED"
-
-"$PY" scripts/student_fm_jobs.py c1b --feat "$FEAT" --schedule "$SCHED" > "$JOBS/c1b.tsv"
-run_queue c1b "$JOBS/c1b.tsv"
+# Jobs whose output already has metrics.json are kept (identical settings) and skipped.
+"$PY" scripts/student_fm_jobs.py c1b --feat "$FEAT" --schedule "$SCHED" > "$JOBS/c1b-all-$SCHED.tsv"
+: > "$JOBS/c1b-$SCHED.tsv"
+while IFS=$'\t' read -r name command; do
+    if [ ! -f "$STUDY/C1b/$name/metrics.json" ]; then
+        printf '%s\t%s\n' "$name" "$command" >> "$JOBS/c1b-$SCHED.tsv"
+    fi
+done < "$JOBS/c1b-all-$SCHED.tsv"
+run_queue "c1b-$SCHED" "$JOBS/c1b-$SCHED.tsv"
 SIZE=$(decide c1b "$STUDY/C1b" size)
 log "decision: size $SIZE"
 
