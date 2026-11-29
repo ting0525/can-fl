@@ -1,0 +1,46 @@
+{
+  "pilot/metrics.json": {
+    "source": "/home/tim/data/can-fl/student-road/runs/road-student-top5-pilot-20261128/metrics.json",
+    "sha256": "0149349b433ee2aca41d2a002d922fdf78c0ed18e8ff37a4aac4acc836ac480d"
+  },
+  "pilot/pack-audit.json": {
+    "source": "/home/tim/data/can-fl/student-road/runs/road-student-top5-pilot-20261128/pack-audit.json",
+    "sha256": "9207971ad269606a1cfa0a767c1ee9d0a839bda34a8e9cb5db598e48bb11d63d"
+  },
+  "pilot/pilot.py": {
+    "source": "/home/tim/data/can-fl/student-road/runs/road-student-top5-pilot-20261128/pilot.py",
+    "sha256": "3bccf32cfd56c13c55d018bf55b6a326f5ec90f731843a06dca44ab529b0c449"
+  },
+  "recording-holdout/experiment.py": {
+    "source": "/home/tim/data/can-fl/student-road/runs/road-student-recording-holdout-20261128/experiment.py",
+    "sha256": "d0637e24ef16549352d821ddfb4266f4563b0fb11d8225e630f499287b541179"
+  },
+  "recording-holdout/fold1/metrics.json": {
+    "source": "/home/tim/data/can-fl/student-road/runs/road-student-recording-holdout-20261128/fold1/metrics.json",
+    "sha256": "a23833a8390cc4389fe987cea7ebcdf8c91f5cce7f404e3cd14b3cba82c86846"
+  },
+  "recording-holdout/fold2/metrics.json": {
+    "source": "/home/tim/data/can-fl/student-road/runs/road-student-recording-holdout-20261128/fold2/metrics.json",
+    "sha256": "e7cb7fcba70f05998ff735f334f75ef00956a22042e047eb6b9422632ef7b391"
+  },
+  "joint-holdout/experiment.py": {
+    "source": "/home/tim/data/can-fl/student-road/runs/road-student-joint-holdout-20261128/experiment.py",
+    "sha256": "a95c160219aeb01b58d7632dcd662266086f1ae617cfa7c5a5581dab44f571dc"
+  },
+  "joint-holdout/manifest.json": {
+    "source": "/home/tim/data/can-fl/student-road/runs/road-student-joint-holdout-20261128/manifest.json",
+    "sha256": "58913beffb41ffdde40bf54f969446ba6a8827a4fb4580f98ac7fd30482e1837"
+  },
+  "joint-holdout/test-metrics.json": {
+    "source": "/home/tim/data/can-fl/student-road/runs/road-student-joint-holdout-20261128/test-metrics.json",
+    "sha256": "22c34e0a33021e2c79d7cb7c262e207a187ed3f4f3c2b799fb33b5b0d7f48893"
+  },
+  "teacher-diagnostic/score.py": {
+    "source": "/home/tim/data/can-fl/student-road/runs/road-student-joint-holdout-20261128/teacher-diagnostic/score.py",
+    "sha256": "0ff38d5939a35ef19bc131bcbb9a2d8d91059a65470ef9571cf6179b9e157df7"
+  },
+  "teacher-diagnostic/comparison.json": {
+    "source": "/home/tim/data/can-fl/student-road/runs/road-student-joint-holdout-20261128/teacher-diagnostic/comparison.json",
+    "sha256": "30929953d42f15a11b91ead3b91fceb75798536f6a83119354994f47c5e7fba3"
+  }
+}

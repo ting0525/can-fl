@@ -1,0 +1,69 @@
+{
+  "teacher": "scr-data-ep3-s0-20261127",
+  "split": "ROAD v2 development only",
+  "calibration_n": 8334,
+  "calibrated_q99": 5.773038120269776,
+  "normal": {
+    "n": 1000,
+    "above_q99": 10,
+    "rate": 0.01
+  },
+  "attack": {
+    "n": 760,
+    "above_q99": 641,
+    "rate": 0.843421052631579
+  },
+  "per_class": {
+    "correlated_signal": {
+      "n": 80,
+      "above_q99": 78,
+      "rate": 0.975
+    },
+    "max_speedometer": {
+      "n": 80,
+      "above_q99": 73,
+      "rate": 0.9125
+    },
+    "reverse_light_off": {
+      "n": 80,
+      "above_q99": 80,
+      "rate": 1
+    },
+    "reverse_light_on": {
+      "n": 80,
+      "above_q99": 65,
+      "rate": 0.8125
+    },
+    "fuzzing": {
+      "n": 40,
+      "above_q99": 40,
+      "rate": 1
+    },
+    "accelerator": {
+      "n": 80,
+      "above_q99": 42,
+      "rate": 0.525
+    },
+    "masq_correlated_signal": {
+      "n": 80,
+      "above_q99": 25,
+      "rate": 0.3125
+    },
+    "masq_max_speedometer": {
+      "n": 80,
+      "above_q99": 79,
+      "rate": 0.9875
+    },
+    "masq_reverse_light_off": {
+      "n": 80,
+      "above_q99": 79,
+      "rate": 0.9875
+    },
+    "masq_reverse_light_on": {
+      "n": 80,
+      "above_q99": 80,
+      "rate": 1
+    }
+  },
+  "calibration_dev_overlap": 0
+}

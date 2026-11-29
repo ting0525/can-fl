@@ -1,0 +1,114 @@
+{
+  "scr-fold-s0": {
+    "pooled_auc": 0.8349425588118022,
+    "rows": {
+      "ambient_dyno_drive_benign_anomaly": 0.7500971889952153,
+      "ambient_dyno_drive_extended_short": 0.8875467254784689,
+      "ambient_highway_street_driving_long": 0.8671837619617224
+    },
+    "classes": {
+      "correlated_signal": 0.8939331385501355,
+      "max_engine_coolant_temp": 0.43268531976744184,
+      "max_speedometer": 0.805515625,
+      "reverse_light_off": 0.9570411142676768,
+      "reverse_light_on": 0.8934583333333334,
+      "fuzzing": 1.0,
+      "accelerator": 0.7217552083333333,
+      "masq_correlated_signal": 0.6489892302259888,
+      "masq_max_engine_coolant_temp": 0.46130087209302323,
+      "masq_max_speedometer": 0.9387708333333333,
+      "masq_reverse_light_off": 0.9624753937007874,
+      "masq_reverse_light_on": 0.9283229166666667
+    },
+    "median_normal": {
+      "ambient_dyno_drive_benign_anomaly": 5.014578342437744,
+      "ambient_dyno_drive_extended_short": 4.76486349105835,
+      "ambient_highway_street_driving_long": 4.792942047119141
+    },
+    "median_attack": 5.759631156921387
+  },
+  "scr-base-s0": {
+    "pooled_auc": 0.8792576255980862,
+    "rows": {
+      "ambient_dyno_drive_benign_anomaly": 0.8240916566985645,
+      "ambient_dyno_drive_extended_short": 0.9102870813397129,
+      "ambient_highway_street_driving_long": 0.9033941387559808
+    },
+    "classes": {
+      "correlated_signal": 0.9268610264227642,
+      "max_engine_coolant_temp": 0.5306140988372093,
+      "max_speedometer": 0.8744947916666667,
+      "reverse_light_off": 0.9726661142676768,
+      "reverse_light_on": 0.9389635416666666,
+      "fuzzing": 1.0,
+      "accelerator": 0.7548697916666667,
+      "masq_correlated_signal": 0.7145844367937854,
+      "masq_max_engine_coolant_temp": 0.5692223837209303,
+      "masq_max_speedometer": 0.968328125,
+      "masq_reverse_light_off": 0.9873892716535433,
+      "masq_reverse_light_on": 0.9710052083333334
+    },
+    "median_normal": {
+      "ambient_dyno_drive_benign_anomaly": 4.622289037704467,
+      "ambient_dyno_drive_extended_short": 4.4295786142349245,
+      "ambient_highway_street_driving_long": 4.458707332611084
+    },
+    "median_attack": 5.588596391677856
+  },
+  "scr-data-s0": {
+    "pooled_auc": 0.9202875797448166,
+    "rows": {
+      "ambient_dyno_drive_benign_anomaly": 0.8768391148325358,
+      "ambient_dyno_drive_extended_short": 0.9366196919856459,
+      "ambient_highway_street_driving_long": 0.947403932416268
+    },
+    "classes": {
+      "correlated_signal": 0.9596989329268293,
+      "max_engine_coolant_temp": 0.6254542151162791,
+      "max_speedometer": 0.9430520833333333,
+      "reverse_light_off": 0.9866931029040404,
+      "reverse_light_on": 0.968171875,
+      "fuzzing": 1.0,
+      "accelerator": 0.8532760416666667,
+      "masq_correlated_signal": 0.7547614318502824,
+      "masq_max_engine_coolant_temp": 0.6622153585271318,
+      "masq_max_speedometer": 0.9826614583333333,
+      "masq_reverse_light_off": 0.9926898786089239,
+      "masq_reverse_light_on": 0.9908645833333334
+    },
+    "median_normal": {
+      "ambient_dyno_drive_benign_anomaly": 4.067680621147156,
+      "ambient_dyno_drive_extended_short": 4.1099463224411,
+      "ambient_highway_street_driving_long": 4.063444662094116
+    },
+    "median_attack": 6.148664522171021
+  },
+  "scr-data-ep3-s0-20261127": {
+    "pooled_auc": 0.9482942085326955,
+    "rows": {
+      "ambient_dyno_drive_benign_anomaly": 0.889391447368421,
+      "ambient_dyno_drive_extended_short": 0.9760933761961723,
+      "ambient_highway_street_driving_long": 0.9793978020334928
+    },
+    "classes": {
+      "correlated_signal": 0.9678925304878049,
+      "max_engine_coolant_temp": 0.7356770833333334,
+      "max_speedometer": 0.9489270833333333,
+      "reverse_light_off": 0.9756253945707071,
+      "reverse_light_on": 0.967828125,
+      "fuzzing": 1.0,
+      "accelerator": 0.9165416666666667,
+      "masq_correlated_signal": 0.901709260240113,
+      "masq_max_engine_coolant_temp": 0.7657158430232558,
+      "masq_max_speedometer": 0.9785885416666666,
+      "masq_reverse_light_off": 0.9899216699475065,
+      "masq_reverse_light_on": 0.983984375
+    },
+    "median_normal": {
+      "ambient_dyno_drive_benign_anomaly": 3.9059908390045166,
+      "ambient_dyno_drive_extended_short": 3.8954912424087524,
+      "ambient_highway_street_driving_long": 3.8775559663772583
+    },
+    "median_attack": 6.676172924041748
+  }
+}

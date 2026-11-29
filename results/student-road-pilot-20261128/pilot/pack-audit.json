@@ -1,0 +1,32 @@
+{
+  "teacher": "scr-data-ep3-s0-20261127",
+  "teacher_weights_sha256": "9973f76e97fe8710c4c272a73b6313c8c266b238ea0ad7a0e547e24fef856e28",
+  "teacher_source": "033a52b+dirty",
+  "split": "v2",
+  "selection_seed": 3,
+  "train_windows": 1248,
+  "teacher_seen": 768,
+  "teacher_unseen": 480,
+  "public_normal": 768,
+  "public_attack": 480,
+  "validation_train_overlap": 0,
+  "test_train_overlap": 0,
+  "rechecked_windows": [
+    98012,
+    196255,
+    160654,
+    203423,
+    203697,
+    207909,
+    113001,
+    196324
+  ],
+  "max_top5_absolute_error": 0.0,
+  "pack_fields": [
+    "ts",
+    "can_id",
+    "dlc",
+    "data",
+    "score_top5"
+  ]
+}

@@ -1,0 +1,4 @@
+extend = "../../pyproject.toml"
+
+# Keep the historical run scripts byte-for-byte for the source archive hashes.
+extend-exclude = ["pilot.py", "experiment.py", "score.py"]

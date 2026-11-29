@@ -1,0 +1,68 @@
+{
+ "teacher": "scr-data-ep3-s1-confirm-20261129",
+ "seed": 1,
+ "calibration_n": 8334,
+ "q99": 5.691657662391663,
+ "dev": {
+  "threshold": 5.606857796669006,
+  "normal_fpr": 0.01,
+  "coverage": 1.0,
+  "macro_tpr": 0.86875,
+  "macro_auc": 0.9933175000000001,
+  "macro_tpr_no_accel": 0.9055555555555556,
+  "macro_auc_no_accel": 0.9957180555555555,
+  "per_class": {
+   "correlated_signal": {
+    "n": 80,
+    "tpr": 0.9875,
+    "auc": 0.9996375
+   },
+   "max_speedometer": {
+    "n": 80,
+    "tpr": 0.9625,
+    "auc": 0.9976125
+   },
+   "reverse_light_off": {
+    "n": 80,
+    "tpr": 1.0,
+    "auc": 0.99955
+   },
+   "reverse_light_on": {
+    "n": 80,
+    "tpr": 0.9375,
+    "auc": 0.99565
+   },
+   "fuzzing": {
+    "n": 40,
+    "tpr": 1.0,
+    "auc": 1.0
+   },
+   "accelerator": {
+    "n": 80,
+    "tpr": 0.5375,
+    "auc": 0.9717125
+   },
+   "masq_correlated_signal": {
+    "n": 80,
+    "tpr": 0.3125,
+    "auc": 0.9713375
+   },
+   "masq_max_speedometer": {
+    "n": 80,
+    "tpr": 0.9625,
+    "auc": 0.9985
+   },
+   "masq_reverse_light_off": {
+    "n": 80,
+    "tpr": 0.9875,
+    "auc": 0.9995
+   },
+   "masq_reverse_light_on": {
+    "n": 80,
+    "tpr": 1.0,
+    "auc": 0.999675
+   }
+  }
+ },
+ "scoring_commit": "aae1fce0b5bd1fd88f62fd71f63ff472ce380dc6"
+}
