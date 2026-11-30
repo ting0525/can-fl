@@ -1,6 +1,6 @@
 # CAN-FL 專案進度
 
-更新日期為 **2026-11-29**。預設分支 **`main`** 收錄現行 ROAD v2、ModernBERT Teacher 與邊端 Student 的實驗紀錄。
+更新日期為 **2026-11-30**。預設分支 **`main`** 收錄現行 ROAD v2、ModernBERT Teacher 與邊端 Student 的實驗紀錄。
 
 ## 目前階段
 
@@ -9,7 +9,7 @@
 | ROAD v2 資料與評估 | 已完成 Teacher 所需流程 | 正常錄製按時間塊分組，攻擊錄製整檔分組。[切分紀錄](steps/2.2-13-road-split-v2.md) |
 | ModernBERT Teacher | 訓練與比較已完成，準備交接 | 1.5 epochs 三種子結果及 3 epochs 單種子結果已上傳。[Teacher 交接](teacher-handoff.md) |
 | 知識蒸餾 | 第 0–4 階段均已完成 | 72 個 Student 訓練與一次保留測試完成。混合包蒸餾 B 的偽裝五類 AUROC 0.9505 ± 0.0278，整體 0.9814 ± 0.0096，q99 誤報率 2.00%、偵測率 88.60%。[正式結果](../results/student-road-d25-20261129/stage4/README.md) |
-| Student 集中式訓練 | 12/28–1/10，待知識蒸餾驗收 | 比較有／無蒸餾，建立集中式基準。 |
+| Student 集中式訓練 | 2.3-11 集中式階段完成（開發集），等使用者確認聯邦學習設定 | FM 引導的主方法（填空＋FM 分數＋FM 特徵、不看標籤的知識包）選定 M 大小。開發集 AUROC 0.9999，比無 FM 的 S1 高 0.070；沒見過的攻擊家族 0.943（S1 0.911、真實標籤 C 0.913）；換錄製誤報 3.22%。[結果](../results/student-fm-guided-20261129/README.md) · [執行紀錄](steps/2.3-12-student-fm-guided-centralized.md) |
 | Student 聯邦訓練 | 1/11–1/24，待集中式基準 | 單機多車比較 FedAvg 與 FedAvg＋蒸餾。 |
 | 補跑與整理 | 1/25–1/31 | 核對模型、設定、逐輪曲線與最終比較表。 |
 

@@ -1,0 +1,71 @@
+{
+  "kind": "label-free",
+  "held_family": null,
+  "excluded_recordings": [],
+  "audit_union_rows": [
+    6315,
+    5672,
+    4037,
+    101,
+    8122,
+    8736,
+    5704,
+    8748
+  ],
+  "audit_max_top5_error": 0.0,
+  "cached_union_rows": 2866,
+  "commit": "69ccc399f860fd73b0d59bb59ab65de4f6bd799c",
+  "window_table_hash": "6e914da7908611c5f0e939f1919bb9199d580a3f962d2d82d77c06912d46cc1f",
+  "fm": "scr-data-ep3-s0-20261127",
+  "fm_sha256": "9973f76e97fe8710c4c272a73b6313c8c266b238ea0ad7a0e547e24fef856e28",
+  "pack_size": 8192,
+  "pack_seed": 2311,
+  "window_uid_sha256": "be03e46ee5c4a165ca30c035aa9b819955de8a5ff4a912ca13c0acda025e7001",
+  "teacher_seen": 6282,
+  "recordings": {
+    "accelerator_attack_drive_1": 322,
+    "ambient_dyno_drive_basic_long": 780,
+    "ambient_dyno_drive_basic_short": 236,
+    "ambient_dyno_drive_benign_anomaly": 199,
+    "ambient_dyno_drive_extended_long": 428,
+    "ambient_dyno_drive_extended_short": 206,
+    "ambient_dyno_drive_radio_infotainment": 273,
+    "ambient_dyno_drive_winter": 16,
+    "ambient_dyno_exercise_all_bits": 1171,
+    "ambient_dyno_idle_radio_infotainment": 434,
+    "ambient_dyno_reverse": 58,
+    "ambient_highway_street_driving_diagnostics": 302,
+    "ambient_highway_street_driving_long": 2179,
+    "correlated_signal_attack_2": 116,
+    "correlated_signal_attack_2_masquerade": 88,
+    "fuzzing_attack_1": 89,
+    "max_speedometer_attack_3": 340,
+    "max_speedometer_attack_3_masquerade": 291,
+    "reverse_light_off_attack_3": 215,
+    "reverse_light_off_attack_3_masquerade": 106,
+    "reverse_light_on_attack_3": 253,
+    "reverse_light_on_attack_3_masquerade": 90
+  },
+  "evaluation_only_label_counts": {
+    "accelerator": 322,
+    "correlated_signal": 184,
+    "fuzzing": 16,
+    "max_speedometer": 541,
+    "normal": 6749,
+    "reverse_light_off": 194,
+    "reverse_light_on": 186
+  },
+  "attack_windows_evaluation_only": 1443,
+  "pca_explained_share": {
+    "msg32": 0.7360916713097267,
+    "win64": 0.9608317945965524
+  },
+  "score_mean": 4.154373645782471,
+  "score_std": 1.480865240097046,
+  "bytes": {
+    "windows.npz": 8782450,
+    "fm_scores.npz": 41601,
+    "fm_feat_msg32.npz": 62006910,
+    "fm_feat_win64.npz": 981062
+  }
+}

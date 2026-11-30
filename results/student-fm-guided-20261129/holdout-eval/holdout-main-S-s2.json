@@ -1,0 +1,100 @@
+{
+  "run": "/home/tim/data/can-fl/student-road/runs/student-fm-guided-20261129/C2-rec/holdout-main-S-s2",
+  "config": {
+    "group": "main",
+    "size": "S",
+    "feat": "msg32",
+    "schedule": "T",
+    "seed": 2,
+    "smoke": false,
+    "commit": "5747c144564acc9be7eb40a8e16610c44b17b6a6",
+    "gpu": "NVIDIA GeForce RTX 4060 Ti",
+    "parameters": 107840,
+    "pack": "/home/tim/data/can-fl/student-road/runs/student-fm-guided-20261129/K-holdout/holdout",
+    "pack_uid_sha256": "e8490a3317b99eef95e500996e791dd982d40e75bf64433038e07f065d9af518",
+    "pack_fm_sha256": "d4ff82c2305ae24661f12e79413477785dbfe7797210ee7d9e55f11b7756fa7a",
+    "held_family": null,
+    "exclude_dev_recordings": [
+      "ambient_dyno_drive_benign_anomaly",
+      "ambient_dyno_drive_extended_short",
+      "ambient_highway_street_driving_long",
+      "ambient_dyno_drive_extended_long"
+    ],
+    "local_uid_sha256": "dd731e13c5e99c19c2f3a8957ca407ef395bc450c58eff57ad61ae2c6ba7b3b9",
+    "steps": 12605,
+    "score_from_step": 10558,
+    "checkpoints": [
+      10557,
+      10685,
+      10813,
+      10941,
+      11069,
+      11197,
+      11325,
+      11453,
+      11581,
+      11709,
+      11837,
+      11965,
+      12093,
+      12221,
+      12349,
+      12477,
+      12605
+    ],
+    "loss_weights": {
+      "beta": 1.0,
+      "gamma": 1.0
+    },
+    "optimizer": {
+      "name": "AdamW",
+      "lr": 0.001,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    },
+    "seeds": {
+      "init": 2,
+      "local_mask": 12,
+      "pack_order": 32
+    },
+    "calibration_seed": 2312,
+    "local_windows": 57406,
+    "local_batches_per_pass": 1793
+  },
+  "global_q99": 0.991890359168242,
+  "recordings": {
+    "ambient_dyno_drive_benign_anomaly": {
+      "normal_windows": 1077,
+      "own_calibration_windows": 251,
+      "fpr_global_q99": 0.06128133704735376,
+      "fpr_own_q99": 0.008356545961002786,
+      "auc_vs_development_attacks_optimistic": 0.9963196378830084
+    },
+    "ambient_dyno_drive_extended_short": {
+      "normal_windows": 906,
+      "own_calibration_windows": 102,
+      "fpr_global_q99": 0.2306843267108168,
+      "fpr_own_q99": 0.0,
+      "auc_vs_development_attacks_optimistic": 0.9310844370860927
+    },
+    "ambient_highway_street_driving_long": {
+      "normal_windows": 12954,
+      "own_calibration_windows": 3240,
+      "fpr_global_q99": 0.05087231743090937,
+      "fpr_own_q99": 0.028794194843291647,
+      "auc_vs_development_attacks_optimistic": 0.9962554037362977
+    },
+    "ambient_dyno_drive_extended_long": {
+      "normal_windows": 2175,
+      "own_calibration_windows": 508,
+      "fpr_global_q99": 0.03586206896551724,
+      "fpr_own_q99": 0.011494252873563218,
+      "auc_vs_development_attacks_optimistic": 0.9965844827586207
+    }
+  },
+  "equal_weight": {
+    "fpr_global_q99": 0.0946750125386493,
+    "fpr_own_q99": 0.012161248419464412,
+    "auc_vs_development_attacks_optimistic": 0.9800609903660048
+  }
+}

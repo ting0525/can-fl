@@ -1,0 +1,96 @@
+{
+  "run": "/home/tim/data/can-fl/student-road/runs/student-fm-guided-20261129/C2-rec/holdout-S1-M-s0",
+  "config": {
+    "group": "S1",
+    "size": "M",
+    "feat": null,
+    "schedule": "T",
+    "seed": 0,
+    "smoke": false,
+    "commit": "151b1d43dac57f5d131fbdfc25ae456b6a23c9e0",
+    "gpu": "NVIDIA GeForce RTX 4060 Ti",
+    "parameters": 598304,
+    "pack": null,
+    "pack_uid_sha256": null,
+    "pack_fm_sha256": null,
+    "held_family": null,
+    "exclude_dev_recordings": [
+      "ambient_dyno_drive_benign_anomaly",
+      "ambient_dyno_drive_extended_short",
+      "ambient_highway_street_driving_long",
+      "ambient_dyno_drive_extended_long"
+    ],
+    "local_uid_sha256": "dd731e13c5e99c19c2f3a8957ca407ef395bc450c58eff57ad61ae2c6ba7b3b9",
+    "steps": 10557,
+    "score_from_step": null,
+    "checkpoints": [
+      879,
+      1758,
+      2637,
+      3516,
+      4395,
+      5274,
+      6153,
+      7032,
+      7911,
+      8790,
+      9669,
+      10548,
+      10557
+    ],
+    "loss_weights": {
+      "beta": 1.0,
+      "gamma": 1.0
+    },
+    "optimizer": {
+      "name": "AdamW",
+      "lr": 0.001,
+      "weight_decay": 0.01,
+      "clip": 1.0
+    },
+    "seeds": {
+      "init": 0,
+      "local_mask": 10,
+      "pack_order": 30
+    },
+    "calibration_seed": 2312,
+    "local_windows": 57406,
+    "local_batches_per_pass": 1793
+  },
+  "global_q99": 0.9867674858223062,
+  "recordings": {
+    "ambient_dyno_drive_benign_anomaly": {
+      "normal_windows": 1077,
+      "own_calibration_windows": 251,
+      "fpr_global_q99": 0.031569173630454965,
+      "fpr_own_q99": 0.02321262766945218,
+      "auc_vs_development_attacks_optimistic": 0.9199007660167131
+    },
+    "ambient_dyno_drive_extended_short": {
+      "normal_windows": 906,
+      "own_calibration_windows": 102,
+      "fpr_global_q99": 0.02207505518763797,
+      "fpr_own_q99": 0.011037527593818985,
+      "auc_vs_development_attacks_optimistic": 0.92029456401766
+    },
+    "ambient_highway_street_driving_long": {
+      "normal_windows": 12954,
+      "own_calibration_windows": 3240,
+      "fpr_global_q99": 0.05210745715609078,
+      "fpr_own_q99": 0.016519993824301374,
+      "auc_vs_development_attacks_optimistic": 0.8831045429983015
+    },
+    "ambient_dyno_drive_extended_long": {
+      "normal_windows": 2175,
+      "own_calibration_windows": 508,
+      "fpr_global_q99": 0.0464367816091954,
+      "fpr_own_q99": 0.0464367816091954,
+      "auc_vs_development_attacks_optimistic": 0.9111867816091953
+    }
+  },
+  "equal_weight": {
+    "fpr_global_q99": 0.03804711689584478,
+    "fpr_own_q99": 0.024301732674191986,
+    "auc_vs_development_attacks_optimistic": 0.9086216636604675
+  }
+}

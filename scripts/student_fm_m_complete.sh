@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 2.3-11: complete the centralized stage at the selected size M (see the change table,
-# 2026-11-30 10:25). The registration asks for C1c and for the S1+score leave-one-family
+# 2026-11-30 10:19). The registration asks for C1c and for the S1+score leave-one-family
 # runs at the selected size; both were only run at S before the size check chose M.
 # Run from an exported clean commit:
 #   nohup bash scripts/student_fm_m_complete.sh > ~/logs/fmg-m-complete.log 2>&1 &

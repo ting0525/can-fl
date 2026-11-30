@@ -1,0 +1,72 @@
+{
+  "kind": "given-list",
+  "ids_file": "/home/tim/data/can-fl/student-road/runs/road-student-d25-20261129/packs/mixed/windows.npz",
+  "held_family": null,
+  "excluded_recordings": [],
+  "audit_union_rows": [
+    887,
+    797,
+    567,
+    14,
+    1144,
+    1225,
+    800,
+    1231
+  ],
+  "audit_max_top5_error": 0.0,
+  "cached_union_rows": 1248,
+  "commit": "5747c144564acc9be7eb40a8e16610c44b17b6a6",
+  "window_table_hash": "6e914da7908611c5f0e939f1919bb9199d580a3f962d2d82d77c06912d46cc1f",
+  "fm": "scr-data-ep3-s0-20261127",
+  "fm_sha256": "9973f76e97fe8710c4c272a73b6313c8c266b238ea0ad7a0e547e24fef856e28",
+  "pack_size": 1248,
+  "pack_seed": 2311,
+  "window_uid_sha256": "fe2089658f8e0216db3a045c17836dca125da8523f3bd5cf470cd91c4c114dcf",
+  "teacher_seen": 768,
+  "recordings": {
+    "accelerator_attack_drive_1": 48,
+    "ambient_dyno_drive_basic_long": 95,
+    "ambient_dyno_drive_basic_short": 31,
+    "ambient_dyno_drive_benign_anomaly": 33,
+    "ambient_dyno_drive_extended_long": 49,
+    "ambient_dyno_drive_extended_short": 28,
+    "ambient_dyno_drive_radio_infotainment": 27,
+    "ambient_dyno_drive_winter": 2,
+    "ambient_dyno_exercise_all_bits": 141,
+    "ambient_dyno_idle_radio_infotainment": 53,
+    "ambient_dyno_reverse": 4,
+    "ambient_highway_street_driving_diagnostics": 44,
+    "ambient_highway_street_driving_long": 261,
+    "correlated_signal_attack_2": 48,
+    "correlated_signal_attack_2_masquerade": 48,
+    "fuzzing_attack_1": 48,
+    "max_speedometer_attack_3": 48,
+    "max_speedometer_attack_3_masquerade": 48,
+    "reverse_light_off_attack_3": 48,
+    "reverse_light_off_attack_3_masquerade": 48,
+    "reverse_light_on_attack_3": 48,
+    "reverse_light_on_attack_3_masquerade": 48
+  },
+  "evaluation_only_label_counts": {
+    "accelerator": 48,
+    "correlated_signal": 96,
+    "fuzzing": 48,
+    "max_speedometer": 96,
+    "normal": 768,
+    "reverse_light_off": 96,
+    "reverse_light_on": 96
+  },
+  "attack_windows_evaluation_only": 480,
+  "pca_explained_share": {
+    "msg32": 0.7351995421236174,
+    "win64": 0.9581490629531153
+  },
+  "score_mean": 4.965636253356934,
+  "score_std": 2.2767558097839355,
+  "bytes": {
+    "windows.npz": 1441624,
+    "fm_scores.npz": 7293,
+    "fm_feat_msg32.npz": 9450231,
+    "fm_feat_win64.npz": 150283
+  }
+}
