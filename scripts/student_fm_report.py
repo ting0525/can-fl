@@ -3,7 +3,8 @@
 python scripts/student_fm_report.py c1a1 <study>/C1a
 python scripts/student_fm_report.py c1a2 <study>/C1a --feat win64
 python scripts/student_fm_report.py c1b  <study>/C1b
-python scripts/student_fm_report.py loo  <study>/C2-loo
+python scripts/student_fm_report.py c1c  <study>/C1c --c1b <study>/C1b
+python scripts/student_fm_report.py loo  <study>/C2-loo [--c1b <study>/C1b]
 """
 
 import argparse
@@ -94,9 +95,10 @@ def decide(a_name, a, b_name, b, key, tie_to):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("stage", choices=("c1a1", "c1a2", "c1b", "loo"))
+    parser.add_argument("stage", choices=("c1a1", "c1a2", "c1b", "c1c", "loo"))
     parser.add_argument("root", type=Path)
     parser.add_argument("--feat")
+    parser.add_argument("--c1b", type=Path, help="C1b runs (P0 comparison, S1 reference)")
     args = parser.parse_args()
     runs = load(args.root)
     report = {}
@@ -148,6 +150,23 @@ def main():
             "M_minus_S_fused": gap,
             "rule": "main fused macro; tie<=0.005 -> S",
         }
+    elif args.stage == "c1c":
+        # The label-free pack (C1b main) against the label-stratified P0 pack, per size.
+        c1b = load(args.c1b)
+        groups = {}
+        for z in ("S", "M"):
+            p0 = by_seed(runs, f"main-P0-{z}")
+            if p0:
+                groups[f"main-P0-{z}"] = p0
+                groups[f"main-{z}"] = by_seed(c1b, f"main-{z}")
+        report["table"] = t = table(groups)
+        report["paired"] = {
+            f"main-{z} minus main-P0-{z}": paired(
+                t[f"main-{z}"]["per_seed_fused"], t[f"main-P0-{z}"]["per_seed_fused"]
+            )
+            for z in ("S", "M")
+            if f"main-P0-{z}" in t
+        }
     else:
         # Arms are group-size (for example main-S); the M runs came from the size check (2.3-11).
         held = defaultdict(dict)
@@ -155,19 +174,43 @@ def main():
             family, group_size_seed = name.split("-", 1)
             group, size, seed = group_size_seed.rsplit("-", 2)
             classes = m["held_family_development"]["max"]
+            mean_classes = m["held_family_development"]["mean"]
             held[(family, f"{group}-{size}")][seed] = {
                 "auc": float(np.mean([v["auc"] for v in classes.values()])),
                 "tpr": float(np.mean([v["tpr"] for v in classes.values()])),
+                "auc_mean_fusion": float(np.mean([v["auc"] for v in mean_classes.values()])),
                 "seen_fused_macro": m["selected"]["max"]["macro_auc"],
             }
         families = sorted({f for f, _ in held})
+        held_classes = {}
+        for name, m in runs.items():
+            family = name.split("-", 1)[0]
+            held_classes.setdefault(family, list(m["held_family_development"]["max"]))
+        if args.c1b:
+            # S1 never sees attack data, so its C1b scores on a family's classes are its
+            # leave-one-family result (fill score only; both fusions equal the fill score).
+            for name, m in load(args.c1b).items():
+                group, size, seed = name.rsplit("-", 2)
+                if group != "S1":
+                    continue
+                sel = m["selected"]["max"]
+                for family in families:
+                    cls = held_classes[family]
+                    auc = float(np.mean([sel["per_class"][c] for c in cls]))
+                    held[(family, f"S1-{size}")][seed] = {
+                        "auc": auc,
+                        "tpr": float(np.mean([sel["tpr_per_class"][c] for c in cls])),
+                        "auc_mean_fusion": auc,
+                        "seen_fused_macro": sel["macro_auc"],
+                    }
         arms = sorted({g for _, g in held})
+        keys = ("auc", "tpr", "auc_mean_fusion", "seen_fused_macro")
         rows = {}
         for family in families:
             rows[family] = {
                 g: {
                     k: mean_sd([held[(family, g)][s][k] for s in sorted(held[(family, g)])])
-                    for k in ("auc", "tpr", "seen_fused_macro")
+                    for k in keys
                 }
                 for g in arms
                 if (family, g) in held
@@ -176,7 +219,7 @@ def main():
         report["mean_over_families"] = {
             g: {
                 k: float(np.mean([rows[f][g][k][0] for f in families if g in rows[f]]))
-                for k in ("auc", "tpr")
+                for k in ("auc", "tpr", "auc_mean_fusion")
             }
             for g in arms
         }
@@ -190,7 +233,9 @@ def main():
                         ys.append(held[(family, b)][s][key])
             return paired(xs, ys)
 
-        comparisons = [(f"main-{z}", f"{g}-{z}") for z in ("S", "M") for g in ("C", "S1+score")]
+        comparisons = [
+            (f"main-{z}", f"{g}-{z}") for z in ("S", "M") for g in ("C", "S1+score", "S1")
+        ]
         comparisons.append(("main-M", "main-S"))
         report["paired"] = {
             f"{a} minus {b} ({k})": pairs(a, b, k)
