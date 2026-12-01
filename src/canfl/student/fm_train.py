@@ -229,6 +229,13 @@ def train(args):
             feats = data.read_npz(args.pack / f"fm_feat_{args.feat}.npz", ("window_uid", "feat"))
             np.testing.assert_array_equal(feats["window_uid"], uids)
             feat_target = torch.as_tensor(feats["feat"].astype(np.float32))
+        if args.shuffle_targets is not None:
+            # Negative control: one permutation detaches every FM target from its window.
+            perm = np.random.default_rng(args.shuffle_targets).permutation(len(uids))
+            if target is not None:
+                target = target[perm]
+            if feat_target is not None:
+                feat_target = feat_target[torch.as_tensor(perm)]
         if target is not None:
             target = torch.as_tensor(target)
     torch.manual_seed(args.seed)
@@ -258,6 +265,7 @@ def train(args):
         "pack_uid_sha256": pack_meta["window_uid_sha256"] if pack_meta else None,
         "pack_fm_sha256": pack_meta["fm_sha256"] if pack_meta else None,
         "held_family": args.held_family,
+        "shuffle_targets_seed": args.shuffle_targets,
         "exclude_dev_recordings": args.exclude_dev_recordings,
         "local_uid_sha256": shared["local_uid_sha256"],
         "steps": last,
@@ -413,6 +421,9 @@ def main():
     parser.add_argument("--calibration", type=Path, required=True)
     parser.add_argument("--pack", type=Path)
     parser.add_argument("--held-family", choices=data.FAMILIES)
+    parser.add_argument(
+        "--shuffle-targets", type=int, help="negative control: permute FM targets with this seed"
+    )
     parser.add_argument("--exclude-dev-recordings", nargs="*")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--device", default="cuda")

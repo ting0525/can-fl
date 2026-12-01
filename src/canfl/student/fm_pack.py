@@ -31,9 +31,12 @@ def public_order(context):
     return np.random.default_rng(PACK_SEED).permutation(pool)
 
 
-def select(context, order, family=None, exclude_recordings=()):
+def select(context, order, family=None, exclude_recordings=(), normal_only=False):
     recordings = context.recordings[order]
     keep = np.ones(len(order), dtype=bool)
+    if normal_only:
+        # Only the public blocks of normal (ambient) recordings, chosen by recording, not label.
+        keep &= np.char.startswith(recordings.astype(str), "ambient")
     if family is not None:
         if family not in data.FAMILIES:
             raise ValueError(f"Unknown attack family {family}.")
@@ -240,6 +243,8 @@ def build(args):
         # Reference pack with a given window list (e.g. the label-stratified P0 of 2.3-1).
         with np.load(args.ids_file) as given:
             plans = {args.ids_name: np.sort(given["window_uid"])}
+    elif args.normal_only:
+        plans = {"normal": select(context, order, normal_only=True)}
     else:
         names = ["all", *data.FAMILIES] if not exclude else ["holdout"]
         plans = {
@@ -286,7 +291,9 @@ def build(args):
     for name, ids in plans.items():
         rows = np.array([position[u] for u in ids.tolist()])
         meta = {
-            "kind": "given-list" if args.ids_file else "label-free",
+            "kind": "given-list"
+            if args.ids_file
+            else ("normal-recordings-only" if args.normal_only else "label-free"),
             "ids_file": str(args.ids_file) if args.ids_file else None,
             "held_family": name if name in data.FAMILIES else None,
             "excluded_recordings": list(exclude),
@@ -308,6 +315,9 @@ def main():
     b.add_argument("--exclude-recordings", nargs="*")
     b.add_argument("--ids-file", type=Path, help="npz with window_uid for a given-list pack")
     b.add_argument("--ids-name", default="P0")
+    b.add_argument(
+        "--normal-only", action="store_true", help="pack from public normal recordings only"
+    )
     args = parser.parse_args()
     if args.out.exists():
         raise FileExistsError(args.out)

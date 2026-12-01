@@ -68,13 +68,15 @@ def needs_feat(group):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("stage", choices=("c1a1", "c1a2", "c1b", "c1c", "c2loo", "c2rec"))
+    parser.add_argument("stage", choices=("c1a1", "c1a2", "c1b", "c1c", "c2loo", "c2rec", "ctrl"))
     parser.add_argument("--feat", choices=("msg32", "win64"))
     parser.add_argument("--schedule", choices=("J", "T"))
     parser.add_argument("--size", choices=("S", "M"))
     parser.add_argument("--groups", help="comma-separated subset of the c2loo/c2rec groups")
+    parser.add_argument("--seeds", help="comma-separated seeds for c2loo (default 0,1,2)")
     args = parser.parse_args()
     picked = tuple(args.groups.split(",")) if args.groups else None
+    seeds = tuple(int(s) for s in args.seeds.split(",")) if args.seeds else SEEDS
     full = STUDY / "K/all"
     lines = []
     if args.stage == "c1a1":
@@ -126,7 +128,7 @@ def main():
     elif args.stage == "c2loo":
         for family in FAMILIES:
             for group in picked or ("main", "S1+score", "C"):
-                for s in SEEDS:
+                for s in seeds:
                     lines.append(
                         job(
                             f"{family}-{group}-{args.size}-s{s}",
@@ -140,6 +142,35 @@ def main():
                             extra=f"--held-family {family}",
                         )
                     )
+    elif args.stage == "ctrl":
+        # Change 4 controls at the selected size: FM targets detached from their windows
+        # (fixed permutation seed 2313), and a pack drawn from normal recordings only.
+        for s in SEEDS:
+            lines.append(
+                job(
+                    f"main-{args.size}-shuffled-s{s}",
+                    "C3-ctrl",
+                    "main",
+                    args.size,
+                    s,
+                    feat=args.feat,
+                    schedule=args.schedule,
+                    pack=full,
+                    extra="--shuffle-targets 2313",
+                )
+            )
+            lines.append(
+                job(
+                    f"main-{args.size}-normalpack-s{s}",
+                    "C3-ctrl",
+                    "main",
+                    args.size,
+                    s,
+                    feat=args.feat,
+                    schedule=args.schedule,
+                    pack=STUDY / "K-normal/normal",
+                )
+            )
     else:
         holdout = STUDY / "shared-holdout"
         for group in picked or ("main", "S1"):

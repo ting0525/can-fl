@@ -95,7 +95,7 @@ def decide(a_name, a, b_name, b, key, tie_to):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("stage", choices=("c1a1", "c1a2", "c1b", "c1c", "loo"))
+    parser.add_argument("stage", choices=("c1a1", "c1a2", "c1b", "c1c", "ctrl", "loo"))
     parser.add_argument("root", type=Path)
     parser.add_argument("--feat")
     parser.add_argument("--c1b", type=Path, help="C1b runs (P0 comparison, S1 reference)")
@@ -166,6 +166,25 @@ def main():
             )
             for z in ("S", "M")
             if f"main-P0-{z}" in t
+        }
+    elif args.stage == "ctrl":
+        # Change 4 controls (M): shuffled FM targets and a normal-recordings-only pack.
+        c1b = load(args.c1b)
+        groups = {
+            "main-M": by_seed(c1b, "main-M"),
+            "S1-M": by_seed(c1b, "S1-M"),
+            "main-M-shuffled": by_seed(runs, "main-M-shuffled"),
+            "main-M-normalpack": by_seed(runs, "main-M-normalpack"),
+        }
+        report["table"] = t = table(groups)
+        report["paired"] = {
+            f"{a} minus {b}": paired(t[a]["per_seed_fused"], t[b]["per_seed_fused"])
+            for a, b in (
+                ("main-M", "main-M-shuffled"),
+                ("main-M-shuffled", "S1-M"),
+                ("main-M-normalpack", "S1-M"),
+                ("main-M", "main-M-normalpack"),
+            )
         }
     else:
         # Arms are group-size (for example main-S); the M runs came from the size check (2.3-11).
