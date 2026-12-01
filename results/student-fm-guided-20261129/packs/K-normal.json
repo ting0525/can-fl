@@ -1,0 +1,56 @@
+{
+  "kind": "normal-recordings-only",
+  "ids_file": null,
+  "held_family": null,
+  "excluded_recordings": [],
+  "audit_union_rows": [
+    5843,
+    5248,
+    3735,
+    93,
+    7516,
+    8083,
+    5278,
+    8095
+  ],
+  "audit_max_top5_error": 0.0,
+  "cached_union_rows": 7156,
+  "commit": "9cb036e38e6a4c6af0179a179b1c8e961f5dee67",
+  "window_table_hash": "6e914da7908611c5f0e939f1919bb9199d580a3f962d2d82d77c06912d46cc1f",
+  "fm": "scr-data-ep3-s0-20261127",
+  "fm_sha256": "9973f76e97fe8710c4c272a73b6313c8c266b238ea0ad7a0e547e24fef856e28",
+  "pack_size": 8192,
+  "pack_seed": 2311,
+  "window_uid_sha256": "e2ed0d7cd138fdbdd7ef827dfe0db8888ec18b092946c83316b8929477d0613c",
+  "teacher_seen": 8192,
+  "recordings": {
+    "ambient_dyno_drive_basic_long": 1042,
+    "ambient_dyno_drive_basic_short": 310,
+    "ambient_dyno_drive_benign_anomaly": 262,
+    "ambient_dyno_drive_extended_long": 537,
+    "ambient_dyno_drive_extended_short": 284,
+    "ambient_dyno_drive_radio_infotainment": 355,
+    "ambient_dyno_drive_winter": 18,
+    "ambient_dyno_exercise_all_bits": 1490,
+    "ambient_dyno_idle_radio_infotainment": 551,
+    "ambient_dyno_reverse": 78,
+    "ambient_highway_street_driving_diagnostics": 383,
+    "ambient_highway_street_driving_long": 2882
+  },
+  "evaluation_only_label_counts": {
+    "normal": 8192
+  },
+  "attack_windows_evaluation_only": 0,
+  "pca_explained_share": {
+    "msg32": 0.737365548314373,
+    "win64": 0.9669380410600747
+  },
+  "score_mean": 3.5360918045043945,
+  "score_std": 0.7080665230751038,
+  "bytes": {
+    "windows.npz": 8668108,
+    "fm_scores.npz": 41292,
+    "fm_feat_msg32.npz": 61985888,
+    "fm_feat_win64.npz": 980604
+  }
+}
