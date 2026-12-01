@@ -1,0 +1,1533 @@
+{
+  "seen": {
+    "C-M": {
+      "selected_mean": 0.9999691666666667,
+      "last_mean": 0.9996377083333332,
+      "max_drop": 0.0005031250000000487,
+      "seeds": {
+        "s0": {
+          "selected_step": 10941,
+          "last_step": 12605,
+          "selected": 1.0,
+          "last": 0.999496875
+        },
+        "s1": {
+          "selected_step": 12349,
+          "last_step": 12605,
+          "selected": 1.0,
+          "last": 0.999918125
+        },
+        "s2": {
+          "selected_step": 11581,
+          "last_step": 12605,
+          "selected": 0.9999075,
+          "last": 0.9994981249999999
+        }
+      }
+    },
+    "C-S": {
+      "selected_mean": 0.9999335416666667,
+      "last_mean": 0.9996345833333332,
+      "max_drop": 0.0005425000000002234,
+      "seeds": {
+        "s0": {
+          "selected_step": 11581,
+          "last_step": 12605,
+          "selected": 0.999806875,
+          "last": 0.9994525
+        },
+        "s1": {
+          "selected_step": 12093,
+          "last_step": 12605,
+          "selected": 0.9999937500000001,
+          "last": 0.9994512499999999
+        },
+        "s2": {
+          "selected_step": 12477,
+          "last_step": 12605,
+          "selected": 1.0,
+          "last": 1.0
+        }
+      }
+    },
+    "LSTM-S": {
+      "selected_mean": 0.8935985416666666,
+      "last_mean": 0.8935985416666666,
+      "max_drop": 0.0,
+      "seeds": {
+        "s0": {
+          "selected_step": 10557,
+          "last_step": 10557,
+          "selected": 0.89420875,
+          "last": 0.89420875
+        },
+        "s1": {
+          "selected_step": 10557,
+          "last_step": 10557,
+          "selected": 0.8845968750000001,
+          "last": 0.8845968750000001
+        },
+        "s2": {
+          "selected_step": 10557,
+          "last_step": 10557,
+          "selected": 0.90199,
+          "last": 0.90199
+        }
+      }
+    },
+    "S1+feat-M": {
+      "selected_mean": 0.9249189583333334,
+      "last_mean": 0.9149158333333335,
+      "max_drop": 0.013969999999999927,
+      "seeds": {
+        "s0": {
+          "selected_step": 7032,
+          "last_step": 10557,
+          "selected": 0.9198175,
+          "last": 0.9121075
+        },
+        "s1": {
+          "selected_step": 7911,
+          "last_step": 10557,
+          "selected": 0.93745625,
+          "last": 0.9234862500000001
+        },
+        "s2": {
+          "selected_step": 8790,
+          "last_step": 10557,
+          "selected": 0.9174831250000001,
+          "last": 0.9091537500000001
+        }
+      }
+    },
+    "S1+feat-S": {
+      "selected_mean": 0.8267114583333334,
+      "last_mean": 0.819145625,
+      "max_drop": 0.019439374999999814,
+      "seeds": {
+        "s0": {
+          "selected_step": 9669,
+          "last_step": 10557,
+          "selected": 0.8190775,
+          "last": 0.815819375
+        },
+        "s1": {
+          "selected_step": 10557,
+          "last_step": 10557,
+          "selected": 0.82338875,
+          "last": 0.82338875
+        },
+        "s2": {
+          "selected_step": 10548,
+          "last_step": 10557,
+          "selected": 0.8376681249999999,
+          "last": 0.8182287500000001
+        }
+      }
+    },
+    "S1+score-M": {
+      "selected_mean": 0.9974506249999999,
+      "last_mean": 0.99195375,
+      "max_drop": 0.011804999999999843,
+      "seeds": {
+        "s0": {
+          "selected_step": 11709,
+          "last_step": 12605,
+          "selected": 0.9992599999999999,
+          "last": 0.9981337499999998
+        },
+        "s1": {
+          "selected_step": 11965,
+          "last_step": 12605,
+          "selected": 0.997213125,
+          "last": 0.99365375
+        },
+        "s2": {
+          "selected_step": 11581,
+          "last_step": 12605,
+          "selected": 0.9958787499999999,
+          "last": 0.9840737500000001
+        }
+      }
+    },
+    "S1+score-S": {
+      "selected_mean": 0.9977712500000001,
+      "last_mean": 0.9927470833333333,
+      "max_drop": 0.011438125000000188,
+      "seeds": {
+        "s0": {
+          "selected_step": 11197,
+          "last_step": 12605,
+          "selected": 0.995600625,
+          "last": 0.9841624999999998
+        },
+        "s1": {
+          "selected_step": 11709,
+          "last_step": 12605,
+          "selected": 0.9990537500000001,
+          "last": 0.998645
+        },
+        "s2": {
+          "selected_step": 12477,
+          "last_step": 12605,
+          "selected": 0.9986593750000001,
+          "last": 0.9954337499999999
+        }
+      }
+    },
+    "S1-M": {
+      "selected_mean": 0.9297989583333331,
+      "last_mean": 0.9285564583333333,
+      "max_drop": 0.0037274999999998837,
+      "seeds": {
+        "s0": {
+          "selected_step": 10557,
+          "last_step": 10557,
+          "selected": 0.9234718749999999,
+          "last": 0.9234718749999999
+        },
+        "s1": {
+          "selected_step": 10557,
+          "last_step": 10557,
+          "selected": 0.9299943749999999,
+          "last": 0.9299943749999999
+        },
+        "s2": {
+          "selected_step": 10548,
+          "last_step": 10557,
+          "selected": 0.9359306249999999,
+          "last": 0.932203125
+        }
+      }
+    },
+    "S1-S": {
+      "selected_mean": 0.8140614583333333,
+      "last_mean": 0.8016516666666668,
+      "max_drop": 0.0372293749999999,
+      "seeds": {
+        "s0": {
+          "selected_step": 10557,
+          "last_step": 10557,
+          "selected": 0.806176875,
+          "last": 0.806176875
+        },
+        "s1": {
+          "selected_step": 10557,
+          "last_step": 10557,
+          "selected": 0.823963125,
+          "last": 0.823963125
+        },
+        "s2": {
+          "selected_step": 10548,
+          "last_step": 10557,
+          "selected": 0.8120443749999999,
+          "last": 0.774815
+        }
+      }
+    },
+    "main-M": {
+      "selected_mean": 0.9999452083333332,
+      "last_mean": 0.9990410416666666,
+      "max_drop": 0.0017025000000000512,
+      "seeds": {
+        "s0": {
+          "selected_step": 12221,
+          "last_step": 12605,
+          "selected": 0.999983125,
+          "last": 0.9982806249999999
+        },
+        "s1": {
+          "selected_step": 11965,
+          "last_step": 12605,
+          "selected": 0.9998975,
+          "last": 0.9994375
+        },
+        "s2": {
+          "selected_step": 11837,
+          "last_step": 12605,
+          "selected": 0.9999549999999999,
+          "last": 0.999405
+        }
+      }
+    },
+    "main-M-normalpack": {
+      "selected_mean": 0.9138466666666667,
+      "last_mean": 0.8926383333333332,
+      "max_drop": 0.037200624999999876,
+      "seeds": {
+        "s0": {
+          "selected_step": 12221,
+          "last_step": 12605,
+          "selected": 0.905524375,
+          "last": 0.892015
+        },
+        "s1": {
+          "selected_step": 11581,
+          "last_step": 12605,
+          "selected": 0.917169375,
+          "last": 0.8799687500000001
+        },
+        "s2": {
+          "selected_step": 12349,
+          "last_step": 12605,
+          "selected": 0.91884625,
+          "last": 0.9059312499999999
+        }
+      }
+    },
+    "main-M-shuffled": {
+      "selected_mean": 0.9066364583333334,
+      "last_mean": 0.8911108333333333,
+      "max_drop": 0.029724375000000025,
+      "seeds": {
+        "s0": {
+          "selected_step": 10557,
+          "last_step": 12605,
+          "selected": 0.889579375,
+          "last": 0.8598549999999999
+        },
+        "s1": {
+          "selected_step": 11325,
+          "last_step": 12605,
+          "selected": 0.9281081250000002,
+          "last": 0.9118675000000002
+        },
+        "s2": {
+          "selected_step": 11581,
+          "last_step": 12605,
+          "selected": 0.9022218750000001,
+          "last": 0.90161
+        }
+      }
+    },
+    "main-S": {
+      "selected_mean": 0.9979372916666666,
+      "last_mean": 0.9966624999999999,
+      "max_drop": 0.002534999999999954,
+      "seeds": {
+        "s0": {
+          "selected_step": 12221,
+          "last_step": 12605,
+          "selected": 0.9979699999999999,
+          "last": 0.9972175
+        },
+        "s1": {
+          "selected_step": 11965,
+          "last_step": 12605,
+          "selected": 0.9984575,
+          "last": 0.9979206250000001
+        },
+        "s2": {
+          "selected_step": 12477,
+          "last_step": 12605,
+          "selected": 0.997384375,
+          "last": 0.994849375
+        }
+      }
+    }
+  },
+  "leave_one_family": {
+    "C-M": {
+      "selected_mean": 0.9127895833333332,
+      "last_mean": 0.9114798611111112,
+      "seeds": {
+        "s0": {
+          "accelerator": {
+            "selected_step": 10941,
+            "last_step": 12605,
+            "selected": 0.5856125,
+            "last": 0.5548375
+          },
+          "correlated_signal": {
+            "selected_step": 11325,
+            "last_step": 12605,
+            "selected": 0.900525,
+            "last": 0.8933031250000001
+          },
+          "fuzzing": {
+            "selected_step": 11453,
+            "last_step": 12605,
+            "selected": 0.9997,
+            "last": 0.9989375
+          },
+          "max_speedometer": {
+            "selected_step": 11197,
+            "last_step": 12605,
+            "selected": 0.999609375,
+            "last": 0.99998125
+          },
+          "reverse_light_off": {
+            "selected_step": 11581,
+            "last_step": 12605,
+            "selected": 0.9855625,
+            "last": 0.979665625
+          },
+          "reverse_light_on": {
+            "selected_step": 11069,
+            "last_step": 12605,
+            "selected": 1.0,
+            "last": 1.0
+          }
+        },
+        "s1": {
+          "accelerator": {
+            "selected_step": 11069,
+            "last_step": 12605,
+            "selected": 0.56955,
+            "last": 0.56120625
+          },
+          "correlated_signal": {
+            "selected_step": 11453,
+            "last_step": 12605,
+            "selected": 0.9118531249999999,
+            "last": 0.912925
+          },
+          "fuzzing": {
+            "selected_step": 11837,
+            "last_step": 12605,
+            "selected": 0.999875,
+            "last": 0.9990875
+          },
+          "max_speedometer": {
+            "selected_step": 11325,
+            "last_step": 12605,
+            "selected": 0.9999875,
+            "last": 0.99944375
+          },
+          "reverse_light_off": {
+            "selected_step": 11965,
+            "last_step": 12605,
+            "selected": 0.998596875,
+            "last": 0.99961875
+          },
+          "reverse_light_on": {
+            "selected_step": 11325,
+            "last_step": 12605,
+            "selected": 1.0,
+            "last": 1.0
+          }
+        },
+        "s2": {
+          "accelerator": {
+            "selected_step": 11453,
+            "last_step": 12605,
+            "selected": 0.52798125,
+            "last": 0.54169375
+          },
+          "correlated_signal": {
+            "selected_step": 11453,
+            "last_step": 12605,
+            "selected": 0.9529375,
+            "last": 0.9689218749999999
+          },
+          "fuzzing": {
+            "selected_step": 11709,
+            "last_step": 12605,
+            "selected": 0.9985125,
+            "last": 0.998075
+          },
+          "max_speedometer": {
+            "selected_step": 12349,
+            "last_step": 12605,
+            "selected": 1.0,
+            "last": 0.9993531250000001
+          },
+          "reverse_light_off": {
+            "selected_step": 11965,
+            "last_step": 12605,
+            "selected": 0.999909375,
+            "last": 0.9995875000000001
+          },
+          "reverse_light_on": {
+            "selected_step": 11709,
+            "last_step": 12605,
+            "selected": 1.0,
+            "last": 1.0
+          }
+        }
+      }
+    },
+    "C-S": {
+      "selected_mean": 0.8908010416666667,
+      "last_mean": 0.8770756944444444,
+      "seeds": {
+        "s0": {
+          "accelerator": {
+            "selected_step": 11709,
+            "last_step": 12605,
+            "selected": 0.47528125,
+            "last": 0.48210625
+          },
+          "correlated_signal": {
+            "selected_step": 12605,
+            "last_step": 12605,
+            "selected": 0.889321875,
+            "last": 0.889321875
+          },
+          "fuzzing": {
+            "selected_step": 12605,
+            "last_step": 12605,
+            "selected": 0.998675,
+            "last": 0.998675
+          },
+          "max_speedometer": {
+            "selected_step": 11453,
+            "last_step": 12605,
+            "selected": 0.982278125,
+            "last": 0.968784375
+          },
+          "reverse_light_off": {
+            "selected_step": 12221,
+            "last_step": 12605,
+            "selected": 0.990690625,
+            "last": 0.985825
+          },
+          "reverse_light_on": {
+            "selected_step": 12093,
+            "last_step": 12605,
+            "selected": 0.9741124999999999,
+            "last": 0.968209375
+          }
+        },
+        "s1": {
+          "accelerator": {
+            "selected_step": 11325,
+            "last_step": 12605,
+            "selected": 0.63651875,
+            "last": 0.52983125
+          },
+          "correlated_signal": {
+            "selected_step": 11197,
+            "last_step": 12605,
+            "selected": 0.7547125,
+            "last": 0.7229375
+          },
+          "fuzzing": {
+            "selected_step": 12221,
+            "last_step": 12605,
+            "selected": 0.99945,
+            "last": 0.998075
+          },
+          "max_speedometer": {
+            "selected_step": 11837,
+            "last_step": 12605,
+            "selected": 0.985340625,
+            "last": 0.969165625
+          },
+          "reverse_light_off": {
+            "selected_step": 12093,
+            "last_step": 12605,
+            "selected": 0.9898906249999999,
+            "last": 0.991103125
+          },
+          "reverse_light_on": {
+            "selected_step": 12093,
+            "last_step": 12605,
+            "selected": 0.99264375,
+            "last": 0.999
+          }
+        },
+        "s2": {
+          "accelerator": {
+            "selected_step": 11197,
+            "last_step": 12605,
+            "selected": 0.62105,
+            "last": 0.55881875
+          },
+          "correlated_signal": {
+            "selected_step": 11837,
+            "last_step": 12605,
+            "selected": 0.74689375,
+            "last": 0.729315625
+          },
+          "fuzzing": {
+            "selected_step": 11581,
+            "last_step": 12605,
+            "selected": 0.9995875,
+            "last": 0.9999125
+          },
+          "max_speedometer": {
+            "selected_step": 11965,
+            "last_step": 12605,
+            "selected": 0.999365625,
+            "last": 0.999590625
+          },
+          "reverse_light_off": {
+            "selected_step": 11837,
+            "last_step": 12605,
+            "selected": 0.9999687500000001,
+            "last": 0.998909375
+          },
+          "reverse_light_on": {
+            "selected_step": 11837,
+            "last_step": 12605,
+            "selected": 0.9986375000000001,
+            "last": 0.9977812500000001
+          }
+        }
+      }
+    },
+    "S1+score-M": {
+      "selected_mean": 0.9259466666666666,
+      "last_mean": 0.9139428125,
+      "seeds": {
+        "s0": {
+          "accelerator": {
+            "selected_step": 10685,
+            "last_step": 12605,
+            "selected": 0.561125,
+            "last": 0.5565875
+          },
+          "correlated_signal": {
+            "selected_step": 11837,
+            "last_step": 12605,
+            "selected": 0.878471875,
+            "last": 0.8944343749999999
+          },
+          "fuzzing": {
+            "selected_step": 11965,
+            "last_step": 12605,
+            "selected": 1.0,
+            "last": 0.99995
+          },
+          "max_speedometer": {
+            "selected_step": 11965,
+            "last_step": 12605,
+            "selected": 0.9994749999999999,
+            "last": 0.9646
+          },
+          "reverse_light_off": {
+            "selected_step": 11709,
+            "last_step": 12605,
+            "selected": 0.996884375,
+            "last": 0.995453125
+          },
+          "reverse_light_on": {
+            "selected_step": 11837,
+            "last_step": 12605,
+            "selected": 0.99991875,
+            "last": 0.984375
+          }
+        },
+        "s1": {
+          "accelerator": {
+            "selected_step": 12477,
+            "last_step": 12605,
+            "selected": 0.71145625,
+            "last": 0.60668125
+          },
+          "correlated_signal": {
+            "selected_step": 12349,
+            "last_step": 12605,
+            "selected": 0.9474906249999999,
+            "last": 0.95714375
+          },
+          "fuzzing": {
+            "selected_step": 12477,
+            "last_step": 12605,
+            "selected": 0.9999375,
+            "last": 0.999375
+          },
+          "max_speedometer": {
+            "selected_step": 12093,
+            "last_step": 12605,
+            "selected": 0.9991343749999999,
+            "last": 0.9992531250000001
+          },
+          "reverse_light_off": {
+            "selected_step": 12349,
+            "last_step": 12605,
+            "selected": 0.999484375,
+            "last": 0.994978125
+          },
+          "reverse_light_on": {
+            "selected_step": 12349,
+            "last_step": 12605,
+            "selected": 0.99976875,
+            "last": 0.9874031249999999
+          }
+        },
+        "s2": {
+          "accelerator": {
+            "selected_step": 10813,
+            "last_step": 12605,
+            "selected": 0.5452875,
+            "last": 0.5512
+          },
+          "correlated_signal": {
+            "selected_step": 12605,
+            "last_step": 12605,
+            "selected": 0.8655375000000001,
+            "last": 0.8655375000000001
+          },
+          "fuzzing": {
+            "selected_step": 12605,
+            "last_step": 12605,
+            "selected": 0.9992625,
+            "last": 0.9992625
+          },
+          "max_speedometer": {
+            "selected_step": 12605,
+            "last_step": 12605,
+            "selected": 0.9984,
+            "last": 0.9984
+          },
+          "reverse_light_off": {
+            "selected_step": 12605,
+            "last_step": 12605,
+            "selected": 0.9965625,
+            "last": 0.9965625
+          },
+          "reverse_light_on": {
+            "selected_step": 12349,
+            "last_step": 12605,
+            "selected": 0.99923125,
+            "last": 0.99919375
+          }
+        },
+        "s3": {
+          "accelerator": {
+            "selected_step": 11837,
+            "last_step": 12605,
+            "selected": 0.7709375,
+            "last": 0.63638125
+          },
+          "correlated_signal": {
+            "selected_step": 12221,
+            "last_step": 12605,
+            "selected": 0.949325,
+            "last": 0.936828125
+          },
+          "fuzzing": {
+            "selected_step": 11325,
+            "last_step": 12605,
+            "selected": 0.9998125,
+            "last": 0.9984625
+          },
+          "max_speedometer": {
+            "selected_step": 10941,
+            "last_step": 12605,
+            "selected": 0.999190625,
+            "last": 0.9977625
+          },
+          "reverse_light_off": {
+            "selected_step": 11069,
+            "last_step": 12605,
+            "selected": 1.0,
+            "last": 0.998440625
+          },
+          "reverse_light_on": {
+            "selected_step": 10813,
+            "last_step": 12605,
+            "selected": 1.0,
+            "last": 0.99791875
+          }
+        },
+        "s4": {
+          "accelerator": {
+            "selected_step": 10941,
+            "last_step": 12605,
+            "selected": 0.6082625,
+            "last": 0.58974375
+          },
+          "correlated_signal": {
+            "selected_step": 10941,
+            "last_step": 12605,
+            "selected": 0.95354375,
+            "last": 0.9151906249999999
+          },
+          "fuzzing": {
+            "selected_step": 11709,
+            "last_step": 12605,
+            "selected": 0.9999375,
+            "last": 0.9999125
+          },
+          "max_speedometer": {
+            "selected_step": 11069,
+            "last_step": 12605,
+            "selected": 0.9999875,
+            "last": 0.999946875
+          },
+          "reverse_light_off": {
+            "selected_step": 12477,
+            "last_step": 12605,
+            "selected": 1.0,
+            "last": 0.999496875
+          },
+          "reverse_light_on": {
+            "selected_step": 10941,
+            "last_step": 12605,
+            "selected": 0.9999750000000001,
+            "last": 0.997809375
+          }
+        }
+      }
+    },
+    "S1+score-S": {
+      "selected_mean": 0.8708359375,
+      "last_mean": 0.8420234375,
+      "seeds": {
+        "s0": {
+          "accelerator": {
+            "selected_step": 10813,
+            "last_step": 12605,
+            "selected": 0.59905,
+            "last": 0.5258125
+          },
+          "correlated_signal": {
+            "selected_step": 11069,
+            "last_step": 12605,
+            "selected": 0.831965625,
+            "last": 0.688215625
+          },
+          "fuzzing": {
+            "selected_step": 11197,
+            "last_step": 12605,
+            "selected": 0.9977375,
+            "last": 0.9957375
+          },
+          "max_speedometer": {
+            "selected_step": 11837,
+            "last_step": 12605,
+            "selected": 0.9858625000000001,
+            "last": 0.942734375
+          },
+          "reverse_light_off": {
+            "selected_step": 11069,
+            "last_step": 12605,
+            "selected": 0.996275,
+            "last": 0.8776531249999999
+          },
+          "reverse_light_on": {
+            "selected_step": 11709,
+            "last_step": 12605,
+            "selected": 0.7890468749999999,
+            "last": 0.801828125
+          }
+        },
+        "s1": {
+          "accelerator": {
+            "selected_step": 11837,
+            "last_step": 12605,
+            "selected": 0.5984625,
+            "last": 0.5750625
+          },
+          "correlated_signal": {
+            "selected_step": 12605,
+            "last_step": 12605,
+            "selected": 0.8509,
+            "last": 0.8509
+          },
+          "fuzzing": {
+            "selected_step": 11837,
+            "last_step": 12605,
+            "selected": 0.9992625,
+            "last": 0.999125
+          },
+          "max_speedometer": {
+            "selected_step": 11965,
+            "last_step": 12605,
+            "selected": 0.956509375,
+            "last": 0.9405
+          },
+          "reverse_light_off": {
+            "selected_step": 11709,
+            "last_step": 12605,
+            "selected": 0.9891125000000001,
+            "last": 0.947915625
+          },
+          "reverse_light_on": {
+            "selected_step": 11197,
+            "last_step": 12605,
+            "selected": 0.961859375,
+            "last": 0.942740625
+          }
+        },
+        "s2": {
+          "accelerator": {
+            "selected_step": 10941,
+            "last_step": 12605,
+            "selected": 0.5276625,
+            "last": 0.54060625
+          },
+          "correlated_signal": {
+            "selected_step": 12477,
+            "last_step": 12605,
+            "selected": 0.6697375,
+            "last": 0.665071875
+          },
+          "fuzzing": {
+            "selected_step": 11581,
+            "last_step": 12605,
+            "selected": 0.999675,
+            "last": 0.999625
+          },
+          "max_speedometer": {
+            "selected_step": 11965,
+            "last_step": 12605,
+            "selected": 0.986859375,
+            "last": 0.9882593749999999
+          },
+          "reverse_light_off": {
+            "selected_step": 12477,
+            "last_step": 12605,
+            "selected": 0.95435,
+            "last": 0.9046875
+          },
+          "reverse_light_on": {
+            "selected_step": 12093,
+            "last_step": 12605,
+            "selected": 0.98071875,
+            "last": 0.969946875
+          }
+        }
+      }
+    },
+    "S1-M": {
+      "selected_mean": 0.9111572916666666,
+      "last_mean": 0.9093874999999999,
+      "seeds": {
+        "s0": {
+          "correlated_signal": {
+            "selected_step": 10557,
+            "last_step": 10557,
+            "selected": 0.9127562499999999,
+            "last": 0.9127562499999999
+          },
+          "max_speedometer": {
+            "selected_step": 10557,
+            "last_step": 10557,
+            "selected": 0.96485625,
+            "last": 0.96485625
+          },
+          "reverse_light_off": {
+            "selected_step": 10557,
+            "last_step": 10557,
+            "selected": 0.982434375,
+            "last": 0.982434375
+          },
+          "reverse_light_on": {
+            "selected_step": 10557,
+            "last_step": 10557,
+            "selected": 0.937053125,
+            "last": 0.937053125
+          },
+          "fuzzing": {
+            "selected_step": 10557,
+            "last_step": 10557,
+            "selected": 0.999975,
+            "last": 0.999975
+          },
+          "accelerator": {
+            "selected_step": 10557,
+            "last_step": 10557,
+            "selected": 0.64054375,
+            "last": 0.64054375
+          }
+        },
+        "s1": {
+          "correlated_signal": {
+            "selected_step": 10557,
+            "last_step": 10557,
+            "selected": 0.8957937499999999,
+            "last": 0.8957937499999999
+          },
+          "max_speedometer": {
+            "selected_step": 10557,
+            "last_step": 10557,
+            "selected": 0.98200625,
+            "last": 0.98200625
+          },
+          "reverse_light_off": {
+            "selected_step": 10557,
+            "last_step": 10557,
+            "selected": 0.98525,
+            "last": 0.98525
+          },
+          "reverse_light_on": {
+            "selected_step": 10557,
+            "last_step": 10557,
+            "selected": 0.972459375,
+            "last": 0.972459375
+          },
+          "fuzzing": {
+            "selected_step": 10557,
+            "last_step": 10557,
+            "selected": 0.9999,
+            "last": 0.9999
+          },
+          "accelerator": {
+            "selected_step": 10557,
+            "last_step": 10557,
+            "selected": 0.629025,
+            "last": 0.629025
+          }
+        },
+        "s2": {
+          "correlated_signal": {
+            "selected_step": 10548,
+            "last_step": 10557,
+            "selected": 0.930121875,
+            "last": 0.9164281249999999
+          },
+          "max_speedometer": {
+            "selected_step": 10548,
+            "last_step": 10557,
+            "selected": 0.984153125,
+            "last": 0.9833625
+          },
+          "reverse_light_off": {
+            "selected_step": 10548,
+            "last_step": 10557,
+            "selected": 0.976190625,
+            "last": 0.98181875
+          },
+          "reverse_light_on": {
+            "selected_step": 10548,
+            "last_step": 10557,
+            "selected": 0.9700625,
+            "last": 0.9735
+          },
+          "fuzzing": {
+            "selected_step": 10548,
+            "last_step": 10557,
+            "selected": 0.9999375,
+            "last": 0.99995
+          },
+          "accelerator": {
+            "selected_step": 10548,
+            "last_step": 10557,
+            "selected": 0.6383125,
+            "last": 0.6118625
+          }
+        }
+      }
+    },
+    "S1-S": {
+      "selected_mean": 0.8115425347222223,
+      "last_mean": 0.8014748263888889,
+      "seeds": {
+        "s0": {
+          "correlated_signal": {
+            "selected_step": 10557,
+            "last_step": 10557,
+            "selected": 0.699325,
+            "last": 0.699325
+          },
+          "max_speedometer": {
+            "selected_step": 10557,
+            "last_step": 10557,
+            "selected": 0.915846875,
+            "last": 0.915846875
+          },
+          "reverse_light_off": {
+            "selected_step": 10557,
+            "last_step": 10557,
+            "selected": 0.89625625,
+            "last": 0.89625625
+          },
+          "reverse_light_on": {
+            "selected_step": 10557,
+            "last_step": 10557,
+            "selected": 0.7121625,
+            "last": 0.7121625
+          },
+          "fuzzing": {
+            "selected_step": 10557,
+            "last_step": 10557,
+            "selected": 0.999325,
+            "last": 0.999325
+          },
+          "accelerator": {
+            "selected_step": 10557,
+            "last_step": 10557,
+            "selected": 0.6152625,
+            "last": 0.6152625
+          }
+        },
+        "s1": {
+          "correlated_signal": {
+            "selected_step": 10557,
+            "last_step": 10557,
+            "selected": 0.75761875,
+            "last": 0.75761875
+          },
+          "max_speedometer": {
+            "selected_step": 10557,
+            "last_step": 10557,
+            "selected": 0.896978125,
+            "last": 0.896978125
+          },
+          "reverse_light_off": {
+            "selected_step": 10557,
+            "last_step": 10557,
+            "selected": 0.854809375,
+            "last": 0.854809375
+          },
+          "reverse_light_on": {
+            "selected_step": 10557,
+            "last_step": 10557,
+            "selected": 0.810821875,
+            "last": 0.810821875
+          },
+          "fuzzing": {
+            "selected_step": 10557,
+            "last_step": 10557,
+            "selected": 0.9993125,
+            "last": 0.9993125
+          },
+          "accelerator": {
+            "selected_step": 10557,
+            "last_step": 10557,
+            "selected": 0.5998625,
+            "last": 0.5998625
+          }
+        },
+        "s2": {
+          "correlated_signal": {
+            "selected_step": 10548,
+            "last_step": 10557,
+            "selected": 0.69039375,
+            "last": 0.6756968750000001
+          },
+          "max_speedometer": {
+            "selected_step": 10548,
+            "last_step": 10557,
+            "selected": 0.925603125,
+            "last": 0.87333125
+          },
+          "reverse_light_off": {
+            "selected_step": 10548,
+            "last_step": 10557,
+            "selected": 0.842771875,
+            "last": 0.7436625
+          },
+          "reverse_light_on": {
+            "selected_step": 10548,
+            "last_step": 10557,
+            "selected": 0.811490625,
+            "last": 0.78649375
+          },
+          "fuzzing": {
+            "selected_step": 10548,
+            "last_step": 10557,
+            "selected": 0.9989,
+            "last": 0.9989875
+          },
+          "accelerator": {
+            "selected_step": 10548,
+            "last_step": 10557,
+            "selected": 0.581025,
+            "last": 0.59079375
+          }
+        }
+      }
+    },
+    "main-M": {
+      "selected_mean": 0.9423857291666669,
+      "last_mean": 0.9253641666666667,
+      "seeds": {
+        "s0": {
+          "accelerator": {
+            "selected_step": 11197,
+            "last_step": 12605,
+            "selected": 0.71945,
+            "last": 0.7054375
+          },
+          "correlated_signal": {
+            "selected_step": 11837,
+            "last_step": 12605,
+            "selected": 0.8703125,
+            "last": 0.889521875
+          },
+          "fuzzing": {
+            "selected_step": 12093,
+            "last_step": 12605,
+            "selected": 0.9998125,
+            "last": 0.9998
+          },
+          "max_speedometer": {
+            "selected_step": 10685,
+            "last_step": 12605,
+            "selected": 0.9999156250000001,
+            "last": 0.984434375
+          },
+          "reverse_light_off": {
+            "selected_step": 12349,
+            "last_step": 12605,
+            "selected": 0.998328125,
+            "last": 0.990125
+          },
+          "reverse_light_on": {
+            "selected_step": 12477,
+            "last_step": 12605,
+            "selected": 0.9764125,
+            "last": 0.983109375
+          }
+        },
+        "s1": {
+          "accelerator": {
+            "selected_step": 11837,
+            "last_step": 12605,
+            "selected": 0.85476875,
+            "last": 0.70345625
+          },
+          "correlated_signal": {
+            "selected_step": 12477,
+            "last_step": 12605,
+            "selected": 0.94660625,
+            "last": 0.94726875
+          },
+          "fuzzing": {
+            "selected_step": 10941,
+            "last_step": 12605,
+            "selected": 0.999375,
+            "last": 0.9990375
+          },
+          "max_speedometer": {
+            "selected_step": 12477,
+            "last_step": 12605,
+            "selected": 0.9986843750000001,
+            "last": 0.998521875
+          },
+          "reverse_light_off": {
+            "selected_step": 11709,
+            "last_step": 12605,
+            "selected": 0.994125,
+            "last": 0.99395
+          },
+          "reverse_light_on": {
+            "selected_step": 11197,
+            "last_step": 12605,
+            "selected": 0.998503125,
+            "last": 0.9962093750000001
+          }
+        },
+        "s2": {
+          "accelerator": {
+            "selected_step": 10813,
+            "last_step": 12605,
+            "selected": 0.70765,
+            "last": 0.6881
+          },
+          "correlated_signal": {
+            "selected_step": 11965,
+            "last_step": 12605,
+            "selected": 0.918875,
+            "last": 0.88445
+          },
+          "fuzzing": {
+            "selected_step": 12605,
+            "last_step": 12605,
+            "selected": 0.9994375,
+            "last": 0.9994375
+          },
+          "max_speedometer": {
+            "selected_step": 11709,
+            "last_step": 12605,
+            "selected": 0.997784375,
+            "last": 0.997625
+          },
+          "reverse_light_off": {
+            "selected_step": 11709,
+            "last_step": 12605,
+            "selected": 0.9981718749999999,
+            "last": 0.9954875
+          },
+          "reverse_light_on": {
+            "selected_step": 12477,
+            "last_step": 12605,
+            "selected": 0.99113125,
+            "last": 0.9921187499999999
+          }
+        },
+        "s3": {
+          "accelerator": {
+            "selected_step": 10685,
+            "last_step": 12605,
+            "selected": 0.7845375,
+            "last": 0.637875
+          },
+          "correlated_signal": {
+            "selected_step": 11581,
+            "last_step": 12605,
+            "selected": 0.932665625,
+            "last": 0.9062718750000001
+          },
+          "fuzzing": {
+            "selected_step": 12221,
+            "last_step": 12605,
+            "selected": 0.999925,
+            "last": 0.9987625
+          },
+          "max_speedometer": {
+            "selected_step": 11069,
+            "last_step": 12605,
+            "selected": 0.995959375,
+            "last": 0.9851593750000001
+          },
+          "reverse_light_off": {
+            "selected_step": 12221,
+            "last_step": 12605,
+            "selected": 0.99741875,
+            "last": 0.9804625
+          },
+          "reverse_light_on": {
+            "selected_step": 12093,
+            "last_step": 12605,
+            "selected": 0.99093125,
+            "last": 0.989365625
+          }
+        },
+        "s4": {
+          "accelerator": {
+            "selected_step": 12221,
+            "last_step": 12605,
+            "selected": 0.66873125,
+            "last": 0.660775
+          },
+          "correlated_signal": {
+            "selected_step": 11453,
+            "last_step": 12605,
+            "selected": 0.943821875,
+            "last": 0.8768125
+          },
+          "fuzzing": {
+            "selected_step": 12477,
+            "last_step": 12605,
+            "selected": 0.99885,
+            "last": 0.99895
+          },
+          "max_speedometer": {
+            "selected_step": 11069,
+            "last_step": 12605,
+            "selected": 0.9999156250000001,
+            "last": 0.9961718749999999
+          },
+          "reverse_light_off": {
+            "selected_step": 12349,
+            "last_step": 12605,
+            "selected": 0.99741875,
+            "last": 0.99648125
+          },
+          "reverse_light_on": {
+            "selected_step": 11581,
+            "last_step": 12605,
+            "selected": 0.992053125,
+            "last": 0.985746875
+          }
+        }
+      }
+    },
+    "main-S": {
+      "selected_mean": 0.9113901041666667,
+      "last_mean": 0.8902034722222223,
+      "seeds": {
+        "s0": {
+          "accelerator": {
+            "selected_step": 12221,
+            "last_step": 12605,
+            "selected": 0.6091125,
+            "last": 0.56183125
+          },
+          "correlated_signal": {
+            "selected_step": 11837,
+            "last_step": 12605,
+            "selected": 0.7780906249999999,
+            "last": 0.78056875
+          },
+          "fuzzing": {
+            "selected_step": 12221,
+            "last_step": 12605,
+            "selected": 0.997925,
+            "last": 0.9991125
+          },
+          "max_speedometer": {
+            "selected_step": 11965,
+            "last_step": 12605,
+            "selected": 0.98975,
+            "last": 0.9891875
+          },
+          "reverse_light_off": {
+            "selected_step": 12093,
+            "last_step": 12605,
+            "selected": 0.924015625,
+            "last": 0.923840625
+          },
+          "reverse_light_on": {
+            "selected_step": 12477,
+            "last_step": 12605,
+            "selected": 0.859378125,
+            "last": 0.8433625
+          }
+        },
+        "s1": {
+          "accelerator": {
+            "selected_step": 11069,
+            "last_step": 12605,
+            "selected": 0.83596875,
+            "last": 0.7800375
+          },
+          "correlated_signal": {
+            "selected_step": 12477,
+            "last_step": 12605,
+            "selected": 0.916690625,
+            "last": 0.809884375
+          },
+          "fuzzing": {
+            "selected_step": 11837,
+            "last_step": 12605,
+            "selected": 0.9976125,
+            "last": 0.999025
+          },
+          "max_speedometer": {
+            "selected_step": 12221,
+            "last_step": 12605,
+            "selected": 0.9938218750000001,
+            "last": 0.978175
+          },
+          "reverse_light_off": {
+            "selected_step": 12605,
+            "last_step": 12605,
+            "selected": 0.994084375,
+            "last": 0.994084375
+          },
+          "reverse_light_on": {
+            "selected_step": 11965,
+            "last_step": 12605,
+            "selected": 0.8927875000000001,
+            "last": 0.8798312500000001
+          }
+        },
+        "s2": {
+          "accelerator": {
+            "selected_step": 10813,
+            "last_step": 12605,
+            "selected": 0.7564125,
+            "last": 0.69026875
+          },
+          "correlated_signal": {
+            "selected_step": 11965,
+            "last_step": 12605,
+            "selected": 0.97981875,
+            "last": 0.9444593750000001
+          },
+          "fuzzing": {
+            "selected_step": 12605,
+            "last_step": 12605,
+            "selected": 0.9999375,
+            "last": 0.9999375
+          },
+          "max_speedometer": {
+            "selected_step": 12093,
+            "last_step": 12605,
+            "selected": 0.9918750000000001,
+            "last": 0.961309375
+          },
+          "reverse_light_off": {
+            "selected_step": 12477,
+            "last_step": 12605,
+            "selected": 0.97235625,
+            "last": 0.9578156250000001
+          },
+          "reverse_light_on": {
+            "selected_step": 12477,
+            "last_step": 12605,
+            "selected": 0.915384375,
+            "last": 0.93093125
+          }
+        }
+      }
+    }
+  },
+  "paired_last": {
+    "seen: main-M minus S1-M": {
+      "mean": 0.07048458333333334,
+      "ci95": [
+        0.06077430114396293,
+        0.08019486552270375
+      ],
+      "n": 3
+    },
+    "seen: main-M minus C-M": {
+      "mean": -0.0005966666666666528,
+      "ci95": [
+        -0.0020138268284813628,
+        0.0008204934951480573
+      ],
+      "n": 3
+    },
+    "seen: main-M minus S1+score-M": {
+      "mean": 0.007087291666666662,
+      "ci95": [
+        -0.011980099988936281,
+        0.026154683322269605
+      ],
+      "n": 3
+    },
+    "seen: main-M minus main-S": {
+      "mean": 0.0023785416666665857,
+      "ci95": [
+        -0.002338862105846508,
+        0.00709594543917968
+      ],
+      "n": 3
+    },
+    "seen: main-S minus S1-S": {
+      "mean": 0.19501083333333336,
+      "ci95": [
+        0.13714633821371566,
+        0.252875328452951
+      ],
+      "n": 3
+    },
+    "seen: main-M minus main-M-shuffled": {
+      "mean": 0.10793020833333326,
+      "ci95": [
+        0.041106650648580004,
+        0.1747537660180865
+      ],
+      "n": 3
+    },
+    "seen: main-M-normalpack minus S1-M": {
+      "mean": -0.03591812499999999,
+      "ci95": [
+        -0.06694372448274757,
+        -0.004892525517252406
+      ],
+      "n": 3
+    },
+    "leave-one-family: main-M minus S1-M": {
+      "mean": 0.02106197916666669,
+      "ci95": [
+        0.005803655234087369,
+        0.03632030309924601
+      ],
+      "n": 18
+    },
+    "leave-one-family: main-M minus C-M": {
+      "mean": 0.018969618055555543,
+      "ci95": [
+        -0.012242673013046504,
+        0.05018190912415759
+      ],
+      "n": 18
+    },
+    "leave-one-family: main-M minus S1+score-M": {
+      "mean": 0.011421354166666672,
+      "ci95": [
+        -0.004923293023338972,
+        0.027766001356672315
+      ],
+      "n": 30
+    },
+    "leave-one-family: main-M minus main-S": {
+      "mean": 0.040246006944444426,
+      "ci95": [
+        0.006980978885638242,
+        0.07351103500325061
+      ],
+      "n": 18
+    }
+  }
+}
