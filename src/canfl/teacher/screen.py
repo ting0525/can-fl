@@ -11,6 +11,8 @@
   各類攻擊對正常的 AUROC 平均（macro AUROC）。
 """
 
+import zlib
+
 import numpy as np
 
 FILLER_ID = 0xFFF
@@ -39,6 +41,21 @@ def strat_pick(idx: np.ndarray, groups: np.ndarray, n: int, seed: int = 11) -> n
         for g, k in zip(names, take, strict=True)
     ]
     return np.sort(np.concatenate(out))
+
+
+def part_sample(rec: np.ndarray, part: np.ndarray, normal: np.ndarray, rec_name: str,
+                part_name: str, max_n: int) -> np.ndarray:
+    """某段錄製在某一組（test、local…）的正常窗口，最多抽 max_n 個，照索引排好（2.2-18）。
+
+    抽樣的種子只由錄製和組別決定，所以不同老師、不同的錄製清單都會抽到同一批窗口，可以配對比較。
+    """
+    idx = np.nonzero(normal & (rec == rec_name) & (part == part_name))[0]
+    if not len(idx):
+        raise SystemExit(f"找不到錄製 {rec_name} 在 {part_name} 組的正常窗口")
+    if max_n and len(idx) > max_n:
+        seed = zlib.crc32(f"{rec_name}/{part_name}".encode())
+        idx = np.sort(np.random.default_rng(seed).choice(idx, size=max_n, replace=False))
+    return idx
 
 
 def holdout_choice(durations: dict[str, float], dyno: dict[str, bool], seed: int = 0) -> dict:

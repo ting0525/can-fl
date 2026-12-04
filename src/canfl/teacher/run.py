@@ -288,6 +288,18 @@ def cmd_msgscore(a):
         sets["test"] = test
     for r in [r for r in a.holdout_recs.split(",") if r]:
         sets[f"rec_{r}"] = holdout_windows(segs, wins, r, a.holdout_minutes * 60)
+    if a.part_recs:
+        # 2.2-18 錄製整段留出：被留出錄製在指定組別的正常窗口（測試組評估、本地組當車上校準）
+        rec = np.array([screen.recording(segs[int(s)].name) for s in wins["seg"]])
+        normal = wins["label"] == 0
+        if ok is not None:
+            normal &= ok
+        unknown = set(a.part_recs.split(",")) - set(rec[normal])
+        if unknown:
+            raise SystemExit(f"--part-recs 找不到這些錄製：{sorted(unknown)}")
+        for r in a.part_recs.split(","):
+            for p in a.parts.split(","):
+                sets[f"{p}__{r}"] = screen.part_sample(rec, wins["part"], normal, r, p, a.part_max)
     t = mlm.Teacher(kind, path=str(RUNS / a.name / "best"))
     nseg = cfg.get("segments") or (4 if kind == "bert" else 1)
     out = {}
@@ -740,6 +752,9 @@ def main(argv=None):
     s.add_argument("--sets", default="dev", help="逗號分隔：dev、devnormal、cal、test")
     s.add_argument("--holdout-recs", default="", help="另外打分這些錄製開頭的正常窗口")
     s.add_argument("--holdout-minutes", type=float, default=2.0)
+    s.add_argument("--part-recs", default="", help="2.2-18：另外打分這些錄製在 --parts 組別的正常窗口")
+    s.add_argument("--parts", default="test", help="逗號分隔：test、local…")
+    s.add_argument("--part-max", type=int, default=1000, help="每段錄製每組最多幾個窗口")
     s.add_argument("--tag", default="dev")
     for name in ("score", "pll", "pack"):
         s = sub.add_parser(name)
