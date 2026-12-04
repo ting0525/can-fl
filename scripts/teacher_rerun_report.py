@@ -174,10 +174,14 @@ if C:
                          f"{np.mean([x['auc_min'] for x in v]):.4f} | {np.mean([x['auc_max'] for x in v]):.4f} | "
                          + " | ".join("—" if np.isnan(part[p]) else f"{part[p]:.4f}" for p in ("public", "val", "test"))
                          + f" | {ms([x['tpr_mean'] for x in v], 1, True)}% |")
-        lines += ["", "| 組別 | 檔數 | 平均 AUROC（3 種子） |", "|---|---|---|"]
+        lines += ["", "| 組別 | 檔數 | 平均 AUROC（3 種子） | 不含冷卻液（看完結果後加的比較） |", "|---|---|---|---|"]
         for p, zhp in (("public", "公開組（老師訓練用的組，但只用了其中的正常錄製）"), ("val", "驗證組"), ("test", "測試組")):
-            lines.append(f"| {zhp} | {af[0]['by_part'][p]['files']} | {ms([a['by_part'][p]['auc_mean'] for a in af])} |")
-        lines.append("")
+            nc = [np.mean([r["auc"] for r in a["per_file"].values() if r["part"] == p and "coolant" not in r["kind"]])
+                  for a in af]
+            k = sum(1 for r in af[0]["per_file"].values() if r["part"] == p and "coolant" not in r["kind"])
+            lines.append(f"| {zhp} | {af[0]['by_part'][p]['files']} | {ms([a['by_part'][p]['auc_mean'] for a in af])} | "
+                         f"{ms(nc)}（{k} 個檔） |")
+        lines += ["", "冷卻液只有 1 個檔，切分時只進測試組，所以測試組的平均被它拉低；不含冷卻液時三組一樣。", ""]
 
 # ---- E4 / E5 ----
 lines += ["## E4 拿掉時間間隔、E5 從零訓練", "",
