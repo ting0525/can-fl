@@ -25,7 +25,7 @@ import numpy as np
 import torch
 
 from canfl import baselines, metrics
-from canfl.teacher import capture, dataset, mlm, road, screen
+from canfl.teacher import capture, dataset, mlm, road, screen, synthetic, text
 from canfl.teacher.text import FIELDS, WINDOW
 
 ROOT = Path.home() / "data" / "can-fl"
@@ -50,6 +50,7 @@ def use_dataset(name: str) -> None:
 
 
 GPU_FRACTION = 10 / 16  # 顯存峰值控制在約 10 GB（D19）
+SYN_SEED = {"low": 2219, "high": 2220}  # 2.2-19 人工攻擊挑報文的種子
 
 
 def log(msg: str) -> None:
@@ -268,12 +269,40 @@ def cmd_msgscore(a):
     torch.cuda.set_per_process_memory_fraction(GPU_FRACTION)
     cfg = json.loads((RUNS / a.name / "config.json").read_text(encoding="utf-8"))
     window, decimals, kind = cfg["window"], cfg["decimals"], cfg["kind"]
+    nseg = cfg.get("segments") or (4 if kind == "bert" else 1)
+    if a.window and a.window != window:
+        # 2.2-19 窗口長度：模型照樣每段讀 32 條，只改一個窗口有幾段（64＝2 段、256＝8 段）
+        per = window // nseg
+        if nseg == 1 or a.window % per:
+            raise SystemExit(f"--window {a.window} 要是每段 {per} 條的倍數，而且模型要分段讀")
+        window, nseg = a.window, a.window // per
     split = cfg.get("split", "v1")
     fields = cfg.get("fields", "ibg")
     segs, _, wins = load(window, split)
     ok = normal_ok(segs, wins, split)
     val, test = eval_sets(wins, ok=ok)
     want = [s for s in a.sets.split(",") if s]
+    syn = {}  # 2.2-19：開發集正常窗口各改一條報文（synthetic.py）
+    for k in ("low", "high"):
+        if f"syn{k}" not in want:
+            continue
+        if window != WINDOW:
+            raise SystemExit("人工攻擊只做 128 條窗口")
+        if not syn:
+            pool = (wins["part"] == "public") & (wins["label"] == 0)
+            if ok is not None:
+                pool &= ok
+            pub = [
+                dataset.window_frames(segs, int(w["seg"]), int(w["start"]), window)
+                for w in wins[np.nonzero(pool)[0]]
+            ]
+            stats = synthetic.public_stats(pub)
+            base = [
+                dataset.window_frames(segs, int(w["seg"]), int(w["start"]), window)
+                for w in wins[val]
+            ]
+        syn[f"syn{k}"] = np.array(synthetic.plan(base, stats, k, seed=SYN_SEED[k]), np.int64)
+        log(f"syn{k}: {len(syn[f'syn{k}'])} of {len(val)} dev normal windows tampered")
     sets = {}
     if "dev" in want:  # 原 1,000 個驗證正常＋760 個驗證攻擊（2.2-14 的開發集）
         sets["dev"] = np.concatenate([val, val_attacks(wins)])
@@ -300,12 +329,32 @@ def cmd_msgscore(a):
         for r in a.part_recs.split(","):
             for p in a.parts.split(","):
                 sets[f"{p}__{r}"] = screen.part_sample(rec, wins["part"], normal, r, p, a.part_max)
+    for key, p in syn.items():
+        sets[key] = val[p[:, 0]]
     t = mlm.Teacher(kind, path=str(RUNS / a.name / "best"))
-    nseg = cfg.get("segments") or (4 if kind == "bert" else 1)
     out = {}
     for key, idx in sets.items():
         log(f"msgscore {a.name} {key}: {len(idx)} windows")
-        seqs = mlm.encode(t.tok, texts(segs, wins, idx, window, decimals, fields), kind, nseg)
+        if key in syn:
+            mod = [
+                synthetic.tamper(
+                    dataset.window_frames(segs, int(w["seg"]), int(w["start"]), window),
+                    int(pos),
+                    int(byte),
+                )
+                for w, pos, byte in zip(wins[idx], syn[key][:, 1], syn[key][:, 2], strict=True)
+            ]
+            gap = [
+                segs[int(w["seg"])].gaps[int(w["start"]) : int(w["start"]) + window]
+                for w in wins[idx]
+            ]
+            lines_ = [
+                text.lines(f, g, decimals, fields=fields) for f, g in zip(mod, gap, strict=True)
+            ]
+            out[f"{key}_pos"], out[f"{key}_byte"] = syn[key][:, 1], syn[key][:, 2]
+        else:
+            lines_ = texts(segs, wins, idx, window, decimals, fields)
+        seqs = mlm.encode(t.tok, lines_, kind, nseg)
         t0 = time.time()
         nll, conf = mlm.score_grouped_stats(
             t, seqs, len(idx), window, seqs_per_batch=2 if nseg == 1 else 8
@@ -749,13 +798,18 @@ def main(argv=None):
     )
     s = sub.add_parser("msgscore")
     s.add_argument("--name", required=True)
-    s.add_argument("--sets", default="dev", help="逗號分隔：dev、devnormal、cal、test")
+    s.add_argument(
+        "--sets", default="dev", help="逗號分隔：dev、devnormal、cal、test、synlow、synhigh"
+    )
     s.add_argument("--holdout-recs", default="", help="另外打分這些錄製開頭的正常窗口")
     s.add_argument("--holdout-minutes", type=float, default=2.0)
-    s.add_argument("--part-recs", default="", help="2.2-18：另外打分這些錄製在 --parts 組別的正常窗口")
+    s.add_argument(
+        "--part-recs", default="", help="2.2-18：另外打分這些錄製在 --parts 組別的正常窗口"
+    )
     s.add_argument("--parts", default="test", help="逗號分隔：test、local…")
     s.add_argument("--part-max", type=int, default=1000, help="每段錄製每組最多幾個窗口")
     s.add_argument("--tag", default="dev")
+    s.add_argument("--window", type=int, default=0, help="2.2-19：用別的窗口長度打分（64、256）")
     for name in ("score", "pll", "pack"):
         s = sub.add_parser(name)
         s.add_argument("--name", required=True)
