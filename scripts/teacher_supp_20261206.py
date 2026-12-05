@@ -38,8 +38,15 @@ ARMS = {
     "nobytes": [f"scr-data-ep3-nobytes-s{s}-20261206" for s in range(3)],
     "idonly": [f"scr-data-ep3-idonly-s{s}-20261206" for s in range(3)],
     "lstm": [f"lstm-fill-s{s}-20261206" for s in range(3)],
+    "lstm30": [f"lstm-fill-ep30-s{s}-20261206" for s in range(3)],  # 登記補充：敏感度，只報
 }
-ARM_LABEL = {"nogap": "拿掉間隔", "nobytes": "拿掉位元組", "idonly": "只有 ID", "lstm": "LSTM 基線"}
+ARM_LABEL = {
+    "nogap": "拿掉間隔",
+    "nobytes": "拿掉位元組",
+    "idonly": "只有 ID",
+    "lstm": "LSTM 基線",
+    "lstm30": "LSTM 練 30 epochs",
+}
 B, SEED = 2000, 20261206
 COOLANT = ("max_engine_coolant_temp", "masq_max_engine_coolant_temp")
 SIGMA0, MIN_ID_MSGS = 0.1, 50
@@ -142,7 +149,9 @@ def part_ablation(runs: Path) -> dict:
         }
         ci = cmp_["pooled_auc"]["ci95"]
         res["arms"][arm]["current_minus_arm"] = cmp_
-        res["arms"][arm]["verdict"] = verdict_lstm(ci) if arm == "lstm" else verdict_contrib(ci)
+        res["arms"][arm]["verdict"] = (
+            verdict_lstm(ci) if arm.startswith("lstm") else verdict_contrib(ci)
+        )
         res["arms"][arm]["paired_same_seed"] = {
             f"s{s}": summ(
                 draws[a]["pooled_auc"] - draws[b]["pooled_auc"],
@@ -150,11 +159,12 @@ def part_ablation(runs: Path) -> dict:
             )
             for s, (a, b) in enumerate(zip(CUR, ns, strict=True))
         }
-    for n in ARMS["lstm"]:
+    for n in ARMS["lstm"] + ARMS["lstm30"]:
         z = np.load(runs / n / "msgscores-final.npz")
-        res["arms"]["lstm"]["per_seed"][n]["ms_per_window"] = float(z["test_sec_per_window"]) * 1000
+        arm = "lstm30" if "ep30" in n else "lstm"
+        res["arms"][arm]["per_seed"][n]["ms_per_window"] = float(z["test_sec_per_window"]) * 1000
         cfg = json.loads((runs / n / "config.json").read_text(encoding="utf-8"))
-        res["arms"]["lstm"]["per_seed"][n]["params"] = cfg["params"]
+        res["arms"][arm]["per_seed"][n]["params"] = cfg["params"]
     return res
 
 

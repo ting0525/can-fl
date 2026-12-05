@@ -80,6 +80,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--name", required=True)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--epochs", type=int, default=EPOCHS, help="登記是 3；30 是登記補充的敏感度")
     a = ap.parse_args(argv)
     out = run.RUNS / a.name
     out.mkdir(parents=True, exist_ok=False)
@@ -95,7 +96,7 @@ def main(argv=None):
     model = LSTMFill(len(vocab)).to(dev)
     params = sum(p.numel() for p in model.parameters())
     opt = torch.optim.AdamW(model.parameters(), lr=LR, weight_decay=WD)
-    steps = EPOCHS * math.ceil(len(tr) / BATCH)
+    steps = a.epochs * math.ceil(len(tr) / BATCH)
     warm = max(1, int(WARMUP * steps))
     sched = torch.optim.lr_scheduler.LambdaLR(
         opt, lambda s: min((s + 1) / warm, max(0.0, (steps - s) / (steps - warm)))
@@ -103,7 +104,7 @@ def main(argv=None):
     gen = torch.Generator().manual_seed(a.seed)
     vmask = random_mask(len(val), torch.Generator().manual_seed(1234), dev)  # 固定的驗證遮法
     best, best_state, hist, step, t0 = math.inf, None, [], 0, time.time()
-    for _ in range(EPOCHS):
+    for _ in range(a.epochs):
         for b in torch.randperm(len(tr), generator=gen).split(BATCH):
             model.train()
             xb = x_tr.take(b, dev)
@@ -129,7 +130,7 @@ def main(argv=None):
         "seed": a.seed,
         "fields": "ibg",
         "scratch": True,
-        "epochs": EPOCHS,
+        "epochs": a.epochs,
         "lr": LR,
         "batch": BATCH,
         "width": WIDTH,

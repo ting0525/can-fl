@@ -24,7 +24,7 @@ train_args() {
 
 job() {
     local name=$1 s
-    [[ $name =~ ^(syn|win64|win256|nobytes|idonly|lstm)-s([0-2])$ ]] || {
+    [[ $name =~ ^(syn|win64|win256|nobytes|idonly|lstm|lstm30)-s([0-2])$ ]] || {
         echo "沒有這個工作：$name" >&2
         exit 2
     }
@@ -42,6 +42,7 @@ job() {
             "&& $RUN msgscore --name $run --sets dev,cal,test --tag final"
         ;;
     lstm) echo "$CHECK && $LSTM --name lstm-fill-s$s-20261206 --seed $s" ;;
+    lstm30) echo "$CHECK && $LSTM --name lstm-fill-ep30-s$s-20261206 --seed $s --epochs 30" ;;
     esac
 }
 
