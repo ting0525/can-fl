@@ -1,0 +1,724 @@
+{
+ "preregistration": "docs/steps/2.2-18-recording-holdout.md",
+ "seeds": [
+  0,
+  1,
+  2
+ ],
+ "bootstrap": {
+  "draws": 2000,
+  "seed": 20261204,
+  "unit": "15 秒時間塊；攻擊窗每類內"
+ },
+ "b1_fpr": {
+  "diff": 0.0554,
+  "ci95": [
+   0.019914563352651012,
+   0.11275961548815719
+  ],
+  "limit": 0.01,
+  "verdict": "不通過"
+ },
+ "b1_auc": {
+  "diff": 0.03230049175970229,
+  "ci95": [
+   0.015262115497349949,
+   0.057060987741985834
+  ],
+  "limit": 0.01,
+  "verdict": "不通過"
+ },
+ "b2_fpr": {
+  "diff": 0.09145299145299146,
+  "ci95": [
+   0.024151571934207788,
+   0.1875901875901876
+  ],
+  "limit": 0.01
+ },
+ "b2_auc": {
+  "diff": 0.07830572935836093,
+  "ci95": [
+   0.03218402331609091,
+   0.13657840501234222
+  ],
+  "limit": 0.01
+ },
+ "per_fold": {
+  "b1a": [
+   {
+    "seed": 0,
+    "seen": {
+     "fp": 62,
+     "n": 3000,
+     "auc": 0.9618668261562998,
+     "thr": 5.710463161945338
+    },
+    "unseen": {
+     "fp": 213,
+     "n": 3000,
+     "auc": 0.9122057416267942,
+     "thr": 5.832534339427948
+    },
+    "sanity": {
+     "seen": {
+      "fpr": 0.026018099547511313,
+      "auc": 0.9663161142263309
+     },
+     "unseen": {
+      "fpr": 0.02828054298642534,
+      "auc": 0.9626334192123667
+     }
+    }
+   },
+   {
+    "seed": 1,
+    "seen": {
+     "fp": 41,
+     "n": 3000,
+     "auc": 0.9674915470494417,
+     "thr": 5.756572943210601
+    },
+    "unseen": {
+     "fp": 264,
+     "n": 3000,
+     "auc": 0.91777990430622,
+     "thr": 5.765654035568238
+    },
+    "sanity": {
+     "seen": {
+      "fpr": 0.029411764705882353,
+      "auc": 0.9671285370975773
+     },
+     "unseen": {
+      "fpr": 0.030542986425339366,
+      "auc": 0.9658517179415013
+     }
+    }
+   },
+   {
+    "seed": 2,
+    "seen": {
+     "fp": 40,
+     "n": 3000,
+     "auc": 0.9599695374800639,
+     "thr": 5.815001369476318
+    },
+    "unseen": {
+     "fp": 303,
+     "n": 3000,
+     "auc": 0.9163749601275918,
+     "thr": 5.822934560298918
+    },
+    "sanity": {
+     "seen": {
+      "fpr": 0.023755656108597284,
+      "auc": 0.9629321916473619
+     },
+     "unseen": {
+      "fpr": 0.029411764705882353,
+      "auc": 0.9691046569529541
+     }
+    }
+   }
+  ],
+  "b1b": [
+   {
+    "seed": 0,
+    "seen": {
+     "fp": 77,
+     "n": 2000,
+     "auc": 0.9559011961722488,
+     "thr": 5.729254344940184
+    },
+    "unseen": {
+     "fp": 130,
+     "n": 2000,
+     "auc": 0.9394985645933015,
+     "thr": 5.742093391418455
+    },
+    "sanity": {
+     "seen": {
+      "fpr": 0.020656136087484813,
+      "auc": 0.9669542518618428
+     },
+     "unseen": {
+      "fpr": 0.02187120291616039,
+      "auc": 0.9731464417145814
+     }
+    }
+   },
+   {
+    "seed": 1,
+    "seen": {
+     "fp": 90,
+     "n": 2000,
+     "auc": 0.9550875598086125,
+     "thr": 5.787635584831236
+    },
+    "unseen": {
+     "fp": 171,
+     "n": 2000,
+     "auc": 0.9337488038277512,
+     "thr": 5.769962998390198
+    },
+    "sanity": {
+     "seen": {
+      "fpr": 0.023086269744835967,
+      "auc": 0.9695372862732331
+     },
+     "unseen": {
+      "fpr": 0.018226002430133656,
+      "auc": 0.9747109129279622
+     }
+    }
+   },
+   {
+    "seed": 2,
+    "seen": {
+     "fp": 58,
+     "n": 2000,
+     "auc": 0.9530818181818183,
+     "thr": 5.865132326126095
+    },
+    "unseen": {
+     "fp": 118,
+     "n": 2000,
+     "auc": 0.9399875598086125,
+     "thr": 5.7255122318267775
+    },
+    "sanity": {
+     "seen": {
+      "fpr": 0.019441069258809233,
+      "auc": 0.9642613382013522
+     },
+     "unseen": {
+      "fpr": 0.02187120291616039,
+      "auc": 0.9699076200387193
+     }
+    }
+   }
+  ],
+  "b2": [
+   {
+    "seed": 0,
+    "seen": {
+     "fp": 201,
+     "n": 1560,
+     "auc": 0.9042240215924426,
+     "thr": 5.73564382171631
+    },
+    "unseen": {
+     "fp": 362,
+     "n": 1560,
+     "auc": 0.8204358360937308,
+     "thr": 5.876767348289493
+    },
+    "sanity": {
+     "seen": {
+      "fpr": 0.013669821240799159,
+      "auc": 0.9724978491540006
+     },
+     "unseen": {
+      "fpr": 0.015772870662460567,
+      "auc": 0.9699570837043857
+     }
+    }
+   },
+   {
+    "seed": 1,
+    "seen": {
+     "fp": 195,
+     "n": 1560,
+     "auc": 0.9088004539320329,
+     "thr": 5.789807547569277
+    },
+    "unseen": {
+     "fp": 333,
+     "n": 1560,
+     "auc": 0.8374202551834131,
+     "thr": 5.788800112724306
+    },
+    "sanity": {
+     "seen": {
+      "fpr": 0.016824395373291272,
+      "auc": 0.9742084635161175
+     },
+     "unseen": {
+      "fpr": 0.012618296529968454,
+      "auc": 0.9760956736550295
+     }
+    }
+   },
+   {
+    "seed": 2,
+    "seen": {
+     "fp": 193,
+     "n": 1560,
+     "auc": 0.902188381793645,
+     "thr": 5.85559435272217
+    },
+    "unseen": {
+     "fp": 322,
+     "n": 1560,
+     "auc": 0.8224395779658938,
+     "thr": 5.889980697631837
+    },
+    "sanity": {
+     "seen": {
+      "fpr": 0.00946372239747634,
+      "auc": 0.9695706861072958
+     },
+     "unseen": {
+      "fpr": 0.014721345951629864,
+      "auc": 0.96993394009831
+     }
+    }
+   }
+  ]
+ },
+ "per_recording": {
+  "ambient_dyno_drive_basic_short": {
+   "fold": "b1a",
+   "windows": 1000,
+   "seeds": [
+    {
+     "fpr_seen": 0.011,
+     "fpr_unseen": 0.016,
+     "fpr_unseen_local_thr": 0.004,
+     "local_windows": 1000,
+     "auc_seen": 0.9672511961722488,
+     "auc_unseen": 0.9532999999999999
+    },
+    {
+     "fpr_seen": 0.003,
+     "fpr_unseen": 0.021,
+     "fpr_unseen_local_thr": 0.003,
+     "local_windows": 1000,
+     "auc_seen": 0.9740444976076555,
+     "auc_unseen": 0.95687990430622
+    },
+    {
+     "fpr_seen": 0.004,
+     "fpr_unseen": 0.02,
+     "fpr_unseen_local_thr": 0.008,
+     "local_windows": 1000,
+     "auc_seen": 0.9670066985645933,
+     "auc_unseen": 0.9601488038277511
+    }
+   ],
+   "mean": {
+    "fpr_seen": 0.005999999999999999,
+    "fpr_unseen": 0.019000000000000003,
+    "fpr_unseen_local_thr": 0.005,
+    "auc_seen": 0.9694341307814992,
+    "auc_unseen": 0.9567762360446571
+   }
+  },
+  "ambient_dyno_drive_extended_short": {
+   "fold": "b1a",
+   "windows": 1000,
+   "seeds": [
+    {
+     "fpr_seen": 0.038,
+     "fpr_unseen": 0.171,
+     "fpr_unseen_local_thr": 0.015,
+     "local_windows": 1000,
+     "auc_seen": 0.9558023923444977,
+     "auc_unseen": 0.8460708133971292
+    },
+    {
+     "fpr_seen": 0.031,
+     "fpr_unseen": 0.207,
+     "fpr_unseen_local_thr": 0.021,
+     "local_windows": 1000,
+     "auc_seen": 0.9598004784688995,
+     "auc_unseen": 0.852655023923445
+    },
+    {
+     "fpr_seen": 0.027,
+     "fpr_unseen": 0.257,
+     "fpr_unseen_local_thr": 0.045,
+     "local_windows": 1000,
+     "auc_seen": 0.9547722488038278,
+     "auc_unseen": 0.8414956937799043
+    }
+   ],
+   "mean": {
+    "fpr_seen": 0.032,
+    "fpr_unseen": 0.21166666666666667,
+    "fpr_unseen_local_thr": 0.027,
+    "auc_seen": 0.9567917065390751,
+    "auc_unseen": 0.8467405103668262
+   }
+  },
+  "ambient_highway_street_driving_diagnostics": {
+   "fold": "b1a",
+   "windows": 1000,
+   "seeds": [
+    {
+     "fpr_seen": 0.013,
+     "fpr_unseen": 0.026,
+     "fpr_unseen_local_thr": 0.006,
+     "local_windows": 1000,
+     "auc_seen": 0.9625468899521532,
+     "auc_unseen": 0.9372464114832536
+    },
+    {
+     "fpr_seen": 0.007,
+     "fpr_unseen": 0.036,
+     "fpr_unseen_local_thr": 0.004,
+     "local_windows": 1000,
+     "auc_seen": 0.9686296650717703,
+     "auc_unseen": 0.9438047846889952
+    },
+    {
+     "fpr_seen": 0.009,
+     "fpr_unseen": 0.026,
+     "fpr_unseen_local_thr": 0.007,
+     "local_windows": 1000,
+     "auc_seen": 0.9581296650717703,
+     "auc_unseen": 0.9474803827751197
+    }
+   ],
+   "mean": {
+    "fpr_seen": 0.009666666666666665,
+    "fpr_unseen": 0.029333333333333333,
+    "fpr_unseen_local_thr": 0.005666666666666667,
+    "auc_seen": 0.9631020733652313,
+    "auc_unseen": 0.9428438596491229
+   }
+  },
+  "ambient_dyno_drive_basic_long": {
+   "fold": "b1b",
+   "windows": 1000,
+   "seeds": [
+    {
+     "fpr_seen": 0.011,
+     "fpr_unseen": 0.017,
+     "fpr_unseen_local_thr": 0.011,
+     "local_windows": 1000,
+     "auc_seen": 0.9768354066985646,
+     "auc_unseen": 0.9658444976076556
+    },
+    {
+     "fpr_seen": 0.005,
+     "fpr_unseen": 0.021,
+     "fpr_unseen_local_thr": 0.013,
+     "local_windows": 1000,
+     "auc_seen": 0.9796301435406699,
+     "auc_unseen": 0.9639808612440192
+    },
+    {
+     "fpr_seen": 0.004,
+     "fpr_unseen": 0.012,
+     "fpr_unseen_local_thr": 0.01,
+     "local_windows": 1000,
+     "auc_seen": 0.9755023923444976,
+     "auc_unseen": 0.9652593301435406
+    }
+   ],
+   "mean": {
+    "fpr_seen": 0.006666666666666667,
+    "fpr_unseen": 0.016666666666666666,
+    "fpr_unseen_local_thr": 0.011333333333333334,
+    "auc_seen": 0.9773226475279108,
+    "auc_unseen": 0.9650282296650717
+   }
+  },
+  "ambient_dyno_drive_extended_long": {
+   "fold": "b1b",
+   "windows": 1000,
+   "seeds": [
+    {
+     "fpr_seen": 0.066,
+     "fpr_unseen": 0.113,
+     "fpr_unseen_local_thr": 0.018,
+     "local_windows": 1000,
+     "auc_seen": 0.9349669856459331,
+     "auc_unseen": 0.9131526315789474
+    },
+    {
+     "fpr_seen": 0.085,
+     "fpr_unseen": 0.15,
+     "fpr_unseen_local_thr": 0.005,
+     "local_windows": 1000,
+     "auc_seen": 0.9305449760765551,
+     "auc_unseen": 0.9035167464114833
+    },
+    {
+     "fpr_seen": 0.054,
+     "fpr_unseen": 0.106,
+     "fpr_unseen_local_thr": 0.015,
+     "local_windows": 1000,
+     "auc_seen": 0.9306612440191387,
+     "auc_unseen": 0.9147157894736843
+    }
+   ],
+   "mean": {
+    "fpr_seen": 0.06833333333333334,
+    "fpr_unseen": 0.123,
+    "fpr_unseen_local_thr": 0.012666666666666666,
+    "auc_seen": 0.9320577352472089,
+    "auc_unseen": 0.9104617224880384
+   }
+  },
+  "ambient_dyno_drive_benign_anomaly": {
+   "fold": "b2",
+   "windows": 1000,
+   "seeds": [
+    {
+     "fpr_seen": 0.191,
+     "fpr_unseen": 0.356,
+     "fpr_unseen_local_thr": 0.035,
+     "local_windows": 1000,
+     "auc_seen": 0.8730105263157895,
+     "auc_unseen": 0.7436626794258373
+    },
+    {
+     "fpr_seen": 0.191,
+     "fpr_unseen": 0.328,
+     "fpr_unseen_local_thr": 0.03,
+     "local_windows": 1000,
+     "auc_seen": 0.8750047846889952,
+     "auc_unseen": 0.765522009569378
+    },
+    {
+     "fpr_seen": 0.187,
+     "fpr_unseen": 0.315,
+     "fpr_unseen_local_thr": 0.055,
+     "local_windows": 1000,
+     "auc_seen": 0.868578947368421,
+     "auc_unseen": 0.7478698564593301
+    }
+   ],
+   "mean": {
+    "fpr_seen": 0.18966666666666665,
+    "fpr_unseen": 0.33299999999999996,
+    "fpr_unseen_local_thr": 0.04,
+    "auc_seen": 0.8721980861244019,
+    "auc_unseen": 0.7523515151515152
+   }
+  },
+  "ambient_dyno_reverse": {
+   "fold": "b2",
+   "windows": 280,
+   "seeds": [
+    {
+     "fpr_seen": 0.007142857142857143,
+     "fpr_unseen": 0.0035714285714285713,
+     "fpr_unseen_local_thr": 0.0035714285714285713,
+     "local_windows": 400,
+     "auc_seen": 0.9785697197539303,
+     "auc_unseen": 0.9656920710868079
+    },
+    {
+     "fpr_seen": 0.0035714285714285713,
+     "fpr_unseen": 0.007142857142857143,
+     "fpr_unseen_local_thr": 0.007142857142857143,
+     "local_windows": 400,
+     "auc_seen": 0.9841319207108681,
+     "auc_unseen": 0.9742959671907041
+    },
+    {
+     "fpr_seen": 0.0035714285714285713,
+     "fpr_unseen": 0.007142857142857143,
+     "fpr_unseen_local_thr": 0.007142857142857143,
+     "local_windows": 400,
+     "auc_seen": 0.9797573479152427,
+     "auc_unseen": 0.9657980177717019
+    }
+   ],
+   "mean": {
+    "fpr_seen": 0.0047619047619047615,
+    "fpr_unseen": 0.005952380952380952,
+    "fpr_unseen_local_thr": 0.005952380952380952,
+    "auc_seen": 0.9808196627933471,
+    "auc_unseen": 0.9685953520164046
+   }
+  },
+  "ambient_dyno_drive_winter": {
+   "fold": "b2",
+   "windows": 280,
+   "seeds": [
+    {
+     "fpr_seen": 0.02857142857142857,
+     "fpr_unseen": 0.017857142857142856,
+     "fpr_unseen_local_thr": 0.02142857142857143,
+     "local_windows": 560,
+     "auc_seen": 0.9413550922761449,
+     "auc_unseen": 0.9493694463431305
+    },
+    {
+     "fpr_seen": 0.010714285714285714,
+     "fpr_unseen": 0.010714285714285714,
+     "fpr_unseen_local_thr": 0.02142857142857143,
+     "local_windows": 560,
+     "auc_seen": 0.9541678058783323,
+     "auc_unseen": 0.957323991797676
+    },
+    {
+     "fpr_seen": 0.017857142857142856,
+     "fpr_unseen": 0.017857142857142856,
+     "fpr_unseen_local_thr": 0.017857142857142856,
+     "local_windows": 560,
+     "auc_seen": 0.9446531100478469,
+     "auc_unseen": 0.9454015721120984
+    }
+   ],
+   "mean": {
+    "fpr_seen": 0.019047619047619046,
+    "fpr_unseen": 0.015476190476190477,
+    "fpr_unseen_local_thr": 0.02023809523809524,
+    "auc_seen": 0.9467253360674414,
+    "auc_unseen": 0.9506983367509684
+   }
+  }
+ },
+ "teachers": {
+  "rh-seen-s0-20261204": {
+   "seed": 0,
+   "holdout": "",
+   "max_train": 23000,
+   "train_windows": 23000,
+   "commit": "851eb23d3a512b12589ed01375314f0095b0c0b3",
+   "host": "wmnet-RTX-4060Ti",
+   "gpu": "NVIDIA GeForce RTX 4060 Ti",
+   "best_val": 0.9909060622694761,
+   "updates": 4314,
+   "stopped_by_time": false
+  },
+  "rh-b1a-s0-20261204": {
+   "seed": 0,
+   "holdout": "ambient_dyno_drive_basic_short,ambient_dyno_drive_extended_short,ambient_highway_street_driving_diagnostics",
+   "max_train": 23000,
+   "train_windows": 23000,
+   "commit": "851eb23d3a512b12589ed01375314f0095b0c0b3",
+   "host": "wmnet-RTX-4060Ti",
+   "gpu": "NVIDIA GeForce RTX 4060 Ti",
+   "best_val": 0.9769125842208872,
+   "updates": 4314,
+   "stopped_by_time": false
+  },
+  "rh-b1b-s0-20261204": {
+   "seed": 0,
+   "holdout": "ambient_dyno_drive_basic_long,ambient_dyno_drive_extended_long",
+   "max_train": 23000,
+   "train_windows": 23000,
+   "commit": "851eb23d3a512b12589ed01375314f0095b0c0b3",
+   "host": "wmnet-RTX-4060Ti",
+   "gpu": "NVIDIA GeForce RTX 4060 Ti",
+   "best_val": 0.9835909793404783,
+   "updates": 4314,
+   "stopped_by_time": false
+  },
+  "rh-b2-s0-20261204": {
+   "seed": 0,
+   "holdout": "ambient_dyno_drive_benign_anomaly,ambient_dyno_reverse,ambient_dyno_drive_winter",
+   "max_train": 23000,
+   "train_windows": 23000,
+   "commit": "851eb23d3a512b12589ed01375314f0095b0c0b3",
+   "host": "DESKTOP-NH25F9D",
+   "gpu": "NVIDIA GeForce RTX 5060 Ti",
+   "best_val": 0.9969751174455399,
+   "updates": 4314,
+   "stopped_by_time": false
+  },
+  "rh-seen-s1-20261204": {
+   "seed": 1,
+   "holdout": "",
+   "max_train": 23000,
+   "train_windows": 23000,
+   "commit": "851eb23d3a512b12589ed01375314f0095b0c0b3",
+   "host": "wmnet-RTX-4060Ti",
+   "gpu": "NVIDIA GeForce RTX 4060 Ti",
+   "best_val": 0.9987050367081756,
+   "updates": 4314,
+   "stopped_by_time": false
+  },
+  "rh-b1a-s1-20261204": {
+   "seed": 1,
+   "holdout": "ambient_dyno_drive_basic_short,ambient_dyno_drive_extended_short,ambient_highway_street_driving_diagnostics",
+   "max_train": 23000,
+   "train_windows": 23000,
+   "commit": "851eb23d3a512b12589ed01375314f0095b0c0b3",
+   "host": "wmnet-RTX-4060Ti",
+   "gpu": "NVIDIA GeForce RTX 4060 Ti",
+   "best_val": 0.9762420455802233,
+   "updates": 4314,
+   "stopped_by_time": false
+  },
+  "rh-b1b-s1-20261204": {
+   "seed": 1,
+   "holdout": "ambient_dyno_drive_basic_long,ambient_dyno_drive_extended_long",
+   "max_train": 23000,
+   "train_windows": 23000,
+   "commit": "851eb23d3a512b12589ed01375314f0095b0c0b3",
+   "host": "wmnet-RTX-4060Ti",
+   "gpu": "NVIDIA GeForce RTX 4060 Ti",
+   "best_val": 0.9891283270352399,
+   "updates": 4314,
+   "stopped_by_time": false
+  },
+  "rh-b2-s1-20261204": {
+   "seed": 1,
+   "holdout": "ambient_dyno_drive_benign_anomaly,ambient_dyno_reverse,ambient_dyno_drive_winter",
+   "max_train": 23000,
+   "train_windows": 23000,
+   "commit": "851eb23d3a512b12589ed01375314f0095b0c0b3",
+   "host": "DESKTOP-NH25F9D",
+   "gpu": "NVIDIA GeForce RTX 5060 Ti",
+   "best_val": 0.9923754935791701,
+   "updates": 4314,
+   "stopped_by_time": false
+  },
+  "rh-seen-s2-20261204": {
+   "seed": 2,
+   "holdout": "",
+   "max_train": 23000,
+   "train_windows": 23000,
+   "commit": "851eb23d3a512b12589ed01375314f0095b0c0b3",
+   "host": "wmnet-RTX-4060Ti",
+   "gpu": "NVIDIA GeForce RTX 4060 Ti",
+   "best_val": 0.9946703943189398,
+   "updates": 4314,
+   "stopped_by_time": false
+  },
+  "rh-b1a-s2-20261204": {
+   "seed": 2,
+   "holdout": "ambient_dyno_drive_basic_short,ambient_dyno_drive_extended_short,ambient_highway_street_driving_diagnostics",
+   "max_train": 23000,
+   "train_windows": 23000,
+   "commit": "851eb23d3a512b12589ed01375314f0095b0c0b3",
+   "host": "wmnet-RTX-4060Ti",
+   "gpu": "NVIDIA GeForce RTX 4060 Ti",
+   "best_val": 0.9745251980929818,
+   "updates": 4314,
+   "stopped_by_time": false
+  },
+  "rh-b1b-s2-20261204": {
+   "seed": 2,
+   "holdout": "ambient_dyno_drive_basic_long,ambient_dyno_drive_extended_long",
+   "max_train": 23000,
+   "train_windows": 23000,
+   "commit": "851eb23d3a512b12589ed01375314f0095b0c0b3",
+   "host": "wmnet-RTX-4060Ti",
+   "gpu": "NVIDIA GeForce RTX 4060 Ti",
+   "best_val": 0.9846993771719621,
+   "updates": 4314,
+   "stopped_by_time": false
+  },
+  "rh-b2-s2-20261204": {
+   "seed": 2,
+   "holdout": "ambient_dyno_drive_benign_anomaly,ambient_dyno_reverse,ambient_dyno_drive_winter",
+   "max_train": 23000,
+   "train_windows": 23000,
+   "commit": "851eb23d3a512b12589ed01375314f0095b0c0b3",
+   "host": "DESKTOP-NH25F9D",
+   "gpu": "NVIDIA GeForce RTX 5060 Ti",
+   "best_val": 0.993525337022514,
+   "updates": 4314,
+   "stopped_by_time": false
+  }
+ }
+}
