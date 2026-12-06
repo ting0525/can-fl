@@ -30,6 +30,13 @@ class Seq:
     win: int  # 第幾個窗口
     ids: np.ndarray  # int32
     msg: np.ndarray  # int16
+    fld: np.ndarray | None = None  # 2.2-20：每個詞元是哪個欄位（FIELD_*）；-1 是不屬於任何報文
+
+
+# 2.2-20 分欄位打分：報文裡的詞元屬於哪個欄位。OTHER 是報文裡不屬於任何欄位的詞元（單獨的空白），
+# 留著是為了「全部詞元平均」跟原本完全一樣。
+FIELD_ID, FIELD_BYTE, FIELD_GAP, FIELD_OTHER = 0, 1, 2, 3
+N_FIELDS = 4
 
 
 def char_msg_map(msg_lines: list[str]) -> np.ndarray:
@@ -40,6 +47,45 @@ def char_msg_map(msg_lines: list[str]) -> np.ndarray:
         arr[pos : pos + len(s)] = i
         pos += len(s) + 1
     return arr
+
+
+def char_field_map(msg_lines: list[str], fields: str = "ibg") -> np.ndarray:
+    """每個字屬於哪個欄位（FIELD_ID／BYTE／GAP）；空白和換行是 -1。
+
+    一行是 `<ID> <位元組…> <間隔>`（text.message_text）：第一個字串是 ID；有 g 時最後一個是間隔；
+    中間的都是位元組。
+    """
+    total = sum(len(s) for s in msg_lines) + max(len(msg_lines) - 1, 0)
+    arr = np.full(total, -1, np.int8)
+    pos = 0
+    for s in msg_lines:
+        parts = s.split(" ")
+        p = pos
+        for j, w in enumerate(parts):
+            if j == 0:
+                f = FIELD_ID
+            elif "g" in fields and j == len(parts) - 1:
+                f = FIELD_GAP
+            else:
+                f = FIELD_BYTE
+            arr[p : p + len(w)] = f
+            p += len(w) + 1
+        pos += len(s) + 1
+    return arr
+
+
+def token_fields(offsets: np.ndarray, fmap: np.ndarray) -> np.ndarray:
+    """每個詞元的第一個非空白字是哪個欄位（詞元前面常帶一個空白）；沒有就是 -1。"""
+    s, e = offsets[:, 0], offsets[:, 1]
+    out = np.full(len(s), -1, np.int8)
+    if not len(fmap):
+        return out
+    first = fmap[np.clip(s, 0, len(fmap) - 1)]
+    second = fmap[np.clip(s + 1, 0, len(fmap) - 1)]
+    m = np.where(first >= 0, first, np.where(e - s > 1, second, -1))
+    ok = e > s
+    out[ok] = m[ok]
+    return out
 
 
 def token_msgs(offsets: np.ndarray, cmap: np.ndarray) -> np.ndarray:
@@ -56,9 +102,14 @@ def token_msgs(offsets: np.ndarray, cmap: np.ndarray) -> np.ndarray:
     return out
 
 
-def encode(tok, windows: list[list[str]], kind: str, segments: int = 1) -> list[Seq]:
-    """把每個窗口的報文斷詞。segments>1 時每個窗口切成幾段（BERT），報文編號仍是窗口裡的編號。"""
-    texts, owners, offsets_msg = [], [], []
+def encode(
+    tok, windows: list[list[str]], kind: str, segments: int = 1, fields: str | None = None
+) -> list[Seq]:
+    """把每個窗口的報文斷詞。segments>1 時每個窗口切成幾段（BERT），報文編號仍是窗口裡的編號。
+
+    給 `fields`（2.2-20）時另外標每個詞元是哪個欄位（`Seq.fld`）。
+    """
+    texts, owners, offsets_msg, fmaps = [], [], [], []
     for w, msg_lines in enumerate(windows):
         k = len(msg_lines) // segments
         for p in range(segments):
@@ -66,6 +117,7 @@ def encode(tok, windows: list[list[str]], kind: str, segments: int = 1) -> list[
             texts.append("\n".join(part))
             owners.append(w)
             offsets_msg.append((p * k, char_msg_map(part)))
+            fmaps.append(char_field_map(part, fields) if fields else None)
     # BERT 上限 512 個詞元：32 條一段實測最多 509 個，保險起見截斷（被截掉的報文分數是 NaN）
     limit = {"truncation": True, "max_length": 512} if kind == "bert" else {}
     seqs = []
@@ -80,9 +132,15 @@ def encode(tok, windows: list[list[str]], kind: str, segments: int = 1) -> list[
         for j, ids in enumerate(enc["input_ids"]):
             i = c + j
             base, cmap = offsets_msg[i]
-            msg = token_msgs(np.asarray(enc["offset_mapping"][j], np.int64), cmap)
+            off = np.asarray(enc["offset_mapping"][j], np.int64)
+            msg = token_msgs(off, cmap)
+            fld = None
+            if fmaps[i] is not None:
+                fld = token_fields(off, fmaps[i])
+                fld = np.where((msg >= 0) & (fld < 0), FIELD_OTHER, fld)
+                fld = np.where(msg >= 0, fld, -1).astype(np.int8)
             msg = np.where(msg >= 0, msg + base, -1).astype(np.int16)
-            seqs.append(Seq(owners[i], np.asarray(ids, np.int32), msg))
+            seqs.append(Seq(owners[i], np.asarray(ids, np.int32), msg, fld))
         del enc
     return seqs
 
@@ -348,6 +406,50 @@ def score_grouped_stats(t: Teacher, seqs: list[Seq], n_windows: int, n_msgs: int
         np.add.at(cnt, (wins, msg_ids), 1)
     with np.errstate(invalid="ignore"):
         return tot / cnt, conf / cnt
+
+
+@torch.no_grad()
+def score_grouped_fields(
+    t: Teacher, seqs: list[Seq], n_windows: int, n_msgs: int, seqs_per_batch=2
+):
+    """2.2-20：遮法同 score_grouped_stats（整條報文一起遮、8 組輪流），每條報文按欄位分開加總。
+
+    回傳 (NLL 加總 [窗口, 報文, N_FIELDS], 詞元數 [窗口, 報文, N_FIELDS],
+    最大詞元 NLL [窗口, 報文])。
+    全部欄位加起來除以全部詞元數，就是原本每條報文的 NLL。`seqs` 要用 encode(..., fields=) 做。
+    """
+    t.model.eval()
+    tot = np.zeros((n_windows, n_msgs, N_FIELDS))
+    cnt = np.zeros((n_windows, n_msgs, N_FIELDS), np.int32)
+    mx = np.full((n_windows, n_msgs), -np.inf)
+    for i in range(0, len(seqs), seqs_per_batch):
+        chunk = seqs[i : i + seqs_per_batch]
+        inps, labs, owner = [], [], []
+        for s in chunk:
+            if s.fld is None:
+                raise ValueError("encode 要給 fields 才有欄位")
+            for g in range(GROUPS):
+                m = (s.msg >= 0) & (s.msg % GROUPS == g)
+                if not m.any():
+                    continue
+                inp = s.ids.copy()
+                inp[m] = t.mask_id
+                lab = np.full_like(s.ids, -100)
+                lab[m] = s.ids[m]
+                inps.append(inp), labs.append(lab), owner.append(s)
+        nll, sel, _ = t.masked_stats(pad(inps, t.pad_id), pad(labs, -100))
+        nll = nll.float().cpu().numpy()
+        rows, cols = np.nonzero(sel.cpu().numpy())
+        msg_ids = np.array([owner[r].msg[c] for r, c in zip(rows, cols, strict=True)])
+        flds = np.array([owner[r].fld[c] for r, c in zip(rows, cols, strict=True)])
+        wins = np.array([owner[r].win for r in rows])
+        if (flds < 0).any():
+            raise ValueError("有遮住的詞元沒有對到欄位")
+        np.add.at(tot, (wins, msg_ids, flds), nll)
+        np.add.at(cnt, (wins, msg_ids, flds), 1)
+        np.maximum.at(mx, (wins, msg_ids), nll)
+    mx[np.isneginf(mx)] = np.nan
+    return tot, cnt, mx
 
 
 @torch.no_grad()

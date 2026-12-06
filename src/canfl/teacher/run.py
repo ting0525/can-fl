@@ -50,7 +50,7 @@ def use_dataset(name: str) -> None:
 
 
 GPU_FRACTION = 10 / 16  # 顯存峰值控制在約 10 GB（D19）
-SYN_SEED = {"low": 2219, "high": 2220}  # 2.2-19 人工攻擊挑報文的種子
+SYN_SEED = {"low": 2219, "high": 2220, "ins": 2221}  # 2.2-19、2.2-20 人工攻擊挑報文的種子
 
 
 def log(msg: str) -> None:
@@ -283,7 +283,7 @@ def cmd_msgscore(a):
     val, test = eval_sets(wins, ok=ok)
     want = [s for s in a.sets.split(",") if s]
     syn = {}  # 2.2-19：開發集正常窗口各改一條報文（synthetic.py）
-    for k in ("low", "high"):
+    for k in ("low", "high", "ins"):
         if f"syn{k}" not in want:
             continue
         if window != WINDOW:
@@ -301,7 +301,11 @@ def cmd_msgscore(a):
                 dataset.window_frames(segs, int(w["seg"]), int(w["start"]), window)
                 for w in wins[val]
             ]
-        syn[f"syn{k}"] = np.array(synthetic.plan(base, stats, k, seed=SYN_SEED[k]), np.int64)
+        if k == "ins":  # 2.2-20：低頻 ID 多插一條（欄位：窗口、src、插入位置）
+            p = synthetic.plan_insert(base, stats, seed=SYN_SEED[k])
+        else:  # 欄位：窗口、報文、位元組
+            p = synthetic.plan(base, stats, k, seed=SYN_SEED[k])
+        syn[f"syn{k}"] = np.array(p, np.int64)
         log(f"syn{k}: {len(syn[f'syn{k}'])} of {len(val)} dev normal windows tampered")
     sets = {}
     if "dev" in want:  # 原 1,000 個驗證正常＋760 個驗證攻擊（2.2-14 的開發集）
@@ -335,37 +339,53 @@ def cmd_msgscore(a):
     out = {}
     for key, idx in sets.items():
         log(f"msgscore {a.name} {key}: {len(idx)} windows")
+        fr = [
+            dataset.window_frames(segs, int(w["seg"]), int(w["start"]), window) for w in wins[idx]
+        ]
         if key in syn:
-            mod = [
-                synthetic.tamper(
-                    dataset.window_frames(segs, int(w["seg"]), int(w["start"]), window),
-                    int(pos),
-                    int(byte),
-                )
-                for w, pos, byte in zip(wins[idx], syn[key][:, 1], syn[key][:, 2], strict=True)
-            ]
             gap = [
                 segs[int(w["seg"])].gaps[int(w["start"]) : int(w["start"]) + window]
                 for w in wins[idx]
             ]
+            c1, c2 = syn[key][:, 1], syn[key][:, 2]
+            if key == "synins":
+                mod = [
+                    synthetic.insert(f, g, int(a1), int(a2))
+                    for f, g, a1, a2 in zip(fr, gap, c1, c2, strict=True)
+                ]
+                fr, gap = [m[0] for m in mod], [m[1] for m in mod]
+                out[f"{key}_src"], out[f"{key}_pos"] = c1, c2
+            else:
+                fr = [
+                    synthetic.tamper(f, int(a1), int(a2))
+                    for f, a1, a2 in zip(fr, c1, c2, strict=True)
+                ]
+                out[f"{key}_pos"], out[f"{key}_byte"] = c1, c2
             lines_ = [
-                text.lines(f, g, decimals, fields=fields) for f, g in zip(mod, gap, strict=True)
+                text.lines(f, g, decimals, fields=fields) for f, g in zip(fr, gap, strict=True)
             ]
-            out[f"{key}_pos"], out[f"{key}_byte"] = syn[key][:, 1], syn[key][:, 2]
         else:
             lines_ = texts(segs, wins, idx, window, decimals, fields)
-        seqs = mlm.encode(t.tok, lines_, kind, nseg)
+        seqs = mlm.encode(t.tok, lines_, kind, nseg, fields=fields if a.by_field else None)
         t0 = time.time()
-        nll, conf = mlm.score_grouped_stats(
-            t, seqs, len(idx), window, seqs_per_batch=2 if nseg == 1 else 8
-        )
+        bs = 2 if nseg == 1 else 8
+        conf = None
+        if a.by_field:  # 2.2-20：每條報文按欄位分開存（全部加起來除以詞元數＝原本的 NLL）
+            fs, fc, mx = mlm.score_grouped_fields(t, seqs, len(idx), window, seqs_per_batch=bs)
+            with np.errstate(invalid="ignore"):
+                nll = fs.sum(-1) / fc.sum(-1)
+            out[f"{key}_fsum"] = fs.astype(np.float32)
+            out[f"{key}_fcnt"] = fc.astype(np.int16)
+            out[f"{key}_tokmax"] = mx.astype(np.float32)
+            n_tok = fc.sum((0, 1))
+            log(f"msgscore {a.name} {key}: tokens by field (id, byte, gap, other) {n_tok.tolist()}")
+        else:
+            nll, conf = mlm.score_grouped_stats(t, seqs, len(idx), window, seqs_per_batch=bs)
         sec = (time.time() - t0) / max(len(idx), 1)
-        fr = [
-            dataset.window_frames(segs, int(w["seg"]), int(w["start"]), window) for w in wins[idx]
-        ]
         out[f"{key}_idx"] = idx
         out[f"{key}_nll"] = nll.astype(np.float32)
-        out[f"{key}_conf"] = conf.astype(np.float32)
+        if conf is not None:
+            out[f"{key}_conf"] = conf.astype(np.float32)
         out[f"{key}_fff"] = np.stack([screen.is_filler(f.can_id, f.data) for f in fr])
         out[f"{key}_label"] = wins["label"][idx]
         out[f"{key}_rec"] = np.array(
@@ -799,7 +819,7 @@ def main(argv=None):
     s = sub.add_parser("msgscore")
     s.add_argument("--name", required=True)
     s.add_argument(
-        "--sets", default="dev", help="逗號分隔：dev、devnormal、cal、test、synlow、synhigh"
+        "--sets", default="dev", help="逗號分隔：dev、devnormal、cal、test、synlow、synhigh、synins"
     )
     s.add_argument("--holdout-recs", default="", help="另外打分這些錄製開頭的正常窗口")
     s.add_argument("--holdout-minutes", type=float, default=2.0)
@@ -810,6 +830,9 @@ def main(argv=None):
     s.add_argument("--part-max", type=int, default=1000, help="每段錄製每組最多幾個窗口")
     s.add_argument("--tag", default="dev")
     s.add_argument("--window", type=int, default=0, help="2.2-19：用別的窗口長度打分（64、256）")
+    s.add_argument(
+        "--by-field", action="store_true", help="2.2-20：每條報文的 NLL 按 ID、位元組、間隔分開存"
+    )
     for name in ("score", "pll", "pack"):
         s = sub.add_parser(name)
         s.add_argument("--name", required=True)

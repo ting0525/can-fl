@@ -87,3 +87,33 @@ def test_metrics_and_baselines():
     assert x[2, -1] == 3  # 沒看過的 ID 算在最後一欄
     g = baselines.GapZ().fit(ids, [np.array([10.0, 10.2, 9.8]), np.array([9.9, 10.1, 10.0])])
     assert g.score([np.array([7, 7])], [np.array([1.0, 1.0])])[0] == baselines.Z_CAP
+
+
+def test_char_and_token_field_map():
+    lines = ["0350 05 10", "02c0 new"]  # 第二條 DLC 0：只有 ID 和間隔
+    f = mlm.char_field_map(lines, "ibg")
+    assert len(f) == len("\n".join(lines))
+    ID_, B, G = mlm.FIELD_ID, mlm.FIELD_BYTE, mlm.FIELD_GAP
+    assert f[:4].tolist() == [ID_] * 4 and f[4] == -1 and f[5:7].tolist() == [B, B]
+    assert f[8:10].tolist() == [G, G] and f[10] == -1 and f[11:15].tolist() == [ID_] * 4
+    assert f[16:19].tolist() == [G] * 3
+    # 真的斷詞器會把空白黏在詞元前面：" 05" 從空白開始，要看下一個字
+    offsets = np.array([[0, 0], [0, 4], [4, 7], [7, 10], [10, 11], [15, 19]])
+    assert mlm.token_fields(offsets, f).tolist() == [-1, ID_, B, G, -1, G]
+    # 沒有間隔（ib）時最後一個是位元組；只有 ID（i）時只有 ID
+    assert mlm.char_field_map(["0350 05 28"], "ib")[8] == B
+    assert set(mlm.char_field_map(["0350"], "i").tolist()) == {ID_}
+
+
+def test_encode_with_fields_marks_every_message_token(monkeypatch):
+    windows = [["0350 05 28 10", "02c0 00 new"] * 2 for _ in range(3)]
+    seqs = mlm.encode(_char_tok, windows, "modernbert", segments=2, fields="ibg")
+    plain = mlm.encode(_char_tok, windows, "modernbert", segments=2)
+    for s, p in zip(seqs, plain, strict=True):
+        assert np.array_equal(s.msg, p.msg) and p.fld is None
+        # 報文裡的詞元都有欄位（假斷詞器每個字一個詞元：空白算 OTHER）；不屬於報文的是 -1
+        assert ((s.fld >= 0) == (s.msg >= 0)).all()
+        text = "\n".join(windows[0][:2])
+        chars = [text[i] for i in range(len(text))]
+        body = s.fld[1:-1]  # 去掉頭尾的特殊詞元
+        assert [c for c, f in zip(chars, body, strict=True) if f == mlm.FIELD_OTHER] == [" "] * 5
