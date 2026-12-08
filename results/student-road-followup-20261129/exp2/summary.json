@@ -1,0 +1,681 @@
+{
+  "selected_pack": "P0",
+  "dense_window_counts": {
+    "runs": 24
+  },
+  "B_dense_held_auc": 0.8365982638888889,
+  "E_dense_dev_macro_auc": 0.5744577083333333,
+  "references": {
+    "windows": 1248,
+    "held_by_family": {
+      "correlated_signal": {
+        "B": [
+          0.9058937499999999,
+          0.9546375,
+          0.999125
+        ],
+        "C": [
+          0.9951875,
+          0.87063125,
+          0.99179375
+        ]
+      },
+      "max_speedometer": {
+        "B": [
+          0.9970812499999999,
+          0.97889375,
+          0.99885625
+        ],
+        "C": [
+          0.9973875,
+          0.80446875,
+          0.9998625
+        ]
+      },
+      "reverse_light_off": {
+        "B": [
+          0.8897937499999999,
+          0.8206500000000001,
+          0.94334375
+        ],
+        "C": [
+          0.989375,
+          0.6138874999999999,
+          0.9868125000000001
+        ]
+      },
+      "reverse_light_on": {
+        "B": [
+          0.97093125,
+          0.97971875,
+          0.998325
+        ],
+        "C": [
+          0.9970812499999999,
+          0.9633437499999999,
+          0.9850125000000001
+        ]
+      },
+      "fuzzing": {
+        "B": [
+          0.978,
+          0.963425,
+          1.0
+        ],
+        "C": [
+          0.83905,
+          0.99205,
+          1.0
+        ]
+      },
+      "accelerator": {
+        "B": [
+          0.859375,
+          0.7881875,
+          0.9206375
+        ],
+        "C": [
+          0.8527,
+          0.6381,
+          0.99625
+        ]
+      }
+    },
+    "B": 0.9414930555555555,
+    "C": 0.9173885416666666,
+    "paired_B_minus_C": [
+      -0.08929375000000006,
+      0.08400625000000006,
+      0.007331250000000011,
+      -0.0003062500000000634,
+      0.17442500000000005,
+      -0.0010062499999999863,
+      -0.09958125000000007,
+      0.20676250000000018,
+      -0.043468750000000056,
+      -0.026149999999999896,
+      0.01637500000000003,
+      0.01331249999999995,
+      0.13895000000000002,
+      -0.02862500000000001,
+      0.0,
+      0.0066749999999999865,
+      0.15008750000000004,
+      -0.07561249999999997
+    ],
+    "E_original": 0.588,
+    "Teacher": 0.9938
+  },
+  "runs": [
+    {
+      "family": "all",
+      "group": "B",
+      "seed": 0,
+      "step": 663,
+      "seen_auc": 0.9474349999999999,
+      "held": null,
+      "window_spearman": {
+        "all": 0.7437386108636809,
+        "normal": 0.49101401901401903,
+        "attack": -0.08800637594047446
+      },
+      "message_spearman": {
+        "all": 0.829668735596417,
+        "normal": 0.8288856635970707,
+        "attack": 0.8098390265957277
+      }
+    },
+    {
+      "family": "all",
+      "group": "B",
+      "seed": 1,
+      "step": 195,
+      "seen_auc": 0.9841949999999999,
+      "held": null,
+      "window_spearman": {
+        "all": 0.8031741930678332,
+        "normal": 0.36734535134535135,
+        "attack": 0.3049142088287257
+      },
+      "message_spearman": {
+        "all": 0.8058892909205198,
+        "normal": 0.7976763607719533,
+        "attack": 0.7960130079813172
+      }
+    },
+    {
+      "family": "all",
+      "group": "B",
+      "seed": 2,
+      "step": 117,
+      "seen_auc": 0.99243,
+      "held": null,
+      "window_spearman": {
+        "all": 0.7713329633400225,
+        "normal": 0.31215416415416414,
+        "attack": -0.03043694218380062
+      },
+      "message_spearman": {
+        "all": 0.793099648167379,
+        "normal": 0.7838793572952848,
+        "attack": 0.7837810093813629
+      }
+    },
+    {
+      "family": "correlated_signal",
+      "group": "B",
+      "seed": 0,
+      "step": 585,
+      "seen_auc": 0.9415359375,
+      "held": {
+        "correlated_signal": {
+          "n": 80,
+          "auc": 0.8328625
+        },
+        "masq_correlated_signal": {
+          "n": 80,
+          "auc": 0.8489375
+        }
+      },
+      "window_spearman": {
+        "all": 0.7446043631267044,
+        "normal": 0.48335551535551546,
+        "attack": -0.05146958741552059
+      },
+      "message_spearman": {
+        "all": 0.8297114751968511,
+        "normal": 0.8252485086580427,
+        "attack": 0.813717377643103
+      }
+    },
+    {
+      "family": "correlated_signal",
+      "group": "B",
+      "seed": 1,
+      "step": 585,
+      "seen_auc": 0.9776453125,
+      "held": {
+        "correlated_signal": {
+          "n": 80,
+          "auc": 0.8293125
+        },
+        "masq_correlated_signal": {
+          "n": 80,
+          "auc": 0.8683625
+        }
+      },
+      "window_spearman": {
+        "all": 0.8084199837578063,
+        "normal": 0.4651310371310372,
+        "attack": 0.3308081411337253
+      },
+      "message_spearman": {
+        "all": 0.8359178185708452,
+        "normal": 0.8324709139452439,
+        "attack": 0.8228120429449916
+      }
+    },
+    {
+      "family": "correlated_signal",
+      "group": "B",
+      "seed": 2,
+      "step": 195,
+      "seen_auc": 0.9805109375000001,
+      "held": {
+        "correlated_signal": {
+          "n": 80,
+          "auc": 0.8668875
+        },
+        "masq_correlated_signal": {
+          "n": 80,
+          "auc": 0.88465
+        }
+      },
+      "window_spearman": {
+        "all": 0.7769094011364849,
+        "normal": 0.3946905106905107,
+        "attack": 0.09078647440687335
+      },
+      "message_spearman": {
+        "all": 0.8148786551322783,
+        "normal": 0.8099515282825912,
+        "attack": 0.8013444246124443
+      }
+    },
+    {
+      "family": "max_speedometer",
+      "group": "B",
+      "seed": 0,
+      "step": 546,
+      "seen_auc": 0.95283828125,
+      "held": {
+        "max_speedometer": {
+          "n": 80,
+          "auc": 0.77185
+        },
+        "masq_max_speedometer": {
+          "n": 80,
+          "auc": 0.815675
+        }
+      },
+      "window_spearman": {
+        "all": 0.754091359084094,
+        "normal": 0.47835298635298634,
+        "attack": -0.06159844888458023
+      },
+      "message_spearman": {
+        "all": 0.8315925368353864,
+        "normal": 0.8279242548337183,
+        "attack": 0.8120599935590429
+      }
+    },
+    {
+      "family": "max_speedometer",
+      "group": "B",
+      "seed": 1,
+      "step": 195,
+      "seen_auc": 0.98151875,
+      "held": {
+        "max_speedometer": {
+          "n": 80,
+          "auc": 0.7888125
+        },
+        "masq_max_speedometer": {
+          "n": 80,
+          "auc": 0.8086625
+        }
+      },
+      "window_spearman": {
+        "all": 0.7832931575363898,
+        "normal": 0.40532730932730937,
+        "attack": 0.20114505873627425
+      },
+      "message_spearman": {
+        "all": 0.8142937146413777,
+        "normal": 0.8073147417818883,
+        "attack": 0.8021734540023426
+      }
+    },
+    {
+      "family": "max_speedometer",
+      "group": "B",
+      "seed": 2,
+      "step": 117,
+      "seen_auc": 0.9842578125,
+      "held": {
+        "max_speedometer": {
+          "n": 80,
+          "auc": 0.9430375
+        },
+        "masq_max_speedometer": {
+          "n": 80,
+          "auc": 0.9539375
+        }
+      },
+      "window_spearman": {
+        "all": 0.7439979117179343,
+        "normal": 0.3308305268305269,
+        "attack": -0.1699175831043975
+      },
+      "message_spearman": {
+        "all": 0.7941734670704486,
+        "normal": 0.7852157896011699,
+        "attack": 0.7812874530531699
+      }
+    },
+    {
+      "family": "reverse_light_off",
+      "group": "B",
+      "seed": 0,
+      "step": 858,
+      "seen_auc": 0.9837765624999999,
+      "held": {
+        "reverse_light_off": {
+          "n": 80,
+          "auc": 0.6888625
+        },
+        "masq_reverse_light_off": {
+          "n": 80,
+          "auc": 0.7096625
+        }
+      },
+      "window_spearman": {
+        "all": 0.8057666467838464,
+        "normal": 0.4894892494892495,
+        "attack": 0.13465376292711922
+      },
+      "message_spearman": {
+        "all": 0.8347056213012889,
+        "normal": 0.8327787784475306,
+        "attack": 0.8169407172660066
+      }
+    },
+    {
+      "family": "reverse_light_off",
+      "group": "B",
+      "seed": 1,
+      "step": 156,
+      "seen_auc": 0.98960625,
+      "held": {
+        "reverse_light_off": {
+          "n": 80,
+          "auc": 0.6688125
+        },
+        "masq_reverse_light_off": {
+          "n": 80,
+          "auc": 0.6621375
+        }
+      },
+      "window_spearman": {
+        "all": 0.778453839239781,
+        "normal": 0.35445689445689443,
+        "attack": 0.18273350759307663
+      },
+      "message_spearman": {
+        "all": 0.8036978465282993,
+        "normal": 0.795368890013858,
+        "attack": 0.7915376867800621
+      }
+    },
+    {
+      "family": "reverse_light_off",
+      "group": "B",
+      "seed": 2,
+      "step": 156,
+      "seen_auc": 0.9890218749999999,
+      "held": {
+        "reverse_light_off": {
+          "n": 80,
+          "auc": 0.8305
+        },
+        "masq_reverse_light_off": {
+          "n": 80,
+          "auc": 0.79255
+        }
+      },
+      "window_spearman": {
+        "all": 0.7760233871185106,
+        "normal": 0.34549371349371355,
+        "attack": 0.20336462045727904
+      },
+      "message_spearman": {
+        "all": 0.8090834527903529,
+        "normal": 0.8061257635357941,
+        "attack": 0.792196880130356
+      }
+    },
+    {
+      "family": "reverse_light_on",
+      "group": "B",
+      "seed": 0,
+      "step": 819,
+      "seen_auc": 0.9707078124999999,
+      "held": {
+        "reverse_light_on": {
+          "n": 80,
+          "auc": 0.895475
+        },
+        "masq_reverse_light_on": {
+          "n": 80,
+          "auc": 0.914625
+        }
+      },
+      "window_spearman": {
+        "all": 0.782538120216945,
+        "normal": 0.48947975894819823,
+        "attack": 0.07785993849982915
+      },
+      "message_spearman": {
+        "all": 0.8292555562330252,
+        "normal": 0.8332125478984558,
+        "attack": 0.807095588703701
+      }
+    },
+    {
+      "family": "reverse_light_on",
+      "group": "B",
+      "seed": 1,
+      "step": 195,
+      "seen_auc": 0.9957140625,
+      "held": {
+        "reverse_light_on": {
+          "n": 80,
+          "auc": 0.879325
+        },
+        "masq_reverse_light_on": {
+          "n": 80,
+          "auc": 0.9219
+        }
+      },
+      "window_spearman": {
+        "all": 0.8173285575502177,
+        "normal": 0.4146938706938707,
+        "attack": 0.45539932055366816
+      },
+      "message_spearman": {
+        "all": 0.8095190149880266,
+        "normal": 0.8087557495741421,
+        "attack": 0.7955166820419751
+      }
+    },
+    {
+      "family": "reverse_light_on",
+      "group": "B",
+      "seed": 2,
+      "step": 117,
+      "seen_auc": 0.9798171875,
+      "held": {
+        "reverse_light_on": {
+          "n": 80,
+          "auc": 0.9093
+        },
+        "masq_reverse_light_on": {
+          "n": 80,
+          "auc": 0.9429
+        }
+      },
+      "window_spearman": {
+        "all": 0.7328041163297331,
+        "normal": 0.3115987195987196,
+        "attack": -0.17356298211939475
+      },
+      "message_spearman": {
+        "all": 0.7796047179008061,
+        "normal": 0.774953125984646,
+        "attack": 0.7659098846427227
+      }
+    },
+    {
+      "family": "fuzzing",
+      "group": "B",
+      "seed": 0,
+      "step": 195,
+      "seen_auc": 0.9714777777777778,
+      "held": {
+        "fuzzing": {
+          "n": 40,
+          "auc": 0.743825
+        }
+      },
+      "window_spearman": {
+        "all": 0.7366990208669545,
+        "normal": 0.39490843809316345,
+        "attack": -0.34019272156517794
+      },
+      "message_spearman": {
+        "all": 0.8086411689646359,
+        "normal": 0.8021565929867039,
+        "attack": 0.7950230954600112
+      }
+    },
+    {
+      "family": "fuzzing",
+      "group": "B",
+      "seed": 1,
+      "step": 156,
+      "seen_auc": 0.9870055555555557,
+      "held": {
+        "fuzzing": {
+          "n": 40,
+          "auc": 0.88685
+        }
+      },
+      "window_spearman": {
+        "all": 0.7735131321854104,
+        "normal": 0.34025527625527624,
+        "attack": -0.02102540707061549
+      },
+      "message_spearman": {
+        "all": 0.8003939397875554,
+        "normal": 0.793476885811267,
+        "attack": 0.7880434195568532
+      }
+    },
+    {
+      "family": "fuzzing",
+      "group": "B",
+      "seed": 2,
+      "step": 117,
+      "seen_auc": 0.9887583333333334,
+      "held": {
+        "fuzzing": {
+          "n": 40,
+          "auc": 0.964375
+        }
+      },
+      "window_spearman": {
+        "all": 0.7526044425490133,
+        "normal": 0.3322343842343843,
+        "attack": -0.26227834801636063
+      },
+      "message_spearman": {
+        "all": 0.7968379307682096,
+        "normal": 0.7895740951000877,
+        "attack": 0.7846391818766226
+      }
+    },
+    {
+      "family": "accelerator",
+      "group": "B",
+      "seed": 0,
+      "step": 195,
+      "seen_auc": 0.9601999999999999,
+      "held": {
+        "accelerator": {
+          "n": 80,
+          "auc": 0.7356375
+        }
+      },
+      "window_spearman": {
+        "all": 0.7441560606521515,
+        "normal": 0.4087099807099807,
+        "attack": -0.11155785625935738
+      },
+      "message_spearman": {
+        "all": 0.7978558026524055,
+        "normal": 0.7872996190126458,
+        "attack": 0.7889300730599873
+      }
+    },
+    {
+      "family": "accelerator",
+      "group": "B",
+      "seed": 1,
+      "step": 117,
+      "seen_auc": 0.9873375000000001,
+      "held": {
+        "accelerator": {
+          "n": 80,
+          "auc": 0.7875
+        }
+      },
+      "window_spearman": {
+        "all": 0.7610153606407679,
+        "normal": 0.2905545505545506,
+        "attack": -0.01926769890480376
+      },
+      "message_spearman": {
+        "all": 0.781625730827227,
+        "normal": 0.7692258064036902,
+        "attack": 0.7783365676141313
+      }
+    },
+    {
+      "family": "accelerator",
+      "group": "B",
+      "seed": 2,
+      "step": 117,
+      "seen_auc": 0.9910958333333334,
+      "held": {
+        "accelerator": {
+          "n": 80,
+          "auc": 0.9260625
+        }
+      },
+      "window_spearman": {
+        "all": 0.7613432757026912,
+        "normal": 0.31587627987627986,
+        "attack": -0.14770841530671946
+      },
+      "message_spearman": {
+        "all": 0.7977044609478581,
+        "normal": 0.7913413933666323,
+        "attack": 0.7855871126487708
+      }
+    },
+    {
+      "family": "all",
+      "group": "E",
+      "seed": 0,
+      "step": 39,
+      "seen_auc": 0.561205625,
+      "held": null,
+      "window_spearman": {
+        "all": 0.18999248592692594,
+        "normal": 0.28022887622887627,
+        "attack": 0.031209660025472048
+      },
+      "message_spearman": {
+        "all": 0.6970377111166582,
+        "normal": 0.7129330716420462,
+        "attack": 0.6537893669125125
+      }
+    },
+    {
+      "family": "all",
+      "group": "E",
+      "seed": 1,
+      "step": 39,
+      "seen_auc": 0.6338425,
+      "held": null,
+      "window_spearman": {
+        "all": 0.2695476737129159,
+        "normal": 0.22591127791127794,
+        "attack": -0.05272925188217905
+      },
+      "message_spearman": {
+        "all": 0.7165927176641879,
+        "normal": 0.7310575947128608,
+        "attack": 0.6728363741371488
+      }
+    },
+    {
+      "family": "all",
+      "group": "E",
+      "seed": 2,
+      "step": 78,
+      "seen_auc": 0.528325,
+      "held": null,
+      "window_spearman": {
+        "all": 0.12556102763345534,
+        "normal": 0.2964845964845965,
+        "attack": -0.15474919268795204
+      },
+      "message_spearman": {
+        "all": 0.7804838115202037,
+        "normal": 0.8079329529905686,
+        "attack": 0.732586920022713
+      }
+    }
+  ]
+}

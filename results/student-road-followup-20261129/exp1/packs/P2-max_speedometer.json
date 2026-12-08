@@ -1,0 +1,23 @@
+{
+  "commit": "fabbd97140b3ddfc9e4ee7402d1bf4ed9338148b",
+  "kind": "mixed",
+  "pack": "P2",
+  "held_family": "max_speedometer",
+  "window_table_hash": "6e914da7908611c5f0e939f1919bb9199d580a3f962d2d82d77c06912d46cc1f",
+  "window_uid_sha256": "22661ce0104740d50cf4377cbb7fc4ec1a4a3a6c8b65c6bd3af69a7cbf2e9e19",
+  "windows": 10874,
+  "normal_windows": 7680,
+  "attack_windows": 3194,
+  "attack_classes": {
+    "1": 417,
+    "4": 475,
+    "5": 458,
+    "6": 68,
+    "7": 480,
+    "8": 400,
+    "11": 456,
+    "12": 440
+  },
+  "teacher_sha256": "9973f76e97fe8710c4c272a73b6313c8c266b238ea0ad7a0e547e24fef856e28",
+  "top5_original_max_abs_error": 0.0
+}

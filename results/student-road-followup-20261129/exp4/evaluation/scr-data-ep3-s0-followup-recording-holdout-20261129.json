@@ -1,0 +1,50 @@
+{
+  "q99_global": 5.900401992797852,
+  "global_calibration_windows": 4233,
+  "development_attack_windows": 760,
+  "pooled_auc": 0.9105351200142713,
+  "recordings": {
+    "ambient_dyno_drive_benign_anomaly": {
+      "windows": 1077,
+      "calibration_windows": 251,
+      "q99_recording": 7.399206876754761,
+      "global_fp": 338,
+      "recording_fp": 26,
+      "global_fpr": 0.3138347260909935,
+      "recording_fpr": 0.02414113277623027,
+      "pooled_auc": 0.8228998680545374
+    },
+    "ambient_dyno_drive_extended_short": {
+      "windows": 906,
+      "calibration_windows": 102,
+      "q99_recording": 6.972481164932251,
+      "global_fp": 266,
+      "recording_fp": 82,
+      "global_fpr": 0.293598233995585,
+      "recording_fpr": 0.09050772626931568,
+      "pooled_auc": 0.8280338677820379
+    },
+    "ambient_highway_street_driving_long": {
+      "windows": 12954,
+      "calibration_windows": 3240,
+      "q99_recording": 6.531781582832338,
+      "global_fp": 1201,
+      "recording_fp": 277,
+      "global_fpr": 0.09271267562142968,
+      "recording_fpr": 0.02138335649220318,
+      "pooled_auc": 0.9225549616862908
+    },
+    "ambient_dyno_drive_extended_long": {
+      "windows": 2175,
+      "calibration_windows": 508,
+      "q99_recording": 6.265097284317017,
+      "global_fp": 273,
+      "recording_fp": 191,
+      "global_fpr": 0.12551724137931033,
+      "recording_fpr": 0.08781609195402298,
+      "pooled_auc": 0.9167071990320629
+    }
+  },
+  "commit": "fabbd97140b3ddfc9e4ee7402d1bf4ed9338148b",
+  "approval_digest": "7389c0146a8e05dd2193954767cec8d342b96bacc592f2e70d1d1b8216770ce0"
+}

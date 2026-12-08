@@ -1,0 +1,24 @@
+{
+  "commit": "fabbd97140b3ddfc9e4ee7402d1bf4ed9338148b",
+  "kind": "mixed",
+  "pack": "P0",
+  "held_family": "accelerator",
+  "window_table_hash": "6e914da7908611c5f0e939f1919bb9199d580a3f962d2d82d77c06912d46cc1f",
+  "window_uid_sha256": "c381bc237aadb3bc7f761bd9e1bb70cea4ca358f703052abb994cb524f1bd256",
+  "windows": 1248,
+  "normal_windows": 768,
+  "attack_windows": 480,
+  "attack_classes": {
+    "1": 52,
+    "3": 60,
+    "4": 55,
+    "5": 51,
+    "6": 49,
+    "8": 52,
+    "10": 57,
+    "11": 52,
+    "12": 52
+  },
+  "teacher_sha256": "9973f76e97fe8710c4c272a73b6313c8c266b238ea0ad7a0e547e24fef856e28",
+  "top5_original_max_abs_error": 0.0
+}

@@ -1,0 +1,23 @@
+{
+  "commit": "fabbd97140b3ddfc9e4ee7402d1bf4ed9338148b",
+  "kind": "mixed",
+  "pack": "P2",
+  "held_family": "correlated_signal",
+  "window_table_hash": "6e914da7908611c5f0e939f1919bb9199d580a3f962d2d82d77c06912d46cc1f",
+  "window_uid_sha256": "f44c23e5ba657387b8aba6893178839be73a680b82c7cf42a8d99c490293ef5a",
+  "windows": 11017,
+  "normal_windows": 7680,
+  "attack_windows": 3337,
+  "attack_classes": {
+    "3": 480,
+    "4": 475,
+    "5": 458,
+    "6": 68,
+    "7": 480,
+    "10": 480,
+    "11": 456,
+    "12": 440
+  },
+  "teacher_sha256": "9973f76e97fe8710c4c272a73b6313c8c266b238ea0ad7a0e547e24fef856e28",
+  "top5_original_max_abs_error": 0.0
+}

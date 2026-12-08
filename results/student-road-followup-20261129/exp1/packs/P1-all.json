@@ -1,0 +1,25 @@
+{
+  "commit": "fabbd97140b3ddfc9e4ee7402d1bf4ed9338148b",
+  "kind": "mixed",
+  "pack": "P1",
+  "held_family": null,
+  "window_table_hash": "6e914da7908611c5f0e939f1919bb9199d580a3f962d2d82d77c06912d46cc1f",
+  "window_uid_sha256": "eea322f924a8eae21b12e0e6a4d6a2c401ff9c79e4529f6627667ce528f2ff13",
+  "windows": 8160,
+  "normal_windows": 7680,
+  "attack_windows": 480,
+  "attack_classes": {
+    "1": 48,
+    "3": 48,
+    "4": 48,
+    "5": 48,
+    "6": 48,
+    "7": 48,
+    "8": 48,
+    "10": 48,
+    "11": 48,
+    "12": 48
+  },
+  "teacher_sha256": "9973f76e97fe8710c4c272a73b6313c8c266b238ea0ad7a0e547e24fef856e28",
+  "top5_original_max_abs_error": 0.0
+}

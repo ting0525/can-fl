@@ -1,0 +1,23 @@
+{
+  "commit": "fabbd97140b3ddfc9e4ee7402d1bf4ed9338148b",
+  "kind": "mixed",
+  "pack": "P1",
+  "held_family": "reverse_light_off",
+  "window_table_hash": "6e914da7908611c5f0e939f1919bb9199d580a3f962d2d82d77c06912d46cc1f",
+  "window_uid_sha256": "9a764fd8b2537062459eec8b6d817d674def104d42a384817cacaf0247835051",
+  "windows": 8160,
+  "normal_windows": 7680,
+  "attack_windows": 480,
+  "attack_classes": {
+    "1": 55,
+    "3": 65,
+    "5": 55,
+    "6": 50,
+    "7": 77,
+    "8": 54,
+    "10": 70,
+    "12": 54
+  },
+  "teacher_sha256": "9973f76e97fe8710c4c272a73b6313c8c266b238ea0ad7a0e547e24fef856e28",
+  "top5_original_max_abs_error": 0.0
+}
