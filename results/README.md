@@ -20,5 +20,9 @@
 | [ROAD Student 後續實驗](student-road-followup-20261129/README.md) | 2.3-5 至 2.3-10 | 誤報來源、早停與擴包、逐報文蒸餾、本地填空、留出錄製驗收。 |
 | [student-fm-guided-20261129/](student-fm-guided-20261129/README.md) | 2.3-11、2.3-12 | FM 引導的 Student 集中式階段：C1a 特徵與排程、C1b 六組 × 兩種大小、C1c 不看標籤對 P0、C2 留一類與換錄製、大小檢查。最終選 M，主方法-M 開發集 0.9999、沒見過家族 0.943、換錄製誤報 3.22%。[執行紀錄](../docs/steps/2.3-12-student-fm-guided-centralized.md) |
 | [moriano-rerun/](moriano-rerun/) | 2.2-15 | [重現與規則對照](moriano-rerun/compare.md)，包括逐窗口稽核、highway_long Teacher 對照與 TTW。[數據](moriano-rerun/compare.json) |
+| [teacher-rerun-20261203/](teacher-rerun-20261203/README.md) | 2.2-17 | 用現在的老師重做重要實驗：三種子穩定性、Moriano／Koltai／Blevins／CAN-ODTL 規則、逐檔、拿掉間隔、預訓練對照。[紀錄](../docs/steps/2.2-17-current-teacher-rerun.md) |
+| [recording-holdout-20261204/](recording-holdout-20261204/) | 2.2-18 | 老師有沒有對訓練用的行程過擬合：攻擊前時段（A）、錄製整段輪流留出（B）、車上校準。[紀錄](../docs/steps/2.2-18-recording-holdout.md) |
+| [teacher-supp-20261206/](teacher-supp-20261206/) | 2.2-19 | 老師的補充實驗：窗口分數算法、輸入欄位消融、窗口長度 64／256、LSTM 基線。[紀錄](../docs/steps/2.2-19-teacher-supplementary.md) |
+| [teacher-field-20261206/](teacher-field-20261206/) | 2.2-20 | 分欄位打分（ID／間隔和位元組分開算），結論維持 F0、老師定案。[紀錄](../docs/steps/2.2-20-teacher-field-scoring.md) |
 
 舊 POC 與 Car-Hacking 結果仍可從 [GitHub 封存結果](https://github.com/ting0525/can-fl/tree/7fc39ccd7a6a8127eb5383ecfe3c96c54e355c56/results)查閱，包含 S06–S12b、早期蒸餾和 Car-Hacking Teacher。標記資訊見 [分支與 tag](../docs/branches.md)。
