@@ -8,6 +8,8 @@ cd "$(dirname "$0")/.."
 HOST=${HOST2:-fl-fleet}
 v=$(git rev-parse --short HEAD)
 [ -n "$(git status --porcelain --untracked-files=no)" ] && v="$v+dirty"
-git ls-files -co --exclude-standard | grep -v -e '^results/' -e '^docs/' -e '^papers/' |
-    tar czf - -T - | ssh -o BatchMode=yes "$HOST" "mkdir -p ~/can-fl && chmod 700 ~/can-fl && tar xzf - -C ~/can-fl && echo $v > ~/can-fl/.commit"
+# -z／--null：中文或有空白的檔名原樣傳給 tar（預設 git 會把中文檔名加引號，排除規則就對不上）
+git -c core.quotePath=false ls-files -co --exclude-standard -z |
+    grep -z -v -e '^results/' -e '^docs/' -e '^papers/' |
+    tar czf - --null -T - | ssh -o BatchMode=yes "$HOST" "mkdir -p ~/can-fl && chmod 700 ~/can-fl && tar xzf - -C ~/can-fl && echo $v > ~/can-fl/.commit"
 echo "主機二 ~/can-fl 已更新到 $v"
