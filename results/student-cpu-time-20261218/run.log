@@ -1,0 +1,21 @@
+[2026-12-18 18:05:19] start: cpu-time-20261218
+./SHA256SUMS: FAILED
+sha256sum: WARNING: 1 computed checksum did NOT match
+sha256sum: 'standard input': no properly formatted checksum lines found
+768555f Fix legacy Ruff lint and formatting errors in 4 scripts to restore CI
+ 18:05:19 up 0 min,  1 user,  load average: 0.00, 0.00, 0.00
+threads=2 main-M-s0: batch32 median 10.88 ms/window, single median 14.63 ms
+threads=2 main-M-s1: batch32 median 11.19 ms/window, single median 14.44 ms
+threads=2 main-M-s2: batch32 median 11.55 ms/window, single median 14.58 ms
+threads=2 S1-M-s0: batch32 median 10.09 ms/window, single median 13.02 ms
+threads=2 S1-M-s1: batch32 median 10.41 ms/window, single median 13.05 ms
+threads=2 S1-M-s2: batch32 median 9.91 ms/window, single median 13.15 ms
+threads=1 main-M-s0: batch32 median 22.43 ms/window, single median 20.76 ms
+threads=1 main-M-s1: batch32 median 20.77 ms/window, single median 20.71 ms
+threads=1 main-M-s2: batch32 median 19.75 ms/window, single median 20.76 ms
+threads=1 S1-M-s0: batch32 median 18.10 ms/window, single median 18.79 ms
+threads=1 S1-M-s1: batch32 median 19.43 ms/window, single median 18.37 ms
+threads=1 S1-M-s2: batch32 median 18.92 ms/window, single median 18.51 ms
+Wrote /home/tim/data/can-fl/demo-runs/cpu-time-20261218/cpu-time.json
+ 18:17:56 up 12 min,  1 user,  load average: 1.00, 1.07, 0.77
+[2026-12-18 18:17:56] exit=0

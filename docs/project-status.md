@@ -11,7 +11,7 @@
 | Teacher 檢查實驗 2.2-17～2.2-20 | 完成（12/03–12/06） | 結論見下面「Teacher 的主要證據」。 |
 | 知識蒸餾（D25） | 第 0–4 階段完成 | 72 個 Student 訓練與一次保留測試。混合包蒸餾 B 的偽裝五類 AUROC 0.9505 ± 0.0278，整體 0.9814 ± 0.0096，q99 誤報率 2.00%、偵測率 88.60%。[正式結果](../results/student-road-d25-20261129/stage4/README.md) |
 | Student 後續實驗 1–5 | 完成（11/29 跑完，12/08 整理） | 誤報來源、早停與擴包、逐報文蒸餾、本地正常填空、留出錄製。例如留出錄製的 Teacher 全域 q99 誤報 12.14%，改用逐錄製 q99 降到 3.37%。[結果](../results/student-road-followup-20261129/README.md) · [事前登記](steps/2.3-5-student-road-followup-preregistration.md) |
-| Student 集中式訓練（FM 引導） | 完成（開發集） | 主方法（填空＋FM 分數＋FM 特徵、不看標籤的知識包）選定 M 大小。開發集 AUROC 0.9999，比無 FM 的 S1 高 0.070；沒見過的攻擊家族 0.943（S1 0.911、真實標籤 C 0.913）；換錄製誤報 3.22%。[結果](../results/student-fm-guided-20261129/README.md) · [執行紀錄](steps/2.3-12-student-fm-guided-centralized.md)<br>**測試集（2.3-14，12/18 使用者要求提前跑一次）**：主方法 10 類 macro 0.999（老師 0.983）、偵測率 95.2%、誤報 0.9%；偽裝 5 類 0.910（老師 0.946，冷卻液拉低）；沒看過的攻擊 0.935；Moriano 規則 0.765（只填空 0.957、老師 0.970）。兩項判定通過。[紀錄](steps/2.3-14-student-fm-centralized-test.md) · [數據](../results/student-fm-test-20261218/README.md)<br>**優缺點與定案前的處理（12/18）**：[Student 現況](student-status-20261218.md) |
+| Student 集中式訓練（FM 引導） | 完成（開發集） | 主方法（填空＋FM 分數＋FM 特徵、不看標籤的知識包）選定 M 大小。開發集 AUROC 0.9999，比無 FM 的 S1 高 0.070；沒見過的攻擊家族 0.943（S1 0.911、真實標籤 C 0.913）；換錄製誤報 3.22%。[結果](../results/student-fm-guided-20261129/README.md) · [執行紀錄](steps/2.3-12-student-fm-guided-centralized.md)<br>**測試集（2.3-14，12/18 使用者要求提前跑一次）**：主方法 10 類 macro 0.999（老師 0.983）、偵測率 95.2%、誤報 0.9%；偽裝 5 類 0.910（老師 0.946，冷卻液拉低）；沒看過的攻擊 0.935；Moriano 規則 0.765（只填空 0.957、老師 0.970）。兩項判定通過。[紀錄](steps/2.3-14-student-fm-centralized-test.md) · [數據](../results/student-fm-test-20261218/README.md)<br>**優缺點與定案前的處理（12/18）**：[Student 現況](student-status-20261218.md)<br>**定案（12/18）**：main-M＋新融合，主機一 CPU 11.2 ms／窗。[Student 交接](student-handoff.md) |
 | **Student 聯邦訓練（F 階段）** | **下一步，等使用者確認分車方案** | 照 [2.3-11 登記的 F 階段](steps/2.3-11-student-fm-guided-preregistration.md)：5 台車依錄製分配（`scripts/student_fm_cars.json`），FedAvg 50 輪，比較純 FedAvg、FM 只給初始模型、主方法（每輪用知識包）、C-FL。程式已寫好：`src/canfl/student/fm_fl.py`。**開始前要使用者確認分車方案**，原規劃時程 1/11–1/24。 |
 | 最終確認（Z 階段） | F 之後 | 鎖定模型、設定和資料清單，正式測試只跑一次；新的正常窗口清單先給使用者確認。測試集攻擊窗口在 2.3-4、2.3-14 已用過兩次，Z 是第三次，要註明。 |
 | 補跑與整理 | 1/25–1/31 | 核對模型、設定、逐輪曲線與最終比較表。 |
@@ -20,7 +20,7 @@
 
 | 事項 | 狀態 |
 |---|---|
-| Student 定案方式：已完成 3a 開發集融合修正（[2.3-15](steps/2.3-15-student-fusion-qalign.md)，改用無封頂 `q_align_max`，開發集 Moriano `0.8216 → 0.9999`、不重訓） | 等主機一重量 CPU 時間與寫交接檔後即可定案 `main-M` |
+| Student 集中式定案（12/18）：main-M＋新融合 `q_align_max`（[2.3-15](steps/2.3-15-student-fusion-qalign.md)）；主機一 CPU 每窗 11.2 ms、一次一窗 14.6 ms（[2.3-16](steps/2.3-16-student-host1-cpu-time.md)）；權重備份到筆電 | **完成**，見 [Student 交接](student-handoff.md) |
 | Student 聯邦訓練的分車方案（5 台車、依錄製分） | 等使用者確認後才開始 F 階段 |
 | ROAD 當唯一資料集、車上沒有攻擊標籤 | 要跟指導教授確認（D30、D43） |
 | 論文寫作 | 還沒排；本文寫在 Overleaf |
