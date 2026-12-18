@@ -29,3 +29,7 @@ Thumbs.db
 
 # 規劃儀表板（scripts/plan_dashboard.py 產生，每次重跑）
 /docs/plan-dashboard.html
+
+# draw.io 桌面版開檔時的暫存檔
+.$*.bkp
+.$*.dtmp

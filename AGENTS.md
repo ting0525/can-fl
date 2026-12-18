@@ -44,6 +44,7 @@ Codex 會自動讀這份；Claude Code 透過 repo 根目錄的 `CLAUDE.md` 匯�
 
 - 繁體中文。多用表格、具體數字、真實資料的例子；檔案寫**完整路徑**（例如 `C:\Users\asd45\Desktop\can-fl\docs\project-status.md`）。
 - 解釋概念用簡單的話，先舉一個小例子（例如 10 條報文的玩具例子）再講真實數字，必要時用比喻。字少、不要塞太多東西；不要用「…」省略本來該列出的內容。
+- 攻擊名稱一律用 ROAD 的英文名稱（使用者 12/18）：`correlated_signal`、`max_speedometer`、`max_engine_coolant_temp`、`reverse_light_off`、`reverse_light_on`、`fuzzing`、`accelerator`；偽裝版寫成 `correlated_signal`（masquerade）或 `masq_correlated_signal`。不要翻成中文（例如「相關訊號」「油門」）。
 - 引用論文或方法時標查證程度：✅ 主對話自己讀過原文；🟡 子代理或另一個 AI 讀過原文；📄 只讀摘要或節錄；⚠️ 憑記憶、未核對。
 - **每次回覆的最後一行寫「我回答完了」**。
 

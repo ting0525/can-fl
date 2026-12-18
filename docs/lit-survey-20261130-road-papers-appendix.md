@@ -7,6 +7,7 @@
 - 代理 3：2022–2025 年引用 ROAD 的 12 篇，判斷有沒有用
 - 代理 4：2026 年引用 ROAD 的 13 篇，判斷有沒有用（ACHILLES）
 - 代理 5：沒確認的舊候選，以及沒引用 PLOS ONE 版的論文（MIDS、MR-TCN、ATHENA、Baldini 等）
+- 最後一節（12/18 主對話補上，中文）：知識蒸餾的做法比較，CAN 入侵偵測、異常偵測、語言模型壓縮共 16 篇
 
 筆記裡的 pdfs\... 路徑在主機一的 `C:\Users\tim\.kiro\sessions\road-cites\`，不進 repo。主對話核對過哪些數字，看主文件的「核對」欄。
 
@@ -1137,3 +1138,77 @@ How I searched:
 | B DriveGuardAI (IEEE Access 2026) | Unclear | Abstract only | Macro-F1 0.727 / 0.575 / 0.729 over 3 capture splits (dataset not named) |
 | B BusRecall (Zenodo 2026) | Yes per package description | Code only | – |
 | B Timestamp audit (Di et al., GitHub/Zenodo) | Yes (data audit) | Code only | README: 64.1% of ROAD inter-frame gaps below the physical floor |
+
+---
+
+# 知識蒸餾的做法比較（2026-12-18，主對話）
+
+使用者 12/18：「我想要參考一下其他論文的蒸餾方式」，目的是找相關研究，也找能改學生弱點的做法。範圍選 CAN 入侵偵測的蒸餾、異常偵測的師生蒸餾、語言模型壓縮（不含聯邦蒸餾）。
+
+- 查證：CANMentor 🟡（子代理讀 arXiv HTML 全文）；Hong & Kang 📄 摘要＋作者程式 ✅；其餘 14 篇 ✅（主對話用 pypdf 讀原文 PDF 的方法段和結果段）。
+- KDBC、MKF-ADS、WCNC 2026、ICCCN 2026 是［學校授權］論文，這裡只摘要做法，PDF 不外傳。原檔在 `C:\Users\asd45\thesis\論文文件\08-參考文獻\論文庫\07 知識蒸餾與大模型\`；其他的是 arXiv 公開版。
+
+老師可以教學生五種東西：分類機率（攻擊 0.9、正常 0.1）、異常分數（7.2）、排序（窗 A 比窗 B 可疑）、特徵（一串數字）、注意力（哪幾條報文互相參考）。我們的老師是填空打分，沒有分類機率，所以只能教分數、特徵、排序。
+
+## CAN 入侵偵測的蒸餾
+
+| 論文 | 老師 → 學生 | 學什麼 | 損失 | 要攻擊標籤？ | 查證 |
+|---|---|---|---|---|---|
+| LSF-IDM（Cheng et al., arXiv 2308.01237, 2023） | bert-base（110M）→ BiLSTM 或 DNN | 分類機率 | α·CE ＋ (1−α)·soft CE（有溫度）；論文沒寫 α 和溫度的值 | 要（Car-Hacking） | ✅ |
+| KDBC（Li et al., IEEE TIFS 20, 2025）［學校授權］ | BERT → CNN-BiLSTM | 分類 logits | α·BCE ＋ (1−α)·T²·KL，α=0.5，Adam lr 2e-4；溫度值沒寫 | 要 | ✅ |
+| KD-GAT（Frenken et al., 預印本 2025） | 多層 GAT → 小 GAT（老師的 6.32%） | logits | α·硬標籤 ＋ (1−α)·KL；先監督預訓練再蒸餾 | 要；can-train-and-test 因類別不平衡變差 | ✅ |
+| MKF-ADS（Cheng et al., IEEE TVT 74(9), 2025）［學校授權］ | PatchST → Conv1D＋BiLSTM＋注意力 | 老師的訊號預測 | α·MAE ＋ β·KL；分數＝預測誤差，閾值＝正常報文的 μ＋Kσ | 不用分類標籤（預測式）；有在 ROAD 測 | ✅ |
+| CANMentor（arXiv 2611.07853, 2026） | Qwen2.5 或 OPT＋LoRA → BiLSTM（<1 MB） | 分類機率 | 熵加權 τ²·KL（τ=2）＋ 0.2·KL(錨＝蒸餾前的學生)；只送信心 <0.90 的窗 | 要 | 🟡 |
+| WCNC 2026、ICCCN 2026（Pourmiri & Eslami）［學校授權］ | CNN／LSTM／Transformer → 決策樹（Trustee，C++） | 老師的預測標籤 | 決策樹擬合老師標籤；ICCCN 把正常樣本加權 ×5，正常的誤報 31.4% → 13.8% | 要 | ✅ |
+
+這 7 篇裡 6 篇學分類機率、要攻擊標籤；方法都沒有聯邦（全文「federated」最多出現 2 次，只在背景段）。我們是不用攻擊標籤、學分數＋特徵、再接聯邦，在這組論文裡沒有重疊。
+
+## 異常偵測的師生蒸餾
+
+| 論文 | 老師 → 學生 | 學什麼 | 損失與重點 | 訓練資料 | 查證 |
+|---|---|---|---|---|---|
+| Uninformed Students（Bergmann et al., arXiv 1911.02357） | 預訓練網路 → M 個同架構學生 | 局部特徵（標準化） | MSE；分數＝學生平均和老師的誤差＋學生彼此的分歧 | 只用正常 | ✅ |
+| STFPM（Wang et al., arXiv 2103.04257） | ImageNet ResNet18 → 同架構學生 | 多層特徵 | 正規化後的 ℓ2（相當於 cosine），各層相加 | 只用正常 | ✅ |
+| Reverse Distillation（Deng & Li, arXiv 2201.10703） | 老師編碼器 → 瓶頸 → 學生解碼器 | 多層特徵 | 1−cosine 多層加總；MVTec 影像 AUROC 98.5% | 只用正常 | ✅ |
+| EfficientAD（Batzner et al., arXiv 2303.14535） | PDN（從 WideResNet-101 蒸出）→ 學生 | 特徵 | 只學誤差最大的 0.1%（p_hard=0.999），原文說是為了減少正常圖上的誤報；ImageNet 圖上把學生輸出壓到 0，讓它不要在正常以外的圖也模仿老師；兩張異常圖先用分位數對齊再平均 | 正常＋外部圖 | ✅ |
+| Hong & Kang（KBS 295:111842, 2024） | 大的一類偵測器 → ResNet18 | 標準化分數 | MSE ＋ margin ranking（外部離群圖要比正常高 0.5） | 正常＋外部離群圖 | 📄＋程式 ✅ |
+| AnoMix（Cho et al., arXiv 2610.29063, NeurIPS 2026） | 多個時間序列偵測器 → 不到 80K 參數 | 成對排序 | CoRank：加權 log(1+e^(−y·d))；macro V-PR 直接回歸 67.97% → CoRank 73.93% | 不用標籤 | ✅ |
+
+前四篇推論時老師要在場（分數＝老師和學生的差）。我們車上沒有老師，只能借訓練技巧。
+
+## 語言模型壓縮
+
+| 論文 | 老師 → 學生 | 學什麼 | 損失與重點 | 成效 | 查證 |
+|---|---|---|---|---|---|
+| DistilBERT（Sanh et al., arXiv 1910.01108） | BERT-base → 6 層，用老師隔層權重初始化 | 輸出機率＋隱藏層方向 | soft CE＋MLM＋cosine。GLUE 消融：拿掉 soft CE −2.96、拿掉 cosine −1.46、拿掉 MLM −0.31、隨機初始化 −3.69 | 保留 97%，參數少 40%，快 60% | ✅ |
+| TinyBERT（Jiao et al., arXiv 1909.10351） | BERT-base → 4 層 | 嵌入、隱藏層、注意力、輸出 | 隱藏層 MSE(H_S·W_h, H_T)（W_h 可學投影）、注意力 MSE、soft CE（t=1）；通用＋任務兩階段，資料擴增（遮蓋後換成 BERT 前 K 名） | TinyBERT4 保留 96.8% | ✅ |
+| MiniLM（Wang et al., arXiv 2002.10957） | BERT-base → 小 Transformer | 最後一層的注意力分布＋value 關係 | 兩個 KL；學生很小時先蒸一個助教模型 | 參數 50% 時保留 >99% | ✅ |
+
+我們的三項損失：填空 ≈ DistilBERT 的 MLM 項；分數 ≈ Hong & Kang；特徵（學生 128 維經 Linear 到 32 維）≈ TinyBERT 的 W_h。
+
+## 用我們的限制篩選
+
+| 限制 | 排除的做法 |
+|---|---|
+| 老師不看攻擊標籤（填空打分） | 學分類機率：LSF-IDM、KDBC、KD-GAT、CANMentor |
+| 車上沒有老師 | 推論時要老師：STFPM、Reverse Distillation、Uninformed Students、EfficientAD（只能借訓練技巧） |
+| 學生要小、要快 | 多個學生的集成 |
+| 老師 768 維 12 層，學生 128 維 4 層 | DistilBERT 的隔層複製權重 |
+
+剩下可用的是分數蒸餾、排序、加投影的特徵蒸餾、注意力關係，以及加重正常窗、錨定、只學大誤差等訓練技巧。現在的「填空＋分數＋特徵」在這個範圍內。
+
+## 可以拿來改學生弱點的做法（候選，都還沒做）
+
+弱點一：沒見過的攻擊（測試集 `correlated_signal` 5.9%、`accelerator` 10.3%）。弱點二：分數頭在攻擊前後的正常段誤報（Moriano 開發集 main 0.822、S1 0.893；測試集 0.765、0.957）。
+
+| # | 做法 | 出處 | 針對 | 套到我們 | 成本 |
+|---|---|---|---|---|---|
+| 1 | 加重正常窗 | ICCCN ✅ | 弱點二 | 知識包 8,192 窗裡 1,443 是攻擊窗（17.6%）；分數蒸餾時提高正常窗比例 | 只改取樣 |
+| 2 | 只學誤差最大的部分 | EfficientAD ✅ | 弱點二 | 分數或特徵 MSE 只取前 x% 大的誤差 | 一行 |
+| 3 | 錨定項 | CANMentor 🟡 | 弱點二 | 讓學生在本地正常窗上不要偏離 S1 | 多載入一份 S1 |
+| 4 | 排序取代分數回歸 | AnoMix ✅、Hong & Kang ✅ | 兩個都有 | 分數頭學「A 比 B 可疑」，不學絕對值 | 換損失 |
+| 5 | 改融合方式 | EfficientAD ✅ | 弱點一 | max 改平均；測試集 `correlated_signal` injection 只看填空 19.0%、融合後 10.1%（要開發集也看得到才算數） | 只改評估 |
+| 6 | 學注意力關係 | MiniLM ✅ | 弱點一 | 學老師最後一層注意力；頭數不同要處理 | 假設，沒證據 |
+| 7 | 多個學生，分歧當分數 | Uninformed Students ✅ | 弱點一 | 2–3 個分數頭 | 推論變 2–3 倍 |
+
+要做的話先在 `docs/steps/` 事前登記，只用開發集。處理順序和停止規則見 [Student 現況與定案前的處理](student-status-20261218.md)。
