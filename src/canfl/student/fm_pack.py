@@ -4,6 +4,11 @@ The frozen FM (ModernBERT Teacher) runs once. One fixed random permutation of ev
 window is filtered (held-out family or held-out recordings) and its first PACK_SIZE windows
 form a pack, so packs differ only by the removed windows and their replacements. Labels are
 read only for audits, the C reference group and evaluation statistics.
+
+2.3-17: ``--size`` takes the first N windows of the same order (so a smaller pack is a subset of
+a larger one), ``--from-cache`` builds packs from an earlier build's FM caches without loading
+the FM (every window must be in that cache), packs also carry the per-message FM NLL
+(``fm_msg_nll.npz``, for main-dense), and ``add-msg-nll`` adds that file to an existing pack.
 """
 
 import argparse
@@ -31,7 +36,7 @@ def public_order(context):
     return np.random.default_rng(PACK_SEED).permutation(pool)
 
 
-def select(context, order, family=None, exclude_recordings=(), normal_only=False):
+def select(context, order, family=None, exclude_recordings=(), normal_only=False, size=PACK_SIZE):
     recordings = context.recordings[order]
     keep = np.ones(len(order), dtype=bool)
     if normal_only:
@@ -43,8 +48,8 @@ def select(context, order, family=None, exclude_recordings=(), normal_only=False
         keep &= ~np.char.startswith(recordings.astype(str), family)
     if exclude_recordings:
         keep &= ~np.isin(recordings, list(exclude_recordings))
-    chosen = order[keep][:PACK_SIZE]
-    if len(chosen) != PACK_SIZE:
+    chosen = order[keep][:size]
+    if len(chosen) != size:
         raise ValueError("Not enough public windows for the registered pack size.")
     return np.sort(chosen)
 
@@ -169,6 +174,7 @@ def materialize(context, fm_name, fm_sha, ids, positions, nll, features, out, me
     top5 = screen.window_scores(nll[positions], k=5).astype(np.float32)
     seen = context.public_normal[ids]
     save_npz(out / "fm_scores.npz", window_uid=ids, score_top5=top5, teacher_seen=seen)
+    save_npz(out / "fm_msg_nll.npz", window_uid=ids, msg_nll=nll[positions].astype(np.float32))
     msg_mean, msg_comp, msg_scale, msg_share = fit_pca(_blocks(features, positions), MSG_DIMS)
     win_mean, win_comp, win_scale, win_share = fit_pca(_window_means(features, positions), WIN_DIMS)
     msg = np.empty((len(ids), data.WINDOW, MSG_DIMS), np.float16)
@@ -248,7 +254,13 @@ def build(args):
     else:
         names = ["all", *data.FAMILIES] if not exclude else ["holdout"]
         plans = {
-            name: select(context, order, None if name in ("all", "holdout") else name, exclude)
+            name: select(
+                context,
+                order,
+                None if name in ("all", "holdout") else name,
+                exclude,
+                size=args.size,
+            )
             for name in names
         }
     for name, ids in plans.items():
@@ -256,6 +268,9 @@ def build(args):
         if exclude and np.isin(context.recordings[ids], exclude).any():
             raise ValueError(f"{name} pack contains an excluded recording.")
     union = np.unique(np.concatenate(list(plans.values())))
+    if args.from_cache:
+        from_cache(args, context, plans, union)
+        return
     fm = FrozenFM(args.fm, args.fm_sha)
     nll = np.full((len(union), data.WINDOW), np.nan, np.float32)
     if args.fm == data.TEACHER:
@@ -304,6 +319,56 @@ def build(args):
         materialize(context, fm.name, fm.sha, ids, rows, nll, cache, args.out / name, meta)
 
 
+def from_cache(args, context, plans, union):
+    """2.3-17: build packs from an earlier build's caches (FM NLL and features), no FM run."""
+    src = args.from_cache
+    source = json.loads((src / "all" / "manifest.json").read_text(encoding="utf-8"))
+    if (source["fm"], source["fm_sha256"]) != (args.fm, args.fm_sha):
+        raise ValueError("The cached packs were built with a different FM.")
+    with np.load(src / "message-nll-union.npz") as z:
+        cached, nll = z["window_uid"], z["msg_nll"]
+    if not np.isin(union, cached).all():
+        raise ValueError("Some windows are not in the cache; build them with the FM instead.")
+    features = np.load(src / "features-cache.npy", mmap_mode="r")
+    if features.shape[0] != len(cached):
+        raise ValueError("Feature cache and NLL cache differ in length.")
+    args.out.mkdir(parents=True)
+    position = {u: i for i, u in enumerate(cached.tolist())}
+    for name, ids in plans.items():
+        rows = np.array([position[u] for u in ids.tolist()])
+        meta = {
+            "kind": "label-free",
+            "ids_file": None,
+            "held_family": name if name in data.FAMILIES else None,
+            "excluded_recordings": [],
+            "from_cache": str(src),
+            "from_cache_union_windows": int(len(cached)),
+        }
+        materialize(context, args.fm, args.fm_sha, ids, rows, nll, features, args.out / name, meta)
+
+
+def add_msg_nll(args):
+    """2.3-17: add fm_msg_nll.npz (per-message FM NLL) to packs built before 2.3-17."""
+    with np.load(args.union) as z:
+        cached, nll = z["window_uid"], z["msg_nll"]
+    position = {u: i for i, u in enumerate(cached.tolist())}
+    for pack in args.packs:
+        out = pack / "fm_msg_nll.npz"
+        if out.exists():
+            raise FileExistsError(out)
+        manifest = json.loads((pack / "manifest.json").read_text(encoding="utf-8"))
+        with np.load(pack / "fm_scores.npz") as z:
+            uids, top5 = z["window_uid"], z["score_top5"]
+        if data.uid_digest(uids) != manifest["window_uid_sha256"]:
+            raise ValueError(f"{pack}: windows differ from the manifest.")
+        rows = nll[[position[u] for u in uids.tolist()]].astype(np.float32)
+        error = float(np.max(np.abs(screen.window_scores(rows, k=5) - top5)))
+        if error > 1e-5:
+            raise ValueError(f"{pack}: cached NLL does not reproduce the pack scores ({error}).")
+        save_npz(out, window_uid=uids, msg_nll=rows)
+        print(f"{pack.name}: added per-message NLL for {len(uids)} windows (max error {error}).")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="operation", required=True)
@@ -318,7 +383,15 @@ def main():
     b.add_argument(
         "--normal-only", action="store_true", help="pack from public normal recordings only"
     )
+    b.add_argument("--size", type=int, default=PACK_SIZE, help="2.3-17: windows per pack")
+    b.add_argument("--from-cache", type=Path, help="2.3-17: reuse this build's FM caches")
+    m = sub.add_parser("add-msg-nll")
+    m.add_argument("--union", type=Path, required=True, help="message-nll-union.npz of the build")
+    m.add_argument("packs", type=Path, nargs="+")
     args = parser.parse_args()
+    if args.operation == "add-msg-nll":
+        add_msg_nll(args)
+        return
     if args.out.exists():
         raise FileExistsError(args.out)
     build(args)

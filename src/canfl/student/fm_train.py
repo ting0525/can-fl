@@ -6,6 +6,11 @@ distillation; main adds both; C adds true labels instead of the FM (reference on
 predicts the next frame. No group fills in knowledge-pack windows, because the pack contains
 attack windows. Deployment fuses the filling score and the score head through calibration
 percentiles (half A) and takes the q99 of the fused score on calibration half B.
+
+2.3-17 adds three variants of the final Student (docs/steps/2.3-17-student-rerun.md): score-only
+(FM score distillation without local filling; the score head alone is the detector),
+main+packfill (main plus masked filling on knowledge-pack windows) and main-dense (main with a
+per-message score head that learns the FM's per-message NLL; window score = Top-5 mean).
 """
 
 import argparse
@@ -31,7 +36,13 @@ GROUPS = {
     "main": (True, True, False, False),
     "C": (False, False, True, False),
     "LSTM": (False, False, False, True),
+    "score-only": (True, False, False, False),
+    "main+packfill": (True, True, False, False),
+    "main-dense": (True, True, False, False),
 }
+NO_LOCAL = ("score-only",)  # 2.3-17: no local filling; fusion uses the score head only
+PACK_FILL = ("main+packfill",)  # 2.3-17: masked filling on knowledge-pack windows as well
+DENSE = ("main-dense",)  # 2.3-17: per-message FM score distillation
 SIZES = {"S": (64, 2), "M": (128, 4)}
 FEATS = {"msg32": 32, "win64": 64}
 LOCAL_PASS = 3519  # 112,613 local windows: 3,518 batches of 32 and a final batch of 37
@@ -44,21 +55,28 @@ LSTM_HIDDEN = 96
 class FMStudent(Student):
     """Student with an optional FM feature head on top of the shared encoder."""
 
-    def __init__(self, n_ids, *, width, layers, feat=None):
+    def __init__(self, n_ids, *, width, layers, feat=None, dense=False):
         super().__init__(n_ids, width=width, layers=layers)
         self.feat = feat
         self.feat_head = nn.Linear(width, FEATS[feat]) if feat else None
+        self.dense = dense
 
-    def pack_outputs(self, x: Windows):
+    def pack_outputs(self, x: Windows, messages=False):
         hidden = self.features(x)
         pooled = hidden.mean(dim=1)
-        score = self.score_head(pooled).squeeze(-1)
+        msg = None
+        if self.dense:
+            # 2.3-17 main-dense: one score per message, window score = Top-5 mean (like the FM)
+            msg = self.score_head(hidden).squeeze(-1)
+            score = msg.topk(5, dim=1).values.mean(dim=1)
+        else:
+            score = self.score_head(pooled).squeeze(-1)
         feat = None
         if self.feat == "msg32":
             feat = self.feat_head(hidden)
         elif self.feat == "win64":
             feat = self.feat_head(pooled)
-        return score, feat
+        return (score, feat, msg) if messages else (score, feat)
 
 
 class NextFrameLSTM(nn.Module):
@@ -152,15 +170,18 @@ def auc_metrics(score, labels, dyno=None, ignore=()):
 
 
 @torch.inference_mode()
-def score_windows(model, windows, device, head, batch=128):
+def score_windows(model, windows, device, head, batch=128, fill=True):
+    """Filling score (Top-5 masked NLL) and, with ``head``, the score head; ``fill=False``
+    leaves the filling score out (2.3-17 score-only, whose filling head is never trained)."""
     model.eval()
-    fill, scalar = [], []
+    filled, scalar = [], []
     for start in range(0, len(windows.ids), batch):
         part = windows.take(slice(start, start + batch), device)
-        fill.append(model.top5_nll(part).float().cpu().numpy())
+        if fill:
+            filled.append(model.top5_nll(part).float().cpu().numpy())
         if head:
             scalar.append(model.pack_outputs(part)[0].float().cpu().numpy())
-    out = {"fill": np.concatenate(fill)}
+    out = {"fill": np.concatenate(filled)} if fill else {}
     if head:
         out["head"] = np.concatenate(scalar)
     if any(not np.isfinite(v).all() for v in out.values()):
@@ -180,6 +201,13 @@ def held_labels(family):
 
 
 def schedule(group, name):
+    if group in NO_LOCAL:
+        # 2.3-17: the score head trains from step 1 for the same total steps as schedule T
+        last = LONG + PHASE2
+        steps = list(range(256, last + 1, 256))
+        if steps[-1] != last:
+            steps.append(last)
+        return last, 1, steps
     score = GROUPS[group][0] or GROUPS[group][2]
     if not score or name == "J":
         last = LONG
@@ -199,6 +227,7 @@ def load_windows(path, vocab, extra=()):
 
 def train(args):
     score_on, feat_on, label_on, is_lstm = GROUPS[args.group]
+    use_fill, dense = args.group not in NO_LOCAL, args.group in DENSE
     commit = run.commit()
     if not args.smoke and (len(commit) != 40 or any(c not in "0123456789abcdef" for c in commit)):
         raise ValueError("Formal training requires an exported clean Git commit.")
@@ -233,7 +262,14 @@ def train(args):
         uids = pack_raw["window_uid"]
         if data.uid_digest(uids) != pack_meta["window_uid_sha256"]:
             raise ValueError("Pack windows differ from their manifest.")
-        if score_on:
+        if score_on and dense:
+            msg = data.read_npz(args.pack / "fm_msg_nll.npz", ("window_uid", "msg_nll"))
+            np.testing.assert_array_equal(msg["window_uid"], uids)
+            raw_target = msg["msg_nll"].astype(np.float32)
+            if not np.isfinite(raw_target).all():
+                raise ValueError("Per-message FM targets must be finite.")
+            target = (raw_target - raw_target.mean()) / raw_target.std()
+        elif score_on:
             scores = data.read_npz(
                 args.pack / "fm_scores.npz", ("window_uid", "score_top5", "teacher_seen")
             )
@@ -264,7 +300,9 @@ def train(args):
     if is_lstm:
         model = NextFrameLSTM(len(vocab)).to(device)
     else:
-        model = FMStudent(len(vocab), width=width, layers=layers, feat=args.feat).to(device)
+        model = FMStudent(len(vocab), width=width, layers=layers, feat=args.feat, dense=dense).to(
+            device
+        )
     optimizer = torch.optim.AdamW(model.parameters(), lr=1e-3, weight_decay=0.01)
     last, score_from, checkpoints = schedule(args.group, args.schedule)
     if args.smoke:
@@ -287,6 +325,10 @@ def train(args):
         "pack_fm_sha256": pack_meta["fm_sha256"] if pack_meta else None,
         "held_family": args.held_family,
         "shuffle_targets_seed": args.shuffle_targets,
+        "local_fill": use_fill,
+        "pack_fill": args.group in PACK_FILL,
+        "dense": dense,
+        "select_scale": args.select_scale,
         "exclude_dev_recordings": args.exclude_dev_recordings,
         "local_uid_sha256": shared["local_uid_sha256"],
         "steps": last,
@@ -303,6 +345,7 @@ def train(args):
     data.write_json(args.out / "config.json", config)
     mask_rng = torch.Generator().manual_seed(args.seed + 10)
     order_rng = torch.Generator().manual_seed(args.seed + 30)
+    pack_mask_rng = torch.Generator().manual_seed(args.seed + 20)  # only main+packfill uses it
     batches = None
     if pack is not None:
 
@@ -319,24 +362,31 @@ def train(args):
     per_pass = len(local.ids) // data.BATCH
     for step in range(1, last + 1):
         model.train()
-        local_step = (step - 1) % per_pass
-        begin = local_step * data.BATCH
-        end = len(local.ids) if local_step == per_pass - 1 else begin + data.BATCH
-        batch = local.take(slice(begin, end), device)
-        if is_lstm:
-            terms = {"local_next": model.frame_nll(batch).mean()}
-        else:
-            mask = random_mask(len(batch.ids), mask_rng, device)
-            terms = {"local_mlm": model.masked_nll(batch, mask).mean()}
+        terms = {}
+        if use_fill:
+            local_step = (step - 1) % per_pass
+            begin = local_step * data.BATCH
+            end = len(local.ids) if local_step == per_pass - 1 else begin + data.BATCH
+            batch = local.take(slice(begin, end), device)
+            if is_lstm:
+                terms["local_next"] = model.frame_nll(batch).mean()
+            else:
+                mask = random_mask(len(batch.ids), mask_rng, device)
+                terms["local_mlm"] = model.masked_nll(batch, mask).mean()
         if batches is not None:
             idx = next(batches)
             part = pack.take(idx, device)
-            score, feat = model.pack_outputs(part)
+            score, feat, msg = model.pack_outputs(part, messages=True)
+            if args.group in PACK_FILL:
+                pack_mask = random_mask(len(part.ids), pack_mask_rng, device)
+                terms["pack_mlm"] = model.masked_nll(part, pack_mask).mean()
             if feat_on:
                 terms["fm_feat"] = F.mse_loss(feat, feat_target[idx].to(device))
             if (score_on or label_on) and step >= score_from:
                 goal = target[idx].to(device)
-                if score_on:
+                if dense:
+                    terms["fm_score_msg"] = F.mse_loss(msg, goal)
+                elif score_on:
                     terms["fm_score"] = F.mse_loss(score, goal)
                 else:
                     terms["label_bce"] = F.binary_cross_entropy_with_logits(score, goal)
@@ -354,9 +404,9 @@ def train(args):
                 {k: v.detach().cpu() for k, v in model.state_dict().items()},
                 args.out / f"step-{step}.pt",
             )
-            dev_scores = score_windows(model, dev, device, head)
-            ref = score_windows(model, cal_a, device, head)
-            fused = fuse(ref, dev_scores)
+            dev_scores = score_windows(model, dev, device, head, fill=use_fill)
+            ref = score_windows(model, cal_a, device, head, fill=use_fill)
+            fused = fuse(ref, dev_scores, scale=args.select_scale)
             row = auc_metrics(fused, dev_labels, dyno, ignore)
             row["components"] = {
                 k: auc_metrics(v, dev_labels, dyno, ignore) for k, v in dev_scores.items()
@@ -376,12 +426,13 @@ def train(args):
         if step not in (selected, last):
             (args.out / f"step-{step}.pt").unlink()
     model.load_state_dict(torch.load(args.out / f"step-{selected}.pt", weights_only=True))
-    dev_scores = score_windows(model, dev, device, head)
-    ref_a = score_windows(model, cal_a, device, head)
-    ref_b = score_windows(model, cal_b, device, head)
+    dev_scores = score_windows(model, dev, device, head, fill=use_fill)
+    ref_a = score_windows(model, cal_a, device, head, fill=use_fill)
+    ref_b = score_windows(model, cal_b, device, head, fill=use_fill)
     final = {}
     for how in ("max", "mean"):
-        fused_dev, fused_b = fuse(ref_a, dev_scores, how), fuse(ref_a, ref_b, how)
+        fused_dev = fuse(ref_a, dev_scores, how, args.select_scale)
+        fused_b = fuse(ref_a, ref_b, how, args.select_scale)
         threshold = float(np.quantile(fused_b, 0.99))
         row = auc_metrics(fused_dev, dev_labels, dyno, ignore)
         alarms = fused_dev > threshold
@@ -396,7 +447,7 @@ def train(args):
     held = {}
     if ignore:
         for how in ("max", "mean"):
-            fused_dev = fuse(ref_a, dev_scores, how)
+            fused_dev = fuse(ref_a, dev_scores, how, args.select_scale)
             normal = dev_labels == 0
             held[how] = {
                 road.ATTACKS[k]: {
@@ -410,9 +461,9 @@ def train(args):
     cpu = torch.device("cpu")
     model.to(cpu)
     sample = dev.take(slice(0, 128), cpu)
-    score_windows(model, sample, cpu, head, batch=32)
+    score_windows(model, sample, cpu, head, batch=32, fill=use_fill)
     timer = time.perf_counter()
-    score_windows(model, sample, cpu, head, batch=32)
+    score_windows(model, sample, cpu, head, batch=32, fill=use_fill)
     cpu_ms = 1000 * (time.perf_counter() - timer) / len(sample.ids)
     summary = {
         "seconds": time.monotonic() - started,
@@ -446,6 +497,12 @@ def main():
         "--shuffle-targets", type=int, help="negative control: permute FM targets with this seed"
     )
     parser.add_argument("--exclude-dev-recordings", nargs="*")
+    parser.add_argument(
+        "--select-scale",
+        choices=("q_align", "percentile"),
+        default="q_align",
+        help="fusion used to pick the checkpoint (2.3-17 uses percentile, as the final Student)",
+    )
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--device", default="cuda")
     parser.add_argument("--smoke", action="store_true")

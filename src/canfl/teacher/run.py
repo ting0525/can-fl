@@ -565,7 +565,10 @@ def cmd_supervised(a):
         idx = np.nonzero((wins["part"] == "public") & (wins["label"] == lab))[0]
         tr.append(rng.permutation(idx)[: a.per_class])
     tr = rng.permutation(np.concatenate(tr))
-    val, test = eval_sets(wins, ok=normal_ok(segs, wins, a.split))
+    ok = normal_ok(segs, wins, a.split)
+    val, test = eval_sets(wins, ok=ok)
+    if a.seed is not None:  # 2.2-21：固定初始化；訓練窗口照舊由 rng(0) 決定
+        torch.manual_seed(a.seed)
     name = mlm.MODELS["modernbert"]
     tok = AutoTokenizer.from_pretrained(name)
     model = AutoModelForSequenceClassification.from_pretrained(
@@ -590,28 +593,37 @@ def cmd_supervised(a):
     ids_tr = enc(tr)
     y_tr = wins["label"][tr].astype(np.int64)
     opt = torch.optim.AdamW(model.parameters(), lr=a.lr, weight_decay=0.01)
-    steps = int(np.ceil(len(tr) / a.batch / a.accum))
+    steps = int(np.ceil(len(tr) / a.batch / a.accum)) * a.epochs
     sched = torch.optim.lr_scheduler.LambdaLR(
         opt, lambda s: min(1.0, s / max(1, int(0.06 * steps))) * max(0.0, (steps - s) / steps)
     )
     model.train()
     t0 = time.time()
-    for i in range(0, len(tr), a.batch):
-        x = torch.from_numpy(
-            mlm.pad([np.array(r) for r in ids_tr[i : i + a.batch]], tok.pad_token_id)
-        ).cuda()
-        y = torch.from_numpy(y_tr[i : i + a.batch]).cuda()
-        with torch.autocast("cuda", dtype=torch.bfloat16):
-            logit = model(input_ids=x, attention_mask=(x != tok.pad_token_id).long()).logits
-        loss = torch.nn.functional.cross_entropy(logit.float(), y)
-        (loss / a.accum).backward()
-        if (i // a.batch + 1) % a.accum == 0:
-            torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
-            opt.step(), sched.step(), opt.zero_grad(set_to_none=True)
-        if (i // a.batch) % 200 == 0:
-            log(
-                f"supervised {i}/{len(tr)} loss={float(loss):.4f} {(time.time() - t0) / 60:.1f} min"
-            )
+    for epoch in range(a.epochs):
+        # 第 1 輪照舊用 tr 的順序；之後每輪重新打亂（2.2-21）
+        order = (
+            np.arange(len(tr))
+            if epoch == 0
+            else np.random.default_rng((a.seed or 0) * 100 + epoch).permutation(len(tr))
+        )
+        for i in range(0, len(tr), a.batch):
+            pick = order[i : i + a.batch]
+            x = torch.from_numpy(
+                mlm.pad([np.array(ids_tr[j]) for j in pick], tok.pad_token_id)
+            ).cuda()
+            y = torch.from_numpy(y_tr[pick]).cuda()
+            with torch.autocast("cuda", dtype=torch.bfloat16):
+                logit = model(input_ids=x, attention_mask=(x != tok.pad_token_id).long()).logits
+            loss = torch.nn.functional.cross_entropy(logit.float(), y)
+            (loss / a.accum).backward()
+            if (i // a.batch + 1) % a.accum == 0:
+                torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+                opt.step(), sched.step(), opt.zero_grad(set_to_none=True)
+            if (i // a.batch) % 200 == 0:
+                log(
+                    f"supervised epoch {epoch + 1}/{a.epochs} {i}/{len(tr)} "
+                    f"loss={float(loss):.4f} {(time.time() - t0) / 60:.1f} min"
+                )
     model.eval()
 
     @torch.no_grad()
@@ -628,6 +640,27 @@ def cmd_supervised(a):
         return np.concatenate(out_s)
 
     vs, ss = score(val), score(test)
+    if a.sets:  # 2.2-21：存窗口分數，跟 msgscore 同樣的開發、校準、測試集
+        want = a.sets.split(",")
+        named = {}
+        if "dev" in want:
+            named["dev"] = np.concatenate([val, val_attacks(wins)])
+        if "cal" in want:
+            m = (wins["part"] == "val") & (wins["label"] == 0)
+            if ok is not None:
+                m &= ok
+            named["cal"] = np.setdiff1d(np.nonzero(m)[0], val)
+        if "test" in want:
+            named["test"] = test
+        saved = {}
+        for key, idx in named.items():
+            saved[f"{key}_idx"] = idx
+            saved[f"{key}_score"] = ss if key == "test" else score(idx)
+            saved[f"{key}_label"] = wins["label"][idx]
+            saved[f"{key}_rec"] = np.array(
+                [screen.recording(segs[int(s)].name) for s in wins["seg"][idx]]
+            )
+        np.savez_compressed(out / "scores-final.npz", **saved)
     res = {
         "name": a.name,
         "config": json.loads((out / "config.json").read_text(encoding="utf-8")),
@@ -850,6 +883,9 @@ def main(argv=None):
     s.add_argument("--lr", type=float, default=3e-5)
     s.add_argument("--batch", type=int, default=4)
     s.add_argument("--accum", type=int, default=4)
+    s.add_argument("--seed", type=int, default=None, help="2.2-21：初始化的種子（預設不固定）")
+    s.add_argument("--epochs", type=int, default=1, help="2.2-21：訓練幾輪")
+    s.add_argument("--sets", default="", help="2.2-21：存這些集合的窗口分數（dev,cal,test）")
     s = sub.add_parser("baselines")
     s.add_argument("--max-train", type=int, default=8000)
     s.add_argument("--split", default="v1", choices=road.SPLITS, help=split_help)
