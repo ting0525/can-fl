@@ -52,12 +52,20 @@ def test_pack_outputs_and_scores_have_expected_shapes():
 def test_fusion_uses_calibration_percentiles():
     cal = {"fill": np.arange(100.0), "head": np.arange(100.0) * 2}
     scores = {"fill": np.array([0.0, 50.0, 200.0]), "head": np.array([150.0, 0.0, -5.0])}
-    fused = fm_train.fuse(cal, scores, "max")
+    fused = fm_train.fuse(cal, scores, "max", scale="percentile")
     assert np.allclose(fused, [0.76, 0.51, 1.0])
-    mean = fm_train.fuse(cal, scores, "mean")
+    mean = fm_train.fuse(cal, scores, "mean", scale="percentile")
     assert np.all(mean <= fused)
-    only = fm_train.fuse({"fill": cal["fill"]}, {"fill": scores["fill"]})
+    only = fm_train.fuse({"fill": cal["fill"]}, {"fill": scores["fill"]}, scale="percentile")
     assert np.allclose(only, [0.01, 0.51, 1.0])
+
+
+def test_fusion_default_uses_uncapped_quantile_align():
+    cal = {"fill": np.arange(101.0), "head": np.arange(101.0) * 2}
+    scores = {"fill": np.array([50.0, 99.0, 200.0]), "head": np.array([100.0, 198.0, 100.0])}
+    fused = fm_train.fuse(cal, scores, "max")
+    assert np.isclose(fused[0], 0.0) and np.isclose(fused[1], 1.0)
+    assert fused[2] > 3.0
 
 
 def test_schedules_follow_the_registration():

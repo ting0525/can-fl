@@ -997,6 +997,7 @@ FM_TRAIN_CODE = "\n\n\n".join(
             "student/fm_train",
             "FMStudent",
             "percentiles",
+            "quantile_align",
             "fuse",
             "auc_metrics",
             "score_windows",
@@ -1120,7 +1121,7 @@ print(f"Device: {device}\nShared: {SHARED_DIR}\nPack:   {PACK_DIR}\nOutput: {OUT
 ## 程式②：抄老師、打分、合併（照抄 `canfl.student.fm_train`、`canfl.teacher.screen`）
 
 - `FMStudent`：多一個特徵頭（每條報文 32 維，對老師的特徵）；`pack_outputs` 回傳分數頭和特徵頭。
-- `percentiles`、`fuse`：分數換成校準集 A 半的百分位，兩個取大；`auc_metrics`：各類攻擊的 AUROC 和平均。
+- `quantile_align`、`fuse`：預設用不封頂線性分位數對齊 `(x - q50) / (q99 - q50)`（2.3-15），避免超過校準最大值全卡在 1.0，再取大（保留 `scale="percentile"` 供重現舊版）；`auc_metrics`：各類攻擊的 AUROC 和平均。
 """,
     ),
     ("code", ATTACK_NAMES + "\n\n\n" + FM_TRAIN_CODE),

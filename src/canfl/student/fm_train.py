@@ -100,9 +100,30 @@ def percentiles(reference, values):
     return np.searchsorted(ref, np.asarray(values), side="right") / len(ref)
 
 
-def fuse(cal_a, scores, how="max"):
-    """Convert each score to calibration-half-A percentiles; fuse by max (registered) or mean."""
-    parts = [percentiles(cal_a[key], scores[key]) for key in ("fill", "head") if key in scores]
+def quantile_align(reference, values, low=0.5, high=0.99):
+    """Uncapped linear quantile alignment (q_low -> 0, q_high -> 1; EfficientAD style)."""
+    ref = np.asarray(reference, dtype=np.float64)
+    q_lo, q_hi = float(np.quantile(ref, low)), float(np.quantile(ref, high))
+    span = q_hi - q_lo
+    if span <= 0:
+        raise ValueError("Calibration quantile span must be positive.")
+    return (np.asarray(values, dtype=np.float64) - q_lo) / span
+
+
+def fuse(cal_a, scores, how="max", scale="q_align"):
+    """Align each score on calibration half A, then fuse by max (registered) or mean.
+
+    ``scale="q_align"`` (default, 2.3-15) uses uncapped linear quantile alignment so scores above
+    ``max(cal_a)`` do not tie at 1.0 under whole-recording max pooling. ``scale="percentile"``
+    reproduces the earlier bounded empirical-CDF fusion (2.3-11..14).
+    """
+    if scale == "q_align":
+        fn = quantile_align
+    elif scale == "percentile":
+        fn = percentiles
+    else:
+        raise ValueError(f"Unsupported fusion scale: {scale}")
+    parts = [fn(cal_a[key], scores[key]) for key in ("fill", "head") if key in scores]
     stacked = np.stack(parts)
     return stacked.max(axis=0) if how == "max" else stacked.mean(axis=0)
 
