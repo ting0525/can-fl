@@ -10,7 +10,7 @@
 - E4、E5：拿掉間隔、從零訓練的老師，開發集、測試集和 Moriano 規則。
 
     PYTHONPATH=src uvx --python 3.11 --with numpy --with scikit-learn \\
-        python scripts/teacher_rerun_eval.py <ROAD 原始檔> <快取> <runs 目錄> <輸出目錄> [--only e1,e2,...]
+        python scripts/teacher_rerun_eval.py <ROAD> <快取> <runs> <輸出> [--only e1,e2,...]
 """
 
 import argparse
@@ -39,8 +39,11 @@ lit = _module("teacher_road_lit_eval")
 allfiles = _module("teacher_road_v2_allfiles")
 
 GROUPS = {
-    "current": ["scr-data-ep3-s0-20261127", "scr-data-ep3-s1-confirm-20261129",
-                "scr-data-ep3-s2-confirm-20261129"],
+    "current": [
+        "scr-data-ep3-s0-20261127",
+        "scr-data-ep3-s1-confirm-20261129",
+        "scr-data-ep3-s2-confirm-20261129",
+    ],
     "nogap": [f"scr-data-ep3-nogap-s{s}-20261203" for s in range(3)],
     "scratch": [f"scr-data-ep3-scratch-s{s}-20261203" for s in range(3)],
     "data15": [f"scr-data-s{s}" for s in range(3)],
@@ -53,8 +56,13 @@ LABEL = {
     "data15": "全部公開資料（1.5 epochs）",
     "base": "v2 基線老師（9,831 窗）",
 }
-INJ = ["correlated_signal", "max_engine_coolant_temp", "max_speedometer", "reverse_light_off",
-       "reverse_light_on"]
+INJ = [
+    "correlated_signal",
+    "max_engine_coolant_temp",
+    "max_speedometer",
+    "reverse_light_off",
+    "reverse_light_on",
+]
 MASQ = ["masq_" + k for k in INJ]
 B = 2000
 SEED = 20261203
@@ -78,19 +86,29 @@ def cls_of(rec: str) -> str:
 
 # ---------- 讀分數 ----------
 
+
 def load_set(run_dir: Path, key: str):
     """回傳 (nll, idx, label, rec)；同一個 key 可能在不同的檔（舊流程、2.3-0、這次補打）。"""
     if key == "test" and (run_dir / "msgscores-ep3-test-part0.npz").exists():
         parts = [np.load(run_dir / f"msgscores-ep3-test-part{i}.npz") for i in range(3)]
         cat = lambda k: np.concatenate([p[f"test_{k}"] for p in parts])  # noqa: E731
         return cat("nll"), cat("idx"), cat("label"), cat("rec").astype(str)
-    for f in ("msgscores-final.npz", "msgscores-rerun-test-20261203.npz",
-              "msgscores-road-student-confirmation-20261129.npz", "msgscores-dev.npz"):
+    for f in (
+        "msgscores-final.npz",
+        "msgscores-rerun-test-20261203.npz",
+        "msgscores-road-student-confirmation-20261129.npz",
+        "msgscores-dev.npz",
+    ):
         p = run_dir / f
         if p.exists():
             z = np.load(p)
             if f"{key}_nll" in z.files:
-                return z[f"{key}_nll"], z[f"{key}_idx"], z[f"{key}_label"], z[f"{key}_rec"].astype(str)
+                return (
+                    z[f"{key}_nll"],
+                    z[f"{key}_idx"],
+                    z[f"{key}_label"],
+                    z[f"{key}_rec"].astype(str),
+                )
     raise FileNotFoundError(f"{run_dir.name}: 沒有 {key} 的分數")
 
 
@@ -108,7 +126,9 @@ def at_thr(neg, pos, thr):
     prec = tp / (tp + fp) if tp + fp else 0.0
     den = np.sqrt(float(tp + fp) * (tp + fn) * (tn + fp) * (tn + fn))
     return {
-        "tpr": rec, "fpr": fp / len(neg), "precision": prec,
+        "tpr": rec,
+        "fpr": fp / len(neg),
+        "precision": prec,
         "f1": 2 * prec * rec / (prec + rec) if prec + rec else 0.0,
         "mcc": (tp * tn - fp * fn) / den if den else 0.0,
         "bacc": (rec + 1 - fp / len(neg)) / 2,
@@ -156,12 +176,15 @@ def metrics(s, thr, neg_i, cls_i, detail=False):
         "tpr_at_1pct_fpr": float((pos > np.percentile(neg, 99)).mean()),
     } | at_thr(neg, pos, thr)
     if detail:
-        out["per_class"] = {k: {"n": len(v), "auc": per[k], "tpr": float((s[v] > thr).mean())}
-                            for k, v in cls_i.items()}
+        out["per_class"] = {
+            k: {"n": len(v), "auc": per[k], "tpr": float((s[v] > thr).mean())}
+            for k, v in cls_i.items()
+        }
     return out
 
 
 # ---------- E1、E4、E5：開發集、測試集 ----------
+
 
 def windows_part(models: dict, out: dict):
     ref = next(iter(models.values()))
@@ -171,11 +194,16 @@ def windows_part(models: dict, out: dict):
     res = {"threshold_rule": "各老師自己的校準集 8,334 窗 q99"}
     for key in ("dev", "test"):
         normal, by_rec, by_cls = split_index(ref, key)
-        res[key] = {"n_normal": len(normal), "n_attack": int(sum(map(len, by_cls.values()))),
-                    "classes": {k: len(v) for k, v in by_cls.items()}, "models": {}}
+        res[key] = {
+            "n_normal": len(normal),
+            "n_attack": int(sum(map(len, by_cls.values()))),
+            "classes": {k: len(v) for k, v in by_cls.items()},
+            "models": {},
+        }
         for name, m in models.items():
             res[key]["models"][name] = metrics(m.sets[key]["s"], m.thr, normal, by_cls, True) | {
-                "threshold": m.thr}
+                "threshold": m.thr
+            }
     res["config"] = {n: m.cfg for n, m in models.items()}
     res["bootstrap"] = bootstrap(models, ref)
     out["windows"] = res
@@ -199,8 +227,11 @@ def bootstrap(models, ref):
     point = {n: metrics(m.sets["test"]["s"], m.thr, normal, by_cls) for n, m in models.items()}
 
     def summ(d, p):
-        return {"diff": float(p), "ci95": [float(np.percentile(d, 2.5)), float(np.percentile(d, 97.5))],
-                "p_gt0": float((d > 0).mean())}
+        return {
+            "diff": float(p),
+            "ci95": [float(np.percentile(d, 2.5)), float(np.percentile(d, 97.5))],
+            "p_gt0": float((d > 0).mean()),
+        }
 
     out = {"draws": B, "seed": SEED, "group_mean": {}, "paired_same_seed": {}}
     have = {g: [n for n in ns if n in models] for g, ns in GROUPS.items()}
@@ -208,19 +239,25 @@ def bootstrap(models, ref):
         if len(have[g]) != 3:
             continue
         out["group_mean"][f"current-{g}"] = {
-            k: summ(np.mean([draws[n][k] for n in have["current"]], 0)
-                    - np.mean([draws[n][k] for n in have[g]], 0),
-                    np.mean([point[n][k] for n in have["current"]])
-                    - np.mean([point[n][k] for n in have[g]])) for k in keys}
+            k: summ(
+                np.mean([draws[n][k] for n in have["current"]], 0)
+                - np.mean([draws[n][k] for n in have[g]], 0),
+                np.mean([point[n][k] for n in have["current"]])
+                - np.mean([point[n][k] for n in have[g]]),
+            )
+            for k in keys
+        }
     for g in ("nogap", "scratch"):
-        for s, (a, b) in enumerate(zip(GROUPS["current"], GROUPS[g])):
+        for s, (a, b) in enumerate(zip(GROUPS["current"], GROUPS[g], strict=False)):
             if a in models and b in models:
                 out["paired_same_seed"][f"{g}-s{s}"] = {
-                    k: summ(draws[a][k] - draws[b][k], point[a][k] - point[b][k]) for k in keys}
+                    k: summ(draws[a][k] - draws[b][k], point[a][k] - point[b][k]) for k in keys
+                }
     return out
 
 
 # ---------- E2、E3：整段錄製 ----------
+
 
 def load_caps(segs, meta, run_dir: Path):
     d = lit.Data.__new__(lit.Data)
@@ -232,9 +269,14 @@ def load_caps(segs, meta, run_dir: Path):
         z = np.load(f)
         assert len(z["nll"]) == len(s.frames), f
         name = s.name.split("#")[0]
-        d.caps[name] = {"frames": s.frames, "nll": z["nll"], "native": lit.native_scores(z["nll"]),
-                        "interval": meta[name]["injection_interval"], "kind": s.kind,
-                        "injected_saved": z["injected"]}
+        d.caps[name] = {
+            "frames": s.frames,
+            "nll": z["nll"],
+            "native": lit.native_scores(z["nll"]),
+            "interval": meta[name]["injection_interval"],
+            "kind": s.kind,
+            "injected_saved": z["injected"],
+        }
         assert (z["injected"] == s.frames.injected).all(), f
     return d
 
@@ -289,19 +331,33 @@ def odtl(d, m: Model, segs, wins):
             fn, tn = int((~p & y).sum()), int((~p & ~y).sum())
             f1a = 2 * tp / max(2 * tp + fp + fn, 1)
             f1b = 2 * tn / max(2 * tn + fn + fp, 1)
-            r[q] = {"macro_f1": (f1a + f1b) / 2, "fpr": fp / max(fp + tn, 1), "fnr": fn / max(tp + fn, 1)}
+            r[q] = {
+                "macro_f1": (f1a + f1b) / 2,
+                "fpr": fp / max(fp + tn, 1),
+                "fnr": fn / max(tp + fn, 1),
+            }
         per_file[name] = r
         per_cls.setdefault(c["kind"], []).append(r)
     by_cls = {}
     for k, rs in per_cls.items():
-        by_cls[k] = {"files": len(rs), "auc": float(np.mean([r["auc"] for r in rs])),
-                     "paper_f1_fp_fn": ODTL_PAPER[k]}
+        by_cls[k] = {
+            "files": len(rs),
+            "auc": float(np.mean([r["auc"] for r in rs])),
+            "paper_f1_fp_fn": ODTL_PAPER[k],
+        }
         for q in thr:
-            by_cls[k][q] = {x: float(np.mean([r[q][x] for r in rs])) for x in ("macro_f1", "fpr", "fnr")}
-    return {"rule": "近似：100 ms 格子、格子分數＝格內各報文所屬 128 條窗口分數的最大值、"
-                    "有一條注入報文就算攻擊格、門檻用校準集 100 ms 格子的分位數",
-            "benign_bins": int(len(benign)), "benign_runs": runs, "threshold": thr,
-            "by_class": by_cls, "per_file": per_file}
+            by_cls[k][q] = {
+                x: float(np.mean([r[q][x] for r in rs])) for x in ("macro_f1", "fpr", "fnr")
+            }
+    return {
+        "rule": "近似：100 ms 格子、格子分數＝格內各報文所屬 128 條窗口分數的最大值、"
+        "有一條注入報文就算攻擊格、門檻用校準集 100 ms 格子的分位數",
+        "benign_bins": int(len(benign)),
+        "benign_runs": runs,
+        "threshold": thr,
+        "by_class": by_cls,
+        "per_file": per_file,
+    }
 
 
 def all_files(d, m: Model, part):
@@ -313,22 +369,37 @@ def all_files(d, m: Model, part):
             continue
         kind = c["kind"]
         file = name[: -len("_masquerade")] if name.endswith("_masquerade") else name
-        r = {"kind": kind, "part": part[file], "attack_windows": int(y.sum()),
-             "auc": auc(neg, s[y]), "tpr": float((s[y] > m.thr).mean())}
+        r = {
+            "kind": kind,
+            "part": part[file],
+            "attack_windows": int(y.sum()),
+            "auc": auc(neg, s[y]),
+            "tpr": float((s[y] > m.thr).mean()),
+        }
         per_file[name] = r
         by_kind.setdefault(kind, []).append(r)
     kinds = {}
     for k, rs in sorted(by_kind.items()):
         a = [r["auc"] for r in rs]
-        kinds[k] = {"files": len(rs), "auc_mean": float(np.mean(a)), "auc_min": float(min(a)),
-                    "auc_max": float(max(a)), "tpr_mean": float(np.mean([r["tpr"] for r in rs])),
-                    "by_part": {r["part"]: r["auc"] for r in rs}}
+        kinds[k] = {
+            "files": len(rs),
+            "auc_mean": float(np.mean(a)),
+            "auc_min": float(min(a)),
+            "auc_max": float(max(a)),
+            "tpr_mean": float(np.mean([r["tpr"] for r in rs])),
+            "by_part": {r["part"]: r["auc"] for r in rs},
+        }
     parts = {}
     for p in ("public", "val", "test"):
         a = [r["auc"] for r in per_file.values() if r["part"] == p]
         parts[p] = {"files": len(a), "auc_mean": float(np.mean(a)) if a else None}
-    return {"normal_windows": int(len(neg)), "threshold": m.thr, "by_kind": kinds, "by_part": parts,
-            "per_file": per_file}
+    return {
+        "normal_windows": int(len(neg)),
+        "threshold": m.thr,
+        "by_kind": kinds,
+        "by_part": parts,
+        "per_file": per_file,
+    }
 
 
 def captures_part(models, runs, raw, cache, out):
@@ -338,8 +409,9 @@ def captures_part(models, runs, raw, cache, out):
     meta = json.loads((root / "attacks" / "capture_metadata.json").read_text(encoding="utf-8"))
     blocks = road.make_blocks(segs, seed=0, scheme="v2")
     wins = road.make_windows(segs, blocks, 128)
-    part = json.loads((REPO / "results/teacher-road-v2/split-stats.json").read_text(
-        encoding="utf-8"))["v2"]["attack_files"]
+    part = json.loads(
+        (REPO / "results/teacher-road-v2/split-stats.json").read_text(encoding="utf-8")
+    )["v2"]["attack_files"]
     print(f"segments loaded {time.time() - t0:.0f} s", flush=True)
     res = {}
     for name, m in models.items():
@@ -351,16 +423,24 @@ def captures_part(models, runs, raw, cache, out):
         assert (wins["part"][m.cal_idx] == "val").all()
         d = load_caps(segs, meta, run_dir)
         n_inj = len(lit.injection_caps(d))
-        r = {"recordings": len(d.caps), "moriano": {"max": lit.moriano(d, "max"),
-                                                     "mean": lit.moriano(d, "mean")}}
+        r = {
+            "recordings": len(d.caps),
+            "moriano": {"max": lit.moriano(d, "max"), "mean": lit.moriano(d, "mean")},
+        }
         if n_inj == 16:
             r["koltai"] = {"max": lit.koltai(d, "max", m.thr)}
             r["blevins"] = lit.blevins(d)
             r["odtl"] = odtl(d, m, segs, wins)
             r["allfiles"] = all_files(d, m, part)
         res[name] = r
-        print(name, len(d.caps), "recordings", round(r["moriano"]["max"]["mean_over_categories"], 4),
-              f"{time.time() - t0:.0f} s", flush=True)
+        print(
+            name,
+            len(d.caps),
+            "recordings",
+            round(r["moriano"]["max"]["mean_over_categories"], 4),
+            f"{time.time() - t0:.0f} s",
+            flush=True,
+        )
     out["captures"] = res
 
 
@@ -374,7 +454,7 @@ def main():
     a = ap.parse_args()
     runs = Path(a.runs)
     models = {}
-    for g, names in GROUPS.items():
+    for _g, names in GROUPS.items():
         for n in names:
             try:
                 models[n] = Model(runs, n)
@@ -383,15 +463,18 @@ def main():
     out_dir = Path(a.out)
     out_dir.mkdir(parents=True, exist_ok=True)
     for part in a.only.split(","):
-        out = {"preregistration": "docs/steps/2.2-17-current-teacher-rerun.md",
-               "groups": {g: [n for n in ns if n in models] for g, ns in GROUPS.items()},
-               "labels": LABEL}
+        out = {
+            "preregistration": "docs/steps/2.2-17-current-teacher-rerun.md",
+            "groups": {g: [n for n in ns if n in models] for g, ns in GROUPS.items()},
+            "labels": LABEL,
+        }
         if part == "windows":
             windows_part(models, out)
         elif part == "captures":
             captures_part(models, runs, a.raw, a.cache, out)
-        (out_dir / f"{part}.json").write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n",
-                                             encoding="utf-8")
+        (out_dir / f"{part}.json").write_text(
+            json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8"
+        )
         print("wrote", out_dir / f"{part}.json")
 
 

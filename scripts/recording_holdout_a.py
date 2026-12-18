@@ -76,7 +76,8 @@ def capture_windows(segs, meta, run_dir):
         clean = ~att & (ends < start - MARGIN_S)
         prev = out.get(f)
         if prev:  # 同一個檔被空檔切成幾個片段：接起來
-            score, att, clean = (np.r_[a, b] for a, b in zip(prev, (score, att, clean)))
+            parts = zip(prev, (score, att, clean), strict=True)
+            score, att, clean = (np.r_[a, b] for a, b in parts)
         out[f] = (score, att, clean)
     return out
 
@@ -106,14 +107,24 @@ def main():
         t = m.sets["test"]
         normal = t["lab"] == 0
         caps = capture_windows(segs, meta, a.runs / name)
-        seeds.append({"name": name, "thr": m.thr, "neg": t["s"][normal], "neg_rec": t["rec"][normal],
-                      "caps": caps})
+        seeds.append(
+            {
+                "name": name,
+                "thr": m.thr,
+                "neg": t["s"][normal],
+                "neg_rec": t["rec"][normal],
+                "caps": caps,
+            }
+        )
     files = sorted(seeds[0]["caps"])
     trip = {f: f.removesuffix("_masquerade") for f in files}
     inj = [f for f in files if not f.endswith("_masquerade")]
     clusters = sorted(set(trip.values()))
-    a2_files = [f for f in files
-                if seeds[0]["caps"][f][2].sum() >= MIN_CLEAN and seeds[0]["caps"][f][1].any()]
+    a2_files = [
+        f
+        for f in files
+        if seeds[0]["caps"][f][2].sum() >= MIN_CLEAN and seeds[0]["caps"][f][1].any()
+    ]
 
     def a1(sd, neg_i, caps_sel):
         clean = np.concatenate([sd["caps"][f][0][sd["caps"][f][2]] for f in caps_sel])
@@ -149,46 +160,83 @@ def main():
         rows = []
         for sd in seeds:
             score, att, clean = sd["caps"][f]
-            rows.append({
-                "clean_windows": int(clean.sum()), "attack_windows": int(att.sum()),
-                "fpr_clean": float((score[clean] > sd["thr"]).mean()) if clean.any() else None,
-                "auc_vs_test_normal": ev.auc(sd["neg"], score[att]) if att.any() else None,
-                "auc_vs_own_clean": ev.auc(score[clean], score[att])
-                if att.any() and clean.any() else None,
-            })
+            rows.append(
+                {
+                    "clean_windows": int(clean.sum()),
+                    "attack_windows": int(att.sum()),
+                    "fpr_clean": float((score[clean] > sd["thr"]).mean()) if clean.any() else None,
+                    "auc_vs_test_normal": ev.auc(sd["neg"], score[att]) if att.any() else None,
+                    "auc_vs_own_clean": ev.auc(score[clean], score[att])
+                    if att.any() and clean.any()
+                    else None,
+                }
+            )
         detail[f] = {"in_a1": f in inj, "in_a2": f in a2_files, "seeds": rows}
-    per_seed = [{
-        "name": sd["name"], "threshold": sd["thr"],
-        "fpr_test_normal": float((sd["neg"] > sd["thr"]).mean()),
-        "fpr_clean": float((np.concatenate([sd["caps"][f][0][sd["caps"][f][2]] for f in inj])
-                            > sd["thr"]).mean()),
-        "clean_windows": int(sum(sd["caps"][f][2].sum() for f in inj)),
-        "auc_seen_mean": float(np.mean([ev.auc(sd["neg"], sd["caps"][f][0][sd["caps"][f][1]])
-                                        for f in a2_files])),
-        "auc_unseen_mean": float(np.mean([ev.auc(sd["caps"][f][0][sd["caps"][f][2]],
-                                                 sd["caps"][f][0][sd["caps"][f][1]])
-                                          for f in a2_files])),
-    } for sd in seeds]
+    per_seed = [
+        {
+            "name": sd["name"],
+            "threshold": sd["thr"],
+            "fpr_test_normal": float((sd["neg"] > sd["thr"]).mean()),
+            "fpr_clean": float(
+                (
+                    np.concatenate([sd["caps"][f][0][sd["caps"][f][2]] for f in inj]) > sd["thr"]
+                ).mean()
+            ),
+            "clean_windows": int(sum(sd["caps"][f][2].sum() for f in inj)),
+            "auc_seen_mean": float(
+                np.mean([ev.auc(sd["neg"], sd["caps"][f][0][sd["caps"][f][1]]) for f in a2_files])
+            ),
+            "auc_unseen_mean": float(
+                np.mean(
+                    [
+                        ev.auc(
+                            sd["caps"][f][0][sd["caps"][f][2]], sd["caps"][f][0][sd["caps"][f][1]]
+                        )
+                        for f in a2_files
+                    ]
+                )
+            ),
+        }
+        for sd in seeds
+    ]
     res = {
         "preregistration": "docs/steps/2.2-18-recording-holdout.md",
-        "margin_s": MARGIN_S, "min_clean": MIN_CLEAN, "bootstrap": {"draws": B, "seed": SEED},
-        "a1": {"diff": point_a1, "ci95": ci1, "limit": LIMIT["a1"],
-               "verdict": verdict(point_a1, ci1[1], LIMIT["a1"]), "captures": inj},
-        "a2": {"diff": point_a2, "ci95": ci2, "limit": LIMIT["a2"],
-               "verdict": verdict(point_a2, ci2[1], LIMIT["a2"]), "files": a2_files,
-               "excluded": [f for f in files if f not in a2_files]},
-        "per_seed": per_seed, "per_file": detail,
+        "margin_s": MARGIN_S,
+        "min_clean": MIN_CLEAN,
+        "bootstrap": {"draws": B, "seed": SEED},
+        "a1": {
+            "diff": point_a1,
+            "ci95": ci1,
+            "limit": LIMIT["a1"],
+            "verdict": verdict(point_a1, ci1[1], LIMIT["a1"]),
+            "captures": inj,
+        },
+        "a2": {
+            "diff": point_a2,
+            "ci95": ci2,
+            "limit": LIMIT["a2"],
+            "verdict": verdict(point_a2, ci2[1], LIMIT["a2"]),
+            "files": a2_files,
+            "excluded": [f for f in files if f not in a2_files],
+        },
+        "per_seed": per_seed,
+        "per_file": detail,
     }
     a.out.mkdir(parents=True, exist_ok=True)
-    (a.out / "a.json").write_text(json.dumps(res, ensure_ascii=False, indent=1) + "\n",
-                                  encoding="utf-8")
-    print(f"A1 誤報率差 {point_a1 * 100:+.2f} 個百分點 [{ci1[0] * 100:+.2f}, {ci1[1] * 100:+.2f}]"
-          f" → {res['a1']['verdict']}")
+    (a.out / "a.json").write_text(
+        json.dumps(res, ensure_ascii=False, indent=1) + "\n", encoding="utf-8"
+    )
+    print(
+        f"A1 誤報率差 {point_a1 * 100:+.2f} 個百分點 [{ci1[0] * 100:+.2f}, {ci1[1] * 100:+.2f}]"
+        f" → {res['a1']['verdict']}"
+    )
     print(f"A2 AUROC 差 {point_a2:+.4f} [{ci2[0]:+.4f}, {ci2[1]:+.4f}] → {res['a2']['verdict']}")
     for r in per_seed:
-        print(f"  {r['name']}: 誤報 測試正常 {r['fpr_test_normal'] * 100:.2f}% 乾淨 "
-              f"{r['fpr_clean'] * 100:.2f}%（{r['clean_windows']} 窗）；AUROC 看過 "
-              f"{r['auc_seen_mean']:.4f} 沒看過 {r['auc_unseen_mean']:.4f}")
+        print(
+            f"  {r['name']}: 誤報 測試正常 {r['fpr_test_normal'] * 100:.2f}% 乾淨 "
+            f"{r['fpr_clean'] * 100:.2f}%（{r['clean_windows']} 窗）；AUROC 看過 "
+            f"{r['auc_seen_mean']:.4f} 沒看過 {r['auc_unseen_mean']:.4f}"
+        )
 
 
 if __name__ == "__main__":

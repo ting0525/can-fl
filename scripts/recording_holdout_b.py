@@ -1,4 +1,6 @@
-"""2.2-18 實驗 B：正常錄製整段輪流留出、訓練量配平（事前登記：docs/steps/2.2-18-recording-holdout.md）。
+"""2.2-18 實驗 B：正常錄製整段輪流留出、訓練量配平。
+
+事前登記：docs/steps/2.2-18-recording-holdout.md。
 
 每個種子 4 個老師：rh-seen（看過全部 12 段）、rh-b1a、rh-b1b、rh-b2（各自整段沒看過幾段錄製），
 都練 23,000 窗。第 k 折：
@@ -36,10 +38,17 @@ def _module(name):
 ev = _module("teacher_rerun_eval")
 
 HOLD = {
-    "b1a": ["ambient_dyno_drive_basic_short", "ambient_dyno_drive_extended_short",
-            "ambient_highway_street_driving_diagnostics"],
+    "b1a": [
+        "ambient_dyno_drive_basic_short",
+        "ambient_dyno_drive_extended_short",
+        "ambient_highway_street_driving_diagnostics",
+    ],
     "b1b": ["ambient_dyno_drive_basic_long", "ambient_dyno_drive_extended_long"],
-    "b2": ["ambient_dyno_drive_benign_anomaly", "ambient_dyno_reverse", "ambient_dyno_drive_winter"],
+    "b2": [
+        "ambient_dyno_drive_benign_anomaly",
+        "ambient_dyno_reverse",
+        "ambient_dyno_drive_winter",
+    ],
 }
 B1 = ("b1a", "b1b")
 SEEDS = (0, 1, 2)
@@ -76,8 +85,10 @@ class Teacher:
                 self.part[key] = (screen.window_scores(z[k]), z[f"{key}_idx"])
         cfg = json.loads((d / "config.json").read_text(encoding="utf-8"))
         tr = json.loads((d / "train.json").read_text(encoding="utf-8"))
-        self.info = {k: cfg.get(k) for k in ("seed", "holdout", "max_train", "train_windows",
-                                             "commit", "host", "gpu")}
+        self.info = {
+            k: cfg.get(k)
+            for k in ("seed", "holdout", "max_train", "train_windows", "commit", "host", "gpu")
+        }
         self.info |= {k: tr.get(k) for k in ("best_val", "updates", "stopped_by_time")}
 
     def thr(self, fold):
@@ -90,9 +101,13 @@ class Teacher:
 def blocks_of(idx, segs, wins):
     """窗口 → (片段, 15 秒時間塊) 的編號，給 bootstrap 用。"""
     seg = wins["seg"][idx]
-    t = np.array([segs[int(s)].frames.ts[int(st)] - segs[int(s)].frames.ts[0]
-                  for s, st in zip(seg, wins["start"][idx])])
-    return np.array([f"{s}:{int(x // BLOCK_S)}" for s, x in zip(seg, t)])
+    t = np.array(
+        [
+            segs[int(s)].frames.ts[int(st)] - segs[int(s)].frames.ts[0]
+            for s, st in zip(seg, wins["start"][idx], strict=False)
+        ]
+    )
+    return np.array([f"{s}:{int(x // BLOCK_S)}" for s, x in zip(seg, t, strict=False)])
 
 
 def main():
@@ -104,9 +119,11 @@ def main():
     ap.add_argument("--partial", action="store_true", help="有哪些種子算哪些（檢查程式用）")
     a = ap.parse_args()
 
-    seeds = [s for s in SEEDS
-             if all((a.runs / run_name(f, s) / "msgscores-rh.npz").exists()
-                    for f in ("seen", *HOLD))]
+    seeds = [
+        s
+        for s in SEEDS
+        if all((a.runs / run_name(f, s) / "msgscores-rh.npz").exists() for f in ("seen", *HOLD))
+    ]
     if seeds != list(SEEDS) and not a.partial:
         raise SystemExit(f"還沒跑完：只有種子 {seeds}")
     T = {(f, s): Teacher(a.runs, run_name(f, s)) for s in seeds for f in ("seen", *HOLD)}
@@ -133,11 +150,16 @@ def main():
         out = {}
         for who, t in (("seen", S), ("unseen", U)):
             thr = t.thr(fold)
-            neg = np.concatenate([t.part[f"test__{r}"][0][sel[r] if sel else slice(None)]
-                                  for r in HOLD[fold]])
+            neg = np.concatenate(
+                [t.part[f"test__{r}"][0][sel[r] if sel else slice(None)] for r in HOLD[fold]]
+            )
             pos = t.test[att][att_i]
-            out[who] = {"fp": int((neg > thr).sum()), "n": len(neg), "auc": ev.auc(neg, pos),
-                        "thr": thr}
+            out[who] = {
+                "fp": int((neg > thr).sum()),
+                "n": len(neg),
+                "auc": ev.auc(neg, pos),
+                "thr": thr,
+            }
         return out
 
     def summary(folds, sel=None, att_i=None):
@@ -145,7 +167,9 @@ def main():
         dfpr, dauc = [], []
         for s in seeds:
             st = {f: fold_stats(f, s, sel, att_i) for f in folds}
-            fu = sum(st[f]["unseen"]["fp"] for f in folds) / sum(st[f]["unseen"]["n"] for f in folds)
+            fu = sum(st[f]["unseen"]["fp"] for f in folds) / sum(
+                st[f]["unseen"]["n"] for f in folds
+            )
             fs = sum(st[f]["seen"]["fp"] for f in folds) / sum(st[f]["seen"]["n"] for f in folds)
             dfpr.append(fu - fs)
             dauc.append(np.mean([st[f]["seen"]["auc"] - st[f]["unseen"]["auc"] for f in folds]))
@@ -163,8 +187,11 @@ def main():
         att_i = np.concatenate([v[rng.integers(0, len(v), len(v))] for v in by_cls.values()])
         for g, folds in (("b1", B1), ("b2", ("b2",))):
             draws[g].append(summary(folds, sel, att_i))
-    res = {"preregistration": "docs/steps/2.2-18-recording-holdout.md", "seeds": seeds,
-           "bootstrap": {"draws": B, "seed": SEED, "unit": "15 秒時間塊；攻擊窗每類內"}}
+    res = {
+        "preregistration": "docs/steps/2.2-18-recording-holdout.md",
+        "seeds": seeds,
+        "bootstrap": {"draws": B, "seed": SEED, "unit": "15 秒時間塊；攻擊窗每類內"},
+    }
     for g in ("b1", "b2"):
         d = np.array(draws[g])
         for j, k in enumerate(("fpr", "auc")):
@@ -181,40 +208,56 @@ def main():
             S, U = T[("seen", s)], T[(f, s)]
             st = fold_stats(f, s)
             both = (ref.test_lab == 0) & ~np.isin(ref.test_rec, HOLD[f])
-            sanity = {who: {"fpr": float((t.test[both] > t.thr(f)).mean()),
-                            "auc": ev.auc(t.test[both], t.test[att])}
-                      for who, t in (("seen", S), ("unseen", U))}
+            sanity = {
+                who: {
+                    "fpr": float((t.test[both] > t.thr(f)).mean()),
+                    "auc": ev.auc(t.test[both], t.test[att]),
+                }
+                for who, t in (("seen", S), ("unseen", U))
+            }
             rows.append({"seed": s, "seen": st["seen"], "unseen": st["unseen"], "sanity": sanity})
             for r in HOLD[f]:
                 us, ss = U.part[f"test__{r}"][0], S.part[f"test__{r}"][0]
                 loc = float(np.percentile(U.part[f"local__{r}"][0], 99))
-                per_rec.setdefault(r, {"fold": f, "windows": len(us), "seeds": []})["seeds"].append({
-                    "fpr_seen": float((ss > S.thr(f)).mean()),
-                    "fpr_unseen": float((us > U.thr(f)).mean()),
-                    "fpr_unseen_local_thr": float((us > loc).mean()),
-                    "local_windows": len(U.part[f"local__{r}"][0]),
-                    "auc_seen": ev.auc(ss, S.test[att]), "auc_unseen": ev.auc(us, U.test[att]),
-                })
+                per_rec.setdefault(r, {"fold": f, "windows": len(us), "seeds": []})["seeds"].append(
+                    {
+                        "fpr_seen": float((ss > S.thr(f)).mean()),
+                        "fpr_unseen": float((us > U.thr(f)).mean()),
+                        "fpr_unseen_local_thr": float((us > loc).mean()),
+                        "local_windows": len(U.part[f"local__{r}"][0]),
+                        "auc_seen": ev.auc(ss, S.test[att]),
+                        "auc_unseen": ev.auc(us, U.test[att]),
+                    }
+                )
         per_fold[f] = rows
-    for r, d in per_rec.items():
-        d["mean"] = {k: float(np.mean([x[k] for x in d["seeds"]]))
-                     for k in ("fpr_seen", "fpr_unseen", "fpr_unseen_local_thr", "auc_seen",
-                               "auc_unseen")}
-    res |= {"per_fold": per_fold, "per_recording": per_rec,
-            "teachers": {t.name: t.info for t in T.values()}}
+    for _r, d in per_rec.items():
+        d["mean"] = {
+            k: float(np.mean([x[k] for x in d["seeds"]]))
+            for k in ("fpr_seen", "fpr_unseen", "fpr_unseen_local_thr", "auc_seen", "auc_unseen")
+        }
+    res |= {
+        "per_fold": per_fold,
+        "per_recording": per_rec,
+        "teachers": {t.name: t.info for t in T.values()},
+    }
     a.out.mkdir(parents=True, exist_ok=True)
-    (a.out / "b.json").write_text(json.dumps(res, ensure_ascii=False, indent=1) + "\n",
-                                  encoding="utf-8")
+    (a.out / "b.json").write_text(
+        json.dumps(res, ensure_ascii=False, indent=1) + "\n", encoding="utf-8"
+    )
     for g in ("b1", "b2"):
         for k, unit in (("fpr", 100), ("auc", 1)):
             x = res[f"{g}_{k}"]
-            print(f"{g} {k} 差 {x['diff'] * unit:+.4f} [{x['ci95'][0] * unit:+.4f}, "
-                  f"{x['ci95'][1] * unit:+.4f}] {x.get('verdict', '只報')}")
-    for r, d in per_rec.items():
+            print(
+                f"{g} {k} 差 {x['diff'] * unit:+.4f} [{x['ci95'][0] * unit:+.4f}, "
+                f"{x['ci95'][1] * unit:+.4f}] {x.get('verdict', '只報')}"
+            )
+    for _r, d in per_rec.items():
         m = d["mean"]
-        print(f"  {d['fold']:4s} {r:45s} 誤報 看過 {m['fpr_seen'] * 100:5.2f}% 沒看過 "
-              f"{m['fpr_unseen'] * 100:5.2f}% 車上校準 {m['fpr_unseen_local_thr'] * 100:5.2f}%"
-              f"｜AUROC {m['auc_seen']:.4f} {m['auc_unseen']:.4f}")
+        print(
+            f"  {d['fold']:4s} {r:45s} 誤報 看過 {m['fpr_seen'] * 100:5.2f}% 沒看過 "
+            f"{m['fpr_unseen'] * 100:5.2f}% 車上校準 {m['fpr_unseen_local_thr'] * 100:5.2f}%"
+            f"｜AUROC {m['auc_seen']:.4f} {m['auc_unseen']:.4f}"
+        )
 
 
 if __name__ == "__main__":
