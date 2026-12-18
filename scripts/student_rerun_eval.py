@@ -3,7 +3,7 @@
 Same two operations as 2.3-14 (``scripts/student_fm_test.py``), extended to all models:
 
 - ``freeze``: after all training and before any test score, write ``lock.json`` with the SHA-256
-  of every selected checkpoint (2.3-12 C1b, C1c, C2-loo, C3-ctrl and the 126 new 2.3-17 runs),
+  of every selected checkpoint (2.3-12 C1b, C1c, C2-loo, C3-ctrl and the 144 new 2.3-17 runs),
   its config and metrics, the calibration file, the Teacher reference, the ROAD metadata and this
   script. It re-derives each selected step from the stored development history and refuses on
   any mismatch or missing run. No model is loaded and no test window is scored.
@@ -34,8 +34,8 @@ from canfl.student.model import Windows
 STUDY = sft.STUDY
 RR = STUDY.parent / "student-rerun-20261219"
 OLD_STAGES = ("C1b", "C1c", "C2-loo", "C3-ctrl")
-NEW_STAGES = ("seen", "loo")
-NEW_COUNT = 126
+NEW_STAGES = ("seen", "loo", "loo-ref")
+NEW_COUNT = 144
 SCALES = ("q_align", "percentile")
 
 
@@ -87,6 +87,7 @@ def freeze(args):
                 "size": config["size"],
                 "seed": config["seed"],
                 "held_family": config["held_family"],
+                "gpu": config.get("gpu"),
                 "step": step,
                 "train_commit": config["commit"],
                 "pack": config.get("pack"),
@@ -230,7 +231,7 @@ def run(args):
         sets = {p: score(encoded[p]) for p in parts}
         saved = {f"{k}|{c}": v[c] for k, v in (("cal_a", ca), ("cal_b", cb)) for c in v}
         saved |= {f"{p}|{c}": sets[p][c] for p in sets for c in sets[p]}
-        res = {k: r[k] for k in ("group", "size", "seed", "held_family", "step")}
+        res = {k: r[k] for k in ("group", "size", "seed", "held_family", "gpu", "step")}
         for scale in SCALES:
             res[scale], _ = metrics_for(scale, ca, cb, sets, labels, bench, r["held_family"])
         if not r["held_family"]:
