@@ -19,6 +19,7 @@
 | [ROAD Student D25](student-road-d25-20261129/README.md) | 2.3-0 至 2.3-4 | Teacher 確認、72 個 Student 訓練、六家族留出和一次正式保留測試。[正式結果與逐類比較](student-road-d25-20261129/stage4/README.md) |
 | [ROAD Student 後續實驗](student-road-followup-20261129/README.md) | 2.3-5 至 2.3-10 | 誤報來源、早停與擴包、逐報文蒸餾、本地填空、留出錄製驗收。 |
 | [student-fm-guided-20261129/](student-fm-guided-20261129/README.md) | 2.3-11、2.3-12 | FM 引導的 Student 集中式階段：C1a 特徵與排程、C1b 六組 × 兩種大小、C1c 不看標籤對 P0、C2 留一類與換錄製、大小檢查。最終選 M，主方法-M 開發集 0.9999、沒見過家族 0.943、換錄製誤報 3.22%。[執行紀錄](../docs/steps/2.3-12-student-fm-guided-centralized.md) |
+| [student-fusion-qalign-20261218/](student-fusion-qalign-20261218/README.md) | 2.3-15 | 學生雙頭融合改用不封頂的線性分位數對齊 `q_align_max`（只用開發集、不重訓）：開發 Moriano 0.8216 → 0.9999，看過的 macro10 0.99994，留一類 0.9429；門檻下的事件誤報沒有減少。22 種規則的完整比較和事件分析 |
 | [student-fm-test-20261218/](student-fm-test-20261218/README.md) | 2.3-14 | 集中式 FM 引導 Student 提前考測試集（使用者 12/18 要求，測試攻擊窗口第二次使用）：主方法 10 類 macro 0.999（老師 0.983）、偵測率 95.2%；偽裝 5 類 0.910（老師 0.946，冷卻液拉低）；沒看過的攻擊 0.935；Moriano 規則 0.765（只填空 0.957）。兩項判定通過。[紀錄](../docs/steps/2.3-14-student-fm-centralized-test.md) |
 | [student-synthetic-coolant-20261218/](student-synthetic-coolant-20261218/summary.json) | 2.3-13 | 仿冷卻液人工攻擊（開發集）：只改一個位元組成 0xFF 時老師和學生都抓不到（AUROC 約 0.5）；多插一條時老師 0.625、學生 0.513。[紀錄](../docs/steps/2.3-13-student-synthetic-coolant.md) |
 | [moriano-rerun/](moriano-rerun/) | 2.2-15 | [重現與規則對照](moriano-rerun/compare.md)，包括逐窗口稽核、highway_long Teacher 對照與 TTW。[數據](moriano-rerun/compare.json) |
