@@ -21,7 +21,7 @@ Host fl-carla
 | fl-cloud（主機一） | DESKTOP-NH25F9D | Windows 11 25H2＋WSL2 Ubuntu 24.04 | Core Ultra 7 265K（20 核）/ 31 GB | RTX 5060 Ti 16 GB | 雲端：老師、協調器、聚合器、模型倉庫；POC 全在這台 |
 | fl-fleet（主機二） | wmnet-RTX-4060Ti | Ubuntu 22.04 | i5-14400（16 執行緒）/ 31 GB | 3 × RTX 4060 Ti 16 GB | 模擬車隊（K8s，Pod 只用 CPU）；GPU 閒置時跑平行的訓練實驗（D39） |
 | fl-carla（主機三） | tim-System-Product-Name | Ubuntu 20.04 | i5-13400 / 15 GB | RTX 2080 SUPER 8 GB | CARLA 產生 CAN 資料（第三階段） |
-| （沒設別名，直接連 `140.114.77.84`） | wmnet-Precision-7920-Tower | Ubuntu 20.04.6 | 2 × Xeon Silver 4110（32 執行緒）/ 125 GB | 2 × RTX 2080 Ti 11 GB（驅動 570.211.01，12/19 前是 495.29.05） | 實驗室共用機器；用途待定 |
+| `fl-precision`（`140.114.77.84`） | wmnet-Precision-7920-Tower | Ubuntu 20.04.6 | 2 × Xeon Silver 4110（32 執行緒）/ 125 GB | 2 × RTX 2080 Ti 11 GB（驅動 570.211.01，12/19 前是 495.29.05） | 實驗室共用機器；用途待定 |
 
 ## 目前狀態
 
@@ -52,7 +52,7 @@ Host fl-carla
   - **驗證（11/07 22:51）**：在主機二照 mb15-seg4（種子 0）重跑一次 `mb15-seg4-h2`。最低驗證損失 1.3989（主機一 1.3959），測試 AUC（前 5 條）0.920、偽裝攻擊 0.872；主機一同設定三個種子是 0.905–0.921、0.861–0.879，落在範圍內。同一個種子換一張卡結果不會一模一樣（GPU 運算的非確定性，差距跟換種子差不多），所以同一張表裡互相比較的組別要在同一種卡上跑（D39）。訓練 25.6 分鐘（主機一 19.8），每窗口打分 212 ms（主機一 188–223）。
 - **主機三**（2026-10-20 查看）：已裝 CARLA 0.9.16（`~/carla-venv`）、openpilot；家目錄有 `AIoTtalk_plus.zip`。約 673 GB 可用。
 - **Precision 7920（140.114.77.84）**（2026-12-19 加入）：
-  - 學校的公開 IP，不在 Tailscale 上；`ssh tim@140.114.77.84` 用密碼登入（密碼向管理員索取）。主機金鑰 ed25519，SHA-256 前 32 碼 `80e04971208f2b552bdf614ce32507e5`。
+  - 學校的公開 IP，不在 Tailscale 上；筆電用金鑰登入：`ssh fl-precision`（`~/.ssh/config` 的別名，帳號 `tim`，金鑰 `~/.ssh/id_ed25519`）；其他電腦用密碼（向管理員索取）。主機金鑰 ed25519，SHA-256 前 32 碼 `80e04971208f2b552bdf614ce32507e5`。
   - 帳號：`wmnet`（實驗室的帳號，在 sudo 群組）；`tim`（uid 1002，12/19 由 `wmnet` 建立，家目錄 `/home/tim`）。12/19 照使用者要求給 `tim` 最大權限：跟 `wmnet` 一樣的群組（sudo、adm、docker、lxd、libvirt 等），加上免密碼 sudo（`/etc/sudoers.d/tim`，0440，`visudo` 檢查過）。`visudo -c` 另外提醒 `/etc/sudoers.d/wmnet` 權限是 644（應為 0440），那是原本的檔，沒有動。
   - 是共用機器，`wmnet` 底下的東西不要動。
   - 根目錄 938 GB，已用 83%（約 160 GB 可用）。
