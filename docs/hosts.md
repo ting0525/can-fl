@@ -1,6 +1,6 @@
 # 實驗室主機
 
-主機一到三透過 Tailscale 連線，帳號都是 `tim`（使用者自己的帳號），筆電用金鑰登入（12/19 加入的 Precision 7920 用學校公開 IP、密碼登入，見下面）。在筆電的 `~/.ssh/config` 設好別名後，直接 `ssh fl-cloud`、`ssh fl-fleet`、`ssh fl-carla`。sudo 密碼（向使用者索取），不寫進任何檔案。
+主機一到三透過 Tailscale 連線，帳號都是 `tim`（使用者自己的帳號），筆電用金鑰登入（12/19 加入的 Precision 7920 用學校公開 IP，筆電也是金鑰登入，見下面）。在筆電的 `~/.ssh/config` 設好別名後，直接 `ssh fl-cloud`、`ssh fl-fleet`、`ssh fl-carla`。sudo 密碼（向使用者索取），不寫進任何檔案。
 
 ```
 Host fl-cloud
