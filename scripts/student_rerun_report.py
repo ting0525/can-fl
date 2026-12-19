@@ -47,6 +47,13 @@ LABEL = {
     "LSTM": "LSTM 猜下一條",
 }
 SIZE = {"S": "小型", "M": "中型"}
+COOLANT_SET = {  # 2.3-13 的人工攻擊組
+    "synlow": "低頻 ID 改成 0xFF",
+    "synhigh": "高頻 ID 改成 0xFF",
+    "synins": "低頻 ID 多插一條",
+    "coolmasq": "仿冷卻液偽裝",
+    "coolins": "仿冷卻液注入",
+}
 EXTRA = {"P0": "看標籤挑的知識包", "normalpack": "只用正常錄製的知識包", "shuffled": "打亂老師目標"}
 METRICS = ("macro10", "macro12", "masq5", "masq4", "pooled", "fpr", "tpr", "dyno_macro10")
 CHECK2_LIMIT = sft.TEACHER_GAP + 0.01
@@ -483,7 +490,7 @@ def readme(summary):
         "",
         "### 換卡本身的影響（只報）",
         "",
-        "| 合併 | 集合 | RTX 4060 Ti（2.3-12） | RTX 2080 Ti（重練） | 差 |",
+        "| 合併 | 集合 | RTX 4060 Ti（2.3-12） | RTX 2080 Ti（重練） | 差（4060 Ti－2080 Ti） |",
         "|---|---|---|---|---|",
     ]
     for scale in SCALES:
@@ -614,7 +621,9 @@ def readme(summary):
         "",
         "### 仿冷卻液人工攻擊（2.3-13）",
         "",
-        "| 學生 | 合併 | " + " | ".join(summary["coolant"]["q_align"]["main-M"]) + " |",
+        "| 學生 | 合併 | "
+        + " | ".join(COOLANT_SET.get(k, k) for k in summary["coolant"]["q_align"]["main-M"])
+        + " |",
         "|---|---|" + "---|" * len(summary["coolant"]["q_align"]["main-M"]),
     ]
     for g in summary["coolant"]["q_align"]:
