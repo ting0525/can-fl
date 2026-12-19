@@ -1,6 +1,6 @@
 # 實驗室主機
 
-三台都透過 Tailscale 連線，帳號都是 `tim`（使用者自己的帳號），筆電用金鑰登入。在筆電的 `~/.ssh/config` 設好別名後，直接 `ssh fl-cloud`、`ssh fl-fleet`、`ssh fl-carla`。sudo 密碼（向使用者索取），不寫進任何檔案。
+主機一到三透過 Tailscale 連線，帳號都是 `tim`（使用者自己的帳號），筆電用金鑰登入（12/19 加入的 Precision 7920 用學校公開 IP、密碼登入，見下面）。在筆電的 `~/.ssh/config` 設好別名後，直接 `ssh fl-cloud`、`ssh fl-fleet`、`ssh fl-carla`。sudo 密碼（向使用者索取），不寫進任何檔案。
 
 ```
 Host fl-cloud
@@ -21,6 +21,7 @@ Host fl-carla
 | fl-cloud（主機一） | DESKTOP-NH25F9D | Windows 11 25H2＋WSL2 Ubuntu 24.04 | Core Ultra 7 265K（20 核）/ 31 GB | RTX 5060 Ti 16 GB | 雲端：老師、協調器、聚合器、模型倉庫；POC 全在這台 |
 | fl-fleet（主機二） | wmnet-RTX-4060Ti | Ubuntu 22.04 | i5-14400（16 執行緒）/ 31 GB | 3 × RTX 4060 Ti 16 GB | 模擬車隊（K8s，Pod 只用 CPU）；GPU 閒置時跑平行的訓練實驗（D39） |
 | fl-carla（主機三） | tim-System-Product-Name | Ubuntu 20.04 | i5-13400 / 15 GB | RTX 2080 SUPER 8 GB | CARLA 產生 CAN 資料（第三階段） |
+| （沒設別名，直接連 `140.114.77.84`） | wmnet-Precision-7920-Tower | Ubuntu 20.04.6 | 2 × Xeon Silver 4110（32 執行緒）/ 125 GB | 2 × RTX 2080 Ti 11 GB（驅動 570.211.01，12/19 前是 495.29.05） | 實驗室共用機器；用途待定 |
 
 ## 目前狀態
 
@@ -50,6 +51,15 @@ Host fl-carla
   - `pytest` 有 2 個 `test_show` 會失敗：它們讀 `results/`，主機二沒有複製，不影響訓練。
   - **驗證（11/07 22:51）**：在主機二照 mb15-seg4（種子 0）重跑一次 `mb15-seg4-h2`。最低驗證損失 1.3989（主機一 1.3959），測試 AUC（前 5 條）0.920、偽裝攻擊 0.872；主機一同設定三個種子是 0.905–0.921、0.861–0.879，落在範圍內。同一個種子換一張卡結果不會一模一樣（GPU 運算的非確定性，差距跟換種子差不多），所以同一張表裡互相比較的組別要在同一種卡上跑（D39）。訓練 25.6 分鐘（主機一 19.8），每窗口打分 212 ms（主機一 188–223）。
 - **主機三**（2026-10-20 查看）：已裝 CARLA 0.9.16（`~/carla-venv`）、openpilot；家目錄有 `AIoTtalk_plus.zip`。約 673 GB 可用。
+- **Precision 7920（140.114.77.84）**（2026-12-19 加入）：
+  - 學校的公開 IP，不在 Tailscale 上；`ssh tim@140.114.77.84` 用密碼登入（密碼向管理員索取）。主機金鑰 ed25519，SHA-256 前 32 碼 `80e04971208f2b552bdf614ce32507e5`。
+  - 帳號：`wmnet`（實驗室的帳號，在 sudo 群組）；`tim`（uid 1002，12/19 由 `wmnet` 建立，家目錄 `/home/tim`）。12/19 照使用者要求給 `tim` 最大權限：跟 `wmnet` 一樣的群組（sudo、adm、docker、lxd、libvirt 等），加上免密碼 sudo（`/etc/sudoers.d/tim`，0440，`visudo` 檢查過）。`visudo -c` 另外提醒 `/etc/sudoers.d/wmnet` 權限是 644（應為 0440），那是原本的檔，沒有動。
+  - 是共用機器，`wmnet` 底下的東西不要動。
+  - 根目錄 938 GB，已用 83%（約 160 GB 可用）。
+  - **安全**：SSH 開著密碼登入，沒有 fail2ban，而且是公開 IP。`tim` 現在等同 root（免密碼 sudo、docker 群組），密碼一定要換成強密碼，或改用金鑰登入。
+  - GPU 驅動 495.29.05（CUDA 最高 11.5），跑不了 torch 2.11＋cu128；2080 Ti 不支援 bf16。2.2-21／2.3-17 沒用這台訓練。
+  - **12/19 01:00 驅動更新成 570.211.01（CUDA 12.8）**（使用者要求）：用 apt 把 `cuda-drivers` 換成 570 版，同時移除 17 個 495 套件；CUDA 11.5 工具包（`cuda-11-5`）沒動，它的 `deviceQuery`、`bandwidthTest` 在新驅動下都 PASS。重開機前用 `vmrun suspend` 暫停 `wmnet` 的 5 台 VMware 虛擬機（`gNB_1`、`gNB_2`、`o1`、`Non_RT_RIC`、`SliceMgmt-Backend-main`），開機後用 `vmrun start … nogui` 從暫停處恢復；原本在 `wmnet` 桌面視窗裡的那台現在沒有視窗，`wmnet` 要看畫面得自己在 VMware Workstation 打開。開機時的 `vmware-authdlauncher: libssl.so.3` 錯誤更新前就有。
+  - **退回 495**：備份在 Precision 的 `/home/tim/nvidia-495-backup/`（17 個 `.deb`＋`SHA256SUMS`、`packages.txt`、更新前的 `dpkg -l`、`nvidia-smi`、`dkms status`、安裝紀錄 `install-570.log`）。步驟：暫停虛擬機 → `sudo apt-get install cuda-drivers=495.29.05-1 $(grep -v '^cuda-drivers=' packages.txt | cut -d= -f1)` 並移除 `*-570` 套件（套件庫沒有 495 時改 `sudo apt install ./*.deb`）→ 確認 `dkms status` 有 495 → 重開機 → 恢復虛擬機。
 
 ## 筆電上的資料副本
 
