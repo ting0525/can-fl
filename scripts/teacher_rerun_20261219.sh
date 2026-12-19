@@ -34,7 +34,7 @@ extra() {
     m30) echo "--ratio 0.30" ;;
     m10) echo "--ratio 0.10" ;;
     lr5) echo "--lr 5e-5" ;;
-    seg2) echo "--segments 2" ;;  # 每窗切 2 段（每段 64 條）
+    seg2) echo "--segments 2 --batch 8 --accum 8" ;;  # 每窗切 2 段（每段 64 條；batch 16 顯存不夠，12/19 07:53）
     *) return 1 ;;
     esac
 }

@@ -70,7 +70,7 @@ EXPECTED = {
     "m30": {"ratio": 0.3},
     "m10": {"ratio": 0.1},
     "lr5": {"lr": 5e-5},
-    "seg2": {"segments": 2},
+    "seg2": {"segments": 2, "batch": 8, "accum": 8},
 }
 # 每次訓練本來就不同、不算設定差異的欄位
 RUN_KEYS = {"name", "seed", "commit", "host", "gpu", "max_minutes", "train_windows", "val_windows"}
