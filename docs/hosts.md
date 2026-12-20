@@ -48,6 +48,7 @@ Host fl-carla
   - 非互動 SSH 的 PATH 沒有 `~/.local/bin`，指令裡用完整路徑或 `host2_job.sh`（它會加）。
   - **系統記憶體只有 31 GB、沒有 swap，三個工作同時跑時每個要控制在約 6 GB 以內**。11/14 的事故：2.2-12 ② 打分時一次把 13 萬個小窗口斷詞，每個程式約 10 GB，三張卡同時跑把記憶體用光，主機二約 11:50–13:20 SSH、Tailscale 都連不上（K8s 等別人的服務也受影響），系統在 13:20 殺掉其中一個程式。已改成分批斷詞（`scripts/teacher_road_views.py` 的 `CHUNK`；這支沒進 git，11/29 跟 2.2-12 的其他檔一起搬到筆電的 `C:\Users\asd45\data\can-fl\archive\2.2-12-wip-20261129\`）。開新工作前先看 `free -g` 的 available。
   - 根目錄剩約 48 GB（90%）：模型權重只留最後一份，結果抓回筆電後清掉。
+  - **12/20 資料搬到第二顆硬碟**（使用者 12/19 要求「跑完後搬到 /data」）：`~/data/can-fl`（62 GB、32,215 個檔）用 `rsync -aH` 複製到 `/data/tim/can-fl`，兩邊逐檔 sha256 一致後，原位置改成捷徑 `~/data/can-fl -> /data/tim/can-fl`，舊的刪掉。程式和腳本照舊寫 `~/data/can-fl` 就好。`/data` 是 469 GB 的 `/dev/nvme1n1p1`，`/data/tim` 是 700；`/data/wmnet`、`/data/containerd-ofl` 是別人的，不要動。搬完：根目錄剩 77 GB（83%）、`/data` 剩 288 GB（39%）。紀錄和兩邊的 sha256 清單在 `/data/tim/migrate.log`、`sha-src.txt`、`sha-dst.txt`。2.2-21 在主機二練的 21 個對照老師權重（`teacher-road/runs/rr-*/best/`，共 12 GB；另外 9 個在主機一）先留著，要刪再問使用者。
   - `pytest` 有 2 個 `test_show` 會失敗：它們讀 `results/`，主機二沒有複製，不影響訓練。
   - **驗證（11/07 22:51）**：在主機二照 mb15-seg4（種子 0）重跑一次 `mb15-seg4-h2`。最低驗證損失 1.3989（主機一 1.3959），測試 AUC（前 5 條）0.920、偽裝攻擊 0.872；主機一同設定三個種子是 0.905–0.921、0.861–0.879，落在範圍內。同一個種子換一張卡結果不會一模一樣（GPU 運算的非確定性，差距跟換種子差不多），所以同一張表裡互相比較的組別要在同一種卡上跑（D39）。訓練 25.6 分鐘（主機一 19.8），每窗口打分 212 ms（主機一 188–223）。
 - **主機三**（2026-10-20 查看）：已裝 CARLA 0.9.16（`~/carla-venv`）、openpilot；家目錄有 `AIoTtalk_plus.zip`。約 673 GB 可用。

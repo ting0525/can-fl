@@ -1,0 +1,4709 @@
+{
+ "preregistration": "docs/steps/2.2-21-teacher-rerun-final.md",
+ "labels": {
+  "final": "定案老師",
+  "seg1": "一次讀 128 條",
+  "bert": "BERT",
+  "sup": "用攻擊標籤訓練（監督式上限）",
+  "dyno": "只用台架",
+  "hwy": "只用 highway_long",
+  "n9831": "只用 9,831 窗",
+  "m30": "遮 30%",
+  "m10": "遮 10%",
+  "lr5": "學習率減半",
+  "seg2": "每窗切 2 段",
+  "nobytes": "拿掉位元組",
+  "idonly": "只有 ID"
+ },
+ "captures": {
+  "scr-data-ep3-s0-20261127": {
+   "masq_recordings": 13,
+   "moriano": {
+    "grid": 180,
+    "aggregate": "max",
+    "per_capture_mean": {
+     "correlated_signal_attack_1_masquerade": 0.9804755781854829,
+     "correlated_signal_attack_2_masquerade": 0.9944597393515358,
+     "correlated_signal_attack_3_masquerade": 1.0,
+     "max_engine_coolant_temp_attack_masquerade": 0.8522453458102774,
+     "max_speedometer_attack_1_masquerade": 1.0,
+     "max_speedometer_attack_2_masquerade": 1.0,
+     "max_speedometer_attack_3_masquerade": 0.9999012626735647,
+     "reverse_light_off_attack_1_masquerade": 1.0,
+     "reverse_light_off_attack_2_masquerade": 1.0,
+     "reverse_light_off_attack_3_masquerade": 0.9989411851851088,
+     "reverse_light_on_attack_1_masquerade": 0.9962095541358634,
+     "reverse_light_on_attack_2_masquerade": 1.0,
+     "reverse_light_on_attack_3_masquerade": 0.9989409763183849
+    },
+    "by_category": {
+     "correlated": {
+      "n_captures": 3,
+      "mean": 0.991645105845673,
+      "std": 0.009967185983057424,
+      "median": 0.9947448299349304,
+      "min": 0.9444444444444443,
+      "min_at": [
+       400,
+       300
+      ],
+      "max": 1.0,
+      "max_at": [
+       200,
+       140
+      ],
+      "paper_best": [
+       "MatCorr-Correlation",
+       0.71,
+       0.88
+      ]
+     },
+     "max_engine": {
+      "n_captures": 1,
+      "mean": 0.8522453458102774,
+      "std": 0.10272818392705432,
+      "median": 0.890909090909091,
+      "min": 0.5833333333333334,
+      "min_at": [
+       400,
+       400
+      ],
+      "max": 1.0,
+      "max_at": [
+       300,
+       280
+      ],
+      "paper_best": [
+       "Moriano22",
+       0.66,
+       1.0
+      ]
+     },
+     "max_speedo": {
+      "n_captures": 3,
+      "mean": 0.9999670875578548,
+      "std": 0.00014445433879719052,
+      "median": 1.0,
+      "min": 0.9986184175567246,
+      "min_at": [
+       50,
+       50
+      ],
+      "max": 1.0,
+      "max_at": [
+       50,
+       40
+      ],
+      "paper_best": [
+       "Ganesan17",
+       0.64,
+       0.74
+      ]
+     },
+     "light_off": {
+      "n_captures": 3,
+      "mean": 0.9996470617283696,
+      "std": 0.0009719472187360938,
+      "median": 1.0,
+      "min": 0.9917695473251028,
+      "min_at": [
+       350,
+       330
+      ],
+      "max": 1.0,
+      "max_at": [
+       50,
+       40
+      ],
+      "paper_best": [
+       "MatCorr-Distribution",
+       0.68,
+       0.76
+      ]
+     },
+     "light_on": {
+      "n_captures": 3,
+      "mean": 0.9983835101514161,
+      "std": 0.003120432400247707,
+      "median": 1.0,
+      "min": 0.9820512820512821,
+      "min_at": [
+       350,
+       280
+      ],
+      "max": 1.0,
+      "max_at": [
+       100,
+       80
+      ],
+      "paper_best": [
+       "Moriano22",
+       0.59,
+       0.69
+      ]
+     }
+    },
+    "mean_over_categories": 0.968377622218718
+   }
+  },
+  "scr-data-ep3-s1-confirm-20261129": {
+   "masq_recordings": 13,
+   "moriano": {
+    "grid": 180,
+    "aggregate": "max",
+    "per_capture_mean": {
+     "correlated_signal_attack_1_masquerade": 0.984495955012648,
+     "correlated_signal_attack_2_masquerade": 0.9976460431858263,
+     "correlated_signal_attack_3_masquerade": 1.0,
+     "max_engine_coolant_temp_attack_masquerade": 0.970763455902465,
+     "max_speedometer_attack_1_masquerade": 1.0,
+     "max_speedometer_attack_2_masquerade": 1.0,
+     "max_speedometer_attack_3_masquerade": 0.9999934422464629,
+     "reverse_light_off_attack_1_masquerade": 1.0,
+     "reverse_light_off_attack_2_masquerade": 1.0,
+     "reverse_light_off_attack_3_masquerade": 0.9940294589563842,
+     "reverse_light_on_attack_1_masquerade": 0.9975952537154223,
+     "reverse_light_on_attack_2_masquerade": 1.0,
+     "reverse_light_on_attack_3_masquerade": 0.9999234959673869
+    },
+    "by_category": {
+     "correlated": {
+      "n_captures": 3,
+      "mean": 0.9940473327328249,
+      "std": 0.006269634650463204,
+      "median": 0.9949707962921631,
+      "min": 0.9583333333333334,
+      "min_at": [
+       350,
+       340
+      ],
+      "max": 1.0,
+      "max_at": [
+       250,
+       160
+      ],
+      "paper_best": [
+       "MatCorr-Correlation",
+       0.71,
+       0.88
+      ]
+     },
+     "max_engine": {
+      "n_captures": 1,
+      "mean": 0.970763455902465,
+      "std": 0.04368923555312753,
+      "median": 0.9870637408568443,
+      "min": 0.7549107142857142,
+      "min_at": [
+       50,
+       30
+      ],
+      "max": 1.0,
+      "max_at": [
+       200,
+       170
+      ],
+      "paper_best": [
+       "Moriano22",
+       0.66,
+       1.0
+      ]
+     },
+     "max_speedo": {
+      "n_captures": 3,
+      "mean": 0.9999978140821543,
+      "std": 1.873881883550023e-05,
+      "median": 1.0,
+      "min": 0.9997759509160161,
+      "min_at": [
+       50,
+       20
+      ],
+      "max": 1.0,
+      "max_at": [
+       50,
+       40
+      ],
+      "paper_best": [
+       "Ganesan17",
+       0.64,
+       0.74
+      ]
+     },
+     "light_off": {
+      "n_captures": 3,
+      "mean": 0.998009819652128,
+      "std": 0.0026477491676802512,
+      "median": 0.9986800859176114,
+      "min": 0.9814814814814815,
+      "min_at": [
+       350,
+       340
+      ],
+      "max": 1.0,
+      "max_at": [
+       150,
+       100
+      ],
+      "paper_best": [
+       "MatCorr-Distribution",
+       0.68,
+       0.76
+      ]
+     },
+     "light_on": {
+      "n_captures": 3,
+      "mean": 0.9991729165609364,
+      "std": 0.0019918065104030497,
+      "median": 1.0,
+      "min": 0.9874999999999999,
+      "min_at": [
+       350,
+       310
+      ],
+      "max": 1.0,
+      "max_at": [
+       100,
+       70
+      ],
+      "paper_best": [
+       "Moriano22",
+       0.59,
+       0.69
+      ]
+     }
+    },
+    "mean_over_categories": 0.9923982677861017
+   }
+  },
+  "scr-data-ep3-s2-confirm-20261129": {
+   "masq_recordings": 13,
+   "moriano": {
+    "grid": 180,
+    "aggregate": "max",
+    "per_capture_mean": {
+     "correlated_signal_attack_1_masquerade": 0.9814150818608103,
+     "correlated_signal_attack_2_masquerade": 0.9977082694411243,
+     "correlated_signal_attack_3_masquerade": 1.0,
+     "max_engine_coolant_temp_attack_masquerade": 0.7225124569234668,
+     "max_speedometer_attack_1_masquerade": 1.0,
+     "max_speedometer_attack_2_masquerade": 1.0,
+     "max_speedometer_attack_3_masquerade": 0.9999987919494471,
+     "reverse_light_off_attack_1_masquerade": 1.0,
+     "reverse_light_off_attack_2_masquerade": 1.0,
+     "reverse_light_off_attack_3_masquerade": 0.9984655725372202,
+     "reverse_light_on_attack_1_masquerade": 0.9960322011318387,
+     "reverse_light_on_attack_2_masquerade": 0.9999982666869413,
+     "reverse_light_on_attack_3_masquerade": 0.9992192817139632
+    },
+    "by_category": {
+     "correlated": {
+      "n_captures": 3,
+      "mean": 0.9930411171006448,
+      "std": 0.006383424630429884,
+      "median": 0.9935897435897436,
+      "min": 0.9583333333333334,
+      "min_at": [
+       350,
+       340
+      ],
+      "max": 1.0,
+      "max_at": [
+       300,
+       170
+      ],
+      "paper_best": [
+       "MatCorr-Correlation",
+       0.71,
+       0.88
+      ]
+     },
+     "max_engine": {
+      "n_captures": 1,
+      "mean": 0.7225124569234668,
+      "std": 0.08358215054358148,
+      "median": 0.7222222222222222,
+      "min": 0.38888888888888884,
+      "min_at": [
+       400,
+       300
+      ],
+      "max": 1.0,
+      "max_at": [
+       300,
+       280
+      ],
+      "paper_best": [
+       "Moriano22",
+       0.66,
+       1.0
+      ]
+     },
+     "max_speedo": {
+      "n_captures": 3,
+      "mean": 0.9999995973164825,
+      "std": 3.019267266246485e-06,
+      "median": 1.0,
+      "min": 0.9999655309101563,
+      "min_at": [
+       50,
+       20
+      ],
+      "max": 1.0,
+      "max_at": [
+       50,
+       40
+      ],
+      "paper_best": [
+       "Ganesan17",
+       0.64,
+       0.74
+      ]
+     },
+     "light_off": {
+      "n_captures": 3,
+      "mean": 0.9994885241790734,
+      "std": 0.0014927443975285514,
+      "median": 1.0,
+      "min": 0.9876543209876543,
+      "min_at": [
+       350,
+       330
+      ],
+      "max": 1.0,
+      "max_at": [
+       50,
+       50
+      ],
+      "paper_best": [
+       "MatCorr-Distribution",
+       0.68,
+       0.76
+      ]
+     },
+     "light_on": {
+      "n_captures": 3,
+      "mean": 0.998416583177581,
+      "std": 0.003283085719338363,
+      "median": 1.0,
+      "min": 0.9791666666666666,
+      "min_at": [
+       400,
+       300
+      ],
+      "max": 1.0,
+      "max_at": [
+       100,
+       70
+      ],
+      "paper_best": [
+       "Moriano22",
+       0.59,
+       0.69
+      ]
+     }
+    },
+    "mean_over_categories": 0.9426916557394497
+   }
+  },
+  "rr-seg1-s0-20261219": {
+   "masq_recordings": 13,
+   "moriano": {
+    "grid": 180,
+    "aggregate": "max",
+    "per_capture_mean": {
+     "correlated_signal_attack_1_masquerade": 0.9371125544326256,
+     "correlated_signal_attack_2_masquerade": 0.9957920596443697,
+     "correlated_signal_attack_3_masquerade": 0.87686379289139,
+     "max_engine_coolant_temp_attack_masquerade": 0.4872877457480126,
+     "max_speedometer_attack_1_masquerade": 0.9556519117147639,
+     "max_speedometer_attack_2_masquerade": 0.9565828919781795,
+     "max_speedometer_attack_3_masquerade": 0.8853392090488142,
+     "reverse_light_off_attack_1_masquerade": 0.9476157624799308,
+     "reverse_light_off_attack_2_masquerade": 0.981796396019883,
+     "reverse_light_off_attack_3_masquerade": 0.8281281073149891,
+     "reverse_light_on_attack_1_masquerade": 0.9204181898374426,
+     "reverse_light_on_attack_2_masquerade": 0.9734484761952187,
+     "reverse_light_on_attack_3_masquerade": 0.8232355567702705
+    },
+    "by_category": {
+     "correlated": {
+      "n_captures": 3,
+      "mean": 0.9365894689894617,
+      "std": 0.04267090977932829,
+      "median": 0.9400850352679146,
+      "min": 0.8195901320901321,
+      "min_at": [
+       50,
+       50
+      ],
+      "max": 1.0,
+      "max_at": [
+       300,
+       260
+      ],
+      "paper_best": [
+       "MatCorr-Correlation",
+       0.71,
+       0.88
+      ]
+     },
+     "max_engine": {
+      "n_captures": 1,
+      "mean": 0.4872877457480126,
+      "std": 0.08742400474369685,
+      "median": 0.49421296296296297,
+      "min": 0.22916666666666666,
+      "min_at": [
+       200,
+       170
+      ],
+      "max": 0.7222222222222222,
+      "max_at": [
+       300,
+       290
+      ],
+      "paper_best": [
+       "Moriano22",
+       0.66,
+       1.0
+      ]
+     },
+     "max_speedo": {
+      "n_captures": 3,
+      "mean": 0.9325246709139192,
+      "std": 0.009355709723894004,
+      "median": 0.9321265211630323,
+      "min": 0.9070021645021645,
+      "min_at": [
+       350,
+       300
+      ],
+      "max": 0.9592957351290684,
+      "max_at": [
+       300,
+       220
+      ],
+      "paper_best": [
+       "Ganesan17",
+       0.64,
+       0.74
+      ]
+     },
+     "light_off": {
+      "n_captures": 3,
+      "mean": 0.9191800886049344,
+      "std": 0.018382988481685313,
+      "median": 0.9209502933589551,
+      "min": 0.8269547325102881,
+      "min_at": [
+       350,
+       330
+      ],
+      "max": 0.9664694280078896,
+      "max_at": [
+       400,
+       220
+      ],
+      "paper_best": [
+       "MatCorr-Distribution",
+       0.68,
+       0.76
+      ]
+     },
+     "light_on": {
+      "n_captures": 3,
+      "mean": 0.9057007409343106,
+      "std": 0.017096099061517805,
+      "median": 0.9065134123032028,
+      "min": 0.8420916476780257,
+      "min_at": [
+       50,
+       40
+      ],
+      "max": 0.9471701138367804,
+      "max_at": [
+       400,
+       370
+      ],
+      "paper_best": [
+       "Moriano22",
+       0.59,
+       0.69
+      ]
+     }
+    },
+    "mean_over_categories": 0.8362565430381277
+   }
+  },
+  "rr-seg1-s1-20261219": {
+   "masq_recordings": 13,
+   "moriano": {
+    "grid": 180,
+    "aggregate": "max",
+    "per_capture_mean": {
+     "correlated_signal_attack_1_masquerade": 0.9262151811227227,
+     "correlated_signal_attack_2_masquerade": 0.9951938159325167,
+     "correlated_signal_attack_3_masquerade": 0.4236416865222445,
+     "max_engine_coolant_temp_attack_masquerade": 0.5423469698541521,
+     "max_speedometer_attack_1_masquerade": 0.9563231994190814,
+     "max_speedometer_attack_2_masquerade": 0.9679535633176793,
+     "max_speedometer_attack_3_masquerade": 0.9207092736706495,
+     "reverse_light_off_attack_1_masquerade": 0.9205473899724366,
+     "reverse_light_off_attack_2_masquerade": 0.9962614467069278,
+     "reverse_light_off_attack_3_masquerade": 0.8742377057643871,
+     "reverse_light_on_attack_1_masquerade": 0.9674824932776539,
+     "reverse_light_on_attack_2_masquerade": 0.9929051075201024,
+     "reverse_light_on_attack_3_masquerade": 0.8421561790660557
+    },
+    "by_category": {
+     "correlated": {
+      "n_captures": 3,
+      "mean": 0.7816835611924945,
+      "std": 0.04697461941589822,
+      "median": 0.778852381321385,
+      "min": 0.6833333333333332,
+      "min_at": [
+       350,
+       250
+      ],
+      "max": 0.9933333333333333,
+      "max_at": [
+       250,
+       220
+      ],
+      "paper_best": [
+       "MatCorr-Correlation",
+       0.71,
+       0.88
+      ]
+     },
+     "max_engine": {
+      "n_captures": 1,
+      "mean": 0.5423469698541521,
+      "std": 0.08379731195967409,
+      "median": 0.5426587301587302,
+      "min": 0.3,
+      "min_at": [
+       400,
+       380
+      ],
+      "max": 0.8333333333333334,
+      "max_at": [
+       350,
+       350
+      ],
+      "paper_best": [
+       "Moriano22",
+       0.66,
+       1.0
+      ]
+     },
+     "max_speedo": {
+      "n_captures": 3,
+      "mean": 0.9483286788024701,
+      "std": 0.00895450204975594,
+      "median": 0.9466486763055391,
+      "min": 0.9281144781144781,
+      "min_at": [
+       400,
+       180
+      ],
+      "max": 0.9734963104528322,
+      "max_at": [
+       150,
+       120
+      ],
+      "paper_best": [
+       "Ganesan17",
+       0.64,
+       0.74
+      ]
+     },
+     "light_off": {
+      "n_captures": 3,
+      "mean": 0.9303488474812506,
+      "std": 0.01861709685247649,
+      "median": 0.9320350805628521,
+      "min": 0.8629629629629628,
+      "min_at": [
+       350,
+       330
+      ],
+      "max": 0.9702240896358543,
+      "max_at": [
+       250,
+       190
+      ],
+      "paper_best": [
+       "MatCorr-Distribution",
+       0.68,
+       0.76
+      ]
+     },
+     "light_on": {
+      "n_captures": 3,
+      "mean": 0.934181259954604,
+      "std": 0.016044390048824166,
+      "median": 0.9364320286195287,
+      "min": 0.8648773012470209,
+      "min_at": [
+       50,
+       40
+      ],
+      "max": 0.9687183398853879,
+      "max_at": [
+       250,
+       170
+      ],
+      "paper_best": [
+       "Moriano22",
+       0.59,
+       0.69
+      ]
+     }
+    },
+    "mean_over_categories": 0.8273778634569942
+   }
+  },
+  "rr-seg1-s2-20261219": {
+   "masq_recordings": 13,
+   "moriano": {
+    "grid": 180,
+    "aggregate": "max",
+    "per_capture_mean": {
+     "correlated_signal_attack_1_masquerade": 0.9392363296937504,
+     "correlated_signal_attack_2_masquerade": 0.9850822613830215,
+     "correlated_signal_attack_3_masquerade": 0.2327815375447953,
+     "max_engine_coolant_temp_attack_masquerade": 0.6623621218790932,
+     "max_speedometer_attack_1_masquerade": 0.9584523271211334,
+     "max_speedometer_attack_2_masquerade": 0.9604561251398684,
+     "max_speedometer_attack_3_masquerade": 0.9124861129020942,
+     "reverse_light_off_attack_1_masquerade": 0.8033647754934078,
+     "reverse_light_off_attack_2_masquerade": 0.9672067479263187,
+     "reverse_light_off_attack_3_masquerade": 0.7487381878917682,
+     "reverse_light_on_attack_1_masquerade": 0.8913239017852852,
+     "reverse_light_on_attack_2_masquerade": 0.9634551455390509,
+     "reverse_light_on_attack_3_masquerade": 0.8037759476687842
+    },
+    "by_category": {
+     "correlated": {
+      "n_captures": 3,
+      "mean": 0.719033376207189,
+      "std": 0.06431456055298662,
+      "median": 0.6924819914149183,
+      "min": 0.5833333333333334,
+      "min_at": [
+       350,
+       350
+      ],
+      "max": 0.9768518518518517,
+      "max_at": [
+       250,
+       190
+      ],
+      "paper_best": [
+       "MatCorr-Correlation",
+       0.71,
+       0.88
+      ]
+     },
+     "max_engine": {
+      "n_captures": 1,
+      "mean": 0.6623621218790932,
+      "std": 0.08040763996535392,
+      "median": 0.6570547875064005,
+      "min": 0.4523809523809524,
+      "min_at": [
+       400,
+       270
+      ],
+      "max": 0.888888888888889,
+      "max_at": [
+       300,
+       300
+      ],
+      "paper_best": [
+       "Moriano22",
+       0.66,
+       1.0
+      ]
+     },
+     "max_speedo": {
+      "n_captures": 3,
+      "mean": 0.9437981883876987,
+      "std": 0.007764122889271632,
+      "median": 0.9427053868324717,
+      "min": 0.9233954451345756,
+      "min_at": [
+       350,
+       260
+      ],
+      "max": 0.9694131161236424,
+      "max_at": [
+       350,
+       340
+      ],
+      "paper_best": [
+       "Ganesan17",
+       0.64,
+       0.74
+      ]
+     },
+     "light_off": {
+      "n_captures": 3,
+      "mean": 0.8397699037704982,
+      "std": 0.035064099462027584,
+      "median": 0.8376936428407018,
+      "min": 0.7327777777777778,
+      "min_at": [
+       400,
+       290
+      ],
+      "max": 0.9056098147990541,
+      "max_at": [
+       100,
+       60
+      ],
+      "paper_best": [
+       "MatCorr-Distribution",
+       0.68,
+       0.76
+      ]
+     },
+     "light_on": {
+      "n_captures": 3,
+      "mean": 0.88618499833104,
+      "std": 0.027476242189609694,
+      "median": 0.8874849127480706,
+      "min": 0.8003237811047165,
+      "min_at": [
+       50,
+       40
+      ],
+      "max": 0.9381914381914381,
+      "max_at": [
+       400,
+       370
+      ],
+      "paper_best": [
+       "Moriano22",
+       0.59,
+       0.69
+      ]
+     }
+    },
+    "mean_over_categories": 0.8102297177151039
+   }
+  },
+  "rr-bert-s0-20261219": {
+   "masq_recordings": 13,
+   "moriano": {
+    "grid": 180,
+    "aggregate": "max",
+    "per_capture_mean": {
+     "correlated_signal_attack_1_masquerade": 0.9497330580409741,
+     "correlated_signal_attack_2_masquerade": 0.987490323858397,
+     "correlated_signal_attack_3_masquerade": 1.0,
+     "max_engine_coolant_temp_attack_masquerade": 0.7268818227878389,
+     "max_speedometer_attack_1_masquerade": 0.999837905401322,
+     "max_speedometer_attack_2_masquerade": 0.9995156456862424,
+     "max_speedometer_attack_3_masquerade": 0.9999692823418834,
+     "reverse_light_off_attack_1_masquerade": 1.0,
+     "reverse_light_off_attack_2_masquerade": 1.0,
+     "reverse_light_off_attack_3_masquerade": 0.9990280584079253,
+     "reverse_light_on_attack_1_masquerade": 0.9988398209604049,
+     "reverse_light_on_attack_2_masquerade": 1.0,
+     "reverse_light_on_attack_3_masquerade": 0.9998306676512022
+    },
+    "by_category": {
+     "correlated": {
+      "n_captures": 3,
+      "mean": 0.9790744606331236,
+      "std": 0.01605002014507501,
+      "median": 0.9819132416115174,
+      "min": 0.8815586419753086,
+      "min_at": [
+       400,
+       280
+      ],
+      "max": 1.0,
+      "max_at": [
+       250,
+       220
+      ],
+      "paper_best": [
+       "MatCorr-Correlation",
+       0.71,
+       0.88
+      ]
+     },
+     "max_engine": {
+      "n_captures": 1,
+      "mean": 0.7268818227878389,
+      "std": 0.10786524203306463,
+      "median": 0.75,
+      "min": 0.4309523809523809,
+      "min_at": [
+       50,
+       50
+      ],
+      "max": 0.9166666666666666,
+      "max_at": [
+       200,
+       170
+      ],
+      "paper_best": [
+       "Moriano22",
+       0.66,
+       1.0
+      ]
+     },
+     "max_speedo": {
+      "n_captures": 3,
+      "mean": 0.9997742778098159,
+      "std": 0.00044839783430403456,
+      "median": 1.0,
+      "min": 0.9973615295252722,
+      "min_at": [
+       250,
+       60
+      ],
+      "max": 1.0,
+      "max_at": [
+       100,
+       100
+      ],
+      "paper_best": [
+       "Ganesan17",
+       0.64,
+       0.74
+      ]
+     },
+     "light_off": {
+      "n_captures": 3,
+      "mean": 0.9996760194693084,
+      "std": 0.0008586562213753821,
+      "median": 1.0,
+      "min": 0.9953703703703703,
+      "min_at": [
+       300,
+       240
+      ],
+      "max": 1.0,
+      "max_at": [
+       100,
+       50
+      ],
+      "paper_best": [
+       "MatCorr-Distribution",
+       0.68,
+       0.76
+      ]
+     },
+     "light_on": {
+      "n_captures": 3,
+      "mean": 0.9995568295372024,
+      "std": 0.0011949703145478132,
+      "median": 1.0,
+      "min": 0.9916666666666667,
+      "min_at": [
+       350,
+       310
+      ],
+      "max": 1.0,
+      "max_at": [
+       100,
+       70
+      ],
+      "paper_best": [
+       "Moriano22",
+       0.59,
+       0.69
+      ]
+     }
+    },
+    "mean_over_categories": 0.9409926820474578
+   }
+  },
+  "rr-bert-s1-20261219": {
+   "masq_recordings": 13,
+   "moriano": {
+    "grid": 180,
+    "aggregate": "max",
+    "per_capture_mean": {
+     "correlated_signal_attack_1_masquerade": 0.9773541704334651,
+     "correlated_signal_attack_2_masquerade": 0.9834471434128094,
+     "correlated_signal_attack_3_masquerade": 0.999998878345335,
+     "max_engine_coolant_temp_attack_masquerade": 0.7097813151474284,
+     "max_speedometer_attack_1_masquerade": 0.9997645656636918,
+     "max_speedometer_attack_2_masquerade": 0.9984971722362622,
+     "max_speedometer_attack_3_masquerade": 0.999996046037721,
+     "reverse_light_off_attack_1_masquerade": 1.0,
+     "reverse_light_off_attack_2_masquerade": 1.0,
+     "reverse_light_off_attack_3_masquerade": 0.9972785782377239,
+     "reverse_light_on_attack_1_masquerade": 0.9980853794022071,
+     "reverse_light_on_attack_2_masquerade": 0.9999995119762689,
+     "reverse_light_on_attack_3_masquerade": 0.9993019040027106
+    },
+    "by_category": {
+     "correlated": {
+      "n_captures": 3,
+      "mean": 0.9869333973972031,
+      "std": 0.021582776310625378,
+      "median": 0.9927989299489861,
+      "min": 0.839891975308642,
+      "min_at": [
+       400,
+       280
+      ],
+      "max": 1.0,
+      "max_at": [
+       250,
+       80
+      ],
+      "paper_best": [
+       "MatCorr-Correlation",
+       0.71,
+       0.88
+      ]
+     },
+     "max_engine": {
+      "n_captures": 1,
+      "mean": 0.7097813151474284,
+      "std": 0.10751070180544385,
+      "median": 0.734005376344086,
+      "min": 0.3880952380952381,
+      "min_at": [
+       50,
+       50
+      ],
+      "max": 0.9,
+      "max_at": [
+       300,
+       190
+      ],
+      "paper_best": [
+       "Moriano22",
+       0.66,
+       1.0
+      ]
+     },
+     "max_speedo": {
+      "n_captures": 3,
+      "mean": 0.9994192613125583,
+      "std": 0.00091653315122062,
+      "median": 1.0,
+      "min": 0.995261302946738,
+      "min_at": [
+       50,
+       30
+      ],
+      "max": 1.0,
+      "max_at": [
+       200,
+       120
+      ],
+      "paper_best": [
+       "Ganesan17",
+       0.64,
+       0.74
+      ]
+     },
+     "light_off": {
+      "n_captures": 3,
+      "mean": 0.9990928594125746,
+      "std": 0.0015962655883567734,
+      "median": 1.0,
+      "min": 0.9907407407407408,
+      "min_at": [
+       350,
+       340
+      ],
+      "max": 1.0,
+      "max_at": [
+       100,
+       90
+      ],
+      "paper_best": [
+       "MatCorr-Distribution",
+       0.68,
+       0.76
+      ]
+     },
+     "light_on": {
+      "n_captures": 3,
+      "mean": 0.9991289317937289,
+      "std": 0.0017044050575086172,
+      "median": 1.0,
+      "min": 0.9874999999999999,
+      "min_at": [
+       400,
+       300
+      ],
+      "max": 1.0,
+      "max_at": [
+       150,
+       100
+      ],
+      "paper_best": [
+       "Moriano22",
+       0.59,
+       0.69
+      ]
+     }
+    },
+    "mean_over_categories": 0.9388711530126986
+   }
+  },
+  "rr-bert-s2-20261219": {
+   "masq_recordings": 13,
+   "moriano": {
+    "grid": 180,
+    "aggregate": "max",
+    "per_capture_mean": {
+     "correlated_signal_attack_1_masquerade": 0.9783437454273574,
+     "correlated_signal_attack_2_masquerade": 0.9972198361387083,
+     "correlated_signal_attack_3_masquerade": 1.0,
+     "max_engine_coolant_temp_attack_masquerade": 0.6238286876606859,
+     "max_speedometer_attack_1_masquerade": 0.9998419513742773,
+     "max_speedometer_attack_2_masquerade": 0.9996045824800341,
+     "max_speedometer_attack_3_masquerade": 0.9999967908892362,
+     "reverse_light_off_attack_1_masquerade": 1.0,
+     "reverse_light_off_attack_2_masquerade": 1.0,
+     "reverse_light_off_attack_3_masquerade": 0.9975034400214374,
+     "reverse_light_on_attack_1_masquerade": 1.0,
+     "reverse_light_on_attack_2_masquerade": 0.9999968386448892,
+     "reverse_light_on_attack_3_masquerade": 1.0
+    },
+    "by_category": {
+     "correlated": {
+      "n_captures": 3,
+      "mean": 0.9918545271886886,
+      "std": 0.007952990448012183,
+      "median": 0.9930555555555557,
+      "min": 0.9629629629629629,
+      "min_at": [
+       350,
+       300
+      ],
+      "max": 1.0,
+      "max_at": [
+       150,
+       150
+      ],
+      "paper_best": [
+       "MatCorr-Correlation",
+       0.71,
+       0.88
+      ]
+     },
+     "max_engine": {
+      "n_captures": 1,
+      "mean": 0.6238286876606859,
+      "std": 0.1031752332666733,
+      "median": 0.6256615933086521,
+      "min": 0.3055555555555556,
+      "min_at": [
+       200,
+       200
+      ],
+      "max": 0.9285714285714286,
+      "max_at": [
+       400,
+       310
+      ],
+      "paper_best": [
+       "Moriano22",
+       0.66,
+       1.0
+      ]
+     },
+     "max_speedo": {
+      "n_captures": 3,
+      "mean": 0.9998144415811824,
+      "std": 0.0003962786786970584,
+      "median": 1.0,
+      "min": 0.9978001260165003,
+      "min_at": [
+       250,
+       60
+      ],
+      "max": 1.0,
+      "max_at": [
+       100,
+       50
+      ],
+      "paper_best": [
+       "Ganesan17",
+       0.64,
+       0.74
+      ]
+     },
+     "light_off": {
+      "n_captures": 3,
+      "mean": 0.9991678133404791,
+      "std": 0.0014448251440318401,
+      "median": 1.0,
+      "min": 0.9907407407407408,
+      "min_at": [
+       400,
+       340
+      ],
+      "max": 1.0,
+      "max_at": [
+       100,
+       50
+      ],
+      "paper_best": [
+       "MatCorr-Distribution",
+       0.68,
+       0.76
+      ]
+     },
+     "light_on": {
+      "n_captures": 3,
+      "mean": 0.999998946214963,
+      "std": 9.10911070369425e-06,
+      "median": 1.0,
+      "min": 0.9998841305153875,
+      "min_at": [
+       50,
+       30
+      ],
+      "max": 1.0,
+      "max_at": [
+       50,
+       20
+      ],
+      "paper_best": [
+       "Moriano22",
+       0.59,
+       0.69
+      ]
+     }
+    },
+    "mean_over_categories": 0.9229328831971998
+   }
+  },
+  "rr-dyno-s0-20261219": {
+   "masq_recordings": 13,
+   "moriano": {
+    "grid": 180,
+    "aggregate": "max",
+    "per_capture_mean": {
+     "correlated_signal_attack_1_masquerade": 0.9554482785839765,
+     "correlated_signal_attack_2_masquerade": 0.9989587845159129,
+     "correlated_signal_attack_3_masquerade": 1.0,
+     "max_engine_coolant_temp_attack_masquerade": 0.8459443364392227,
+     "max_speedometer_attack_1_masquerade": 1.0,
+     "max_speedometer_attack_2_masquerade": 1.0,
+     "max_speedometer_attack_3_masquerade": 0.9995660182553664,
+     "reverse_light_off_attack_1_masquerade": 1.0,
+     "reverse_light_off_attack_2_masquerade": 1.0,
+     "reverse_light_off_attack_3_masquerade": 0.9996670876924223,
+     "reverse_light_on_attack_1_masquerade": 0.9978943049205485,
+     "reverse_light_on_attack_2_masquerade": 0.9999999567027593,
+     "reverse_light_on_attack_3_masquerade": 0.999655137270763
+    },
+    "by_category": {
+     "correlated": {
+      "n_captures": 3,
+      "mean": 0.9848023543666298,
+      "std": 0.00856586594212564,
+      "median": 0.9833602121392819,
+      "min": 0.9555555555555556,
+      "min_at": [
+       350,
+       250
+      ],
+      "max": 1.0,
+      "max_at": [
+       250,
+       230
+      ],
+      "paper_best": [
+       "MatCorr-Correlation",
+       0.71,
+       0.88
+      ]
+     },
+     "max_engine": {
+      "n_captures": 1,
+      "mean": 0.8459443364392227,
+      "std": 0.1525234464717237,
+      "median": 0.858813559322034,
+      "min": 0.453125,
+      "min_at": [
+       150,
+       130
+      ],
+      "max": 1.0,
+      "max_at": [
+       200,
+       190
+      ],
+      "paper_best": [
+       "Moriano22",
+       0.66,
+       1.0
+      ]
+     },
+     "max_speedo": {
+      "n_captures": 3,
+      "mean": 0.9998553394184553,
+      "std": 0.00046949620767359785,
+      "median": 1.0,
+      "min": 0.9976647191630904,
+      "min_at": [
+       50,
+       20
+      ],
+      "max": 1.0,
+      "max_at": [
+       50,
+       40
+      ],
+      "paper_best": [
+       "Ganesan17",
+       0.64,
+       0.74
+      ]
+     },
+     "light_off": {
+      "n_captures": 3,
+      "mean": 0.9998890292308075,
+      "std": 0.0004629247424466206,
+      "median": 1.0,
+      "min": 0.9963369963369964,
+      "min_at": [
+       400,
+       210
+      ],
+      "max": 1.0,
+      "max_at": [
+       50,
+       20
+      ],
+      "paper_best": [
+       "MatCorr-Distribution",
+       0.68,
+       0.76
+      ]
+     },
+     "light_on": {
+      "n_captures": 3,
+      "mean": 0.9991831329646901,
+      "std": 0.001595085603611625,
+      "median": 1.0,
+      "min": 0.9907407407407408,
+      "min_at": [
+       350,
+       260
+      ],
+      "max": 1.0,
+      "max_at": [
+       50,
+       40
+      ],
+      "paper_best": [
+       "Moriano22",
+       0.59,
+       0.69
+      ]
+     }
+    },
+    "mean_over_categories": 0.965934838483961
+   }
+  },
+  "rr-dyno-s1-20261219": {
+   "masq_recordings": 13,
+   "moriano": {
+    "grid": 180,
+    "aggregate": "max",
+    "per_capture_mean": {
+     "correlated_signal_attack_1_masquerade": 0.9406197899981472,
+     "correlated_signal_attack_2_masquerade": 0.9999789164258138,
+     "correlated_signal_attack_3_masquerade": 1.0,
+     "max_engine_coolant_temp_attack_masquerade": 0.887026471421472,
+     "max_speedometer_attack_1_masquerade": 1.0,
+     "max_speedometer_attack_2_masquerade": 1.0,
+     "max_speedometer_attack_3_masquerade": 0.9999726384263721,
+     "reverse_light_off_attack_1_masquerade": 1.0,
+     "reverse_light_off_attack_2_masquerade": 1.0,
+     "reverse_light_off_attack_3_masquerade": 0.9988628598540377,
+     "reverse_light_on_attack_1_masquerade": 0.9984973142972119,
+     "reverse_light_on_attack_2_masquerade": 0.9999997835137963,
+     "reverse_light_on_attack_3_masquerade": 0.9988698757481699
+    },
+    "by_category": {
+     "correlated": {
+      "n_captures": 3,
+      "mean": 0.980199568807987,
+      "std": 0.010342699207573447,
+      "median": 0.9805137790767201,
+      "min": 0.9444444444444445,
+      "min_at": [
+       350,
+       250
+      ],
+      "max": 1.0,
+      "max_at": [
+       250,
+       230
+      ],
+      "paper_best": [
+       "MatCorr-Correlation",
+       0.71,
+       0.88
+      ]
+     },
+     "max_engine": {
+      "n_captures": 1,
+      "mean": 0.887026471421472,
+      "std": 0.11828585423115764,
+      "median": 0.9050949050949051,
+      "min": 0.49842767295597484,
+      "min_at": [
+       50,
+       40
+      ],
+      "max": 1.0,
+      "max_at": [
+       200,
+       190
+      ],
+      "paper_best": [
+       "Moriano22",
+       0.66,
+       1.0
+      ]
+     },
+     "max_speedo": {
+      "n_captures": 3,
+      "mean": 0.9999908794754573,
+      "std": 4.7172839386820204e-05,
+      "median": 1.0,
+      "min": 0.9995174327421884,
+      "min_at": [
+       50,
+       20
+      ],
+      "max": 1.0,
+      "max_at": [
+       50,
+       30
+      ],
+      "paper_best": [
+       "Ganesan17",
+       0.64,
+       0.74
+      ]
+     },
+     "light_off": {
+      "n_captures": 3,
+      "mean": 0.9996209532846793,
+      "std": 0.0011304884212847031,
+      "median": 1.0,
+      "min": 0.9907727797001153,
+      "min_at": [
+       300,
+       170
+      ],
+      "max": 1.0,
+      "max_at": [
+       50,
+       40
+      ],
+      "paper_best": [
+       "MatCorr-Distribution",
+       0.68,
+       0.76
+      ]
+     },
+     "light_on": {
+      "n_captures": 3,
+      "mean": 0.9991223245197258,
+      "std": 0.001950218577404227,
+      "median": 1.0,
+      "min": 0.9820512820512821,
+      "min_at": [
+       350,
+       280
+      ],
+      "max": 1.0,
+      "max_at": [
+       50,
+       40
+      ],
+      "paper_best": [
+       "Moriano22",
+       0.59,
+       0.69
+      ]
+     }
+    },
+    "mean_over_categories": 0.9731920395018643
+   }
+  },
+  "rr-dyno-s2-20261219": {
+   "masq_recordings": 13,
+   "moriano": {
+    "grid": 180,
+    "aggregate": "max",
+    "per_capture_mean": {
+     "correlated_signal_attack_1_masquerade": 0.8635726849560286,
+     "correlated_signal_attack_2_masquerade": 0.9918333190971291,
+     "correlated_signal_attack_3_masquerade": 0.9998778831627024,
+     "max_engine_coolant_temp_attack_masquerade": 0.8606129674235378,
+     "max_speedometer_attack_1_masquerade": 1.0,
+     "max_speedometer_attack_2_masquerade": 1.0,
+     "max_speedometer_attack_3_masquerade": 0.9999613522109747,
+     "reverse_light_off_attack_1_masquerade": 1.0,
+     "reverse_light_off_attack_2_masquerade": 1.0,
+     "reverse_light_off_attack_3_masquerade": 0.9964454882422833,
+     "reverse_light_on_attack_1_masquerade": 0.995448624200202,
+     "reverse_light_on_attack_2_masquerade": 0.999999815056954,
+     "reverse_light_on_attack_3_masquerade": 0.9982400938444237
+    },
+    "by_category": {
+     "correlated": {
+      "n_captures": 3,
+      "mean": 0.9517612957386201,
+      "std": 0.018885256266922997,
+      "median": 0.9485641025641026,
+      "min": 0.9047619047619048,
+      "min_at": [
+       400,
+       370
+      ],
+      "max": 1.0,
+      "max_at": [
+       250,
+       230
+      ],
+      "paper_best": [
+       "MatCorr-Correlation",
+       0.71,
+       0.88
+      ]
+     },
+     "max_engine": {
+      "n_captures": 1,
+      "mean": 0.8606129674235378,
+      "std": 0.1313344010556459,
+      "median": 0.9139621212121212,
+      "min": 0.42138364779874216,
+      "min_at": [
+       50,
+       40
+      ],
+      "max": 1.0,
+      "max_at": [
+       300,
+       280
+      ],
+      "paper_best": [
+       "Moriano22",
+       0.66,
+       1.0
+      ]
+     },
+     "max_speedo": {
+      "n_captures": 3,
+      "mean": 0.9999871174036582,
+      "std": 7.143097326986901e-05,
+      "median": 1.0,
+      "min": 0.9991985936611343,
+      "min_at": [
+       50,
+       20
+      ],
+      "max": 1.0,
+      "max_at": [
+       50,
+       30
+      ],
+      "paper_best": [
+       "Ganesan17",
+       0.64,
+       0.74
+      ]
+     },
+     "light_off": {
+      "n_captures": 3,
+      "mean": 0.9988151627474278,
+      "std": 0.003027388327397436,
+      "median": 1.0,
+      "min": 0.9814814814814815,
+      "min_at": [
+       350,
+       340
+      ],
+      "max": 1.0,
+      "max_at": [
+       100,
+       50
+      ],
+      "paper_best": [
+       "MatCorr-Distribution",
+       0.68,
+       0.76
+      ]
+     },
+     "light_on": {
+      "n_captures": 3,
+      "mean": 0.9978961777005265,
+      "std": 0.004430165938101854,
+      "median": 1.0,
+      "min": 0.9692307692307692,
+      "min_at": [
+       350,
+       280
+      ],
+      "max": 1.0,
+      "max_at": [
+       50,
+       40
+      ],
+      "paper_best": [
+       "Moriano22",
+       0.59,
+       0.69
+      ]
+     }
+    },
+    "mean_over_categories": 0.961814544202754
+   }
+  },
+  "rr-hwy-s0-20261219": {
+   "masq_recordings": 13,
+   "moriano": {
+    "grid": 180,
+    "aggregate": "max",
+    "per_capture_mean": {
+     "correlated_signal_attack_1_masquerade": 0.7483205916798965,
+     "correlated_signal_attack_2_masquerade": 0.9939664992789896,
+     "correlated_signal_attack_3_masquerade": 0.9364849407169331,
+     "max_engine_coolant_temp_attack_masquerade": 0.9014166404274131,
+     "max_speedometer_attack_1_masquerade": 0.9999918602223261,
+     "max_speedometer_attack_2_masquerade": 0.9999165627383017,
+     "max_speedometer_attack_3_masquerade": 0.9999744929465963,
+     "reverse_light_off_attack_1_masquerade": 0.9976142669014357,
+     "reverse_light_off_attack_2_masquerade": 1.0,
+     "reverse_light_off_attack_3_masquerade": 0.928191856094257,
+     "reverse_light_on_attack_1_masquerade": 0.9961156757921009,
+     "reverse_light_on_attack_2_masquerade": 0.9999928371517863,
+     "reverse_light_on_attack_3_masquerade": 0.9964702786333034
+    },
+    "by_category": {
+     "correlated": {
+      "n_captures": 3,
+      "mean": 0.8929240105586064,
+      "std": 0.029967597873122385,
+      "median": 0.8934795759795761,
+      "min": 0.7999999999999999,
+      "min_at": [
+       400,
+       270
+      ],
+      "max": 0.9659863945578232,
+      "max_at": [
+       250,
+       160
+      ],
+      "paper_best": [
+       "MatCorr-Correlation",
+       0.71,
+       0.88
+      ]
+     },
+     "max_engine": {
+      "n_captures": 1,
+      "mean": 0.9014166404274131,
+      "std": 0.11708096860117002,
+      "median": 0.9788690476190476,
+      "min": 0.6111111111111112,
+      "min_at": [
+       200,
+       200
+      ],
+      "max": 1.0,
+      "max_at": [
+       200,
+       170
+      ],
+      "paper_best": [
+       "Moriano22",
+       0.66,
+       1.0
+      ]
+     },
+     "max_speedo": {
+      "n_captures": 3,
+      "mean": 0.9999609719690749,
+      "std": 0.0001788616672121132,
+      "median": 1.0,
+      "min": 0.9986999212657576,
+      "min_at": [
+       50,
+       20
+      ],
+      "max": 1.0,
+      "max_at": [
+       100,
+       80
+      ],
+      "paper_best": [
+       "Ganesan17",
+       0.64,
+       0.74
+      ]
+     },
+     "light_off": {
+      "n_captures": 3,
+      "mean": 0.9752687076652311,
+      "std": 0.008920163147400378,
+      "median": 0.9777777777777779,
+      "min": 0.9337448559670781,
+      "min_at": [
+       350,
+       330
+      ],
+      "max": 0.9854166666666666,
+      "max_at": [
+       200,
+       130
+      ],
+      "paper_best": [
+       "MatCorr-Distribution",
+       0.68,
+       0.76
+      ]
+     },
+     "light_on": {
+      "n_captures": 3,
+      "mean": 0.9975262638590635,
+      "std": 0.0029049477944327537,
+      "median": 0.997934406351589,
+      "min": 0.9743589743589745,
+      "min_at": [
+       350,
+       280
+      ],
+      "max": 1.0,
+      "max_at": [
+       200,
+       130
+      ],
+      "paper_best": [
+       "Moriano22",
+       0.59,
+       0.69
+      ]
+     }
+    },
+    "mean_over_categories": 0.9534193188958777
+   }
+  },
+  "rr-hwy-s1-20261219": {
+   "masq_recordings": 13,
+   "moriano": {
+    "grid": 180,
+    "aggregate": "max",
+    "per_capture_mean": {
+     "correlated_signal_attack_1_masquerade": 0.6848481553930411,
+     "correlated_signal_attack_2_masquerade": 0.9756561162903309,
+     "correlated_signal_attack_3_masquerade": 0.703739903456803,
+     "max_engine_coolant_temp_attack_masquerade": 0.8551937974752115,
+     "max_speedometer_attack_1_masquerade": 0.9909294028357056,
+     "max_speedometer_attack_2_masquerade": 0.996996044133929,
+     "max_speedometer_attack_3_masquerade": 0.9998084877944892,
+     "reverse_light_off_attack_1_masquerade": 0.9985953562704888,
+     "reverse_light_off_attack_2_masquerade": 0.9997046865178457,
+     "reverse_light_off_attack_3_masquerade": 0.8649383126916098,
+     "reverse_light_on_attack_1_masquerade": 0.9901313816294529,
+     "reverse_light_on_attack_2_masquerade": 0.9985267091680534,
+     "reverse_light_on_attack_3_masquerade": 0.9742357393932075
+    },
+    "by_category": {
+     "correlated": {
+      "n_captures": 3,
+      "mean": 0.7880813917133916,
+      "std": 0.04081405546273154,
+      "median": 0.7813271661824092,
+      "min": 0.6753246753246754,
+      "min_at": [
+       300,
+       220
+      ],
+      "max": 0.9259259259259259,
+      "max_at": [
+       400,
+       380
+      ],
+      "paper_best": [
+       "MatCorr-Correlation",
+       0.71,
+       0.88
+      ]
+     },
+     "max_engine": {
+      "n_captures": 1,
+      "mean": 0.8551937974752115,
+      "std": 0.10229580856570998,
+      "median": 0.88989898989899,
+      "min": 0.5555555555555556,
+      "min_at": [
+       200,
+       200
+      ],
+      "max": 1.0,
+      "max_at": [
+       300,
+       280
+      ],
+      "paper_best": [
+       "Moriano22",
+       0.66,
+       1.0
+      ]
+     },
+     "max_speedo": {
+      "n_captures": 3,
+      "mean": 0.9959113115880411,
+      "std": 0.002510970917826148,
+      "median": 0.9960936760514617,
+      "min": 0.9878146544813212,
+      "min_at": [
+       300,
+       300
+      ],
+      "max": 1.0,
+      "max_at": [
+       300,
+       290
+      ],
+      "paper_best": [
+       "Ganesan17",
+       0.64,
+       0.74
+      ]
+     },
+     "light_off": {
+      "n_captures": 3,
+      "mean": 0.9544127851599815,
+      "std": 0.010176242605597293,
+      "median": 0.9538509765392803,
+      "min": 0.9133744855967079,
+      "min_at": [
+       350,
+       330
+      ],
+      "max": 0.9851851851851853,
+      "max_at": [
+       400,
+       310
+      ],
+      "paper_best": [
+       "MatCorr-Distribution",
+       0.68,
+       0.76
+      ]
+     },
+     "light_on": {
+      "n_captures": 3,
+      "mean": 0.987631276730238,
+      "std": 0.004436895244040657,
+      "median": 0.9873273763971904,
+      "min": 0.9692307692307692,
+      "min_at": [
+       350,
+       280
+      ],
+      "max": 1.0,
+      "max_at": [
+       400,
+       360
+      ],
+      "paper_best": [
+       "Moriano22",
+       0.59,
+       0.69
+      ]
+     }
+    },
+    "mean_over_categories": 0.9162461125333727
+   }
+  },
+  "rr-hwy-s2-20261219": {
+   "masq_recordings": 13,
+   "moriano": {
+    "grid": 180,
+    "aggregate": "max",
+    "per_capture_mean": {
+     "correlated_signal_attack_1_masquerade": 0.9639293643216197,
+     "correlated_signal_attack_2_masquerade": 0.9934139834518577,
+     "correlated_signal_attack_3_masquerade": 0.5962146478949856,
+     "max_engine_coolant_temp_attack_masquerade": 0.8085690472482258,
+     "max_speedometer_attack_1_masquerade": 0.9980471214200772,
+     "max_speedometer_attack_2_masquerade": 0.963178785163467,
+     "max_speedometer_attack_3_masquerade": 0.998837118355694,
+     "reverse_light_off_attack_1_masquerade": 0.9984300577783879,
+     "reverse_light_off_attack_2_masquerade": 1.0,
+     "reverse_light_off_attack_3_masquerade": 0.8544704175744537,
+     "reverse_light_on_attack_1_masquerade": 0.9875170465405776,
+     "reverse_light_on_attack_2_masquerade": 0.9999741318206392,
+     "reverse_light_on_attack_3_masquerade": 0.9884581287932885
+    },
+    "by_category": {
+     "correlated": {
+      "n_captures": 3,
+      "mean": 0.8511859985561544,
+      "std": 0.03990068518978516,
+      "median": 0.8559027777777779,
+      "min": 0.74008658008658,
+      "min_at": [
+       250,
+       220
+      ],
+      "max": 0.9166666666666666,
+      "max_at": [
+       400,
+       380
+      ],
+      "paper_best": [
+       "MatCorr-Correlation",
+       0.71,
+       0.88
+      ]
+     },
+     "max_engine": {
+      "n_captures": 1,
+      "mean": 0.8085690472482258,
+      "std": 0.1341960806611422,
+      "median": 0.8027777777777778,
+      "min": 0.5178571428571428,
+      "min_at": [
+       150,
+       150
+      ],
+      "max": 1.0,
+      "max_at": [
+       300,
+       220
+      ],
+      "paper_best": [
+       "Moriano22",
+       0.66,
+       1.0
+      ]
+     },
+     "max_speedo": {
+      "n_captures": 3,
+      "mean": 0.9866876749797464,
+      "std": 0.0033777851660821184,
+      "median": 0.9869614922068016,
+      "min": 0.9770648543038846,
+      "min_at": [
+       100,
+       90
+      ],
+      "max": 0.9958333333333332,
+      "max_at": [
+       350,
+       350
+      ],
+      "paper_best": [
+       "Ganesan17",
+       0.64,
+       0.74
+      ]
+     },
+     "light_off": {
+      "n_captures": 3,
+      "mean": 0.9509668251176139,
+      "std": 0.012757672156940044,
+      "median": 0.9535122940372993,
+      "min": 0.8925925925925925,
+      "min_at": [
+       350,
+       330
+      ],
+      "max": 0.9686153846153847,
+      "max_at": [
+       100,
+       50
+      ],
+      "paper_best": [
+       "MatCorr-Distribution",
+       0.68,
+       0.76
+      ]
+     },
+     "light_on": {
+      "n_captures": 3,
+      "mean": 0.991983102384835,
+      "std": 0.005393750437075057,
+      "median": 0.9919437694800028,
+      "min": 0.9743589743589743,
+      "min_at": [
+       350,
+       280
+      ],
+      "max": 1.0,
+      "max_at": [
+       200,
+       130
+      ],
+      "paper_best": [
+       "Moriano22",
+       0.59,
+       0.69
+      ]
+     }
+    },
+    "mean_over_categories": 0.9178785296573151
+   }
+  },
+  "rr-n9831-s0-20261219": {
+   "masq_recordings": 13,
+   "moriano": {
+    "grid": 180,
+    "aggregate": "max",
+    "per_capture_mean": {
+     "correlated_signal_attack_1_masquerade": 0.8088843328702691,
+     "correlated_signal_attack_2_masquerade": 0.9863459489782823,
+     "correlated_signal_attack_3_masquerade": 0.7786834200122084,
+     "max_engine_coolant_temp_attack_masquerade": 0.8549899401727556,
+     "max_speedometer_attack_1_masquerade": 1.0,
+     "max_speedometer_attack_2_masquerade": 0.9999655997763259,
+     "max_speedometer_attack_3_masquerade": 0.9999527757128007,
+     "reverse_light_off_attack_1_masquerade": 1.0,
+     "reverse_light_off_attack_2_masquerade": 1.0,
+     "reverse_light_off_attack_3_masquerade": 0.999083392637371,
+     "reverse_light_on_attack_1_masquerade": 0.9930723047179782,
+     "reverse_light_on_attack_2_masquerade": 1.0,
+     "reverse_light_on_attack_3_masquerade": 0.9998462068723272
+    },
+    "by_category": {
+     "correlated": {
+      "n_captures": 3,
+      "mean": 0.8579712339535865,
+      "std": 0.031134385437429517,
+      "median": 0.865639403023304,
+      "min": 0.7208333333333333,
+      "min_at": [
+       350,
+       330
+      ],
+      "max": 0.9444444444444445,
+      "max_at": [
+       400,
+       380
+      ],
+      "paper_best": [
+       "MatCorr-Correlation",
+       0.71,
+       0.88
+      ]
+     },
+     "max_engine": {
+      "n_captures": 1,
+      "mean": 0.8549899401727556,
+      "std": 0.10526661799687828,
+      "median": 0.8793939393939394,
+      "min": 0.6035714285714285,
+      "min_at": [
+       50,
+       30
+      ],
+      "max": 1.0,
+      "max_at": [
+       300,
+       280
+      ],
+      "paper_best": [
+       "Moriano22",
+       0.66,
+       1.0
+      ]
+     },
+     "max_speedo": {
+      "n_captures": 3,
+      "mean": 0.9999727918297089,
+      "std": 0.00012232272331774377,
+      "median": 1.0,
+      "min": 0.9989025683371722,
+      "min_at": [
+       50,
+       20
+      ],
+      "max": 1.0,
+      "max_at": [
+       100,
+       30
+      ],
+      "paper_best": [
+       "Ganesan17",
+       0.64,
+       0.74
+      ]
+     },
+     "light_off": {
+      "n_captures": 3,
+      "mean": 0.999694464212457,
+      "std": 0.0012489950864768623,
+      "median": 1.0,
+      "min": 0.9908424908424909,
+      "min_at": [
+       400,
+       210
+      ],
+      "max": 1.0,
+      "max_at": [
+       50,
+       40
+      ],
+      "paper_best": [
+       "MatCorr-Distribution",
+       0.68,
+       0.76
+      ]
+     },
+     "light_on": {
+      "n_captures": 3,
+      "mean": 0.9976395038634353,
+      "std": 0.004569764770725874,
+      "median": 1.0,
+      "min": 0.975,
+      "min_at": [
+       400,
+       300
+      ],
+      "max": 1.0,
+      "max_at": [
+       50,
+       40
+      ],
+      "paper_best": [
+       "Moriano22",
+       0.59,
+       0.69
+      ]
+     }
+    },
+    "mean_over_categories": 0.9420535868063886
+   }
+  },
+  "rr-n9831-s1-20261219": {
+   "masq_recordings": 13,
+   "moriano": {
+    "grid": 180,
+    "aggregate": "max",
+    "per_capture_mean": {
+     "correlated_signal_attack_1_masquerade": 0.9232498489367291,
+     "correlated_signal_attack_2_masquerade": 0.9940090348459371,
+     "correlated_signal_attack_3_masquerade": 0.8867197648965341,
+     "max_engine_coolant_temp_attack_masquerade": 0.72442287812648,
+     "max_speedometer_attack_1_masquerade": 1.0,
+     "max_speedometer_attack_2_masquerade": 1.0,
+     "max_speedometer_attack_3_masquerade": 0.999965674046092,
+     "reverse_light_off_attack_1_masquerade": 1.0,
+     "reverse_light_off_attack_2_masquerade": 1.0,
+     "reverse_light_off_attack_3_masquerade": 0.9938975385678125,
+     "reverse_light_on_attack_1_masquerade": 0.99999321195943,
+     "reverse_light_on_attack_2_masquerade": 1.0,
+     "reverse_light_on_attack_3_masquerade": 0.9993734815368422
+    },
+    "by_category": {
+     "correlated": {
+      "n_captures": 3,
+      "mean": 0.9346595495597335,
+      "std": 0.03310194190646507,
+      "median": 0.9387288393373585,
+      "min": 0.8305555555555556,
+      "min_at": [
+       250,
+       200
+      ],
+      "max": 1.0,
+      "max_at": [
+       350,
+       270
+      ],
+      "paper_best": [
+       "MatCorr-Correlation",
+       0.71,
+       0.88
+      ]
+     },
+     "max_engine": {
+      "n_captures": 1,
+      "mean": 0.72442287812648,
+      "std": 0.125214289472727,
+      "median": 0.6908263305322129,
+      "min": 0.41666666666666663,
+      "min_at": [
+       250,
+       240
+      ],
+      "max": 1.0,
+      "max_at": [
+       300,
+       280
+      ],
+      "paper_best": [
+       "Moriano22",
+       0.66,
+       1.0
+      ]
+     },
+     "max_speedo": {
+      "n_captures": 3,
+      "mean": 0.999988558015364,
+      "std": 6.330151909145735e-05,
+      "median": 1.0,
+      "min": 0.9993967909277356,
+      "min_at": [
+       50,
+       20
+      ],
+      "max": 1.0,
+      "max_at": [
+       50,
+       40
+      ],
+      "paper_best": [
+       "Ganesan17",
+       0.64,
+       0.74
+      ]
+     },
+     "light_off": {
+      "n_captures": 3,
+      "mean": 0.9979658461892709,
+      "std": 0.0031304730981368454,
+      "median": 0.9989711836151465,
+      "min": 0.9768518518518517,
+      "min_at": [
+       400,
+       340
+      ],
+      "max": 1.0,
+      "max_at": [
+       200,
+       160
+      ],
+      "paper_best": [
+       "MatCorr-Distribution",
+       0.68,
+       0.76
+      ]
+     },
+     "light_on": {
+      "n_captures": 3,
+      "mean": 0.9997888978320908,
+      "std": 0.0011003175000344565,
+      "median": 1.0,
+      "min": 0.9871794871794872,
+      "min_at": [
+       350,
+       280
+      ],
+      "max": 1.0,
+      "max_at": [
+       50,
+       30
+      ],
+      "paper_best": [
+       "Moriano22",
+       0.59,
+       0.69
+      ]
+     }
+    },
+    "mean_over_categories": 0.9313651459445879
+   }
+  },
+  "rr-n9831-s2-20261219": {
+   "masq_recordings": 13,
+   "moriano": {
+    "grid": 180,
+    "aggregate": "max",
+    "per_capture_mean": {
+     "correlated_signal_attack_1_masquerade": 0.7881025072388654,
+     "correlated_signal_attack_2_masquerade": 0.997734669228028,
+     "correlated_signal_attack_3_masquerade": 0.8977197760889003,
+     "max_engine_coolant_temp_attack_masquerade": 0.8091577753131225,
+     "max_speedometer_attack_1_masquerade": 1.0,
+     "max_speedometer_attack_2_masquerade": 0.999996079392696,
+     "max_speedometer_attack_3_masquerade": 0.9998770403027726,
+     "reverse_light_off_attack_1_masquerade": 1.0,
+     "reverse_light_off_attack_2_masquerade": 1.0,
+     "reverse_light_off_attack_3_masquerade": 0.997902543368677,
+     "reverse_light_on_attack_1_masquerade": 0.9986445376733949,
+     "reverse_light_on_attack_2_masquerade": 1.0,
+     "reverse_light_on_attack_3_masquerade": 0.9996555333838933
+    },
+    "by_category": {
+     "correlated": {
+      "n_captures": 3,
+      "mean": 0.8945189841852647,
+      "std": 0.027279713064843,
+      "median": 0.8977408261990325,
+      "min": 0.7962962962962963,
+      "min_at": [
+       300,
+       270
+      ],
+      "max": 0.9722222222222223,
+      "max_at": [
+       350,
+       310
+      ],
+      "paper_best": [
+       "MatCorr-Correlation",
+       0.71,
+       0.88
+      ]
+     },
+     "max_engine": {
+      "n_captures": 1,
+      "mean": 0.8091577753131225,
+      "std": 0.16179087499844488,
+      "median": 0.8282433712121211,
+      "min": 0.390625,
+      "min_at": [
+       150,
+       130
+      ],
+      "max": 1.0,
+      "max_at": [
+       300,
+       280
+      ],
+      "paper_best": [
+       "Moriano22",
+       0.66,
+       1.0
+      ]
+     },
+     "max_speedo": {
+      "n_captures": 3,
+      "mean": 0.9999577065651561,
+      "std": 0.00014888059219583284,
+      "median": 1.0,
+      "min": 0.9986937237070977,
+      "min_at": [
+       50,
+       20
+      ],
+      "max": 1.0,
+      "max_at": [
+       50,
+       40
+      ],
+      "paper_best": [
+       "Ganesan17",
+       0.64,
+       0.74
+      ]
+     },
+     "light_off": {
+      "n_captures": 3,
+      "mean": 0.9993008477895589,
+      "std": 0.0016445952387607208,
+      "median": 1.0,
+      "min": 0.9907407407407408,
+      "min_at": [
+       350,
+       340
+      ],
+      "max": 1.0,
+      "max_at": [
+       50,
+       50
+      ],
+      "paper_best": [
+       "MatCorr-Distribution",
+       0.68,
+       0.76
+      ]
+     },
+     "light_on": {
+      "n_captures": 3,
+      "mean": 0.9994333570190962,
+      "std": 0.0010188493105708254,
+      "median": 1.0,
+      "min": 0.9938271604938271,
+      "min_at": [
+       350,
+       260
+      ],
+      "max": 1.0,
+      "max_at": [
+       100,
+       70
+      ],
+      "paper_best": [
+       "Moriano22",
+       0.59,
+       0.69
+      ]
+     }
+    },
+    "mean_over_categories": 0.9404737341744397
+   }
+  },
+  "rr-m30-s0-20261219": {
+   "masq_recordings": 13,
+   "moriano": {
+    "grid": 180,
+    "aggregate": "max",
+    "per_capture_mean": {
+     "correlated_signal_attack_1_masquerade": 0.9900493418619634,
+     "correlated_signal_attack_2_masquerade": 0.9999836639029903,
+     "correlated_signal_attack_3_masquerade": 1.0,
+     "max_engine_coolant_temp_attack_masquerade": 0.8061311341599754,
+     "max_speedometer_attack_1_masquerade": 0.9998259888538696,
+     "max_speedometer_attack_2_masquerade": 1.0,
+     "max_speedometer_attack_3_masquerade": 0.9999529748353628,
+     "reverse_light_off_attack_1_masquerade": 1.0,
+     "reverse_light_off_attack_2_masquerade": 1.0,
+     "reverse_light_off_attack_3_masquerade": 0.9976678249213354,
+     "reverse_light_on_attack_1_masquerade": 0.998537183039461,
+     "reverse_light_on_attack_2_masquerade": 0.9999990543478061,
+     "reverse_light_on_attack_3_masquerade": 0.9980554957838884
+    },
+    "by_category": {
+     "correlated": {
+      "n_captures": 3,
+      "mean": 0.996677668588318,
+      "std": 0.0038737170042064005,
+      "median": 0.9982319763569765,
+      "min": 0.9833333333333334,
+      "min_at": [
+       250,
+       250
+      ],
+      "max": 1.0,
+      "max_at": [
+       200,
+       160
+      ],
+      "paper_best": [
+       "MatCorr-Correlation",
+       0.71,
+       0.88
+      ]
+     },
+     "max_engine": {
+      "n_captures": 1,
+      "mean": 0.8061311341599754,
+      "std": 0.09483240414675086,
+      "median": 0.8055555555555556,
+      "min": 0.5666666666666667,
+      "min_at": [
+       250,
+       150
+      ],
+      "max": 1.0,
+      "max_at": [
+       300,
+       280
+      ],
+      "paper_best": [
+       "Moriano22",
+       0.66,
+       1.0
+      ]
+     },
+     "max_speedo": {
+      "n_captures": 3,
+      "mean": 0.9999263212297442,
+      "std": 0.00023997540827393353,
+      "median": 1.0,
+      "min": 0.9978632478632479,
+      "min_at": [
+       300,
+       230
+      ],
+      "max": 1.0,
+      "max_at": [
+       100,
+       20
+      ],
+      "paper_best": [
+       "Ganesan17",
+       0.64,
+       0.74
+      ]
+     },
+     "light_off": {
+      "n_captures": 3,
+      "mean": 0.9992226083071118,
+      "std": 0.0015914903881250608,
+      "median": 1.0,
+      "min": 0.9907407407407408,
+      "min_at": [
+       350,
+       340
+      ],
+      "max": 1.0,
+      "max_at": [
+       100,
+       50
+      ],
+      "paper_best": [
+       "MatCorr-Distribution",
+       0.68,
+       0.76
+      ]
+     },
+     "light_on": {
+      "n_captures": 3,
+      "mean": 0.9988639110570521,
+      "std": 0.001591097552260893,
+      "median": 0.9994847082208939,
+      "min": 0.9897435897435898,
+      "min_at": [
+       350,
+       280
+      ],
+      "max": 1.0,
+      "max_at": [
+       200,
+       130
+      ],
+      "paper_best": [
+       "Moriano22",
+       0.59,
+       0.69
+      ]
+     }
+    },
+    "mean_over_categories": 0.9601643286684404
+   }
+  },
+  "rr-m30-s1-20261219": {
+   "masq_recordings": 13,
+   "moriano": {
+    "grid": 180,
+    "aggregate": "max",
+    "per_capture_mean": {
+     "correlated_signal_attack_1_masquerade": 0.9812625820815141,
+     "correlated_signal_attack_2_masquerade": 0.999993714750614,
+     "correlated_signal_attack_3_masquerade": 1.0,
+     "max_engine_coolant_temp_attack_masquerade": 0.825911596542235,
+     "max_speedometer_attack_1_masquerade": 0.999995717796938,
+     "max_speedometer_attack_2_masquerade": 1.0,
+     "max_speedometer_attack_3_masquerade": 0.9998418856985593,
+     "reverse_light_off_attack_1_masquerade": 1.0,
+     "reverse_light_off_attack_2_masquerade": 1.0,
+     "reverse_light_off_attack_3_masquerade": 0.9994686863337698,
+     "reverse_light_on_attack_1_masquerade": 0.9968561980199883,
+     "reverse_light_on_attack_2_masquerade": 1.0,
+     "reverse_light_on_attack_3_masquerade": 0.9988114822892691
+    },
+    "by_category": {
+     "correlated": {
+      "n_captures": 3,
+      "mean": 0.9937520989440426,
+      "std": 0.004644916998339833,
+      "median": 0.9933463541666666,
+      "min": 0.9814814814814815,
+      "min_at": [
+       400,
+       380
+      ],
+      "max": 1.0,
+      "max_at": [
+       250,
+       230
+      ],
+      "paper_best": [
+       "MatCorr-Correlation",
+       0.71,
+       0.88
+      ]
+     },
+     "max_engine": {
+      "n_captures": 1,
+      "mean": 0.825911596542235,
+      "std": 0.06569322941880822,
+      "median": 0.8333333333333333,
+      "min": 0.5555555555555556,
+      "min_at": [
+       300,
+       300
+      ],
+      "max": 1.0,
+      "max_at": [
+       300,
+       280
+      ],
+      "paper_best": [
+       "Moriano22",
+       0.66,
+       1.0
+      ]
+     },
+     "max_speedo": {
+      "n_captures": 3,
+      "mean": 0.9999458678318324,
+      "std": 0.00020308075275670282,
+      "median": 1.0,
+      "min": 0.998458256450248,
+      "min_at": [
+       50,
+       20
+      ],
+      "max": 1.0,
+      "max_at": [
+       100,
+       30
+      ],
+      "paper_best": [
+       "Ganesan17",
+       0.64,
+       0.74
+      ]
+     },
+     "light_off": {
+      "n_captures": 3,
+      "mean": 0.9998228954445901,
+      "std": 0.0005295960465554244,
+      "median": 1.0,
+      "min": 0.9958847736625515,
+      "min_at": [
+       350,
+       330
+      ],
+      "max": 1.0,
+      "max_at": [
+       50,
+       40
+      ],
+      "paper_best": [
+       "MatCorr-Distribution",
+       0.68,
+       0.76
+      ]
+     },
+     "light_on": {
+      "n_captures": 3,
+      "mean": 0.998555893436419,
+      "std": 0.0030169170372023857,
+      "median": 1.0,
+      "min": 0.9794871794871796,
+      "min_at": [
+       350,
+       280
+      ],
+      "max": 1.0,
+      "max_at": [
+       100,
+       70
+      ],
+      "paper_best": [
+       "Moriano22",
+       0.59,
+       0.69
+      ]
+     }
+    },
+    "mean_over_categories": 0.9635976704398239
+   }
+  },
+  "rr-m30-s2-20261219": {
+   "masq_recordings": 13,
+   "moriano": {
+    "grid": 180,
+    "aggregate": "max",
+    "per_capture_mean": {
+     "correlated_signal_attack_1_masquerade": 0.8635184164197262,
+     "correlated_signal_attack_2_masquerade": 0.9924492694163817,
+     "correlated_signal_attack_3_masquerade": 1.0,
+     "max_engine_coolant_temp_attack_masquerade": 0.8612151924754148,
+     "max_speedometer_attack_1_masquerade": 1.0,
+     "max_speedometer_attack_2_masquerade": 1.0,
+     "max_speedometer_attack_3_masquerade": 0.9999286322827171,
+     "reverse_light_off_attack_1_masquerade": 1.0,
+     "reverse_light_off_attack_2_masquerade": 1.0,
+     "reverse_light_off_attack_3_masquerade": 0.9971041750569763,
+     "reverse_light_on_attack_1_masquerade": 0.9944235616536847,
+     "reverse_light_on_attack_2_masquerade": 0.999994761244629,
+     "reverse_light_on_attack_3_masquerade": 0.9970816807081424
+    },
+    "by_category": {
+     "correlated": {
+      "n_captures": 3,
+      "mean": 0.9519892286120359,
+      "std": 0.020766537525345866,
+      "median": 0.9477106227106228,
+      "min": 0.8928571428571429,
+      "min_at": [
+       400,
+       370
+      ],
+      "max": 1.0,
+      "max_at": [
+       250,
+       230
+      ],
+      "paper_best": [
+       "MatCorr-Correlation",
+       0.71,
+       0.88
+      ]
+     },
+     "max_engine": {
+      "n_captures": 1,
+      "mean": 0.8612151924754148,
+      "std": 0.08338256656969016,
+      "median": 0.888888888888889,
+      "min": 0.6041666666666666,
+      "min_at": [
+       300,
+       240
+      ],
+      "max": 1.0,
+      "max_at": [
+       300,
+       280
+      ],
+      "paper_best": [
+       "Moriano22",
+       0.66,
+       1.0
+      ]
+     },
+     "max_speedo": {
+      "n_captures": 3,
+      "mean": 0.9999762107609057,
+      "std": 9.464510669535215e-05,
+      "median": 1.0,
+      "min": 0.9992560709920825,
+      "min_at": [
+       50,
+       50
+      ],
+      "max": 1.0,
+      "max_at": [
+       50,
+       40
+      ],
+      "paper_best": [
+       "Ganesan17",
+       0.64,
+       0.74
+      ]
+     },
+     "light_off": {
+      "n_captures": 3,
+      "mean": 0.9990347250189922,
+      "std": 0.002155316356703958,
+      "median": 1.0,
+      "min": 0.9835390946502057,
+      "min_at": [
+       350,
+       330
+      ],
+      "max": 1.0,
+      "max_at": [
+       100,
+       50
+      ],
+      "paper_best": [
+       "MatCorr-Distribution",
+       0.68,
+       0.76
+      ]
+     },
+     "light_on": {
+      "n_captures": 3,
+      "mean": 0.9971666678688187,
+      "std": 0.003885440138539127,
+      "median": 0.9978159571909573,
+      "min": 0.9791666666666666,
+      "min_at": [
+       350,
+       310
+      ],
+      "max": 1.0,
+      "max_at": [
+       150,
+       100
+      ],
+      "paper_best": [
+       "Moriano22",
+       0.59,
+       0.69
+      ]
+     }
+    },
+    "mean_over_categories": 0.9618764049472335
+   }
+  },
+  "rr-m10-s0-20261219": {
+   "masq_recordings": 13,
+   "moriano": {
+    "grid": 180,
+    "aggregate": "max",
+    "per_capture_mean": {
+     "correlated_signal_attack_1_masquerade": 0.9366707664407986,
+     "correlated_signal_attack_2_masquerade": 1.0,
+     "correlated_signal_attack_3_masquerade": 1.0,
+     "max_engine_coolant_temp_attack_masquerade": 0.8446342830785897,
+     "max_speedometer_attack_1_masquerade": 1.0,
+     "max_speedometer_attack_2_masquerade": 1.0,
+     "max_speedometer_attack_3_masquerade": 0.9999718444132656,
+     "reverse_light_off_attack_1_masquerade": 1.0,
+     "reverse_light_off_attack_2_masquerade": 1.0,
+     "reverse_light_off_attack_3_masquerade": 0.9978636602542439,
+     "reverse_light_on_attack_1_masquerade": 1.0,
+     "reverse_light_on_attack_2_masquerade": 0.9999995271739031,
+     "reverse_light_on_attack_3_masquerade": 0.9998384511690113
+    },
+    "by_category": {
+     "correlated": {
+      "n_captures": 3,
+      "mean": 0.9788902554802661,
+      "std": 0.009394855787828437,
+      "median": 0.9777777777777779,
+      "min": 0.9523809523809524,
+      "min_at": [
+       400,
+       370
+      ],
+      "max": 1.0,
+      "max_at": [
+       250,
+       230
+      ],
+      "paper_best": [
+       "MatCorr-Correlation",
+       0.71,
+       0.88
+      ]
+     },
+     "max_engine": {
+      "n_captures": 1,
+      "mean": 0.8446342830785897,
+      "std": 0.11375023714787279,
+      "median": 0.8625396825396825,
+      "min": 0.546875,
+      "min_at": [
+       150,
+       130
+      ],
+      "max": 1.0,
+      "max_at": [
+       300,
+       280
+      ],
+      "paper_best": [
+       "Moriano22",
+       0.66,
+       1.0
+      ]
+     },
+     "max_speedo": {
+      "n_captures": 3,
+      "mean": 0.999990614804422,
+      "std": 5.429580975575627e-05,
+      "median": 1.0,
+      "min": 0.9994054082001965,
+      "min_at": [
+       50,
+       20
+      ],
+      "max": 1.0,
+      "max_at": [
+       50,
+       40
+      ],
+      "paper_best": [
+       "Ganesan17",
+       0.64,
+       0.74
+      ]
+     },
+     "light_off": {
+      "n_captures": 3,
+      "mean": 0.9992878867514148,
+      "std": 0.0014966075937533157,
+      "median": 1.0,
+      "min": 0.9907727797001153,
+      "min_at": [
+       300,
+       170
+      ],
+      "max": 1.0,
+      "max_at": [
+       50,
+       50
+      ],
+      "paper_best": [
+       "MatCorr-Distribution",
+       0.68,
+       0.76
+      ]
+     },
+     "light_on": {
+      "n_captures": 3,
+      "mean": 0.9999459927809714,
+      "std": 0.00024503320839424616,
+      "median": 1.0,
+      "min": 0.9974358974358974,
+      "min_at": [
+       350,
+       280
+      ],
+      "max": 1.0,
+      "max_at": [
+       50,
+       40
+      ],
+      "paper_best": [
+       "Moriano22",
+       0.59,
+       0.69
+      ]
+     }
+    },
+    "mean_over_categories": 0.9645498065791328
+   }
+  },
+  "rr-m10-s1-20261219": {
+   "masq_recordings": 13,
+   "moriano": {
+    "grid": 180,
+    "aggregate": "max",
+    "per_capture_mean": {
+     "correlated_signal_attack_1_masquerade": 0.985975769180823,
+     "correlated_signal_attack_2_masquerade": 0.9943513552142184,
+     "correlated_signal_attack_3_masquerade": 1.0,
+     "max_engine_coolant_temp_attack_masquerade": 0.8671968170092494,
+     "max_speedometer_attack_1_masquerade": 1.0,
+     "max_speedometer_attack_2_masquerade": 1.0,
+     "max_speedometer_attack_3_masquerade": 0.999875194152786,
+     "reverse_light_off_attack_1_masquerade": 1.0,
+     "reverse_light_off_attack_2_masquerade": 1.0,
+     "reverse_light_off_attack_3_masquerade": 0.9968320694345105,
+     "reverse_light_on_attack_1_masquerade": 0.9999976236914159,
+     "reverse_light_on_attack_2_masquerade": 1.0,
+     "reverse_light_on_attack_3_masquerade": 0.9999985794375104
+    },
+    "by_category": {
+     "correlated": {
+      "n_captures": 3,
+      "mean": 0.9934423747983472,
+      "std": 0.009491561720787597,
+      "median": 0.9964678178963893,
+      "min": 0.9259259259259259,
+      "min_at": [
+       400,
+       300
+      ],
+      "max": 1.0,
+      "max_at": [
+       200,
+       140
+      ],
+      "paper_best": [
+       "MatCorr-Correlation",
+       0.71,
+       0.88
+      ]
+     },
+     "max_engine": {
+      "n_captures": 1,
+      "mean": 0.8671968170092494,
+      "std": 0.09680730062912335,
+      "median": 0.908762322015334,
+      "min": 0.5308035714285715,
+      "min_at": [
+       50,
+       30
+      ],
+      "max": 1.0,
+      "max_at": [
+       300,
+       280
+      ],
+      "paper_best": [
+       "Moriano22",
+       0.66,
+       1.0
+      ]
+     },
+     "max_speedo": {
+      "n_captures": 3,
+      "mean": 0.9999583980509287,
+      "std": 0.00016522169659139233,
+      "median": 1.0,
+      "min": 0.9986384709511745,
+      "min_at": [
+       50,
+       20
+      ],
+      "max": 1.0,
+      "max_at": [
+       50,
+       30
+      ],
+      "paper_best": [
+       "Ganesan17",
+       0.64,
+       0.74
+      ]
+     },
+     "light_off": {
+      "n_captures": 3,
+      "mean": 0.9989440231448369,
+      "std": 0.0018938970327788912,
+      "median": 1.0,
+      "min": 0.9907407407407408,
+      "min_at": [
+       350,
+       340
+      ],
+      "max": 1.0,
+      "max_at": [
+       150,
+       70
+      ],
+      "paper_best": [
+       "MatCorr-Distribution",
+       0.68,
+       0.76
+      ]
+     },
+     "light_on": {
+      "n_captures": 3,
+      "mean": 0.9999987343763087,
+      "std": 4.683554954543552e-06,
+      "median": 1.0,
+      "min": 0.9999753728247679,
+      "min_at": [
+       350,
+       20
+      ],
+      "max": 1.0,
+      "max_at": [
+       50,
+       30
+      ],
+      "paper_best": [
+       "Moriano22",
+       0.59,
+       0.69
+      ]
+     }
+    },
+    "mean_over_categories": 0.9719080694759341
+   }
+  },
+  "rr-m10-s2-20261219": {
+   "masq_recordings": 13,
+   "moriano": {
+    "grid": 180,
+    "aggregate": "max",
+    "per_capture_mean": {
+     "correlated_signal_attack_1_masquerade": 0.8086292200538875,
+     "correlated_signal_attack_2_masquerade": 0.9944153564342928,
+     "correlated_signal_attack_3_masquerade": 1.0,
+     "max_engine_coolant_temp_attack_masquerade": 0.8540773723143408,
+     "max_speedometer_attack_1_masquerade": 1.0,
+     "max_speedometer_attack_2_masquerade": 1.0,
+     "max_speedometer_attack_3_masquerade": 0.9998190430342987,
+     "reverse_light_off_attack_1_masquerade": 1.0,
+     "reverse_light_off_attack_2_masquerade": 1.0,
+     "reverse_light_off_attack_3_masquerade": 0.9973072054592663,
+     "reverse_light_on_attack_1_masquerade": 1.0,
+     "reverse_light_on_attack_2_masquerade": 0.9999733461274161,
+     "reverse_light_on_attack_3_masquerade": 0.9999984634066925
+    },
+    "by_category": {
+     "correlated": {
+      "n_captures": 3,
+      "mean": 0.9343481921627267,
+      "std": 0.017617001251994946,
+      "median": 0.9318829699264481,
+      "min": 0.888888888888889,
+      "min_at": [
+       350,
+       250
+      ],
+      "max": 0.9841269841269842,
+      "max_at": [
+       400,
+       350
+      ],
+      "paper_best": [
+       "MatCorr-Correlation",
+       0.71,
+       0.88
+      ]
+     },
+     "max_engine": {
+      "n_captures": 1,
+      "mean": 0.8540773723143408,
+      "std": 0.07131383683614646,
+      "median": 0.8666666666666667,
+      "min": 0.6296296296296295,
+      "min_at": [
+       250,
+       220
+      ],
+      "max": 1.0,
+      "max_at": [
+       300,
+       280
+      ],
+      "paper_best": [
+       "Moriano22",
+       0.66,
+       1.0
+      ]
+     },
+     "max_speedo": {
+      "n_captures": 3,
+      "mean": 0.9999396810114329,
+      "std": 0.00020771329671861056,
+      "median": 1.0,
+      "min": 0.9983928786860382,
+      "min_at": [
+       50,
+       20
+      ],
+      "max": 1.0,
+      "max_at": [
+       50,
+       40
+      ],
+      "paper_best": [
+       "Ganesan17",
+       0.64,
+       0.74
+      ]
+     },
+     "light_off": {
+      "n_captures": 3,
+      "mean": 0.9991024018197554,
+      "std": 0.0017345852247605531,
+      "median": 1.0,
+      "min": 0.9907407407407408,
+      "min_at": [
+       350,
+       340
+      ],
+      "max": 1.0,
+      "max_at": [
+       50,
+       50
+      ],
+      "paper_best": [
+       "MatCorr-Distribution",
+       0.68,
+       0.76
+      ]
+     },
+     "light_on": {
+      "n_captures": 3,
+      "mean": 0.9999906031780361,
+      "std": 3.977608707378013e-05,
+      "median": 1.0,
+      "min": 0.9995828698553949,
+      "min_at": [
+       50,
+       30
+      ],
+      "max": 1.0,
+      "max_at": [
+       50,
+       40
+      ],
+      "paper_best": [
+       "Moriano22",
+       0.59,
+       0.69
+      ]
+     }
+    },
+    "mean_over_categories": 0.9574916500972585
+   }
+  },
+  "rr-lr5-s0-20261219": {
+   "masq_recordings": 13,
+   "moriano": {
+    "grid": 180,
+    "aggregate": "max",
+    "per_capture_mean": {
+     "correlated_signal_attack_1_masquerade": 0.8404783234136968,
+     "correlated_signal_attack_2_masquerade": 0.9928835328830008,
+     "correlated_signal_attack_3_masquerade": 0.9977123404267627,
+     "max_engine_coolant_temp_attack_masquerade": 0.8947253872537487,
+     "max_speedometer_attack_1_masquerade": 1.0,
+     "max_speedometer_attack_2_masquerade": 1.0,
+     "max_speedometer_attack_3_masquerade": 0.999960155935001,
+     "reverse_light_off_attack_1_masquerade": 1.0,
+     "reverse_light_off_attack_2_masquerade": 1.0,
+     "reverse_light_off_attack_3_masquerade": 0.9989180494609653,
+     "reverse_light_on_attack_1_masquerade": 1.0,
+     "reverse_light_on_attack_2_masquerade": 1.0,
+     "reverse_light_on_attack_3_masquerade": 0.9990233736096646
+    },
+    "by_category": {
+     "correlated": {
+      "n_captures": 3,
+      "mean": 0.9436913989078201,
+      "std": 0.0180059117126389,
+      "median": 0.9405006195135623,
+      "min": 0.884920634920635,
+      "min_at": [
+       350,
+       350
+      ],
+      "max": 0.9861111111111112,
+      "max_at": [
+       350,
+       320
+      ],
+      "paper_best": [
+       "MatCorr-Correlation",
+       0.71,
+       0.88
+      ]
+     },
+     "max_engine": {
+      "n_captures": 1,
+      "mean": 0.8947253872537487,
+      "std": 0.09461694580988263,
+      "median": 0.9086042718855218,
+      "min": 0.6375000000000001,
+      "min_at": [
+       50,
+       30
+      ],
+      "max": 1.0,
+      "max_at": [
+       300,
+       220
+      ],
+      "paper_best": [
+       "Moriano22",
+       0.66,
+       1.0
+      ]
+     },
+     "max_speedo": {
+      "n_captures": 3,
+      "mean": 0.9999867186450002,
+      "std": 6.461623547896823e-05,
+      "median": 1.0,
+      "min": 0.9994829636523447,
+      "min_at": [
+       50,
+       20
+      ],
+      "max": 1.0,
+      "max_at": [
+       50,
+       40
+      ],
+      "paper_best": [
+       "Ganesan17",
+       0.64,
+       0.74
+      ]
+     },
+     "light_off": {
+      "n_captures": 3,
+      "mean": 0.9996393498203219,
+      "std": 0.0009705647161875637,
+      "median": 1.0,
+      "min": 0.9935897435897436,
+      "min_at": [
+       400,
+       210
+      ],
+      "max": 1.0,
+      "max_at": [
+       100,
+       50
+      ],
+      "paper_best": [
+       "MatCorr-Distribution",
+       0.68,
+       0.76
+      ]
+     },
+     "light_on": {
+      "n_captures": 3,
+      "mean": 0.9996744578698882,
+      "std": 0.001619694716427692,
+      "median": 1.0,
+      "min": 0.9820512820512821,
+      "min_at": [
+       350,
+       280
+      ],
+      "max": 1.0,
+      "max_at": [
+       50,
+       30
+      ],
+      "paper_best": [
+       "Moriano22",
+       0.59,
+       0.69
+      ]
+     }
+    },
+    "mean_over_categories": 0.9675434624993559
+   }
+  },
+  "rr-lr5-s1-20261219": {
+   "masq_recordings": 13,
+   "moriano": {
+    "grid": 180,
+    "aggregate": "max",
+    "per_capture_mean": {
+     "correlated_signal_attack_1_masquerade": 0.9289739835692068,
+     "correlated_signal_attack_2_masquerade": 0.9922762038106383,
+     "correlated_signal_attack_3_masquerade": 0.9999357265791986,
+     "max_engine_coolant_temp_attack_masquerade": 0.8821864487587003,
+     "max_speedometer_attack_1_masquerade": 1.0,
+     "max_speedometer_attack_2_masquerade": 1.0,
+     "max_speedometer_attack_3_masquerade": 0.9998970586702711,
+     "reverse_light_off_attack_1_masquerade": 1.0,
+     "reverse_light_off_attack_2_masquerade": 1.0,
+     "reverse_light_off_attack_3_masquerade": 0.9969733155442145,
+     "reverse_light_on_attack_1_masquerade": 1.0,
+     "reverse_light_on_attack_2_masquerade": 0.9999999134055185,
+     "reverse_light_on_attack_3_masquerade": 0.999272520139417
+    },
+    "by_category": {
+     "correlated": {
+      "n_captures": 3,
+      "mean": 0.9737286379863478,
+      "std": 0.018571881172678516,
+      "median": 0.9756817411924119,
+      "min": 0.9007936507936508,
+      "min_at": [
+       350,
+       350
+      ],
+      "max": 1.0,
+      "max_at": [
+       300,
+       240
+      ],
+      "paper_best": [
+       "MatCorr-Correlation",
+       0.71,
+       0.88
+      ]
+     },
+     "max_engine": {
+      "n_captures": 1,
+      "mean": 0.8821864487587003,
+      "std": 0.11014576965893368,
+      "median": 0.9227002164502165,
+      "min": 0.5821428571428572,
+      "min_at": [
+       50,
+       30
+      ],
+      "max": 1.0,
+      "max_at": [
+       300,
+       220
+      ],
+      "paper_best": [
+       "Moriano22",
+       0.66,
+       1.0
+      ]
+     },
+     "max_speedo": {
+      "n_captures": 3,
+      "mean": 0.9999656862234237,
+      "std": 0.00012288654111272147,
+      "median": 1.0,
+      "min": 0.9990079365079364,
+      "min_at": [
+       200,
+       150
+      ],
+      "max": 1.0,
+      "max_at": [
+       50,
+       40
+      ],
+      "paper_best": [
+       "Ganesan17",
+       0.64,
+       0.74
+      ]
+     },
+     "light_off": {
+      "n_captures": 3,
+      "mean": 0.9989911051814049,
+      "std": 0.0022832044859988723,
+      "median": 1.0,
+      "min": 0.986111111111111,
+      "min_at": [
+       350,
+       340
+      ],
+      "max": 1.0,
+      "max_at": [
+       50,
+       50
+      ],
+      "paper_best": [
+       "MatCorr-Distribution",
+       0.68,
+       0.76
+      ]
+     },
+     "light_on": {
+      "n_captures": 3,
+      "mean": 0.9997574778483117,
+      "std": 0.0011460975026589566,
+      "median": 1.0,
+      "min": 0.9871794871794872,
+      "min_at": [
+       350,
+       280
+      ],
+      "max": 1.0,
+      "max_at": [
+       50,
+       30
+      ],
+      "paper_best": [
+       "Moriano22",
+       0.59,
+       0.69
+      ]
+     }
+    },
+    "mean_over_categories": 0.9709258711996377
+   }
+  },
+  "rr-lr5-s2-20261219": {
+   "masq_recordings": 13,
+   "moriano": {
+    "grid": 180,
+    "aggregate": "max",
+    "per_capture_mean": {
+     "correlated_signal_attack_1_masquerade": 0.8253803063754614,
+     "correlated_signal_attack_2_masquerade": 0.9864825531688003,
+     "correlated_signal_attack_3_masquerade": 0.9997786568434973,
+     "max_engine_coolant_temp_attack_masquerade": 0.8332516968030107,
+     "max_speedometer_attack_1_masquerade": 1.0,
+     "max_speedometer_attack_2_masquerade": 1.0,
+     "max_speedometer_attack_3_masquerade": 0.9999978804144016,
+     "reverse_light_off_attack_1_masquerade": 1.0,
+     "reverse_light_off_attack_2_masquerade": 1.0,
+     "reverse_light_off_attack_3_masquerade": 0.9988709195456997,
+     "reverse_light_on_attack_1_masquerade": 0.9984899532817502,
+     "reverse_light_on_attack_2_masquerade": 1.0,
+     "reverse_light_on_attack_3_masquerade": 0.9993331746014683
+    },
+    "by_category": {
+     "correlated": {
+      "n_captures": 3,
+      "mean": 0.9372138387959197,
+      "std": 0.016583887610275756,
+      "median": 0.938692191685969,
+      "min": 0.8809523809523809,
+      "min_at": [
+       400,
+       370
+      ],
+      "max": 0.9777777777777779,
+      "max_at": [
+       400,
+       260
+      ],
+      "paper_best": [
+       "MatCorr-Correlation",
+       0.71,
+       0.88
+      ]
+     },
+     "max_engine": {
+      "n_captures": 1,
+      "mean": 0.8332516968030107,
+      "std": 0.0587044805325397,
+      "median": 0.8430577147298873,
+      "min": 0.6023809523809525,
+      "min_at": [
+       50,
+       50
+      ],
+      "max": 1.0,
+      "max_at": [
+       300,
+       280
+      ],
+      "paper_best": [
+       "Moriano22",
+       0.66,
+       1.0
+      ]
+     },
+     "max_speedo": {
+      "n_captures": 3,
+      "mean": 0.9999992934714672,
+      "std": 5.809248028277651e-06,
+      "median": 1.0,
+      "min": 0.9999310618203127,
+      "min_at": [
+       50,
+       20
+      ],
+      "max": 1.0,
+      "max_at": [
+       50,
+       30
+      ],
+      "paper_best": [
+       "Ganesan17",
+       0.64,
+       0.74
+      ]
+     },
+     "light_off": {
+      "n_captures": 3,
+      "mean": 0.9996236398485665,
+      "std": 0.0007931539226144791,
+      "median": 1.0,
+      "min": 0.9953703703703703,
+      "min_at": [
+       350,
+       340
+      ],
+      "max": 1.0,
+      "max_at": [
+       150,
+       130
+      ],
+      "paper_best": [
+       "MatCorr-Distribution",
+       0.68,
+       0.76
+      ]
+     },
+     "light_on": {
+      "n_captures": 3,
+      "mean": 0.9992743759610729,
+      "std": 0.0014967352536089489,
+      "median": 1.0,
+      "min": 0.9871794871794872,
+      "min_at": [
+       350,
+       280
+      ],
+      "max": 1.0,
+      "max_at": [
+       100,
+       80
+      ],
+      "paper_best": [
+       "Moriano22",
+       0.59,
+       0.69
+      ]
+     }
+    },
+    "mean_over_categories": 0.9538725689760075
+   }
+  },
+  "rr-seg2-s0-20261219": {
+   "masq_recordings": 13,
+   "moriano": {
+    "grid": 180,
+    "aggregate": "max",
+    "per_capture_mean": {
+     "correlated_signal_attack_1_masquerade": 0.871269059374182,
+     "correlated_signal_attack_2_masquerade": 0.9878087887757336,
+     "correlated_signal_attack_3_masquerade": 0.986842019548007,
+     "max_engine_coolant_temp_attack_masquerade": 0.6477954161816823,
+     "max_speedometer_attack_1_masquerade": 0.999488303142024,
+     "max_speedometer_attack_2_masquerade": 0.9954288686854349,
+     "max_speedometer_attack_3_masquerade": 0.9972285325941423,
+     "reverse_light_off_attack_1_masquerade": 0.9998737888900182,
+     "reverse_light_off_attack_2_masquerade": 0.9984421837756237,
+     "reverse_light_off_attack_3_masquerade": 0.9732524975396769,
+     "reverse_light_on_attack_1_masquerade": 0.9956472744023362,
+     "reverse_light_on_attack_2_masquerade": 0.9993680153783329,
+     "reverse_light_on_attack_3_masquerade": 0.9910397220001884
+    },
+    "by_category": {
+     "correlated": {
+      "n_captures": 3,
+      "mean": 0.9486399558993074,
+      "std": 0.033442062010391904,
+      "median": 0.9576470588235294,
+      "min": 0.8174397228994931,
+      "min_at": [
+       50,
+       40
+      ],
+      "max": 1.0,
+      "max_at": [
+       400,
+       320
+      ],
+      "paper_best": [
+       "MatCorr-Correlation",
+       0.71,
+       0.88
+      ]
+     },
+     "max_engine": {
+      "n_captures": 1,
+      "mean": 0.6477954161816823,
+      "std": 0.10905558870657962,
+      "median": 0.6267795242253447,
+      "min": 0.3,
+      "min_at": [
+       400,
+       390
+      ],
+      "max": 0.9333333333333333,
+      "max_at": [
+       400,
+       320
+      ],
+      "paper_best": [
+       "Moriano22",
+       0.66,
+       1.0
+      ]
+     },
+     "max_speedo": {
+      "n_captures": 3,
+      "mean": 0.997381901473867,
+      "std": 0.002166201052621415,
+      "median": 0.9975070671656848,
+      "min": 0.9894179894179894,
+      "min_at": [
+       400,
+       390
+      ],
+      "max": 1.0,
+      "max_at": [
+       200,
+       140
+      ],
+      "paper_best": [
+       "Ganesan17",
+       0.64,
+       0.74
+      ]
+     },
+     "light_off": {
+      "n_captures": 3,
+      "mean": 0.990522823401773,
+      "std": 0.0061032430148337665,
+      "median": 0.9915931009883648,
+      "min": 0.9565527065527065,
+      "min_at": [
+       300,
+       230
+      ],
+      "max": 1.0,
+      "max_at": [
+       350,
+       310
+      ],
+      "paper_best": [
+       "MatCorr-Distribution",
+       0.68,
+       0.76
+      ]
+     },
+     "light_on": {
+      "n_captures": 3,
+      "mean": 0.9953516705936194,
+      "std": 0.004646456202321613,
+      "median": 0.9961145078502416,
+      "min": 0.9709876543209877,
+      "min_at": [
+       350,
+       310
+      ],
+      "max": 1.0,
+      "max_at": [
+       200,
+       120
+      ],
+      "paper_best": [
+       "Moriano22",
+       0.59,
+       0.69
+      ]
+     }
+    },
+    "mean_over_categories": 0.9159383535100497
+   }
+  },
+  "rr-seg2-s1-20261219": {
+   "masq_recordings": 13,
+   "moriano": {
+    "grid": 180,
+    "aggregate": "max",
+    "per_capture_mean": {
+     "correlated_signal_attack_1_masquerade": 0.915133691215155,
+     "correlated_signal_attack_2_masquerade": 0.9787681536320456,
+     "correlated_signal_attack_3_masquerade": 0.9904305859645779,
+     "max_engine_coolant_temp_attack_masquerade": 0.857777629049498,
+     "max_speedometer_attack_1_masquerade": 0.9993869728497182,
+     "max_speedometer_attack_2_masquerade": 0.9986730308823997,
+     "max_speedometer_attack_3_masquerade": 0.9886726007260301,
+     "reverse_light_off_attack_1_masquerade": 1.0,
+     "reverse_light_off_attack_2_masquerade": 0.9983782470947242,
+     "reverse_light_off_attack_3_masquerade": 0.9155482516723974,
+     "reverse_light_on_attack_1_masquerade": 0.9956471776715686,
+     "reverse_light_on_attack_2_masquerade": 0.9983451597337797,
+     "reverse_light_on_attack_3_masquerade": 0.9962581400588697
+    },
+    "by_category": {
+     "correlated": {
+      "n_captures": 3,
+      "mean": 0.9614441436039262,
+      "std": 0.026209719003209,
+      "median": 0.9665055491064009,
+      "min": 0.8500967529703162,
+      "min_at": [
+       50,
+       40
+      ],
+      "max": 1.0,
+      "max_at": [
+       400,
+       320
+      ],
+      "paper_best": [
+       "MatCorr-Correlation",
+       0.71,
+       0.88
+      ]
+     },
+     "max_engine": {
+      "n_captures": 1,
+      "mean": 0.857777629049498,
+      "std": 0.0828654558145,
+      "median": 0.8821428571428571,
+      "min": 0.5357142857142857,
+      "min_at": [
+       100,
+       70
+      ],
+      "max": 1.0,
+      "max_at": [
+       400,
+       390
+      ],
+      "paper_best": [
+       "Moriano22",
+       0.66,
+       1.0
+      ]
+     },
+     "max_speedo": {
+      "n_captures": 3,
+      "mean": 0.9955775348193826,
+      "std": 0.0023104227212158946,
+      "median": 0.9959035840533788,
+      "min": 0.981859410430839,
+      "min_at": [
+       350,
+       320
+      ],
+      "max": 1.0,
+      "max_at": [
+       400,
+       310
+      ],
+      "paper_best": [
+       "Ganesan17",
+       0.64,
+       0.74
+      ]
+     },
+     "light_off": {
+      "n_captures": 3,
+      "mean": 0.9713088329223737,
+      "std": 0.011836895677204052,
+      "median": 0.9726834940690552,
+      "min": 0.9270833333333334,
+      "min_at": [
+       400,
+       370
+      ],
+      "max": 0.9929078014184397,
+      "max_at": [
+       100,
+       70
+      ],
+      "paper_best": [
+       "MatCorr-Distribution",
+       0.68,
+       0.76
+      ]
+     },
+     "light_on": {
+      "n_captures": 3,
+      "mean": 0.9967501591547394,
+      "std": 0.003916662790142521,
+      "median": 0.9973934125733226,
+      "min": 0.9730769230769232,
+      "min_at": [
+       350,
+       280
+      ],
+      "max": 1.0,
+      "max_at": [
+       150,
+       100
+      ],
+      "paper_best": [
+       "Moriano22",
+       0.59,
+       0.69
+      ]
+     }
+    },
+    "mean_over_categories": 0.956571659909984
+   }
+  },
+  "rr-seg2-s2-20261219": {
+   "masq_recordings": 13,
+   "moriano": {
+    "grid": 180,
+    "aggregate": "max",
+    "per_capture_mean": {
+     "correlated_signal_attack_1_masquerade": 0.5519305355231413,
+     "correlated_signal_attack_2_masquerade": 0.8138131798604878,
+     "correlated_signal_attack_3_masquerade": 0.9726791890679191,
+     "max_engine_coolant_temp_attack_masquerade": 0.5761339185284652,
+     "max_speedometer_attack_1_masquerade": 0.9996723853166359,
+     "max_speedometer_attack_2_masquerade": 0.9996584868409173,
+     "max_speedometer_attack_3_masquerade": 0.9982692651577185,
+     "reverse_light_off_attack_1_masquerade": 0.9999256407649966,
+     "reverse_light_off_attack_2_masquerade": 0.9983061501797758,
+     "reverse_light_off_attack_3_masquerade": 0.9524323388377977,
+     "reverse_light_on_attack_1_masquerade": 0.9947438629570674,
+     "reverse_light_on_attack_2_masquerade": 0.9989160106393723,
+     "reverse_light_on_attack_3_masquerade": 0.9991102632957045
+    },
+    "by_category": {
+     "correlated": {
+      "n_captures": 3,
+      "mean": 0.7794743014838497,
+      "std": 0.033775058954414156,
+      "median": 0.7825186965811965,
+      "min": 0.6812169312169312,
+      "min_at": [
+       400,
+       400
+      ],
+      "max": 0.873015873015873,
+      "max_at": [
+       400,
+       350
+      ],
+      "paper_best": [
+       "MatCorr-Correlation",
+       0.71,
+       0.88
+      ]
+     },
+     "max_engine": {
+      "n_captures": 1,
+      "mean": 0.5761339185284652,
+      "std": 0.07170743008641745,
+      "median": 0.5816478449087146,
+      "min": 0.3,
+      "min_at": [
+       400,
+       390
+      ],
+      "max": 0.7454545454545455,
+      "max_at": [
+       250,
+       160
+      ],
+      "paper_best": [
+       "Moriano22",
+       0.66,
+       1.0
+      ]
+     },
+     "max_speedo": {
+      "n_captures": 3,
+      "mean": 0.9992000457717574,
+      "std": 0.0012518380775902273,
+      "median": 0.9997038952789667,
+      "min": 0.9920634920634921,
+      "min_at": [
+       400,
+       320
+      ],
+      "max": 1.0,
+      "max_at": [
+       100,
+       90
+      ],
+      "paper_best": [
+       "Ganesan17",
+       0.64,
+       0.74
+      ]
+     },
+     "light_off": {
+      "n_captures": 3,
+      "mean": 0.9835547099275235,
+      "std": 0.00809965377035749,
+      "median": 0.9853187538136059,
+      "min": 0.9522792022792023,
+      "min_at": [
+       300,
+       230
+      ],
+      "max": 0.9950748620961387,
+      "max_at": [
+       100,
+       70
+      ],
+      "paper_best": [
+       "MatCorr-Distribution",
+       0.68,
+       0.76
+      ]
+     },
+     "light_on": {
+      "n_captures": 3,
+      "mean": 0.9975900456307147,
+      "std": 0.003716620957704573,
+      "median": 0.999141511597401,
+      "min": 0.9762731481481483,
+      "min_at": [
+       350,
+       260
+      ],
+      "max": 1.0,
+      "max_at": [
+       150,
+       100
+      ],
+      "paper_best": [
+       "Moriano22",
+       0.59,
+       0.69
+      ]
+     }
+    },
+    "mean_over_categories": 0.8671906042684622
+   }
+  },
+  "scr-data-ep3-nobytes-s0-20261206": {
+   "masq_recordings": 13,
+   "moriano": {
+    "grid": 180,
+    "aggregate": "max",
+    "per_capture_mean": {
+     "correlated_signal_attack_1_masquerade": 0.8375220711792034,
+     "correlated_signal_attack_2_masquerade": 0.9644522153856387,
+     "correlated_signal_attack_3_masquerade": 0.6330117815523698,
+     "max_engine_coolant_temp_attack_masquerade": 0.9267655011339274,
+     "max_speedometer_attack_1_masquerade": 0.9893249032677928,
+     "max_speedometer_attack_2_masquerade": 0.9993589077089183,
+     "max_speedometer_attack_3_masquerade": 0.9351073578067279,
+     "reverse_light_off_attack_1_masquerade": 0.9952974331159804,
+     "reverse_light_off_attack_2_masquerade": 1.0,
+     "reverse_light_off_attack_3_masquerade": 0.936997624328724,
+     "reverse_light_on_attack_1_masquerade": 0.9930003997748283,
+     "reverse_light_on_attack_2_masquerade": 0.9542424066908615,
+     "reverse_light_on_attack_3_masquerade": 0.9307746531658768
+    },
+    "by_category": {
+     "correlated": {
+      "n_captures": 3,
+      "mean": 0.8116620227057373,
+      "std": 0.04736605430140005,
+      "median": 0.8128521053250155,
+      "min": 0.6624184993750211,
+      "min_at": [
+       100,
+       100
+      ],
+      "max": 0.9259259259259259,
+      "max_at": [
+       300,
+       260
+      ],
+      "paper_best": [
+       "MatCorr-Correlation",
+       0.71,
+       0.88
+      ]
+     },
+     "max_engine": {
+      "n_captures": 1,
+      "mean": 0.9267655011339274,
+      "std": 0.04200329455518588,
+      "median": 0.9333333333333333,
+      "min": 0.71875,
+      "min_at": [
+       300,
+       270
+      ],
+      "max": 1.0,
+      "max_at": [
+       300,
+       240
+      ],
+      "paper_best": [
+       "Moriano22",
+       0.66,
+       1.0
+      ]
+     },
+     "max_speedo": {
+      "n_captures": 3,
+      "mean": 0.9745970562611462,
+      "std": 0.004176902976220718,
+      "median": 0.973899043923267,
+      "min": 0.9628815628815629,
+      "min_at": [
+       300,
+       230
+      ],
+      "max": 0.9892866941015089,
+      "max_at": [
+       400,
+       240
+      ],
+      "paper_best": [
+       "Ganesan17",
+       0.64,
+       0.74
+      ]
+     },
+     "light_off": {
+      "n_captures": 3,
+      "mean": 0.9774316858149016,
+      "std": 0.0071554373598211795,
+      "median": 0.9777259665621736,
+      "min": 0.9421810699588478,
+      "min_at": [
+       400,
+       330
+      ],
+      "max": 0.9947089947089948,
+      "max_at": [
+       400,
+       380
+      ],
+      "paper_best": [
+       "MatCorr-Distribution",
+       0.68,
+       0.76
+      ]
+     },
+     "light_on": {
+      "n_captures": 3,
+      "mean": 0.959339153210522,
+      "std": 0.007914234034327946,
+      "median": 0.9591450216450217,
+      "min": 0.9215563757230424,
+      "min_at": [
+       350,
+       310
+      ],
+      "max": 0.9829004329004328,
+      "max_at": [
+       400,
+       380
+      ],
+      "paper_best": [
+       "Moriano22",
+       0.59,
+       0.69
+      ]
+     }
+    },
+    "mean_over_categories": 0.9299590838252468
+   }
+  },
+  "scr-data-ep3-nobytes-s1-20261206": {
+   "masq_recordings": 13,
+   "moriano": {
+    "grid": 180,
+    "aggregate": "max",
+    "per_capture_mean": {
+     "correlated_signal_attack_1_masquerade": 0.936635539061859,
+     "correlated_signal_attack_2_masquerade": 0.8985336070815736,
+     "correlated_signal_attack_3_masquerade": 0.4451874597047725,
+     "max_engine_coolant_temp_attack_masquerade": 0.9619470939266154,
+     "max_speedometer_attack_1_masquerade": 0.9974906388527159,
+     "max_speedometer_attack_2_masquerade": 0.9988696892331479,
+     "max_speedometer_attack_3_masquerade": 0.9694210517237755,
+     "reverse_light_off_attack_1_masquerade": 0.9902236930822927,
+     "reverse_light_off_attack_2_masquerade": 0.9998000043169656,
+     "reverse_light_off_attack_3_masquerade": 0.9792998425315044,
+     "reverse_light_on_attack_1_masquerade": 0.9857882681772051,
+     "reverse_light_on_attack_2_masquerade": 0.9667692663075352,
+     "reverse_light_on_attack_3_masquerade": 0.9687248304807538
+    },
+    "by_category": {
+     "correlated": {
+      "n_captures": 3,
+      "mean": 0.7601188686160684,
+      "std": 0.06158565348424633,
+      "median": 0.7619047619047619,
+      "min": 0.5728715728715729,
+      "min_at": [
+       250,
+       210
+      ],
+      "max": 0.8962590833160681,
+      "max_at": [
+       300,
+       30
+      ],
+      "paper_best": [
+       "MatCorr-Correlation",
+       0.71,
+       0.88
+      ]
+     },
+     "max_engine": {
+      "n_captures": 1,
+      "mean": 0.9619470939266154,
+      "std": 0.04582641399609767,
+      "median": 0.9809653209109731,
+      "min": 0.8333333333333334,
+      "min_at": [
+       350,
+       350
+      ],
+      "max": 1.0,
+      "max_at": [
+       200,
+       120
+      ],
+      "paper_best": [
+       "Moriano22",
+       0.66,
+       1.0
+      ]
+     },
+     "max_speedo": {
+      "n_captures": 3,
+      "mean": 0.9885937932698796,
+      "std": 0.0056640053311691535,
+      "median": 0.9894485565394397,
+      "min": 0.9702755481144579,
+      "min_at": [
+       50,
+       50
+      ],
+      "max": 0.998015873015873,
+      "max_at": [
+       350,
+       300
+      ],
+      "paper_best": [
+       "Ganesan17",
+       0.64,
+       0.74
+      ]
+     },
+     "light_off": {
+      "n_captures": 3,
+      "mean": 0.9897745133102543,
+      "std": 0.00858496834527463,
+      "median": 0.9915430524061477,
+      "min": 0.9416666666666668,
+      "min_at": [
+       400,
+       290
+      ],
+      "max": 1.0,
+      "max_at": [
+       250,
+       230
+      ],
+      "paper_best": [
+       "MatCorr-Distribution",
+       0.68,
+       0.76
+      ]
+     },
+     "light_on": {
+      "n_captures": 3,
+      "mean": 0.9737607883218313,
+      "std": 0.0083030951586693,
+      "median": 0.9734693055257748,
+      "min": 0.9369172494172494,
+      "min_at": [
+       400,
+       250
+      ],
+      "max": 0.9952380952380953,
+      "max_at": [
+       400,
+       400
+      ],
+      "paper_best": [
+       "Moriano22",
+       0.59,
+       0.69
+      ]
+     }
+    },
+    "mean_over_categories": 0.9348390114889298
+   }
+  },
+  "scr-data-ep3-nobytes-s2-20261206": {
+   "masq_recordings": 13,
+   "moriano": {
+    "grid": 180,
+    "aggregate": "max",
+    "per_capture_mean": {
+     "correlated_signal_attack_1_masquerade": 0.9088183803271891,
+     "correlated_signal_attack_2_masquerade": 0.9259974736401891,
+     "correlated_signal_attack_3_masquerade": 0.23764265005260776,
+     "max_engine_coolant_temp_attack_masquerade": 0.9495142708909291,
+     "max_speedometer_attack_1_masquerade": 0.9871038708618487,
+     "max_speedometer_attack_2_masquerade": 0.9990273154000875,
+     "max_speedometer_attack_3_masquerade": 0.9444428324483103,
+     "reverse_light_off_attack_1_masquerade": 0.9997033547835937,
+     "reverse_light_off_attack_2_masquerade": 0.9916492899058922,
+     "reverse_light_off_attack_3_masquerade": 0.990701474512925,
+     "reverse_light_on_attack_1_masquerade": 0.9961029770697873,
+     "reverse_light_on_attack_2_masquerade": 0.9699768123626702,
+     "reverse_light_on_attack_3_masquerade": 0.9929785100177131
+    },
+    "by_category": {
+     "correlated": {
+      "n_captures": 3,
+      "mean": 0.6908195013399954,
+      "std": 0.06590154511012228,
+      "median": 0.6666666666666666,
+      "min": 0.49107142857142855,
+      "min_at": [
+       350,
+       330
+      ],
+      "max": 0.8074417263340884,
+      "max_at": [
+       300,
+       30
+      ],
+      "paper_best": [
+       "MatCorr-Correlation",
+       0.71,
+       0.88
+      ]
+     },
+     "max_engine": {
+      "n_captures": 1,
+      "mean": 0.9495142708909291,
+      "std": 0.043642922063440975,
+      "median": 0.9609116373822256,
+      "min": 0.78125,
+      "min_at": [
+       300,
+       270
+      ],
+      "max": 1.0,
+      "max_at": [
+       200,
+       120
+      ],
+      "paper_best": [
+       "Moriano22",
+       0.66,
+       1.0
+      ]
+     },
+     "max_speedo": {
+      "n_captures": 3,
+      "mean": 0.9768580062367489,
+      "std": 0.007928103670141726,
+      "median": 0.9774305996282867,
+      "min": 0.9572845804988662,
+      "min_at": [
+       350,
+       320
+      ],
+      "max": 0.9897017899631079,
+      "max_at": [
+       400,
+       20
+      ],
+      "paper_best": [
+       "Ganesan17",
+       0.64,
+       0.74
+      ]
+     },
+     "light_off": {
+      "n_captures": 3,
+      "mean": 0.9940180397341369,
+      "std": 0.0036006186553950966,
+      "median": 0.9947022622468504,
+      "min": 0.9761904761904763,
+      "min_at": [
+       400,
+       400
+      ],
+      "max": 1.0,
+      "max_at": [
+       250,
+       210
+      ],
+      "paper_best": [
+       "MatCorr-Distribution",
+       0.68,
+       0.76
+      ]
+     },
+     "light_on": {
+      "n_captures": 3,
+      "mean": 0.9863527664833902,
+      "std": 0.008517400687086878,
+      "median": 0.9858438283774882,
+      "min": 0.9555555555555556,
+      "min_at": [
+       350,
+       340
+      ],
+      "max": 1.0,
+      "max_at": [
+       250,
+       190
+      ],
+      "paper_best": [
+       "Moriano22",
+       0.59,
+       0.69
+      ]
+     }
+    },
+    "mean_over_categories": 0.9195125169370402
+   }
+  },
+  "scr-data-ep3-idonly-s0-20261206": {
+   "masq_recordings": 13,
+   "moriano": {
+    "grid": 180,
+    "aggregate": "max",
+    "per_capture_mean": {
+     "correlated_signal_attack_1_masquerade": 0.7828409195812817,
+     "correlated_signal_attack_2_masquerade": 0.9394440589663924,
+     "correlated_signal_attack_3_masquerade": 0.8283178852168602,
+     "max_engine_coolant_temp_attack_masquerade": 0.8970173589403869,
+     "max_speedometer_attack_1_masquerade": 0.9982046447205164,
+     "max_speedometer_attack_2_masquerade": 0.9978190133056218,
+     "max_speedometer_attack_3_masquerade": 0.9871068280220555,
+     "reverse_light_off_attack_1_masquerade": 1.0,
+     "reverse_light_off_attack_2_masquerade": 0.9999644107565768,
+     "reverse_light_off_attack_3_masquerade": 0.8707814528445174,
+     "reverse_light_on_attack_1_masquerade": 0.9561163168527512,
+     "reverse_light_on_attack_2_masquerade": 0.9146551299713765,
+     "reverse_light_on_attack_3_masquerade": 0.9147490482163474
+    },
+    "by_category": {
+     "correlated": {
+      "n_captures": 3,
+      "mean": 0.8502009545881779,
+      "std": 0.05952142923067533,
+      "median": 0.8613681891025642,
+      "min": 0.7029761904761904,
+      "min_at": [
+       350,
+       330
+      ],
+      "max": 0.9629629629629629,
+      "max_at": [
+       400,
+       380
+      ],
+      "paper_best": [
+       "MatCorr-Correlation",
+       0.71,
+       0.88
+      ]
+     },
+     "max_engine": {
+      "n_captures": 1,
+      "mean": 0.8970173589403869,
+      "std": 0.04911281458171237,
+      "median": 0.9002262443438915,
+      "min": 0.75,
+      "min_at": [
+       300,
+       270
+      ],
+      "max": 1.0,
+      "max_at": [
+       300,
+       290
+      ],
+      "paper_best": [
+       "Moriano22",
+       0.66,
+       1.0
+      ]
+     },
+     "max_speedo": {
+      "n_captures": 3,
+      "mean": 0.9943768286827311,
+      "std": 0.004700007386013185,
+      "median": 0.995940170940171,
+      "min": 0.9786873669725228,
+      "min_at": [
+       50,
+       10
+      ],
+      "max": 1.0,
+      "max_at": [
+       350,
+       270
+      ],
+      "paper_best": [
+       "Ganesan17",
+       0.64,
+       0.74
+      ]
+     },
+     "light_off": {
+      "n_captures": 3,
+      "mean": 0.9569152878670314,
+      "std": 0.007539233889696315,
+      "median": 0.9562996031746032,
+      "min": 0.9313131313131313,
+      "min_at": [
+       250,
+       230
+      ],
+      "max": 0.9743589743589745,
+      "max_at": [
+       250,
+       210
+      ],
+      "paper_best": [
+       "MatCorr-Distribution",
+       0.68,
+       0.76
+      ]
+     },
+     "light_on": {
+      "n_captures": 3,
+      "mean": 0.9285068316801584,
+      "std": 0.013519857552307906,
+      "median": 0.9292212734538987,
+      "min": 0.8702041785375118,
+      "min_at": [
+       400,
+       310
+      ],
+      "max": 0.9568894068894069,
+      "max_at": [
+       350,
+       250
+      ],
+      "paper_best": [
+       "Moriano22",
+       0.59,
+       0.69
+      ]
+     }
+    },
+    "mean_over_categories": 0.9254034523516971
+   }
+  },
+  "scr-data-ep3-idonly-s1-20261206": {
+   "masq_recordings": 13,
+   "moriano": {
+    "grid": 180,
+    "aggregate": "max",
+    "per_capture_mean": {
+     "correlated_signal_attack_1_masquerade": 0.8995350396407841,
+     "correlated_signal_attack_2_masquerade": 0.7485589754398676,
+     "correlated_signal_attack_3_masquerade": 0.8599005693090669,
+     "max_engine_coolant_temp_attack_masquerade": 0.9336247123565661,
+     "max_speedometer_attack_1_masquerade": 0.9999330863296347,
+     "max_speedometer_attack_2_masquerade": 0.9976362660879292,
+     "max_speedometer_attack_3_masquerade": 0.9622362510358995,
+     "reverse_light_off_attack_1_masquerade": 0.999944598236509,
+     "reverse_light_off_attack_2_masquerade": 1.0,
+     "reverse_light_off_attack_3_masquerade": 0.9927782598684595,
+     "reverse_light_on_attack_1_masquerade": 0.9670319860542868,
+     "reverse_light_on_attack_2_masquerade": 0.944743533829929,
+     "reverse_light_on_attack_3_masquerade": 0.9899255285583558
+    },
+    "by_category": {
+     "correlated": {
+      "n_captures": 3,
+      "mean": 0.8359981947965729,
+      "std": 0.051121133677953436,
+      "median": 0.8305334912671869,
+      "min": 0.6775132275132275,
+      "min_at": [
+       200,
+       120
+      ],
+      "max": 0.9583333333333334,
+      "max_at": [
+       400,
+       320
+      ],
+      "paper_best": [
+       "MatCorr-Correlation",
+       0.71,
+       0.88
+      ]
+     },
+     "max_engine": {
+      "n_captures": 1,
+      "mean": 0.9336247123565661,
+      "std": 0.059138943370966056,
+      "median": 0.9529034690799396,
+      "min": 0.7575757575757576,
+      "min_at": [
+       200,
+       190
+      ],
+      "max": 1.0,
+      "max_at": [
+       200,
+       180
+      ],
+      "paper_best": [
+       "Moriano22",
+       0.66,
+       1.0
+      ]
+     },
+     "max_speedo": {
+      "n_captures": 3,
+      "mean": 0.9866018678178212,
+      "std": 0.0036803835727868676,
+      "median": 0.9867805523293329,
+      "min": 0.9758075405459886,
+      "min_at": [
+       50,
+       40
+      ],
+      "max": 1.0,
+      "max_at": [
+       350,
+       310
+      ],
+      "paper_best": [
+       "Ganesan17",
+       0.64,
+       0.74
+      ]
+     },
+     "light_off": {
+      "n_captures": 3,
+      "mean": 0.9975742860349895,
+      "std": 0.003426040709446225,
+      "median": 0.9987296923086224,
+      "min": 0.9840005182018396,
+      "min_at": [
+       50,
+       40
+      ],
+      "max": 1.0,
+      "max_at": [
+       250,
+       120
+      ],
+      "paper_best": [
+       "MatCorr-Distribution",
+       0.68,
+       0.76
+      ]
+     },
+     "light_on": {
+      "n_captures": 3,
+      "mean": 0.9672336828141905,
+      "std": 0.009302252589244973,
+      "median": 0.9678132672656279,
+      "min": 0.9333333333333332,
+      "min_at": [
+       400,
+       300
+      ],
+      "max": 0.9925925925925926,
+      "max_at": [
+       400,
+       270
+      ],
+      "paper_best": [
+       "Moriano22",
+       0.59,
+       0.69
+      ]
+     }
+    },
+    "mean_over_categories": 0.944206548764028
+   }
+  },
+  "scr-data-ep3-idonly-s2-20261206": {
+   "masq_recordings": 13,
+   "moriano": {
+    "grid": 180,
+    "aggregate": "max",
+    "per_capture_mean": {
+     "correlated_signal_attack_1_masquerade": 0.6710998755466117,
+     "correlated_signal_attack_2_masquerade": 0.4374397654650437,
+     "correlated_signal_attack_3_masquerade": 0.9107714168280545,
+     "max_engine_coolant_temp_attack_masquerade": 0.9600882376511335,
+     "max_speedometer_attack_1_masquerade": 0.9999894081839825,
+     "max_speedometer_attack_2_masquerade": 0.9776821128014828,
+     "max_speedometer_attack_3_masquerade": 0.9825881768837187,
+     "reverse_light_off_attack_1_masquerade": 1.0,
+     "reverse_light_off_attack_2_masquerade": 0.996828642035425,
+     "reverse_light_off_attack_3_masquerade": 0.9357449805194344,
+     "reverse_light_on_attack_1_masquerade": 0.9891448216796217,
+     "reverse_light_on_attack_2_masquerade": 0.9654982964392181,
+     "reverse_light_on_attack_3_masquerade": 0.9758531614738134
+    },
+    "by_category": {
+     "correlated": {
+      "n_captures": 3,
+      "mean": 0.67310368594657,
+      "std": 0.07329182774930186,
+      "median": 0.6816187527316908,
+      "min": 0.5259259259259259,
+      "min_at": [
+       400,
+       250
+      ],
+      "max": 0.8266203703703704,
+      "max_at": [
+       150,
+       130
+      ],
+      "paper_best": [
+       "MatCorr-Correlation",
+       0.71,
+       0.88
+      ]
+     },
+     "max_engine": {
+      "n_captures": 1,
+      "mean": 0.9600882376511335,
+      "std": 0.03871120088303463,
+      "median": 0.9694638694638695,
+      "min": 0.8181818181818181,
+      "min_at": [
+       200,
+       190
+      ],
+      "max": 1.0,
+      "max_at": [
+       200,
+       140
+      ],
+      "paper_best": [
+       "Moriano22",
+       0.66,
+       1.0
+      ]
+     },
+     "max_speedo": {
+      "n_captures": 3,
+      "mean": 0.9867532326230614,
+      "std": 0.0034921231035347547,
+      "median": 0.9872215912816936,
+      "min": 0.9752059593128055,
+      "min_at": [
+       50,
+       40
+      ],
+      "max": 0.9969135802469135,
+      "max_at": [
+       400,
+       360
+      ],
+      "paper_best": [
+       "Ganesan17",
+       0.64,
+       0.74
+      ]
+     },
+     "light_off": {
+      "n_captures": 3,
+      "mean": 0.9775245408516199,
+      "std": 0.0075769355486298776,
+      "median": 0.9772247942386831,
+      "min": 0.9540598290598291,
+      "min_at": [
+       400,
+       230
+      ],
+      "max": 0.992166342364511,
+      "max_at": [
+       100,
+       60
+      ],
+      "paper_best": [
+       "MatCorr-Distribution",
+       0.68,
+       0.76
+      ]
+     },
+     "light_on": {
+      "n_captures": 3,
+      "mean": 0.9768320931975513,
+      "std": 0.008865065731741444,
+      "median": 0.9772375479143449,
+      "min": 0.9346574721574722,
+      "min_at": [
+       350,
+       310
+      ],
+      "max": 0.9921536796536796,
+      "max_at": [
+       350,
+       240
+      ],
+      "paper_best": [
+       "Moriano22",
+       0.59,
+       0.69
+      ]
+     }
+    },
+    "mean_over_categories": 0.9148603580539871
+   }
+  }
+ },
+ "hwy_vs_moriano": {
+  "reference": 0.664,
+  "values": [
+   0.9534193188958777,
+   0.9162461125333727,
+   0.9178785296573151
+  ],
+  "all_above": true
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "name": "rr-bert-s2-20261219",
+ "sets": {
+  "dev": 1760,
+  "cal": 8334,
+  "test": 3090
+ },
+ "commit": "ea97fd41404a38be0e7da948c62d09249c0ebe4a"
+}

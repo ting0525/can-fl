@@ -1,0 +1,18 @@
+{
+ "dataset": "road",
+ "cmd": "supervised",
+ "split": "v2",
+ "name": "rr-sup-s2-20261219",
+ "per_class": 2000,
+ "lr": 3e-05,
+ "batch": 4,
+ "accum": 4,
+ "seed": 2,
+ "epochs": 3,
+ "sets": "dev,cal,test",
+ "commit": "ea97fd41404a38be0e7da948c62d09249c0ebe4a",
+ "kind": "modernbert",
+ "window": 128,
+ "decimals": 0,
+ "train_windows": 8645
+}

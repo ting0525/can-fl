@@ -1,0 +1,94 @@
+{
+ "name": "rr-sup-s1-20261219",
+ "config": {
+  "dataset": "road",
+  "cmd": "supervised",
+  "split": "v2",
+  "name": "rr-sup-s1-20261219",
+  "per_class": 2000,
+  "lr": 3e-05,
+  "batch": 4,
+  "accum": 4,
+  "seed": 1,
+  "epochs": 3,
+  "sets": "dev,cal,test",
+  "commit": "ea97fd41404a38be0e7da948c62d09249c0ebe4a",
+  "kind": "modernbert",
+  "window": 128,
+  "decimals": 0,
+  "train_windows": 8645
+ },
+ "minutes": 53.016500159104666,
+ "mean": {
+  "n": 3090,
+  "auc": 0.9829851674641149,
+  "threshold": 6.443262100219721e-06,
+  "precision": 0.9817554240631163,
+  "recall": 0.9526315789473684,
+  "f1": 0.9669742593491986,
+  "fpr": 0.037,
+  "balanced_acc": 0.9578157894736843,
+  "per_attack": {
+   "correlated_signal": {
+    "n": 246,
+    "auc": 1.0,
+    "recall": 1.0
+   },
+   "max_engine_coolant_temp": {
+    "n": 43,
+    "auc": 0.6049186046511628,
+    "recall": 0.11627906976744186
+   },
+   "max_speedometer": {
+    "n": 250,
+    "auc": 1.0,
+    "recall": 1.0
+   },
+   "reverse_light_off": {
+    "n": 132,
+    "auc": 0.9985454545454545,
+    "recall": 1.0
+   },
+   "reverse_light_on": {
+    "n": 250,
+    "auc": 1.0,
+    "recall": 1.0
+   },
+   "fuzzing": {
+    "n": 13,
+    "auc": 0.9999999999999999,
+    "recall": 1.0
+   },
+   "accelerator": {
+    "n": 250,
+    "auc": 0.992704,
+    "recall": 0.94
+   },
+   "masq_correlated_signal": {
+    "n": 236,
+    "auc": 0.9999915254237288,
+    "recall": 1.0
+   },
+   "masq_max_engine_coolant_temp": {
+    "n": 43,
+    "auc": 0.6793255813953489,
+    "recall": 0.16279069767441862
+   },
+   "masq_max_speedometer": {
+    "n": 250,
+    "auc": 0.999996,
+    "recall": 1.0
+   },
+   "masq_reverse_light_off": {
+    "n": 127,
+    "auc": 0.9979527559055118,
+    "recall": 0.9921259842519685
+   },
+   "masq_reverse_light_on": {
+    "n": 250,
+    "auc": 0.9899819999999999,
+    "recall": 0.964
+   }
+  }
+ }
+}

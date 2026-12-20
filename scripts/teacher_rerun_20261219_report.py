@@ -194,6 +194,26 @@ def main():
             f" | {'✓' if r.get('diff_ok', True) else '✗'} | {r.get('gpu') or '—'}"
             f" | {r.get('updates', '—')} | {r.get('stopped_by_time', '—')} |"
         )
+    md += [
+        "",
+        "## 這個資料夾的檔案",
+        "",
+        "| 檔案 | 內容 |",
+        "|---|---|",
+        "| `windows.json` | 開發、校準、測試集的指標、配對差、判定、兩種分數算法、設定核對"
+        "（`teacher_rerun_20261219_eval.py` 產生） |",
+        "| `captures.json` | 13 段偽裝錄製的 Moriano 規則，含拿掉位元組、只有 ID 的老師 |",
+        "| `eval.log` | 上面兩個檔的產生紀錄（每個老師的 Moriano 和花的時間） |",
+        "| `runs/<老師>/` | 每個對照老師的 `config.json`（訓練設定、commit、GPU）、"
+        "`train.json`（每次驗證的損失）、`msgscores-final.json`（打分的集合大小）；"
+        "監督式上限是 `config.json`、`metrics.json` |",
+        "| `score-files-sha256.txt` | 逐條分數和整段打分（`*.npz`，不進 git）的 sha256；"
+        "檔案在筆電 `C:\\Users\\asd45\\data\\can-fl\\teacher-road\\runs\\` "
+        "和主機的 `~/data/can-fl/teacher-road/runs/` |",
+        "",
+        "權重（`best/`）不抓回筆電：一次讀 128 條、只用 `highway_long`、監督式上限在主機一，"
+        "其他在主機二（12/20 起在 `/data/tim/can-fl`，`~/data/can-fl` 是捷徑）。",
+    ]
     (res / "README.md").write_text("\n".join(md) + "\n", encoding="utf-8", newline="\n")
     print("wrote", res / "README.md")
 
