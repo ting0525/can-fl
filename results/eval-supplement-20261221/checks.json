@@ -1,0 +1,153 @@
+{
+ "note": "事後分析，只報數字，不下判定，不改定案老師或學生（2.2-22）",
+ "0a_0b": {
+  "ok": true,
+  "models": {
+   "scr-data-ep3-s0-20261127": {
+    "pooled_auc": 0.9723382775119617,
+    "expect": 0.9723,
+    "ok": true,
+    "dev_same_windows": true,
+    "test_same_windows": true
+   },
+   "scr-data-ep3-s1-confirm-20261129": {
+    "pooled_auc": 0.9727617224880383,
+    "expect": 0.9728,
+    "ok": true,
+    "dev_same_windows": true,
+    "test_same_windows": true
+   },
+   "scr-data-ep3-s2-confirm-20261129": {
+    "pooled_auc": 0.9711961722488038,
+    "expect": 0.9712,
+    "ok": true,
+    "dev_same_windows": true,
+    "test_same_windows": true
+   },
+   "scr-data-ep3-scratch-s0-20261203": {
+    "pooled_auc": 0.9562196172248804,
+    "expect": 0.9562,
+    "ok": true,
+    "dev_same_windows": true,
+    "test_same_windows": true
+   },
+   "scr-data-ep3-scratch-s1-20261203": {
+    "pooled_auc": 0.9631612440191387,
+    "expect": 0.9632,
+    "ok": true,
+    "dev_same_windows": true,
+    "test_same_windows": true
+   },
+   "scr-data-ep3-scratch-s2-20261203": {
+    "pooled_auc": 0.9605,
+    "expect": 0.9605,
+    "ok": true,
+    "dev_same_windows": true,
+    "test_same_windows": true
+   }
+  }
+ },
+ "0c": {
+  "ok": true,
+  "runs": {
+   "student-fm-guided-20261129/C1b/main-M-s0": {
+    "abs_diff": {
+     "macro10": 1.1102230246251565e-16,
+     "macro12": 2.220446049250313e-16,
+     "tpr": 0.0
+    },
+    "ok": true
+   },
+   "student-fm-guided-20261129/C1b/main-M-s1": {
+    "abs_diff": {
+     "macro10": 1.1102230246251565e-16,
+     "macro12": 1.1102230246251565e-16,
+     "tpr": 0.0
+    },
+    "ok": true
+   },
+   "student-fm-guided-20261129/C1b/main-M-s2": {
+    "abs_diff": {
+     "macro10": 0.0,
+     "macro12": 0.0,
+     "tpr": 0.0
+    },
+    "ok": true
+   },
+   "student-fm-guided-20261129/C1b/C-M-s0": {
+    "abs_diff": {
+     "macro10": 0.0,
+     "macro12": 0.0,
+     "tpr": 0.0
+    },
+    "ok": true
+   },
+   "student-fm-guided-20261129/C1b/C-M-s1": {
+    "abs_diff": {
+     "macro10": 0.0,
+     "macro12": 0.0,
+     "tpr": 0.0
+    },
+    "ok": true
+   },
+   "student-fm-guided-20261129/C1b/C-M-s2": {
+    "abs_diff": {
+     "macro10": 0.0,
+     "macro12": 0.0,
+     "tpr": 0.0
+    },
+    "ok": true
+   },
+   "student-fm-guided-20261129/C1b/S1-M-s0": {
+    "abs_diff": {
+     "macro10": 0.0,
+     "macro12": 0.0,
+     "tpr": 0.0
+    },
+    "ok": true
+   },
+   "student-fm-guided-20261129/C1b/S1-M-s1": {
+    "abs_diff": {
+     "macro10": 0.0,
+     "macro12": 1.1102230246251565e-16,
+     "tpr": 0.0
+    },
+    "ok": true
+   },
+   "student-fm-guided-20261129/C1b/S1-M-s2": {
+    "abs_diff": {
+     "macro10": 0.0,
+     "macro12": 2.220446049250313e-16,
+     "tpr": 0.0
+    },
+    "ok": true
+   }
+  }
+ },
+ "0d": {
+  "n_test": 3090,
+  "n_ok": true,
+  "label_ok": true,
+  "recording_ok": true,
+  "ok": true
+ },
+ "0e": {
+  "scr-data-ep3-s0-20261127": {
+   "n_windows": 1840,
+   "max_abs_diff": 1.3351440433240214e-06,
+   "mean_abs_diff": 2.5326791012023424e-07
+  },
+  "scr-data-ep3-s1-confirm-20261129": {
+   "n_windows": 1840,
+   "max_abs_diff": 1.3351440433240214e-06,
+   "mean_abs_diff": 2.4077684977185244e-07
+  },
+  "scr-data-ep3-s2-confirm-20261129": {
+   "n_windows": 1840,
+   "max_abs_diff": 1.1444091789769573e-06,
+   "mean_abs_diff": 2.486550289214773e-07
+  },
+  "ok": true
+ },
+ "ok": true
+}

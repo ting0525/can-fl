@@ -46,4 +46,4 @@
 - [說法與證據](claims/README.md)｜論文論點、依據與限制。
 - [文獻：用 ROAD 的論文（11/30）](lit-survey-20261130-road-papers.md)｜最新的文獻整理。
 - [實作規劃](implementation-plan.md)｜模組規劃與介面設計。已完成的實驗以此進度頁與結果檔為準。
-- HTML 報告（給人看的整理版）在筆電的 `C:\Users\asd45\thesis\論文文件\10-HTML報告\`，先開 `00 報告導覽.html`；見 `AGENTS.md`「報告與論文文件」。
+- HTML 報告（給人看的整理版）在筆電的 `C:\Users\asd45\Desktop\thesis\論文文件\10-HTML報告\`，先開 `00 報告導覽.html`；見 `AGENTS.md`「報告與論文文件」。
