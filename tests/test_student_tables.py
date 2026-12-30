@@ -732,3 +732,122 @@ def test_fit_packs_and_score_need_the_locked_calibration(
         write_lock(script, good)  # the same command works with the right lock
         run_script(script, monkeypatch, op, *argv)
         assert Path(argv[-1]).exists()
+
+
+# ---------- one score per message (2.3-22, section 4) ----------
+
+# One normal window of three IDs. Pairs: (1,2) twice, (2,3), (3,1) and (2,1) once each, so
+# row[1] = 2, row[2] = 2, row[3] = 1, and nid = 4.
+THREE_IDS = stack(window([1, 2, 3, 1, 2, 1]))
+# The scored window: pairs (1,2) (2,3) (3,3) (3,1) (1,1), so the terms are
+# -log(2.25/3), -log(1.25/3), -log(0.25/2), -log(1.25/2), -log(0.25/3)
+HAND_ORDER = [0.2876820724517809, 0.8754687373538999, 2.0794415416798357]
+HAND_ORDER += [0.4700036292457356, 2.4849066497880004]
+HAND_VALUE = [0, 0, 1, 0, 1, 0]
+
+
+@pytest.fixture
+def by_hand():
+    ids, data = window([1, 2, 3, 3, 1, 1])
+    data[2, 0] = 31  # never seen for ID 3
+    data[4, 0], data[4, 5] = 20, 7  # ID 1 with a value of ID 2 and one more: still 1
+    return tables.count([THREE_IDS]), ids[None], data[None]
+
+
+def random_windows(n, frames=128):
+    rng = np.random.default_rng(3)
+    data = np.zeros((n, frames, 8), np.uint8)
+    data[..., 0] = rng.integers(10, 40, (n, frames))
+    return rng.integers(1, 4, (n, frames)), data
+
+
+def test_message_scores_of_the_hand_example(by_hand):
+    counted, ids, data = by_hand
+    assert counted.nid == 4
+    np.testing.assert_allclose(tables.message_order_scores(counted, ids), [HAND_ORDER], rtol=1e-12)
+    np.testing.assert_array_equal(tables.message_value_scores(counted, ids, data), [HAND_VALUE])
+    # order: x / 2; value: unchanged; frame 1 has the value score only
+    out = tables.message_scores(counted, tables.Alignment(0.0, 2.0, 0.0, 0.0), ids, data)
+    want = [0, 0.14384103622589045, 1, 1.0397207708399179, 1, 1.2424533248940002]
+    np.testing.assert_allclose(out, [want], rtol=1e-6)
+
+
+def test_message_calibration_with_no_unseen_value(counted):
+    ids, data = NORMAL
+    assert not tables.message_value_scores(counted, ids, data).any()
+    alignment = tables.calibrate_messages(counted, ids, data)
+    assert (alignment.value_median, alignment.value_q99) == (0, 0)
+    np.testing.assert_array_equal(tables.align([0, 1], 0, 0), [0, 1])  # no division by zero
+    # the first frame shows the aligned value score alone: 0 -> 0 and 1 -> 1
+    new = data.copy()
+    new[1, 0, 0] = 99
+    out = tables.message_scores(counted, alignment, ids, new)
+    assert out[:, 0].tolist() == [0, 1]
+
+
+def test_message_calibration_with_constant_order_scores(counted, monkeypatch):
+    ids, data = NORMAL
+    level = 3.0
+    monkeypatch.setattr(
+        tables, "message_order_scores", lambda t, A: np.full((len(A), A.shape[1] - 1), level)
+    )
+    alignment = tables.calibrate_messages(counted, ids, data)
+    assert (alignment.order_median, alignment.order_q99) == (3, 3)
+    level = 4.0
+    out = tables.message_scores(counted, alignment, ids, data)
+    assert (out[:, 1:] == 1).all() and (out[:, 0] == 0).all()
+
+
+def test_message_calibration_uses_every_valid_score(by_hand):
+    counted, ids, data = by_hand
+    alignment = tables.calibrate_messages(counted, ids, data)
+    # five order scores (none for the first frame): the middle one, and 0.96 of the way from the
+    # fourth to the fifth; six value scores 0 0 0 0 1 1
+    assert alignment.order_median == pytest.approx(0.8754687373538999)
+    assert alignment.order_q99 == pytest.approx(2.0794415416798357 + 0.96 * math.log(1.5))
+    assert (alignment.value_median, alignment.value_q99) == (0, 1)
+
+
+def test_first_message_is_scored_by_the_value_table_only(counted):
+    ids, data = stack(window([1, 2, 1, 2, 1, 2]))
+    data[0, 4, 0] = 99  # one new value, so that the scores are not all the same
+    alignment = tables.calibrate_messages(counted, *NORMAL)
+    before = tables.message_scores(counted, alignment, ids, data)
+    ids[0, 0], data[0, 0, 0] = 2, 20  # every byte is known for ID 2, but (2, 2) was never seen
+    assert counted.pair_count[2 * tables.ID_LIMIT + 2] == 0
+    after = tables.message_scores(counted, alignment, ids, data)
+    assert after[0, 0] == before[0, 0] == 0
+    assert after[0, 1] > before[0, 1]  # the pair is charged to the second message
+    np.testing.assert_array_equal(after[0, 2:], before[0, 2:])
+
+
+def test_message_scores_are_float32_with_one_row_per_window(counted):
+    ids, data = random_windows(5)
+    alignment = tables.calibrate_messages(counted, *NORMAL)
+    out = tables.message_scores(counted, alignment, ids, data)
+    assert out.shape == (5, 128) and out.dtype == np.float32
+
+
+def test_unusable_message_scores_are_refused(counted):
+    ids, data = NORMAL
+    cases = {
+        "all the same": tables.Alignment(1e6, 1e6, 0.0, 0.0),  # order far below 0, no new value
+        "finite": tables.Alignment(math.nan, 1.0, 0.0, 0.0),
+        "must be finite": tables.Alignment(-1e300, -1e300, 0.0, 0.0),  # infinite as float32
+    }
+    for words, alignment in cases.items():
+        with np.errstate(over="ignore"), pytest.raises(ValueError, match=words):
+            tables.message_scores(counted, alignment, ids, data)
+    with pytest.raises(ValueError, match="all the same"):
+        tables.message_scores(counted, tables.Alignment(0.0, 1.0, 0.0, 0.0), ids[:0], data[:0])
+
+
+def test_message_scores_agree_with_the_window_scores(counted, monkeypatch):
+    ids, data = random_windows(7)
+    monkeypatch.setattr(tables, "BATCH", 3)  # the last batch is not full
+    order = tables.message_order_scores(counted, ids)
+    assert order.shape == (7, 127)
+    top5 = np.sort(order, axis=1)[:, -5:].mean(axis=1)
+    np.testing.assert_array_equal(top5, tables.order_scores(counted, ids))
+    value = tables.message_value_scores(counted, ids, data)
+    np.testing.assert_array_equal(value.sum(axis=1), tables.value_scores(counted, ids, data))

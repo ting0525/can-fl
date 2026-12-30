@@ -11,6 +11,11 @@ A window is one row of ``A`` (CAN IDs, [windows, frames]) and ``B`` (payload byt
 
 ``both`` aligns each score on calibration half A (median -> 0, q99 -> 1, denominator at least 1)
 and takes the larger one.
+
+The ``message_*`` functions keep one score per frame instead (docs/steps/2.3-22-exam-revision.md,
+section 4): the ``-log`` term of the pair that ends at the frame, and 0 or 1 for a byte value never
+seen for that ID. They are aligned in the same way, on all frames of calibration half A. The first
+frame of a window has no previous ID inside the window, so only the value table scores it.
 """
 
 import hashlib
@@ -96,27 +101,37 @@ def count(batches):
     return Tables(pair_count, seen)
 
 
-def order_scores(tables, A):
-    A = _checked(A)
+def _surprises(tables, A):
+    """Batches of checked windows: (first window, ``-log`` term of every pair in the window)."""
     row, unseen_share = tables.row, 1 / tables.nid
-    out = np.empty(len(A))
     for first in range(0, len(A), BATCH):
         part = A[first : first + BATCH]
         previous = part[:, :-1]
         times = tables.pair_count[previous * ID_LIMIT + part[:, 1:]]
-        surprise = -np.log((times + unseen_share) / (row[previous] + 1))
-        out[first : first + len(part)] = np.sort(surprise, 1)[:, -TOP:].mean(1)
+        yield first, -np.log((times + unseen_share) / (row[previous] + 1))
+
+
+def _new_values(tables, A, B):
+    """Batches of checked windows: (first window, whether a frame has an unseen byte value)."""
+    position = np.arange(MAX_DLC)
+    for first in range(0, len(A), BATCH):
+        ids, payload = A[first : first + BATCH], B[first : first + BATCH]
+        yield first, (~tables.seen[ids[:, :, None], position, payload]).any(axis=2)
+
+
+def order_scores(tables, A):
+    A = _checked(A)
+    out = np.empty(len(A))
+    for first, surprise in _surprises(tables, A):
+        out[first : first + len(surprise)] = np.sort(surprise, 1)[:, -TOP:].mean(1)
     return out
 
 
 def value_scores(tables, A, B):
     A, B = _checked(A, B)
-    position = np.arange(MAX_DLC)
     out = np.empty(len(A))
-    for first in range(0, len(A), BATCH):
-        ids, payload = A[first : first + BATCH], B[first : first + BATCH]
-        new = ~tables.seen[ids[:, :, None], position, payload]
-        out[first : first + len(ids)] = new.any(axis=2).sum(axis=1)
+    for first, new in _new_values(tables, A, B):
+        out[first : first + len(new)] = new.sum(axis=1)
     return out
 
 
@@ -143,6 +158,52 @@ def scores(tables, alignment, A, B):
         align(value, alignment.value_median, alignment.value_q99),
     )
     return {"order": order, "value": value, "both": both}
+
+
+def message_order_scores(tables, A):
+    """[windows, frames - 1]: column j belongs to frame j + 1; the first frame has no score."""
+    A = _checked(A)
+    out = np.empty((len(A), A.shape[1] - 1))
+    for first, surprise in _surprises(tables, A):
+        out[first : first + len(surprise)] = surprise
+    return out
+
+
+def message_value_scores(tables, A, B):
+    """[windows, frames]: 1 if any byte of the frame has a value never seen for its ID, else 0."""
+    A, B = _checked(A, B)
+    out = np.empty(A.shape)
+    for first, new in _new_values(tables, A, B):
+        out[first : first + len(new)] = new
+    return out
+
+
+def calibrate_messages(tables, A, B):
+    """Alignment of the per-message scores from normal calibration windows (pass half A only)."""
+    order, value = message_order_scores(tables, A), message_value_scores(tables, A, B)
+    return Alignment(
+        float(np.quantile(order, 0.5)),
+        float(np.quantile(order, 0.99)),
+        float(np.quantile(value, 0.5)),
+        float(np.quantile(value, 0.99)),
+    )
+
+
+def message_scores(tables, alignment, A, B):
+    """The combined score of every frame, float32 [windows, frames].
+
+    ``alignment`` comes from ``calibrate_messages``. Raises ValueError if the scores cannot be a
+    distillation target: NaN, infinite, or all the same.
+    """
+    out = align(message_value_scores(tables, A, B), alignment.value_median, alignment.value_q99)
+    order = align(message_order_scores(tables, A), alignment.order_median, alignment.order_q99)
+    out[:, 1:] = np.maximum(out[:, 1:], order)
+    out = out.astype(np.float32)
+    if not np.isfinite(out).all():
+        raise ValueError("Per-message table scores must be finite.")
+    if not out.size or out.min() == out.max():
+        raise ValueError("Per-message table scores are all the same.")
+    return out
 
 
 def save(path, tables, alignment, meta):
