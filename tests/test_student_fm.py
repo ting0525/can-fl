@@ -3,6 +3,7 @@
 from types import SimpleNamespace
 
 import numpy as np
+import pytest
 import torch
 
 from canfl.student import fm_pack, fm_train
@@ -58,6 +59,31 @@ def test_per_message_scores_without_features():
     assert feat is None and msg.shape == (3, WINDOW)
     assert torch.allclose(score, msg.sort(dim=1).values[:, -5:].mean(dim=1))
     assert fm_train.schedule("S1+dense", "T") == fm_train.schedule("S1+score", "T")
+
+
+def test_explanatory_variants_of_2_3_20():
+    """S1+pool：頭跟 S1+dense 一樣，但只學整窗一個分數。main-dense-nofill：不練填空。"""
+    assert fm_train.GROUPS["S1+pool"] == fm_train.GROUPS["S1+score"]
+    assert "S1+pool" in fm_train.POOLED and "S1+pool" not in fm_train.DENSE
+    assert fm_train.schedule("S1+pool", "T") == fm_train.schedule("S1+score", "T")
+    assert fm_train.GROUPS["main-dense-nofill"] == fm_train.GROUPS["main-dense"]
+    assert {"main-dense-nofill"} <= set(fm_train.NO_LOCAL) & set(fm_train.DENSE)
+    last, start, _ = fm_train.schedule("main-dense-nofill", "T")
+    assert (last, start) == (fm_train.schedule("main-dense", "T")[0], 1)
+
+
+def test_pack_subset_keeps_unseen_windows_or_a_random_set_of_the_same_size():
+    seen = np.array([1, 1, 0, 1, 0, 1, 1, 1, 0, 1], dtype=np.uint8)
+    assert fm_train.pack_subset(seen, "unseen").tolist() == [2, 4, 8]
+    matched = fm_train.pack_subset(seen, "matched")
+    assert len(matched) == 3 and len(set(matched.tolist())) == 3
+    assert matched.tolist() == sorted(matched.tolist())
+    assert matched.tolist() == fm_train.pack_subset(seen, "matched").tolist()  # 固定的種子
+    for bad in (np.ones(4), np.zeros(4)):
+        with pytest.raises(ValueError):
+            fm_train.pack_subset(bad, "unseen")
+    with pytest.raises(ValueError):
+        fm_train.pack_subset(seen, "other")
 
 
 def test_fusion_uses_calibration_percentiles():

@@ -12,6 +12,12 @@ percentiles (half A) and takes the q99 of the fused score on calibration half B.
 main+packfill (main plus masked filling on knowledge-pack windows) and main-dense (main with a
 per-message score head that learns the FM's per-message NLL; window score = Top-5 mean).
 2.3-19 adds S1+dense: the same per-message score head without feature distillation.
+
+2.3-20 adds three explanatory variants (docs/steps/2.3-20-student-why.md): S1+pool (the
+per-message head and Top-5 mean of S1+dense, but trained on one FM score per window),
+main-dense-nofill (main-dense without local filling; the score head alone is the detector) and
+``--pack-subset`` (keep only the pack windows the FM never trained on, or a random subset of the
+same size).
 """
 
 import argparse
@@ -41,10 +47,16 @@ GROUPS = {
     "main+packfill": (True, True, False, False),
     "main-dense": (True, True, False, False),
     "S1+dense": (True, False, False, False),
+    "S1+pool": (True, False, False, False),
+    "main-dense-nofill": (True, True, False, False),
 }
-NO_LOCAL = ("score-only",)  # 2.3-17: no local filling; fusion uses the score head only
+# 2.3-17, 2.3-20: no local filling; fusion uses the score head only
+NO_LOCAL = ("score-only", "main-dense-nofill")
 PACK_FILL = ("main+packfill",)  # 2.3-17: masked filling on knowledge-pack windows as well
-DENSE = ("main-dense", "S1+dense")  # 2.3-17, 2.3-19: per-message FM score distillation
+# 2.3-17, 2.3-19, 2.3-20: per-message FM score distillation
+DENSE = ("main-dense", "S1+dense", "main-dense-nofill")
+POOLED = ("S1+pool",)  # 2.3-20: per-message head, but one FM score per window as the target
+SUBSET_SEED = 2314  # 2.3-20: the random pack subset of ``--pack-subset matched``
 SIZES = {"S": (64, 2), "M": (128, 4)}
 FEATS = {"msg32": 32, "win64": 64}
 LOCAL_PASS = 3519  # 112,613 local windows: 3,518 batches of 32 and a final batch of 37
@@ -222,6 +234,21 @@ def schedule(group, name):
     return last, LONG + 1, [LONG, *range(LONG + 128, last + 1, 128)]
 
 
+def pack_subset(teacher_seen, how):
+    """2.3-20: indices of the pack windows to keep. ``unseen`` keeps the windows the FM never
+    trained on; ``matched`` keeps a fixed random subset of the same size (the control)."""
+    seen = np.asarray(teacher_seen).astype(bool)
+    unseen = np.flatnonzero(~seen)
+    if not 0 < len(unseen) < len(seen):
+        raise ValueError("The pack needs both FM-seen and FM-unseen windows.")
+    if how == "unseen":
+        return unseen
+    if how == "matched":
+        picked = np.random.default_rng(SUBSET_SEED).choice(len(seen), len(unseen), replace=False)
+        return np.sort(picked)
+    raise ValueError(f"Unsupported pack subset: {how}")
+
+
 def load_windows(path, vocab, extra=()):
     raw = data.read_npz(path, ("window_uid", *data.WINDOW_FIELDS, *extra))
     return data.encode(raw, vocab), raw
@@ -230,6 +257,9 @@ def load_windows(path, vocab, extra=()):
 def train(args):
     score_on, feat_on, label_on, is_lstm = GROUPS[args.group]
     use_fill, dense = args.group not in NO_LOCAL, args.group in DENSE
+    message_head = dense or args.group in POOLED
+    if args.pack_subset and (args.shuffle_targets is not None or not score_on or dense):
+        raise ValueError("--pack-subset is registered for per-window FM score groups only.")
     commit = run.commit()
     if not args.smoke and (len(commit) != 40 or any(c not in "0123456789abcdef" for c in commit)):
         raise ValueError("Formal training requires an exported clean Git commit.")
@@ -295,6 +325,13 @@ def train(args):
                 target = target[perm]
             if feat_target is not None:
                 feat_target = feat_target[torch.as_tensor(perm)]
+        if args.pack_subset:
+            keep = pack_subset(scores["teacher_seen"], args.pack_subset)
+            pack = Windows(*(t[torch.as_tensor(keep)] for t in pack))
+            raw_target = raw_target[keep]
+            target = (raw_target - raw_target.mean()) / raw_target.std()
+            if feat_target is not None:
+                feat_target = feat_target[torch.as_tensor(keep)]
         if target is not None:
             target = torch.as_tensor(target)
     torch.manual_seed(args.seed)
@@ -302,9 +339,9 @@ def train(args):
     if is_lstm:
         model = NextFrameLSTM(len(vocab)).to(device)
     else:
-        model = FMStudent(len(vocab), width=width, layers=layers, feat=args.feat, dense=dense).to(
-            device
-        )
+        model = FMStudent(
+            len(vocab), width=width, layers=layers, feat=args.feat, dense=message_head
+        ).to(device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=1e-3, weight_decay=0.01)
     last, score_from, checkpoints = schedule(args.group, args.schedule)
     if args.smoke:
@@ -329,7 +366,7 @@ def train(args):
         "shuffle_targets_seed": args.shuffle_targets,
         "local_fill": use_fill,
         "pack_fill": args.group in PACK_FILL,
-        "dense": dense,
+        "dense": message_head,
         "select_scale": args.select_scale,
         "exclude_dev_recordings": args.exclude_dev_recordings,
         "local_uid_sha256": shared["local_uid_sha256"],
@@ -343,6 +380,8 @@ def train(args):
         "local_windows": len(local.ids),
         "local_batches_per_pass": len(local.ids) // data.BATCH,
     }
+    if args.pack_subset:  # 2.3-20 only: every other run keeps the registered config fields
+        config |= {"pack_subset": args.pack_subset, "pack_windows": len(pack.ids)}
     args.out.mkdir(parents=True)
     data.write_json(args.out / "config.json", config)
     mask_rng = torch.Generator().manual_seed(args.seed + 10)
@@ -497,6 +536,11 @@ def main():
     parser.add_argument("--held-family", choices=data.FAMILIES)
     parser.add_argument(
         "--shuffle-targets", type=int, help="negative control: permute FM targets with this seed"
+    )
+    parser.add_argument(
+        "--pack-subset",
+        choices=("unseen", "matched"),
+        help="2.3-20: keep only FM-unseen pack windows, or a random subset of the same size",
     )
     parser.add_argument("--exclude-dev-recordings", nargs="*")
     parser.add_argument(
