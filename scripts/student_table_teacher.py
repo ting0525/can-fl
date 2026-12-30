@@ -272,7 +272,7 @@ def describe_inputs(name, pack, base=rr.RUNS, digest=sha):
     known = {line.split("\t", 1)[0] for line in more_seed_jobs() + table_jobs(PACKS)}
     if name not in known:
         raise ValueError(f"{name} is not one of the {len(known)} registered models")
-    group = name.rsplit("-M-s", 1)[0].rsplit("-", 1)[-1]
+    group, _, _, taught_by_tables = model_table()[name]
     if (pack is None) != (not PACK_FILES[group]):
         raise ValueError(f"{name}: a pack is needed exactly for groups that learn from one")
     shared = base / rr.SHARED.relative_to(rr.RUNS)
@@ -282,7 +282,7 @@ def describe_inputs(name, pack, base=rr.RUNS, digest=sha):
     files = {k: {"path": str(p), "sha256": digest(p)} for k, p in paths.items()}
     if pack is not None:
         found = {f: files[f"pack/{f}"]["sha256"] for f in PACK_FILES[group]}
-        check_pack_files(Path(pack), "tables-" in name, found, base)
+        check_pack_files(Path(pack), taught_by_tables, found, base)
     return {"name": name, "group": group, "pack": pack and str(pack), "files": files}
 
 
@@ -473,6 +473,22 @@ def trial_jobs(packs_dir):
 
 def relative(path):
     return path.relative_to(rr.RUNS).as_posix()
+
+
+def model_table():
+    """{folder name: (group, seed, held-out family, taught by the tables)}, written out in full.
+
+    Names are looked up here and never taken apart: "main-dense" must not be read as "dense", nor
+    "T-S1+dense-held-..." as anything of 2.3-18. A name that is not listed is unknown.
+    """
+    out = {}
+    for s in ALL_SEEDS:
+        out |= {f"{group}-M-s{s}": (group, s, None, False) for group in MORE_GROUPS}
+        out[f"tables-S1+score-M-s{s}"] = ("S1+score", s, None, True)
+        for family in rr.FAMILIES:
+            out |= {f"{family}-{g}-M-s{s}": (g, s, family, False) for g in ("S1+score", "main")}
+            out[f"{family}-tables-S1+score-M-s{s}"] = ("S1+score", s, family, True)
+    return out
 
 
 def exam_models():

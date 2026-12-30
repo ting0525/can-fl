@@ -35,6 +35,14 @@
 當這三個角色的組（現在是 ``main``）照算四關的數字，只報，不影響判定。另外的組只並列，要寫
 ``scores``，說明分數檔該有 fill、head 的哪幾個。
 ``no_seed`` 給不用訓練、只有一份分數的組，只列數字、不算配對差。
+
+最外層多寫 ``"rules": "2.3-22"``，就照考前修訂以後的登記判（沒有這個欄位就是上面的舊規則，
+行為不變）。這時分組 JSON 要跟 ``student_exam.gate_groups()`` 完全一樣，三個角色寫死是
+``S1+dense``、``C``、``S1``；``--student-changed`` 一定要是 yes；``--eval-dir`` 要剛好給四個資料夾：
+挑中存檔的、最後一步的、兩張表自己的、12/19 的。判的只有第一、二、三乙、四關，第三關甲只報不判，
+照原本登記的判定並列。另外一定要給 ``--model-lock``（``student_exam.py lock`` 寫的鎖定檔）：打分紀錄
+和沿用的 12/19 分數檔都要跟它一樣，鎖定以後換過程式也停。輸出判定以前，這次考試全部的 229 個分數檔
+一起查有沒有重複（``check_all_scores``，``student_teacher_compare.py`` 用同一個）。
 """
 
 import argparse
@@ -58,7 +66,14 @@ SCORES = {
     "C": ("fill", "head"),
     "S1": ("fill",),  # S1 沒有訓練 head
     "S1+score": ("fill", "head"),
+    "S1+dense": ("fill", "head"),
+    "main-dense": ("fill", "head"),
 }
+OLD_GROUPS = ("main", "C", "S1", "S1+score")  # 舊規則（2.3-18）認得的，其他組要自己寫 scores
+REVISED = "2.3-22"
+LAST = "@last"  # 最後一步的存檔：組名和 run 名後面都有這個
+LAST_GROUPS = ("S1+dense", "main-dense", "C", "S1")
+REVISED_ROLES = {"teacher": "S1+dense", "labels": "C", "none": "S1"}
 DIFF_KEYS = {  # 並列的配對差：(指標, 倍數)
     "auroc10": ("auroc10", 1.0),
     "auroc_pooled": ("auroc_pooled", 1.0),
@@ -198,11 +213,31 @@ def load_clean(path):
     return found
 
 
-def load_groups(path):
+def load_rules(path):
+    """分組 JSON 選的規則：沒有 ``rules`` 是舊規則（None），有的話只認得 2.3-22。"""
+    doc = read_json(path)
+    if not isinstance(doc, dict) or "rules" not in doc:
+        return None
+    if doc["rules"] != REVISED:
+        raise GateError(f"{path}：rules 是 {doc['rules']!r}，只認得 {REVISED}")
+    return REVISED
+
+
+def known_scores(rules):
+    """這套規則認得的組，和各有哪幾個分數。"""
+    if rules is None:
+        return {g: SCORES[g] for g in OLD_GROUPS}
+    return SCORES | {f"{g}{LAST}": SCORES[g] for g in LAST_GROUPS}
+
+
+def load_groups(path, rules=None):
     """分組 JSON → {組: {"scores", "no_seed", "runs": {種子: run}}}；種子或 run 不對就停。"""
     doc = read_json(path)
+    if rules and isinstance(doc, dict):
+        doc.pop("rules")
     if not isinstance(doc, dict) or set(doc) != {"gates", "groups"}:
         raise GateError(f"{path}：最外層要剛好是 gates 和 groups")
+    known = known_scores(rules)
     raw = doc["groups"]
     if not isinstance(raw, dict):
         raise GateError(f"{path}：groups 要是 {{組: …}}")
@@ -213,10 +248,10 @@ def load_groups(path):
         no_seed = spec.get("no_seed", False)
         if not isinstance(no_seed, bool):
             raise GateError(f"{name}：no_seed 要是 true 或 false")
-        if name in SCORES:
+        if name in known:
             if "scores" in spec or no_seed:
                 raise GateError(f"{name}：分數種類和 5 個種子是固定的，不能另外寫")
-            scores = SCORES[name]
+            scores = known[name]
         else:
             listed = spec.get("scores")
             if listed not in (["fill"], ["head"], ["fill", "head"]):
@@ -248,7 +283,7 @@ def load_groups(path):
                 raise GateError(f"{name}：run 名字不要用反斜線或 .npz：{row['run']}")
             if run in used:
                 raise GateError(f"{run} 被用了兩次：{used[run]}、{name}")
-            tail = re.search(r"-s(\d+)$", run)
+            tail = re.search(rf"-s(\d+)(?:{LAST})?$", run)
             if seed is not None and tail and int(tail[1]) != seed:
                 raise GateError(f"{name}：{run} 的名字是種子 {tail[1]}，JSON 卻寫種子 {seed}")
             used[run] = name
@@ -258,18 +293,40 @@ def load_groups(path):
 
 
 def load_roles(path, groups):
-    """分組 JSON 的 ``gates`` → {角色: 組}，角色照 ``ROLES``。沒有預設值，不對就停。"""
+    """舊規則：分組 JSON 的 ``gates`` → {角色: 組}，角色照 ``ROLES``。沒有預設值，不對就停。"""
     roles = read_json(path).get("gates")
     if not isinstance(roles, dict) or set(roles) != set(ROLES):
         raise GateError(f"{path}：gates 要剛好寫 {list(ROLES)}，收到 {roles}")
     for role, name in roles.items():
-        if name not in SCORES:
-            raise GateError(f"{path}：gates 的 {role} 是 {name}，要是 {list(SCORES)} 之一")
+        if name not in OLD_GROUPS:
+            raise GateError(f"{path}：gates 的 {role} 是 {name}，要是 {list(OLD_GROUPS)} 之一")
         if name not in groups:
             raise GateError(f"{path}：少了要判定的組 {name}（{ROLES[role]}）")
     if len(set(roles.values())) != len(ROLES):
         raise GateError(f"{path}：gates 的三個角色要是不同的組，收到 {roles}")
     return {role: roles[role] for role in ROLES}
+
+
+def check_revised_groups(path):
+    """2.3-22：三個角色、每一組是哪幾個模型，都要跟登記的完全一樣。"""
+    import student_exam as exam  # 它會間接匯入這支程式，所以用到才匯入
+
+    doc = read_json(path)
+    if doc.get("gates") != REVISED_ROLES:
+        raise GateError(
+            f"{path}：照 {REVISED}，gates 只能是 {REVISED_ROLES}，收到 {doc.get('gates')}。"
+            "並列的組和最後一步的存檔不能拿來判"
+        )
+    want = exam.gate_groups()
+    if want["gates"] != REVISED_ROLES:
+        raise GateError("student_exam.py 和 student_gates.py 的三個角色不一樣")
+    groups = doc.get("groups")
+    if doc != want:
+        same = isinstance(groups, dict)
+        wrong = [g for g in want["groups"] if not same or groups.get(g) != want["groups"][g]]
+        wrong += [g for g in groups if g not in want["groups"]] if same else []
+        raise GateError(f"{path}：這幾組跟 {REVISED} 登記的不一樣：{wrong or '最外層的欄位'}")
+    return dict(REVISED_ROLES)
 
 
 def numbers_only(x):
@@ -318,7 +375,7 @@ def check_eval_result(where, groups):
                 raise GateError(f"{run}：這是拿掉 {row['held_family']} 訓練的模型，不能用")
             if seed is not None and row.get("seed") != seed:
                 raise GateError(f"{run}：打分紀錄是種子 {row.get('seed')}，JSON 寫種子 {seed}")
-            if name in SCORES:
+            if name in OLD_GROUPS:
                 if row.get("group") != name:
                     raise GateError(f"{run}：打分紀錄是 {row.get('group')} 組，JSON 寫 {name}")
                 sizes[run] = row.get("size")
@@ -344,7 +401,7 @@ def load_saved_sha(dirs):
 
 
 def check_saved_sha(records, folder, run, digest):
-    """用到的分數檔要跟打分時記的 sha256 一樣。"""
+    """用到的分數檔要跟打分時記的 sha256 一樣（2.3-22 沿用的 12/19 分數檔：跟鎖定檔記的一樣）。"""
     if records[folder] is None:
         return
     want = records[folder].get(run.replace("/", "__"))
@@ -404,6 +461,170 @@ def load_run(path, scores, sizes, clean):
     return parts["cal_a"], parts["cal_b"], parts["test"], normal, digest.hexdigest()
 
 
+class SameScores:
+    """2.3-22：不同的模型分數一模一樣就停，只有 ``student_exam.may_match`` 說的那種例外。
+
+    校準窗 A 半、B 半、考卷、每一個偽裝檔攻擊開始前的窗（第三關甲、第四關用的）分段比，任何一段
+    一樣都算：只換掉整段錄製的分數也看得出來。一段裡的 fill、head 合起來算，只有 fill 一樣不算。
+    例外的那種照實算；重跑訓練會有很小的浮點誤差，可能只有幾段相同，所以列出哪幾段相同、哪幾段不同。
+    ``who``：{模型: 鎖定檔裡的紀錄}。
+    """
+
+    def __init__(self, who):
+        self.who, self.seen = who, {}
+
+    def add(self, run, cal_a, cal_b, test, normal):
+        parts = {"cal_a": cal_a, "cal_b": cal_b, "test": test}
+        parts |= {f"rec|{n}": x for n, x in normal.items()}
+        mine = {}
+        for name, x in parts.items():
+            digest = hashlib.sha256()
+            for comp in sorted(x):
+                digest.update(comp.encode() + x[comp].tobytes())
+            mine[name] = digest.hexdigest()
+        for other, theirs in self.seen.items():
+            same = [name for name in mine if mine[name] == theirs[name]]
+            if same:
+                self.compare(run, other, same)
+        self.seen[run] = mine
+
+    def compare(self, run, other, same):
+        import student_exam as exam
+
+        a, b = self.who.get(run), self.who.get(other)
+        if a and b and (a["run"], a["step"]) == (b["run"], b["step"]):
+            return  # 同一個模型挑中的剛好就是最後一步
+        if not (a and b and exam.may_match(a, b)):
+            raise GateError(f"{run} 和 {other} 的 {'、'.join(same)} 分數一模一樣，是重複的檔")
+
+    def listed(self):
+        """分數相同而且可以接受的模型。同一列的模型，在「相同的段落」裡每一個都互相相同。"""
+        together = set()
+        for part in next(iter(self.seen.values()), {}):
+            by_digest = {}
+            for run, parts in self.seen.items():
+                by_digest.setdefault(parts[part], []).append(run)
+            for runs in by_digest.values():
+                if (
+                    len(runs) > 1
+                    and len({(self.who[r]["run"], self.who[r]["step"]) for r in runs}) > 1
+                ):
+                    together.add(tuple(sorted(runs)))
+        rows = []
+        for runs in sorted(together, key=lambda x: (self.who[x[0]]["seed"], x)):
+            rows.append({k: self.who[runs[0]][k] for k in ("seed", "step")})
+            rows[-1] |= {"runs": [self.who[r]["run"] for r in runs], "note": BEFORE_TEACHING}
+            found = {p: {self.seen[r][p] for r in runs} for p in self.seen[runs[0]]}
+            rows[-1]["same_parts"] = [p for p, x in found.items() if len(x) == 1]
+            rows[-1]["different_parts"] = [p for p, x in found.items() if len(x) > 1]
+        return rows
+
+
+BEFORE_TEACHING = "還沒開始教分數的存檔"
+
+
+def check_all_scores(found, exam_lock, sizes, clean):
+    """2.3-22：這次考試全部的分數檔一起查有沒有重複。四關和 B1／B2 都先做這一步，才輸出判定。
+
+    只查各自用到的不夠：放錯的檔可能跟另一支程式才會讀的那一個相同。每一個檔先核對 sha256。
+    回傳（SameScores, {模型: (檔案的 sha256, 讀好的分數)}），判定就用這裡讀好的分數。
+    """
+    import student_exam as exam
+
+    saved, twins = exam.saved_hashes(found, exam_lock), SameScores(exam.who_is_who(exam_lock))
+    where, loaded = exam.kinds(), {}
+    for run, scores in exam.all_scores():
+        folder, name = exam.locate(run, found, where), run.replace("/", "__")
+        path = folder / "scores" / f"{name}.npz"
+        digest = sha(path)
+        check_saved_sha(saved, folder, name, digest)
+        parts = load_run(path, scores, sizes, clean)[:4]
+        twins.add(name, *parts)
+        loaded[name] = digest, parts
+    return twins, loaded
+
+
+def same_scores_section(rows):
+    out = ["## 分數一模一樣的模型", ""]
+    out += [
+        "這次考試全部的分數檔（挑中的、最後一步的、沿用 12/19 的、兩張表自己的）一起查過。",
+        "",
+        "這些模型到第 10,557 步為止只練填空，同種子、同架構的訓練完全一樣，"
+        "所以都挑到這一步的時候分數會相同。重跑訓練有很小的浮點誤差，可能只有幾段相同。"
+        "判定用每個模型自己的分數照實算。",
+        "",
+        "三個條件都成立才算：種子相同；挑中的都是第 10,557 步；都不教特徵，而且分數頭的形式相同。"
+        "其他的模型分數相同就停，不給判定。",
+        "",
+    ]
+    if not rows:
+        return [*out, "這次沒有這種情況。", ""]
+
+    def parts(names):  # 直線會弄壞表，換成空格
+        return "、".join(x.replace("|", " ") for x in names)
+
+    names = [
+        [x["seed"], x["step"], "、".join(f"`{n}`" for n in x["runs"])]
+        + ["全部" if not x["different_parts"] else parts(x["same_parts"])]
+        + [parts(x["different_parts"]) or "沒有", x["note"]]
+        for x in rows
+    ]
+    return [*out, *table(["種子", "步數", "模型", "相同的段落", "不同的段落", "註記"], names)]
+
+
+def reused_section(hashes):
+    """沿用 12/19 分數的模型和鎖定檔記的 sha256。"""
+    out = [f"## 沿用 12/19 分數的 {len(hashes)} 個模型", ""]
+    out += ["照 2.3-18 不重新打分；分數檔跟考試前寫好的模型鎖定檔記的 sha256 一樣。"]
+    out += ["12/19 的考卷分數沒有更早的雜湊可比，從這次鎖定起才受保護。", ""]
+    return [*out, *table(["模型", "分數檔 sha256"], [[f"`{n}`", f"`{h[:12]}`"] for n, h in hashes])]
+
+
+def checked_text(r):
+    return [
+        f"打分紀錄跟模型鎖定檔（sha256 `{r['model_lock_sha256'][:12]}`）一樣；"
+        "每個用到的分數檔，都跟打分時的 `scores.json` 或鎖定檔記的 sha256 一樣。",
+        "",
+    ]
+
+
+def lock_result(exam_lock, path):
+    """寫進 result.json：用哪一份鎖定檔、沿用哪些分數。"""
+    reused = {n: x["sha256"] for n, x in exam_lock["reused_scores"].items()}
+    return {"model_lock_sha256": sha(path), "reused_scores": reused}
+
+
+def check_revised_folders(dirs, doc, where, model_lock):
+    """2.3-22：每一份分數都要在登記的那一種打分資料夾裡，紀錄也要跟模型鎖定檔一樣。
+
+    回傳（每個應考模型挑中的步數, 打分資料夾, 鎖定檔）。
+    """
+    import student_exam as exam
+
+    need = (exam.SELECTED, exam.FINAL_STEP, exam.OLD, exam.TWO_TABLES)
+    found, exam_lock = exam.read_folders(dirs, need, model_lock)
+    kinds = exam.kinds()
+    for name, spec in doc["groups"].items():
+        for row in spec["runs"]:
+            folder = exam.locate(row["run"], found, kinds)
+            run = row["run"].replace("/", "__")
+            if folder != where[run]:
+                raise GateError(f"{name}：{run} 的分數在 {where[run]}，應該在 {folder}")
+    info = found[exam.SELECTED][1]
+    listed = [
+        {
+            "run": run,
+            "group": x["exam_group"],
+            "seed": x["seed"],
+            "held_family": x["held_family"],
+            "step": x["step"],
+            "before_scores": exam.before_scores(x),
+        }
+        for run, x in (info["reused"] | info["runs"]).items()
+    ]
+    return listed, found, exam_lock
+
+
 # ---- judge：算和寫 ----
 
 
@@ -412,35 +633,54 @@ def run_judge(args):
         raise GateError("--standard-commit 要是完整的 40 碼提交編號（小寫）")
     if args.out.exists():
         raise GateError(f"{args.out} 已經存在，不覆蓋")
+    rules = load_rules(args.groups)
+    if rules and args.student_changed != "yes":
+        raise GateError(f"照 {REVISED}，學生模型的做法已經算改過一次：--student-changed 要是 yes")
+    if rules and set(args.standard_commit) == {"0"}:
+        raise GateError("--standard-commit 不能全部是 0")
+    if rules and args.no_eval_result:
+        raise GateError(f"照 {REVISED} 判定一定要核對打分紀錄，不能用 --no-eval-result")
+    if not rules and args.model_lock:
+        raise GateError(f"--model-lock 要跟 {REVISED} 的分組 JSON 一起用")
     clean = load_clean(args.clean)
-    groups = load_groups(args.groups)
-    roles = load_roles(args.groups, groups)
+    groups = load_groups(args.groups, rules)
+    roles = check_revised_groups(args.groups) if rules else load_roles(args.groups, groups)
     dirs = args.eval_dir
     if len({d.resolve() for d in dirs}) != len(dirs):
         raise GateError("--eval-dir 給了重複的資料夾")
     label, n_a, n_b = load_test_labels(dirs[0] / "windows.npz")
     check_same_windows(dirs)
     where = {run: find_run(dirs, run) for g in groups.values() for run in g["runs"].values()}
-    if args.no_eval_result:
+    if rules:
+        doc = read_json(args.groups)
+        exam_steps, found, exam_lock = check_revised_folders(dirs, doc, where, args.model_lock)
+        checked = True
+    elif args.no_eval_result:
         checked = False
     else:
         check_eval_result(where, groups)
         checked = True
-    records = load_saved_sha(dirs)
+    records = {} if rules else load_saved_sha(dirs)
     sizes = {"cal_a": n_a, "cal_b": n_b, "test": len(label)}
     sizes |= {f"rec|{n}": v["total"] for n, v in clean.items()}
+    if rules:
+        twins, loaded = check_all_scores(found, exam_lock, sizes, clean)
 
     metrics = {scale: {} for scale in SCALES}
     files, same = {}, {}
     for name, spec in groups.items():
         for seed, run in spec["runs"].items():
             path = where[run] / "scores" / f"{run}.npz"
-            cal_a, cal_b, test, normal, digest = load_run(path, spec["scores"], sizes, clean)
-            if digest in same:
-                raise GateError(f"{run} 和 {same[digest]} 的分數一模一樣，是重複的檔")
-            same[digest] = run
-            files[run] = {"group": name, "seed": seed, "sha256": sha(path)}
-            check_saved_sha(records, where[run], run, files[run]["sha256"])
+            if rules:  # 上面一起查重複的時候已經核對、讀好了
+                file_sha256, (cal_a, cal_b, test, normal) = loaded[run]
+            else:
+                cal_a, cal_b, test, normal, digest = load_run(path, spec["scores"], sizes, clean)
+                if digest in same:
+                    raise GateError(f"{run} 和 {same[digest]} 的分數一模一樣，是重複的檔")
+                same[digest] = run
+                file_sha256 = sha(path)
+                check_saved_sha(records, where[run], run, file_sha256)
+            files[run] = {"group": name, "seed": seed, "sha256": file_sha256}
             for scale in SCALES:
                 try:
                     row = gates.model_metrics(cal_a, cal_b, test, label, normal, scale)
@@ -449,7 +689,7 @@ def run_judge(args):
                 metrics[scale].setdefault(name, {})[seed] = row
 
     judged = metrics["q_align"]
-    verdict = gates.judge(
+    verdict = (gates.judge_revised if rules else gates.judge)(
         *(judged[roles[k]] for k in ROLES),
         student_changed=args.student_changed == "yes",
         teacher_reopened=args.teacher_reopened == "yes",
@@ -471,16 +711,21 @@ def run_judge(args):
         }
         for scale in SCALES
     }
+
+    def against(name):
+        """並列的組跟誰比：最後一步的存檔，對照也用最後一步的。"""
+        tail = LAST if name.endswith(LAST) else ""
+        return [judged[f"{roles[k]}{tail}"] for k in ("labels", "none")]
+
     # 判定已經算完；下面這些組換到「老師模型教」的位置再算一次，只留數字
+    controls = {roles["labels"] + LAST, roles["none"] + LAST}
     report_only = {
         name: {
-            "gates": numbers_only(
-                gates.four_gates(judged[name], judged[roles["labels"]], judged[roles["none"]])
-            ),
+            "gates": numbers_only(gates.four_gates(judged[name], *against(name))),
             "minus_teacher": {scale: minus(scale, name, teacher) for scale in SCALES},
         }
-        for name in SCORES
-        if name in groups and name not in roles.values()
+        for name in known_scores(rules)
+        if name in groups and name not in roles.values() and name not in controls
     }
     result = {
         "standard_commit": args.standard_commit,
@@ -504,7 +749,7 @@ def run_judge(args):
         },
         "attack_windows": {n: int((label == k).sum()) for k, n in gates.CLASSES10.items()},
         "runs": files,
-        "missing_side_group": [g for g in SCORES if g not in groups],
+        "missing_side_group": [g for g in known_scores(rules) if g not in groups],
         "checked_against_eval_result": checked,
         "checked_against_scores_json": saved_sha_result(records),
         "inputs_sha256": {
@@ -515,12 +760,22 @@ def run_judge(args):
         "code_sha256": {"student_gates.py": sha(__file__), "gates.py": sha(gates.__file__)},
         "numpy": np.__version__,
     }
+    if rules:
+        result = {"rules": rules, **result, "comparison_table": gates.comparison_rows(verdict)}
+        result["exam_steps"] = exam_steps
+        result |= lock_result(exam_lock, args.model_lock)
+        result["same_scores"] = twins.listed()
+        del result["checked_against_scores_json"]  # 換成上面兩項：每個檔一定都核對過
     text = json.dumps(result, ensure_ascii=False, indent=1, allow_nan=False) + "\n"
-    page = readme(result)
+    page = readme_revised(result) if rules else readme(result)
     args.out.mkdir(parents=True)
     (args.out / "result.json").write_text(text, encoding="utf-8")
     (args.out / "README.md").write_text(page, encoding="utf-8")
     print(roles_text(roles))
+    if rules:
+        print("\n".join(table(gates.COMPARISON_HEAD, result["comparison_table"])))
+        print("\n".join(verdict_lines(verdict)))
+        return
     for key, title in GATE_TITLES.items():
         print(f"{title}：{verdict[key]['verdict']}")
     print(f"可以定案：{verdict['can_finalize']}；可以說夠用：{yes(verdict['good_enough'])}")
@@ -636,6 +891,12 @@ def readme(r):
         out += [f"注意：沒有給並列的組 {'、'.join(r['missing_side_group'])}。", ""]
     if not r["checked_against_eval_result"]:
         out += ["注意：用了 `--no-eval-result`，沒有用打分紀錄核對每個 run 的組別和種子。", ""]
+    return "\n".join(out + numbers_sections(r)).rstrip("\n") + "\n"
+
+
+def numbers_sections(r):
+    """各組的數字和用了哪些 run。兩套規則都用這一份，不寫判定。"""
+    teacher, out = r["roles"]["teacher"], []
     for scale in SCALES:
         by_group = r["metrics"][scale]
         note = "判定用" if scale == r["verdict_scale"] else "並列，不影響判定"
@@ -692,7 +953,142 @@ def readme(r):
             for k, x in r["runs"].items()
         ],
     )
-    return "\n".join(out).rstrip("\n") + "\n"
+    return out
+
+
+# ---- 2.3-22 的 README ----
+
+# 2.3-22 第一節要求照實寫進論文的三件事（測試會跟登記的原文比對）
+THREE_FACTS = (
+    "2.3-19 事前規則選出來的是 `main-dense`（分數加特徵）。改用 `S1+dense` 是看過模擬考以後，"
+    "為了簡單（少一份約 64 MiB 的特徵、少一項訓練）做的選擇。",
+    "`S1+dense` 在模擬考沒有過原本的誤報上限：種子 0～4 是 3.10%（234 窗，上限 188），"
+    "10 次是 2.75%；2.3-19 的五種檔案組合都超過。第三關甲是在知道這件事以後才改成只報不判的。",
+    "原本 2.5% 的來歷：老師模型自己在考卷那批窗的誤報 1.97% 加 0.5 個百分點取整，"
+    "不是從使用需求推出來的數字。",
+)
+GATE4_WEAKNESS = (
+    "第四關只比「跟真實標籤教的差多少」，真實標籤教的在模擬考誤報是 28.1%，"
+    "所以第四關過了也不代表誤報低。"
+)
+NO_SWAP = (
+    "即使 `S1+dense` 沒過而 `main-dense` 過，結論仍然是「主版本沒過」。"
+    "不能把兩個版本過的項目拼起來，也不能改用另一個存檔的結果。"
+)
+
+
+def verdict_lines(v):
+    """照原本的登記、照修訂後的登記，各一句；再寫結論。判定只抄，不重算。"""
+
+    def why(x):
+        parts = [
+            f"{word}：{'、'.join(gates.PART_TITLES[k] for k in x[key])}"
+            for key, word in (("failed", "沒過的"), ("unclear", "分不出來的"))
+            if x[key]
+        ]
+        return f"（{'；'.join(parts)}）" if parts else ""
+
+    was, now = v["original"], v["revised"]
+    said = {True: "全過", False: "沒有全過"}
+    out = [
+        f"- 照原本的登記（2.2-28），原本的四關：**{said[was['all_four_passed']]}**{why(was)}。",
+        f"- 照修訂後的登記（2.3-22），修訂後的四項：**{said[now['all_four_passed']]}**{why(now)}。",
+    ]
+    if now["all_four_passed"] and not was["all_four_passed"]:
+        out.append("- 上面這兩件事，都要寫進摘要或主要結論。")
+    out.append(f"- 結論：**{now['conclusion']}**。{now['text']}。")
+    if now["paper_words"]:
+        out.append(f"- 論文的說法：{now['paper_words']}")
+    return out
+
+
+def clean_section(r):
+    """第三關甲的實測：合計、每一檔、老師模型自己的、原本的上限。只報不判。"""
+    a, brief = r["verdict"]["gates"]["gate3"]["a"], r["verdict"]["gate3a_report_only"]
+    teacher = r["roles"]["teacher"]
+
+    def row(name, n, seeds, total, limit, ok, alarms):
+        rate = f"{100 * total / (n * len(SEEDS)):.2f}%"
+        return [name, n, *seeds, total, rate, f"{100 * alarms / n:.2f}%", limit, yes(not ok)]
+
+    files, total = a["files"], a["total"]
+    per_seed = [sum(f["seeds"][i] for f in files.values()) for i in range(len(SEEDS))]
+    rows = [
+        row(f"`{n}`", CLEAN_COUNTS[n], *(f[k] for k in ("seeds", "sum", "limit", "ok")), alarms)
+        for (n, f), alarms in zip(files.items(), gates.TEACHER_ALARMS.values(), strict=True)
+    ]
+    own = sum(gates.TEACHER_ALARMS.values())
+    rows.append(row("合計", CLEAN_TOTAL, per_seed, total["sum"], total["limit"], total["ok"], own))
+    out = ["## 第三關甲：攻擊開始前的誤報（只報，不進判定）", ""]
+    out += [f"`{teacher}` 用原本門檻，五次加起來 {brief['false_alarms']} 窗，"]
+    out[-1] += f"{100 * brief['rate']:.2f}%；老師模型自己在同一批窗是 "
+    out[-1] += f"{100 * brief['teacher_model_rate']:.2f}%。上限是原本登記的，只當參考線。"
+    head = ["檔", "正常窗", *(f"種子 {s}" for s in SEEDS), "五次加起來", "誤報率"]
+    return [*out, "", *table([*head, "老師模型自己", "原本的上限", "超過了嗎"], rows)]
+
+
+def cost_section(r):
+    """省掉特徵的代價：主判減 main-dense，5 個差和區間。"""
+    teacher, other = r["roles"]["teacher"], "main-dense"
+    out = [f"## 省掉特徵的代價：`{teacher}` 減 `{other}`（只報不判）", ""]
+    out += ["同種子配對；AUROC 以外都是百分點。", ""]
+    rows = []
+    for scale in SCALES:
+        diffs = r["teacher_minus_other"][scale][other]
+        for key, title, is_rate in LEVELS:
+            if key == "actual_fpr_at_fpr1":
+                continue
+            ci = diffs["fpr_own_pp" if key == "fpr_own" else key]
+            factor = 100 if is_rate and key != "fpr_own" else 1
+            cells = [f"{factor * d:+.{2 if is_rate else 4}f}" for d in ci["diffs"]]
+            rows.append([f"`{scale}`", title, *cells, diff_text(diffs, key, is_rate)])
+    head = ["合併方法", "指標", *(f"種子 {s}" for s in SEEDS), "平均 [區間]"]
+    return [*out, *table(head, rows), NO_SWAP, ""]
+
+
+def steps_section(steps):
+    """每個應考模型挑中的步數；教分數以前就被挑中的標出來。"""
+    early = [x for x in steps if x["before_scores"]]
+    out = ["## 每個應考模型挑中的步數", ""]
+    out += [f"挑到第 10,557 步的有 {len(early)} 個：那時還沒開始教分數，論文要揭露，不能換。"]
+    out[-1] += "只練填空的（`S1`）本來就只練到這一步，不算在內。"
+    rows = [
+        [f"`{x['run']}`", f"`{x['group']}`", x["seed"], x["held_family"] or "沒有", x["step"]]
+        + ["**還沒開始教分數**" if x["before_scores"] else ""]
+        for x in steps
+    ]
+    return [*out, "", *table(["模型", "組", "種子", "藏起來的類別", "步數", "註記"], rows)]
+
+
+def readme_revised(r):
+    """2.3-22：固定格式的並列表、只報不判的數字、要照實寫的話。判定只抄 result，不重算。"""
+    out = [
+        "# 學生模型期末考：照 2.3-22 判定，跟原本的登記並列",
+        "",
+        f"標準檔的提交編號：`{r['standard_commit']}`。判定用 `q_align`；`percentile` 只並列。",
+        f"考這次的時候：**{state_text(r)}**。",
+        f"判定比的三組：{roles_text(r['roles'])}。",
+        "區間＝5 個配對差的平均 ± 2.776 × 標準差 ÷ √5。",
+        "",
+        *verdict_lines(r["verdict"]),
+        "",
+        *table(gates.COMPARISON_HEAD, r["comparison_table"]),
+        GATE4_WEAKNESS,
+        "",
+        *clean_section(r),
+        "## 要照實寫進論文的三件事",
+        "",
+        *(f"{i}. {x}" for i, x in enumerate(THREE_FACTS, 1)),
+        "",
+        *cost_section(r),
+    ]
+    for name, x in r["report_only"].items():
+        out += report_only_section(r, name, x)
+    out += steps_section(r["exam_steps"])
+    out += same_scores_section(r["same_scores"])
+    out += reused_section(r["reused_scores"].items())
+    out += checked_text(r)
+    return "\n".join(out + numbers_sections(r)).rstrip("\n") + "\n"
 
 
 def fpr_text(r, names):
@@ -704,8 +1100,12 @@ def report_only_section(r, name, x):
     """不當角色的組：同樣四關的數字，和它減「老師模型教」的差。不寫過或沒過。"""
     g1, g2, g3, g4 = (x["gates"][k] for k in GATE_TITLES)
     teacher, labels, none = (r["roles"][k] for k in ROLES)
+    if name.endswith(LAST):  # 最後一步的存檔，對照也是最後一步的
+        labels, none = labels + LAST, none + LAST
     files = "、".join(f"`{n}` {f['sum']}" for n, f in g3["a"]["files"].items())
     out = [f"## `{name}`：只報，不影響判定", "", f"把 `{name}` 放到 `{teacher}` 的位置：", ""]
+    if name.endswith(LAST):
+        out[-2] += f"對照用的是最後一步的 `{labels}`、`{none}`，不是挑中的存檔。"
     out += table(
         ["關", "比什麼", "數字"],
         [
@@ -809,6 +1209,9 @@ def main(argv=None):
         help="老師模型重開過了沒有（程式或標籤有錯造成的重開不算）",
     )
     j.add_argument("--out", type=Path, required=True, help="輸出資料夾，不能已經存在")
+    j.add_argument(
+        "--model-lock", type=Path, help="2.3-22 一定要給：student_exam.py lock 寫的鎖定檔"
+    )
     j.add_argument(
         "--no-eval-result",
         action="store_true",

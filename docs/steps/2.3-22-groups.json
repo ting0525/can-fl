@@ -1,0 +1,317 @@
+{
+ "rules": "2.3-22",
+ "gates": {
+  "teacher": "S1+dense",
+  "labels": "C",
+  "none": "S1"
+ },
+ "groups": {
+  "S1+dense": {
+   "runs": [
+    {
+     "seed": 0,
+     "run": "student-dense-20261229/runs/S1+dense-M-s0"
+    },
+    {
+     "seed": 1,
+     "run": "student-dense-20261229/runs/S1+dense-M-s1"
+    },
+    {
+     "seed": 2,
+     "run": "student-dense-20261229/runs/S1+dense-M-s2"
+    },
+    {
+     "seed": 3,
+     "run": "student-dense-20261229/runs/S1+dense-M-s3"
+    },
+    {
+     "seed": 4,
+     "run": "student-dense-20261229/runs/S1+dense-M-s4"
+    }
+   ]
+  },
+  "C": {
+   "runs": [
+    {
+     "seed": 0,
+     "run": "student-fm-guided-20261129/C1b/C-M-s0"
+    },
+    {
+     "seed": 1,
+     "run": "student-fm-guided-20261129/C1b/C-M-s1"
+    },
+    {
+     "seed": 2,
+     "run": "student-fm-guided-20261129/C1b/C-M-s2"
+    },
+    {
+     "seed": 3,
+     "run": "student-retest-20261228/runs/C-M-s3"
+    },
+    {
+     "seed": 4,
+     "run": "student-retest-20261228/runs/C-M-s4"
+    }
+   ]
+  },
+  "S1": {
+   "runs": [
+    {
+     "seed": 0,
+     "run": "student-fm-guided-20261129/C1b/S1-M-s0"
+    },
+    {
+     "seed": 1,
+     "run": "student-fm-guided-20261129/C1b/S1-M-s1"
+    },
+    {
+     "seed": 2,
+     "run": "student-fm-guided-20261129/C1b/S1-M-s2"
+    },
+    {
+     "seed": 3,
+     "run": "student-retest-20261228/runs/S1-M-s3"
+    },
+    {
+     "seed": 4,
+     "run": "student-retest-20261228/runs/S1-M-s4"
+    }
+   ]
+  },
+  "main-dense": {
+   "runs": [
+    {
+     "seed": 0,
+     "run": "student-rerun-20261219/seen/s-dense-s0"
+    },
+    {
+     "seed": 1,
+     "run": "student-rerun-20261219/seen/s-dense-s1"
+    },
+    {
+     "seed": 2,
+     "run": "student-rerun-20261219/seen/s-dense-s2"
+    },
+    {
+     "seed": 3,
+     "run": "student-dense-20261229/runs/main-dense-M-s3"
+    },
+    {
+     "seed": 4,
+     "run": "student-dense-20261229/runs/main-dense-M-s4"
+    }
+   ]
+  },
+  "S1+score": {
+   "runs": [
+    {
+     "seed": 0,
+     "run": "student-fm-guided-20261129/C1b/S1+score-M-s0"
+    },
+    {
+     "seed": 1,
+     "run": "student-fm-guided-20261129/C1b/S1+score-M-s1"
+    },
+    {
+     "seed": 2,
+     "run": "student-fm-guided-20261129/C1b/S1+score-M-s2"
+    },
+    {
+     "seed": 3,
+     "run": "student-retest-20261228/runs/S1+score-M-s3"
+    },
+    {
+     "seed": 4,
+     "run": "student-retest-20261228/runs/S1+score-M-s4"
+    }
+   ]
+  },
+  "main": {
+   "runs": [
+    {
+     "seed": 0,
+     "run": "student-fm-guided-20261129/C1b/main-M-s0"
+    },
+    {
+     "seed": 1,
+     "run": "student-fm-guided-20261129/C1b/main-M-s1"
+    },
+    {
+     "seed": 2,
+     "run": "student-fm-guided-20261129/C1b/main-M-s2"
+    },
+    {
+     "seed": 3,
+     "run": "student-retest-20261228/runs/main-M-s3"
+    },
+    {
+     "seed": 4,
+     "run": "student-retest-20261228/runs/main-M-s4"
+    }
+   ]
+  },
+  "S1+dense@last": {
+   "runs": [
+    {
+     "seed": 0,
+     "run": "student-dense-20261229/runs/S1+dense-M-s0@last"
+    },
+    {
+     "seed": 1,
+     "run": "student-dense-20261229/runs/S1+dense-M-s1@last"
+    },
+    {
+     "seed": 2,
+     "run": "student-dense-20261229/runs/S1+dense-M-s2@last"
+    },
+    {
+     "seed": 3,
+     "run": "student-dense-20261229/runs/S1+dense-M-s3@last"
+    },
+    {
+     "seed": 4,
+     "run": "student-dense-20261229/runs/S1+dense-M-s4@last"
+    }
+   ]
+  },
+  "main-dense@last": {
+   "runs": [
+    {
+     "seed": 0,
+     "run": "student-rerun-20261219/seen/s-dense-s0@last"
+    },
+    {
+     "seed": 1,
+     "run": "student-rerun-20261219/seen/s-dense-s1@last"
+    },
+    {
+     "seed": 2,
+     "run": "student-rerun-20261219/seen/s-dense-s2@last"
+    },
+    {
+     "seed": 3,
+     "run": "student-dense-20261229/runs/main-dense-M-s3@last"
+    },
+    {
+     "seed": 4,
+     "run": "student-dense-20261229/runs/main-dense-M-s4@last"
+    }
+   ]
+  },
+  "C@last": {
+   "runs": [
+    {
+     "seed": 0,
+     "run": "student-fm-guided-20261129/C1b/C-M-s0@last"
+    },
+    {
+     "seed": 1,
+     "run": "student-fm-guided-20261129/C1b/C-M-s1@last"
+    },
+    {
+     "seed": 2,
+     "run": "student-fm-guided-20261129/C1b/C-M-s2@last"
+    },
+    {
+     "seed": 3,
+     "run": "student-retest-20261228/runs/C-M-s3@last"
+    },
+    {
+     "seed": 4,
+     "run": "student-retest-20261228/runs/C-M-s4@last"
+    }
+   ]
+  },
+  "S1@last": {
+   "runs": [
+    {
+     "seed": 0,
+     "run": "student-fm-guided-20261129/C1b/S1-M-s0@last"
+    },
+    {
+     "seed": 1,
+     "run": "student-fm-guided-20261129/C1b/S1-M-s1@last"
+    },
+    {
+     "seed": 2,
+     "run": "student-fm-guided-20261129/C1b/S1-M-s2@last"
+    },
+    {
+     "seed": 3,
+     "run": "student-retest-20261228/runs/S1-M-s3@last"
+    },
+    {
+     "seed": 4,
+     "run": "student-retest-20261228/runs/S1-M-s4@last"
+    }
+   ]
+  },
+  "T-S1+dense": {
+   "scores": [
+    "fill",
+    "head"
+   ],
+   "runs": [
+    {
+     "seed": 0,
+     "run": "student-final-20261231/runs/T-S1+dense-M-s0"
+    },
+    {
+     "seed": 1,
+     "run": "student-final-20261231/runs/T-S1+dense-M-s1"
+    },
+    {
+     "seed": 2,
+     "run": "student-final-20261231/runs/T-S1+dense-M-s2"
+    },
+    {
+     "seed": 3,
+     "run": "student-final-20261231/runs/T-S1+dense-M-s3"
+    },
+    {
+     "seed": 4,
+     "run": "student-final-20261231/runs/T-S1+dense-M-s4"
+    }
+   ]
+  },
+  "tables-S1+score": {
+   "scores": [
+    "fill",
+    "head"
+   ],
+   "runs": [
+    {
+     "seed": 0,
+     "run": "student-retest-20261228/runs/tables-S1+score-M-s0"
+    },
+    {
+     "seed": 1,
+     "run": "student-retest-20261228/runs/tables-S1+score-M-s1"
+    },
+    {
+     "seed": 2,
+     "run": "student-retest-20261228/runs/tables-S1+score-M-s2"
+    },
+    {
+     "seed": 3,
+     "run": "student-retest-20261228/runs/tables-S1+score-M-s3"
+    },
+    {
+     "seed": 4,
+     "run": "student-retest-20261228/runs/tables-S1+score-M-s4"
+    }
+   ]
+  },
+  "two-tables": {
+   "scores": [
+    "head"
+   ],
+   "no_seed": true,
+   "runs": [
+    {
+     "run": "two-tables"
+    }
+   ]
+  }
+ }
+}

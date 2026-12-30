@@ -27,6 +27,13 @@
 每個分數檔的 sha256 記在 ``scores.json``，接著考以前先核對，不一樣或沒有記錄就停。
 ``plan.json`` 在打分前寫好，記下每個模型是誰和 sha256；``result.json`` 內容一樣，全部打完分才寫。
 兩個檔都沒有成績。
+
+``--rules 2.3-22`` 是考前修訂以後的期末考：名單、每個模型是誰、怎麼核對都在 ``student_exam.py``，
+打分的程式是同一份。挑中的存檔考一次，``--last`` 再考最後一步的存檔，兩次的 ``--out`` 要分開::
+
+    PYTHONPATH=src:scripts python scripts/student_retest_eval.py --rules 2.3-22 [--last] \\
+        --expect docs/steps/2.3-22-exam-models.txt --model-lock <student_exam.py lock 寫的檔> \\
+        --calibration <calibration.npz> --out <新資料夾> [--smoke]
 """
 
 import argparse
@@ -34,7 +41,6 @@ import functools
 import hashlib
 import json
 import os
-import re
 import sys
 import time
 from pathlib import Path, PurePosixPath
@@ -50,10 +56,6 @@ NEW_ROOT = "student-retest-20261228"
 NEW_RUNS = f"{NEW_ROOT}/runs"  # 新練的 43 個都在這裡
 OLD_STUDY = "student-fm-guided-20261129"
 GPU = "RTX 4060 Ti"  # 2.3-18：新的跟舊的用同一種顯示卡
-NAME = re.compile(
-    rf"(?:(?P<family>{'|'.join(jobs.FAMILIES)})-)?(?P<tables>tables-)?"
-    r"(?P<group>main|C|S1\+score|S1)-M-s(?P<seed>\d)"
-)
 # 舊程式沒有記錄的欄位，和 fm_train 沒有另外指定時的值
 DEFAULTS = {
     "shuffle_targets_seed": None,
@@ -63,6 +65,11 @@ DEFAULTS = {
     "local_windows": 112613,
     "local_batches_per_pass": 3519,
 }
+
+
+def old_result(old_lock):
+    """12/19 正式打分的輸出，在鎖定檔旁邊（2.3-17 的執行紀錄）。"""
+    return old_lock.parent / "result"
 
 
 def sha(path):
@@ -101,9 +108,8 @@ def check_registered(names):
 
 
 def parse_name(run):
-    """從模型的資料夾名讀出 (組別, 種子, 藏起來的類別, 是不是兩張表教的)；認不得就是 None。"""
-    m = NAME.fullmatch(PurePosixPath(run).name)
-    return m and (m["group"], int(m["seed"]), m["family"], bool(m["tables"]))
+    """模型的資料夾名 → (組別, 種子, 藏起來的類別, 是不是兩張表教的)；不在對照表裡就是 None。"""
+    return tables_cli.model_table().get(PurePosixPath(run).name)
 
 
 def reference_of(group, family):
@@ -406,6 +412,26 @@ def load_inputs(rr, calibration, lock, smoke):
     return windows, sets, vocab
 
 
+def scorer(rr, base, sets, vocab, device):
+    """替一個模型打分的函式。跟模擬考（``student_mock_exam.score``）用同樣的兩個函式。
+
+    每條訊息各一個的模型，``rr.load`` 照訓練紀錄的 ``dense`` 開分數頭，一窗的分數是最高 5 條平均。
+    """
+
+    def score_one(name, info):
+        folder = base / info.get("run", name)  # 最後一步的存檔，名字後面多了 @last
+        model, head, fill = rr.load(folder, info["step"], vocab, device)
+        saved = {}
+        for part, x in sets.items():
+            values = rr.fm_train.score_windows(model, x, device, head, fill=fill)
+            saved |= {f"{part}|{c}": v for c, v in values.items()}
+        del model
+        rr.torch.cuda.empty_cache()
+        return saved
+
+    return score_one
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
@@ -416,21 +442,36 @@ def main(argv=None):
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--old-lock", type=Path, help=f"預設是 --base 底下的 {OLD_LOCK}")
     parser.add_argument("--smoke", action="store_true", help="只用模擬考的窗跑一個模型")
+    parser.add_argument("--rules", choices=("2.3-18", "2.3-22"), default="2.3-18")
+    parser.add_argument("--last", action="store_true", help="2.3-22：改考最後一步的存檔")
+    parser.add_argument("--model-lock", type=Path, help="2.3-22：student_exam.py lock 寫的鎖定檔")
     args = parser.parse_args(argv)
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8")
     if args.out.resolve().is_relative_to((args.base / NEW_RUNS).resolve()):
         raise SystemExit(f"停止：--out 不能放在 {NEW_RUNS} 裡面")
+    revised = args.rules == "2.3-22"
+    if not revised and (args.last or args.model_lock):
+        raise SystemExit("停止：--last 和 --model-lock 要跟 --rules 2.3-22 一起用")
     expected = read_expected(args.expect)
-    if not args.smoke:
+    if revised:
+        import student_exam as exam  # 它會匯入這支程式，所以用到才匯入
+
+        exam.check_list(expected)
+    elif not args.smoke:
         check_registered(expected)
     old_lock = args.old_lock or args.base / OLD_LOCK
     lock = read_json(old_lock)
     if lock.get("partial", True) and not args.smoke:
         raise SystemExit(f"停止：{old_lock} 是試跑的鎖定檔（partial），只有 --smoke 可以用")
     locked = {r["run"]: r for r in lock["runs"]}
-    runs = plan_runs(args.base, expected, locked, lock["calibration_sha256"], args.smoke)
+    more = {}
+    if revised:
+        who = (args.base, locked, lock["calibration_sha256"], sha(old_lock), old_result(old_lock))
+        runs, more = exam.plan(*who, args.model_lock, last=args.last, smoke=args.smoke)
+    else:
+        runs = plan_runs(args.base, expected, locked, lock["calibration_sha256"], args.smoke)
 
     import student_rerun_eval as rr  # 會匯入 torch，所以放在模型清單檢查完以後
 
@@ -443,20 +484,10 @@ def main(argv=None):
         "calibration_sha256": lock["calibration_sha256"],
         "old_lock_sha256": sha(old_lock),
         "script_sha256": sha(__file__),
+        **more,
     }
     windows, sets, vocab = load_inputs(rr, args.calibration, lock, args.smoke)
-    device = rr.torch.device("cuda")
-
-    def score_one(name, info):
-        model, head, fill = rr.load(args.base / name, info["step"], vocab, device)
-        saved = {}
-        for part, x in sets.items():
-            scores = rr.fm_train.score_windows(model, x, device, head, fill=fill)
-            saved |= {f"{part}|{c}": v for c, v in scores.items()}
-        del model
-        rr.torch.cuda.empty_cache()
-        return saved
-
+    score_one = scorer(rr, args.base, sets, vocab, rr.torch.device("cuda"))
     score_all(args.out, plan, windows, score_one)
 
 

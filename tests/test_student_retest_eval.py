@@ -7,7 +7,9 @@
 import ast
 import hashlib
 import importlib.util
+import itertools
 import json
+import re
 import subprocess
 import sys
 import types
@@ -530,7 +532,7 @@ class World:
 
         def load_windows(path, vocab, extra=()):
             with np.load(path) as z:
-                return win(z["window_uid"]), {k: z[k] for k in extra}
+                return win(z["window_uid"]), {k: z[k] for k in ("window_uid", *extra)}
 
         def masquerade_recordings(context):
             return {"r2": {"seg": 0, "part": "val"}}
@@ -594,6 +596,11 @@ class World:
         cal = {"can_id": can_id, "data": payload_of(can_id), "recording_group": groups}
         np.savez(sft.CAL, window_uid=uid, label=np.zeros(61, int), **cal)
         (tmp_path / CALIBRATION).write_bytes(sft.CAL.read_bytes())
+        # 訓練用的開發集：訓練前記下的檔會記它的 sha256，所以先寫
+        dev = {"window_uid": Context.dev, "label": Context.dev % 3}
+        dev["recording_group"] = Context.dev.astype(str)
+        np.savez(tmp_path / SHARED / "dev.npz", **dev)
+        (tmp_path / SHARED / "manifest.json").write_text('{"id_vocab": [1, 2, 3]}')
         for name in self.names[:-1]:
             write_run(tmp_path, name)
         monkeypatch.setattr(tt, "exam_models", lambda: list(self.names))
@@ -816,3 +823,284 @@ def test_importing_the_script_does_not_import_torch():
     )
     paths = [str(SCRIPTS), str(SCRIPTS.parent / "src")]
     subprocess.run([sys.executable, "-c", code, *paths], check=True)
+
+
+# ---- 2.3-22：同一支程式，名單和核對換成 student_exam 的 ----
+
+
+@pytest.fixture
+def revised(world, monkeypatch):
+    """假的 2.3-22 名單：挑中的 2 個、沿用的 1 個、最後一步的 2 個。"""
+    exam = importlib.import_module("student_exam")
+    chosen = {n: exam.old_style(n) for n in (f"{NEW}/C-M-s4", f"{NEW}/tables-S1+score-M-s0")}
+    reused = {n: exam.old_style(n) for n in (f"{OLD}/C1b/C-M-s0",)}
+    last = {f"{n}@last": (chosen | reused)[n] for n in (f"{OLD}/C1b/C-M-s0", f"{NEW}/C-M-s4")}
+    for name, models in (("selected", chosen), ("reused", reused), ("last", last)):
+        monkeypatch.setattr(exam, f"{name}_models", lambda models=models: models)
+    monkeypatch.setattr(exam, "LAST_STEP", dict.fromkeys(exam.LAST_STEP, 30))
+    monkeypatch.setattr(exam, "strangers", lambda base: [])
+    world.exam, world.revised_names = exam, [*chosen, *last]
+    # 訓練紀錄補上核對會看的類別成績和損失（照 fm_train 的格式）
+    names = list(exam.G.CLASSES10.values())
+    for run in (*chosen, *reused):
+        path = world.root / run / "metrics.json"
+        metrics = json.loads(path.read_text(encoding="utf-8"))
+        for row in metrics["development"].values():
+            row["per_class"] = dict.fromkeys(names, row["macro_auc"])
+        path.write_text(json.dumps(metrics | {"loss": [{"step": 30, "x": 1.0}]}), encoding="utf-8")
+    rows = []
+    for run in OLD_RUNS:
+        config = json.loads((world.root / run / "config.json").read_text(encoding="utf-8"))
+        who = {k: config[k] for k in ("group", "size", "seed", "held_family", "gpu")}
+        rows.append(who | {"train_commit": config["commit"]} | lock_entry(world.root, run))
+    world.lock["runs"] = rows
+    (world.root / "lock.json").write_text(json.dumps(world.lock), encoding="utf-8")
+    # 12/19 的正式打分：用原本的程式跑，輸出放在鎖定檔旁邊
+    fuse = lambda ca, x, how, scale: exam.G.fuse(ca, x, scale)  # noqa: E731
+    monkeypatch.setattr(sys.modules["canfl.student.fm_train"], "fuse", fuse)
+    out = world.root / "result"
+    world.rr.run(
+        types.SimpleNamespace(lock=world.root / "lock.json", out=out, smoke=False, limit=0)
+    )
+    world.encoded.clear()  # 之後只看新的打分程式讀了哪些窗
+    world.skipped.clear()
+    # 開發集的窗，和訓練時替每個存檔存的開發集分數
+    fm = sys.modules["canfl.student.fm_train"]
+    monkeypatch.setattr(fm, "held_labels", lambda family: (), raising=False)
+    shared = world.root / SHARED
+    with np.load(shared / "dev.npz") as z:
+        label = z["label"]
+    for run, step in itertools.product((*chosen, *reused), (20, 30)):
+        model = fm.FMStudent(3)
+        model.load_state_dict(float((world.root / run / f"step-{step}.pt").read_text()))
+        scores = fm.score_windows(model, fm.load_windows(shared / "dev.npz", 3)[0], "cpu", True)
+        path = world.root / run / f"dev-step-{step}.npz"
+        np.savez(path, labels=label, fused=scores["fill"], **scores)
+    # 模擬考的打分紀錄：挑中的、最後一步的；挑中的那一份也有分數檔
+    for folder, step in (("mock", 20), ("mock-last", 30)):
+        runs = {n: {} for n in exam.mock.all_runs().values()}
+        for run in {m.run for m in last.values()}:
+            files = ("config.json", "metrics.json", f"step-{step}.pt")
+            keys = ("config_sha256", "metrics_sha256", "checkpoint_sha256")
+            runs[run] = {k: ev.sha(world.root / run / f) for k, f in zip(keys, files, strict=True)}
+            seed = int(run[-1])
+            runs[run] |= {"step": step, "seed": seed, "held_family": None}
+        doc = json.dumps({"smoke": False, "last": step == 30, "runs": runs})
+        path = world.root / exam.mock.NEW_ROOT / folder
+        path.mkdir(parents=True)
+        for f in ("plan.json", "result.json"):
+            (path / f).write_text(doc, encoding="utf-8")
+    monkeypatch.setattr(exam.mock, "CLEAN", {"r2": 5})
+    run = f"{OLD}/C1b/C-M-s0"
+    path = world.root / exam.mock.NEW_ROOT / "mock" / ev.score_file(run)
+    path.parent.mkdir()
+    with np.load(world.root / "result" / ev.score_file(run)) as z:
+        np.savez(path, **{k: z[k] for k in z.files if not k.startswith("test")})
+    (path.parents[1] / "scores.json").write_text(json.dumps({run: ev.sha(path)}), encoding="utf-8")
+    exam_command(world, "verify-weights", "weights.json", "--device", "cpu")
+    world.encoded.clear()
+    exam_command(world, "lock", "model-lock.json")
+    return world
+
+
+def exam_command(world, op, out, *extra):
+    argv = [op, "--base", world.root, "--old-lock", world.root / "lock.json", *extra]
+    argv += ["--weights", world.root / "weights.json"] if op == "lock" else []
+    world.exam.main([str(a) for a in [*argv, "--out", world.root / out]])
+    return json.loads((world.root / out).read_text(encoding="utf-8"))
+
+
+def revised_exam(world, out, *extra, lock="model-lock.json"):
+    more = ["--rules", "2.3-22", "--out", world.root / out, *extra]
+    more += ["--model-lock", world.root / lock] if lock else []
+    world.new(*more, names=world.revised_names)
+    return world.root / out
+
+
+def test_selected_and_last_checkpoints_are_scored_apart(revised, capsys):
+    root = revised.root
+    a, b = revised_exam(revised, "exam"), revised_exam(revised, "exam-last", "--last")
+    text = capsys.readouterr().out
+    assert "0.9" not in text and "0.7" not in text and "AUROC" not in text
+    docs = [json.loads((d / "result.json").read_text(encoding="utf-8")) for d in (a, b)]
+    assert [d["checkpoint"] for d in docs] == ["selected", "last"]
+    assert docs[0]["model_lock_sha256"] == docs[1]["model_lock_sha256"]
+    assert docs[0]["model_lock_sha256"] == ev.sha(root / "model-lock.json")
+    name = f"{NEW}/C-M-s4"
+    assert (docs[0]["runs"][name]["step"], docs[1]["runs"][f"{name}@last"]["step"]) == (20, 30)
+    file = name.replace("/", "__")
+    assert (a / f"scores/{file}.npz").is_file() and not (b / f"scores/{file}.npz").exists()
+    with np.load(a / f"scores/{file}.npz") as x, np.load(b / f"scores/{file}@last.npz") as y:
+        assert x.files == y.files and not np.array_equal(x["test|head"], y["test|head"])
+    assert_same_npz(a / "windows.npz", b / "windows.npz")
+    # 挑中存檔的分數，跟原本那支打分程式存的一樣
+    old = revised.original(False)
+    assert_same_npz(old / f"scores/{file}.npz", a / f"scores/{file}.npz")
+
+
+def test_the_two_checkpoints_cannot_share_a_folder(revised):
+    revised_exam(revised, "exam")
+    with pytest.raises(SystemExit, match="已經考完了"):
+        revised_exam(revised, "exam", "--last")
+
+
+def test_the_revised_exam_needs_the_lock_and_the_list(revised):
+    with pytest.raises(SystemExit, match="要給 --model-lock"):
+        revised_exam(revised, "exam", lock=None)
+    names = revised.revised_names
+    revised.revised_names = names[:-1]
+    with pytest.raises(SystemExit, match="名單跟 2.3-22 登記的"):
+        revised_exam(revised, "exam")
+    revised.revised_names = names
+    path = revised.root / "model-lock.json"
+    lock = json.loads(path.read_text(encoding="utf-8"))
+    lock["selected"][names[0]]["step"] = 10
+    path.write_text(json.dumps(lock), encoding="utf-8")
+    with pytest.raises(SystemExit, match="跟鎖定檔不一樣"):
+        revised_exam(revised, "exam")
+    assert not (revised.root / "exam").exists()
+
+
+def test_a_model_that_changed_after_the_lock_is_refused(revised):
+    path = revised.root / NEW / "C-M-s4" / "step-30.pt"
+    original = path.read_bytes()
+    path.write_text("7")  # 只動最後一步的存檔
+    with pytest.raises(SystemExit, match="不能考"):  # 模擬考記過這個存檔
+        revised_exam(revised, "exam")
+    run = f"{NEW}/tables-S1+score-M-s0"
+    (revised.root / NEW / "C-M-s4" / "step-30.pt").write_bytes(original)
+    (revised.root / run / "step-20.pt").write_text("7")  # 沒有更早的紀錄，權重核對的結果知道
+    with pytest.raises(SystemExit, match=f"要重跑 verify-weights：.*{re.escape(run)}"):
+        revised_exam(revised, "exam")
+
+
+def test_old_scores_and_programs_that_changed_after_the_lock_are_refused(revised, monkeypatch):
+    path = revised.root / "result" / ev.score_file(f"{OLD}/C1b/C-M-s0")
+    before = path.read_bytes()
+    with np.load(path) as z:
+        np.savez(path, **{k: z[k] + (k.startswith("test")) for k in z.files})
+    with pytest.raises(SystemExit, match=r"跟鎖定檔不一樣：\['reused_scores'\]"):
+        revised_exam(revised, "exam")
+    path.write_bytes(before)
+    changed = revised.exam.programs() | {revised.exam.SCORER: "x"}
+    monkeypatch.setattr(revised.exam, "programs", lambda: changed)
+    with pytest.raises(SystemExit, match="鎖定以後程式換過：.*student_retest_eval"):
+        revised_exam(revised, "exam")
+    assert not (revised.root / "exam").exists()
+
+
+def test_the_records_equal_the_lock_that_the_verdict_reads(revised):
+    """打分寫的紀錄，判定那一邊拿鎖定檔逐欄比，要剛好通過。"""
+    exam, root = revised.exam, revised.root
+    lock = json.loads((root / "model-lock.json").read_text(encoding="utf-8"))
+    for kind, extra in (("selected", []), ("last", ["--last"])):
+        out = revised_exam(revised, f"exam-{kind}", *extra)
+        doc = json.loads((out / "result.json").read_text(encoding="utf-8"))
+        sha = ev.sha(root / "model-lock.json")
+        exam.check_against_lock(out, doc, kind, lock, sha)
+        with pytest.raises(exam.GateError, match="model_lock_sha256"):
+            exam.check_against_lock(out, doc, kind, lock, "x")
+    assert exam.read_model_lock(root / "model-lock.json") == lock
+
+
+def test_the_revised_smoke_run_never_encodes_a_test_window(revised):
+    out = revised_exam(revised, "smoke", "--smoke", lock=None)
+    assert not np.isin(np.concatenate(revised.encoded), revised.context.test).any()
+    assert json.loads((out / "result.json").read_text(encoding="utf-8"))["smoke"] is True
+
+
+# ---- 鎖定以前核對權重（verify-weights），和鎖定時要用它的結果 ----
+
+TABLES0 = f"{NEW}/tables-S1+score-M-s0"  # 沒有更早的權重紀錄
+
+
+def test_the_lock_keeps_the_weight_check_and_names_what_has_no_record(revised, capsys):
+    lock = exam_command(revised, "lock", "again.json")
+    names = [*revised.exam.weight_targets()]
+    assert list(lock["weights"]["models"]) == names and len(names) == 5
+    row = lock["weights"]["models"][TABLES0]
+    assert (
+        row["step"] == 20
+        and row["checkpoint_sha256"] == lock["selected"][TABLES0]["checkpoint_sha256"]
+    )
+    assert set(row["largest_gap"]) == {"fill", "head"} and max(row["largest_gap"].values()) == 0
+    assert lock["no_earlier_record"] == {"weights": [TABLES0], "mock_exam_scores": []}
+    text = capsys.readouterr().out
+    assert f"權重沒有更早的紀錄可比的有 1 個：{TABLES0}" in text
+    assert "模擬考的分數沒有更早的紀錄可比的有 0 個：沒有" in text
+
+
+def test_the_weight_check_reads_the_development_windows_only(revised):
+    """只讀 dev.npz，不從總表切窗；窗不是登記的開發集就停。"""
+    revised.encoded.clear()
+    exam_command(revised, "verify-weights", "w2.json", "--device", "cpu")
+    assert revised.encoded == []
+    path = revised.root / SHARED / "dev.npz"
+    uid = revised.context.test[:90]
+    np.savez(path, window_uid=uid, label=np.zeros(90, int), recording_group=uid.astype(str))
+    with pytest.raises(SystemExit, match="不是 12/19 鎖定檔記的開發集"):
+        exam_command(revised, "verify-weights", "w3.json", "--device", "cpu")
+
+
+@pytest.mark.parametrize("bad", ["", "PK 壞掉的 zip", "5"])
+def test_a_bad_weight_file_never_reaches_the_lock(revised, bad):
+    """空檔、壞檔、別人的權重：verify-weights 停；拿舊的核對結果來鎖定，lock 也停。"""
+    (revised.root / TABLES0 / "step-20.pt").write_text(bad, encoding="utf-8")
+    with pytest.raises(SystemExit, match=f"1 個權重檔有問題：{re.escape(TABLES0)}"):
+        exam_command(revised, "verify-weights", "w2.json", "--device", "cpu")
+    assert not (revised.root / "w2.json").exists()
+    with pytest.raises(SystemExit, match="要重跑 verify-weights"):
+        exam_command(revised, "lock", "again.json")
+    assert not (revised.root / "again.json").exists()
+
+
+def without_a_model(doc):
+    doc["models"].pop(TABLES0)
+
+
+def too_far(doc):
+    doc["models"][TABLES0]["largest_gap"]["head"] = 0.5
+
+
+def not_checked(doc):
+    row = doc["models"][TABLES0]
+    doc["models"][TABLES0] = {"run": row["run"], "step": 20, "note": "x"}
+
+
+@pytest.mark.parametrize(
+    ("change", "match"),
+    [
+        (lambda d: d["programs"].update({"scripts/student_exam.py": "x"}), "programs"),
+        (lambda d: d.update(tolerance=1), "tolerance"),
+        (lambda d: d.update(dev_sha256="x"), "dev_sha256"),
+        (lambda d: d["models"][TABLES0].update(dev_step_sha256="x"), "tables-S1"),
+        (without_a_model, "模型跟名單不一樣"),
+        (too_far, "tables-S1"),
+        (not_checked, "tables-S1"),
+    ],
+)
+def test_the_lock_needs_a_weight_check_of_the_same_files(revised, change, match):
+    path = revised.root / "weights.json"
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    change(doc)
+    path.write_text(json.dumps(doc), encoding="utf-8")
+    with pytest.raises(SystemExit, match=match):
+        exam_command(revised, "lock", "again.json")
+    path.unlink()
+    with pytest.raises(SystemExit, match="先跑 verify-weights"):
+        exam_command(revised, "lock", "again.json")
+
+
+@pytest.mark.parametrize("file", ["score", "scores.json"])
+def test_a_missing_mock_exam_score_file_stops_the_lock(revised, file):
+    """模擬考打過分的，檔案不見了要停，不能寫成「沒有更早的紀錄可比」。"""
+    folder = revised.root / revised.exam.mock.NEW_ROOT / "mock"
+    (folder / (ev.score_file(f"{OLD}/C1b/C-M-s0") if file == "score" else file)).unlink()
+    with pytest.raises(SystemExit, match="打過分，但找不到分數檔"):
+        exam_command(revised, "lock", "again.json")
+
+
+@pytest.mark.parametrize("extra", [["--last"], ["--model-lock", "x"]])
+def test_the_new_options_need_the_new_rules(world, extra):
+    with pytest.raises(SystemExit, match="要跟 --rules 2.3-22 一起用"):
+        world.new(*extra)

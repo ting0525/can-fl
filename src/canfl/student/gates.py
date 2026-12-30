@@ -389,3 +389,145 @@ def decide(parts, student_changed, teacher_reopened):
             "if_refused": if_refused,
         },
     }
+
+
+# ---- 2.3-22：考前修訂以後的判定（舊的函式一個字都不改，原本的登記照樣算） ----
+
+# 凍結的老師模型自己在每一檔的誤報窗數（2.2-28 第三關甲那張表），只當參考線
+TEACHER_ALARMS = dict(zip(CLEAN_COUNTS, (0, 8, 1, 5, 12), strict=True))
+REVISED_PARTS = ("gate1", "gate2", "gate3b", "gate4")  # 判的四項；第三關甲只報不判
+PART_TITLES = dict(zip(PARTS, ("第一關", "第二關", "第三關甲", "第三關乙", "第四關"), strict=True))
+KEEP_RESULT = "這次學生模型的結果照實保留，不換另一版補救"
+REVISED_STEPS = {  # 下一步: (結論, 怎麼處理)
+    "finalize": ("研究用的訓練方法定案", "選定為後續聯邦學習研究的固定訓練方法"),
+    "keep_provisional": (
+        "暫定版",
+        "維持暫定版，論文寫明證據不足。暫定版不算研究用的訓練方法定案；要用它做聯邦學習，"
+        "開始前另外登記研究目的、可以主張的結論和限制，不能因此改判這次期末考的結果",
+    ),
+    "reopen_teacher": ("沒過", f"照 2.2-28 處理老師模型：重開老師模型；{KEEP_RESULT}"),
+    "drop_teacher": (
+        "沒過",
+        f"照 2.2-28 處理老師模型：已經重開過一次，所以拿掉老師模型，照實寫；{KEEP_RESULT}",
+    ),
+}
+PAPER_WORDS = (
+    "在 ROAD 和本研究涵蓋的攻擊類型下，學生模型通過考前修訂的四項相對性能標準，"
+    "選定為後續聯邦學習研究的固定訓練方法；攻擊開始前的絕對誤報另外報告，"
+    "本研究沒有據此確認實際應用的適用性。"
+)
+WITHIN_LIMIT = "也符合原本第三關甲的上限"
+
+
+def decide_revised(parts, student_changed, teacher_reopened):
+    """四項判定 → 2.3-22 第三節那張表的三種結論。失敗優先；沒有例外可以申請。
+
+    ``parts`` 要剛好是 ``REVISED_PARTS``：把第三關甲放進來就停。``student_changed`` 一定要是
+    True：換成每條訊息各教一個分數，已經用掉 2.2-28 的「學生模型只能改一次」。
+    """
+    if student_changed is not True:
+        raise GateError("照 2.3-22，學生模型的做法已經算改過一次：student_changed 要是 True")
+    if not isinstance(teacher_reopened, bool):
+        raise GateError("teacher_reopened 要是 True 或 False")
+    if set(parts) != set(REVISED_PARTS):
+        raise GateError(f"修訂後只判 {REVISED_PARTS}，收到 {sorted(parts)}")
+    for k in REVISED_PARTS:
+        allowed = (PASS, UNCLEAR, FAIL) if k in ("gate1", "gate2") else (PASS, FAIL)
+        if parts[k] not in allowed:
+            raise GateError(f"{k} 的判定要是 {allowed} 之一，收到 {parts[k]!r}")
+    failed = [k for k in REVISED_PARTS if parts[k] == FAIL]
+    unclear = [k for k in REVISED_PARTS if parts[k] == UNCLEAR]
+    if failed:
+        action = "drop_teacher" if teacher_reopened else "reopen_teacher"
+    else:
+        action = "keep_provisional" if unclear else "finalize"
+    conclusion, text = REVISED_STEPS[action]
+    return {
+        "conclusion": conclusion,
+        "action": action,
+        "text": text,
+        "all_four_passed": action == "finalize",
+        "failed": failed,
+        "unclear": unclear,
+    }
+
+
+def judge_revised(teacher, labels, none, student_changed, teacher_reopened):
+    """2.3-22 的判定，和照原本登記（2.2-28）的判定並列。三組的意思同 ``four_gates``。
+
+    第三關甲照原本的 ``gate3`` 算，結果不交給 ``decide_revised``。
+    """
+    found = four_gates(teacher, labels, none)
+    parts = {k: found[k]["verdict"] for k in ("gate1", "gate2", "gate4")}
+    parts |= {f"gate3{k}": found["gate3"][k]["verdict"] for k in ("a", "b")}
+    four = {k: parts[k] for k in REVISED_PARTS}
+    revised = decide_revised(four, student_changed, teacher_reopened)
+    old = decide(parts, student_changed, teacher_reopened)
+    within = parts["gate3a"] == PASS
+    words = None
+    if revised["all_four_passed"]:
+        words = PAPER_WORDS + (f"{WITHIN_LIMIT}。" if within else "")
+    return {
+        "gates": found,
+        "original": {
+            "rules": "2.2-28",
+            "parts": {k: parts[k] for k in PARTS},
+            "all_four_passed": old["good_enough"],
+            "failed": [k for k in PARTS if parts[k] == FAIL],
+            "unclear": [k for k in PARTS if parts[k] == UNCLEAR],
+            # 舊的 ``decide`` 會走到哪一步。只供並列：例外條款已經被 2.3-22 取消，不能照它做
+            "action_for_reference_only": old["next_step"]["action"],
+        },
+        "revised": {
+            "rules": "2.3-22",
+            "parts": four,
+            **revised,
+            "paper_words": words,
+        },
+        "gate3a_report_only": {
+            "false_alarms": found["gate3"]["a"]["total"]["sum"],
+            "rate": found["gate3"]["a"]["total"]["sum"] / (CLEAN_TOTAL * len(SEEDS)),
+            "within_original_limit": within,
+            "teacher_model_rate": sum(TEACHER_ALARMS.values()) / CLEAN_TOTAL,
+        },
+    }
+
+
+COMPARISON_HEAD = ("項目", "實測", "照原本的登記（2.2-28）", "修訂後的用途")
+
+
+def comparison_rows(judged):
+    """2.3-22 第三節固定格式的並列表，六列。判定只抄 ``judge_revised`` 的結果。"""
+
+    def show(ci, digits, factor=1):
+        mean, low, high = (factor * ci[k] for k in ("mean", "low", "high"))
+        return f"{mean:+.{digits}f} [{low:+.{digits}f}, {high:+.{digits}f}]"
+
+    g, was, now = judged["gates"], judged["original"], judged["revised"]
+    a, b = g["gate3"]["a"], g["gate3"]["b"]
+    high = {n: f for n, f in a["files"].items() if not f["ok"]}
+    over = [f"`{n}` {f['sum']} 窗（上限 {f['limit']}）" for n, f in high.items()]
+    measured = {
+        "gate1": f"10 類 AUROC 差 {show(g['gate1']['auroc10'], 5)}",
+        "gate2": f"10 類 AUROC 差 {show(g['gate2']['auroc10'], 5)}；"
+        f"誤報 1% 時的偵測率差 {show(g['gate2']['tpr10_at_fpr1'], 3, 100)} 個百分點",
+        "gate3a": f"五次共 {a['total']['sum']} 窗，"
+        f"{100 * judged['gate3a_report_only']['rate']:.2f}%；"
+        f"超過每檔上限的：{'、'.join(over) or '沒有'}",
+        "gate3b": f"原本門檻的偵測率差 {show(b['tpr10_own'], 3, 100)} 個百分點",
+        "gate4": f"原本門檻的誤報率差 {show(g['gate4']['fpr_pp'], 3)} 個百分點，只看平均",
+    }
+    limit = f"（合計上限 {GATE3_TOTAL} 窗，另有每檔上限）"
+    rows = [
+        [
+            PART_TITLES[k],
+            measured[k],
+            was["parts"][k] + (limit if k == "gate3a" else ""),
+            "主判" if k in REVISED_PARTS else "只報",
+        ]
+        for k in PARTS
+    ]
+    said = {True: "全過", False: "沒有全過"}
+    whole = [f"原本的四關：{said[was['all_four_passed']]}"]
+    whole += [f"修訂後的四項：{said[now['all_four_passed']]}"]
+    return [*rows, ["整體", "見上面五列", *whole]]
