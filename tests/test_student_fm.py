@@ -49,6 +49,17 @@ def test_pack_outputs_and_scores_have_expected_shapes():
     assert lstm.top5_nll(x).shape == (3,)
 
 
+def test_per_message_scores_without_features():
+    """2.3-19 S1+dense：跟 S1+score 一樣大；窗分數是最高 5 條訊息的平均。"""
+    x = fake_windows(3)
+    model = fm_train.FMStudent(106, width=128, layers=4, dense=True)
+    assert count(model) == 598_304
+    score, feat, msg = model.pack_outputs(x, messages=True)
+    assert feat is None and msg.shape == (3, WINDOW)
+    assert torch.allclose(score, msg.sort(dim=1).values[:, -5:].mean(dim=1))
+    assert fm_train.schedule("S1+dense", "T") == fm_train.schedule("S1+score", "T")
+
+
 def test_fusion_uses_calibration_percentiles():
     cal = {"fill": np.arange(100.0), "head": np.arange(100.0) * 2}
     scores = {"fill": np.array([0.0, 50.0, 200.0]), "head": np.array([150.0, 0.0, -5.0])}

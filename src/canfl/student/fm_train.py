@@ -11,6 +11,7 @@ percentiles (half A) and takes the q99 of the fused score on calibration half B.
 (FM score distillation without local filling; the score head alone is the detector),
 main+packfill (main plus masked filling on knowledge-pack windows) and main-dense (main with a
 per-message score head that learns the FM's per-message NLL; window score = Top-5 mean).
+2.3-19 adds S1+dense: the same per-message score head without feature distillation.
 """
 
 import argparse
@@ -39,10 +40,11 @@ GROUPS = {
     "score-only": (True, False, False, False),
     "main+packfill": (True, True, False, False),
     "main-dense": (True, True, False, False),
+    "S1+dense": (True, False, False, False),
 }
 NO_LOCAL = ("score-only",)  # 2.3-17: no local filling; fusion uses the score head only
 PACK_FILL = ("main+packfill",)  # 2.3-17: masked filling on knowledge-pack windows as well
-DENSE = ("main-dense",)  # 2.3-17: per-message FM score distillation
+DENSE = ("main-dense", "S1+dense")  # 2.3-17, 2.3-19: per-message FM score distillation
 SIZES = {"S": (64, 2), "M": (128, 4)}
 FEATS = {"msg32": 32, "win64": 64}
 LOCAL_PASS = 3519  # 112,613 local windows: 3,518 batches of 32 and a final batch of 37
