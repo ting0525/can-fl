@@ -67,6 +67,10 @@ SUBSET_GROUPS = ("S1+score", "S1+dense")  # 2.3-20, 2.3-21: groups that may use 
 SUBSET_SEED = 2314  # 2.3-20: the random pack subset of ``--pack-subset matched``
 ATTACK_SEED = 2315  # 2.3-21: the attack windows kept by ``--pack-subset attack5`` and ``attack1``
 ATTACK_SHARES = {"attack5": 0.05, "attack1": 0.01}
+NORMAL_ONLY = "normal"  # 2.3-23: --pack-subset that keeps no attack window at all
+# 2.3-23: the Teacher's highest-scoring 5% of the pack windows carry 17.6% of the score loss
+WEIGHT_SHARE, WEIGHT_MASS = 0.05, 0.176
+WEIGHTED = ("S1+dense", "attack1")  # the only registered use: (group, --pack-subset)
 SIZES = {"S": (64, 2), "M": (128, 4)}
 FEATS = {"msg32": 32, "win64": 64}
 LOCAL_PASS = 3519  # 112,613 local windows: 3,518 batches of 32 and a final batch of 37
@@ -273,9 +277,36 @@ def attack_subset(is_attack, share):
     return np.sort(np.concatenate([normals, kept]))
 
 
+def teacher_top_weights(window_score, uids, share=WEIGHT_SHARE, mass=WEIGHT_MASS):
+    """2.3-23: one weight per pack window for the score loss, from the Teacher's window score only.
+
+    The ``round(share * n)`` windows with the highest score (ties: lower window uid first) carry
+    ``mass`` of the total weight; the weights average 1. Returns (weights float32, top indices).
+    """
+    score, uids = np.asarray(window_score, np.float64), np.asarray(uids)
+    n, top = len(score), round(share * len(score))
+    if score.shape != uids.shape or score.ndim != 1 or not np.isfinite(score).all():
+        raise ValueError("Teacher window scores must be finite, one per window.")
+    if len(set(uids.tolist())) != n or not 0 < top < n:
+        raise ValueError("Weighting needs distinct windows and a top group that is a proper part.")
+    first = np.lexsort((uids, -score))[:top]
+    weights = np.full(n, (1 - mass) * n / (n - top), np.float32)
+    weights[first] = mass * n / top
+    return weights, np.sort(first)
+
+
 def choose_windows(pack, uids, how):
     """``--pack-subset`` → (indices of the pack windows to keep, config fields to record)."""
-    if how in ATTACK_SHARES:
+    if how == NORMAL_ONLY:  # 2.3-23: every normal pack window and no attack window
+        labels = data.read_npz(
+            pack / "labels.npz", ("window_uid", "is_attack", "family", "recording_group")
+        )
+        np.testing.assert_array_equal(labels["window_uid"], uids)
+        keep = np.flatnonzero(~labels["is_attack"].astype(bool))
+        if not 0 < len(keep) < len(uids):
+            raise ValueError("The pack needs both normal and attack windows.")
+        extra = {"pack_attack_windows": 0}
+    elif how in ATTACK_SHARES:
         labels = data.read_npz(
             pack / "labels.npz", ("window_uid", "is_attack", "family", "recording_group")
         )
@@ -309,6 +340,15 @@ def train(args):
         raise ValueError(
             f"--pack-subset is registered for {' and '.join(SUBSET_GROUPS)} without shuffling only."
         )
+    weighted = getattr(args, "score_weight", None)
+    if weighted and (
+        (args.group, args.pack_subset) != WEIGHTED
+        or args.shuffle_targets is not None
+        or args.held_family
+    ):
+        raise ValueError(
+            "--score-weight is registered for S1+dense with --pack-subset attack1 only."
+        )
     commit = run.commit()
     if not args.smoke and (len(commit) != 40 or any(c not in "0123456789abcdef" for c in commit)):
         raise ValueError("Formal training requires an exported clean Git commit.")
@@ -336,7 +376,7 @@ def train(args):
         keep = ~np.isin(dev_raw["recording_group"], args.exclude_dev_recordings) | (dev_labels > 0)
         dev = Windows(*(t[keep] for t in dev))
         dev_labels, dyno = dev_labels[keep], dyno[keep]
-    pack_meta, pack, target, feat_target = None, None, None, None
+    pack_meta, pack, target, feat_target, window_weight = None, None, None, None, None
     if score_on or feat_on or label_on:
         pack_meta = json.loads((args.pack / "manifest.json").read_text(encoding="utf-8"))
         pack, pack_raw = load_windows(args.pack / "windows.npz", vocab)
@@ -379,6 +419,19 @@ def train(args):
             pack = Windows(*(t[torch.as_tensor(keep)] for t in pack))
             raw_target = raw_target[keep]
             target = (raw_target - raw_target.mean()) / raw_target.std()
+        if weighted:
+            scores = data.read_npz(
+                args.pack / "fm_scores.npz", ("window_uid", "score_top5", "teacher_seen")
+            )
+            np.testing.assert_array_equal(scores["window_uid"], uids)
+            window_weight, top = teacher_top_weights(scores["score_top5"][keep], uids[keep])
+            subset |= {
+                "score_weight": weighted,
+                "score_weight_top_windows": len(top),
+                "score_weight_values": sorted({float(w) for w in window_weight}, reverse=True),
+                "score_weight_top_uid_sha256": data.uid_digest(uids[keep][top]),
+            }
+            window_weight = torch.as_tensor(window_weight)
         if target is not None:
             target = torch.as_tensor(target)
     torch.manual_seed(args.seed)
@@ -472,7 +525,12 @@ def train(args):
                 terms["fm_feat"] = F.mse_loss(feat, feat_target[idx].to(device))
             if (score_on or label_on) and step >= score_from:
                 goal = target[idx].to(device)
-                if dense:
+                if dense and window_weight is not None:
+                    # 2.3-23: each window's mean squared error times its weight; the weights
+                    # average 1 over the pack and are not renormalised inside a batch
+                    per_window = F.mse_loss(msg, goal, reduction="none").mean(dim=1)
+                    terms["fm_score_msg"] = (per_window * window_weight[idx].to(device)).mean()
+                elif dense:
                     terms["fm_score_msg"] = F.mse_loss(msg, goal)
                 elif score_on:
                     terms["fm_score"] = F.mse_loss(score, goal)
@@ -586,9 +644,16 @@ def main():
     )
     parser.add_argument(
         "--pack-subset",
-        choices=("unseen", "matched", *ATTACK_SHARES),
+        choices=("unseen", "matched", *ATTACK_SHARES, NORMAL_ONLY),
         help="2.3-20: keep only FM-unseen pack windows, or a random subset of the same size; "
-        "2.3-21: keep all normal windows and enough attack windows for a 5%% or 1%% share",
+        "2.3-21: keep all normal windows and enough attack windows for a 5%% or 1%% share; "
+        "2.3-23: keep the normal windows only",
+    )
+    parser.add_argument(
+        "--score-weight",
+        choices=("teacher-top",),
+        help="2.3-23: weight the score loss of each pack window by the Teacher's window score "
+        "(top 5%% of the windows carry 17.6%% of the weight); S1+dense with attack1 only",
     )
     parser.add_argument("--exclude-dev-recordings", nargs="*")
     parser.add_argument(

@@ -192,6 +192,8 @@ def registered_windows(study, how, kept):
         return np.flatnonzero(study.seen == 0)
     if how == "matched":
         return np.sort(np.random.default_rng(2314).choice(130, kept, replace=False))
+    if how == "normal":
+        return np.flatnonzero(~study.attack)
     normal, attack = np.flatnonzero(~study.attack), np.flatnonzero(study.attack)
     picked = np.random.default_rng(2315).choice(attack, kept - len(normal), replace=False)
     return np.sort(np.concatenate([normal, picked]))
@@ -202,7 +204,7 @@ def options(study, group, out, **changes):
     values |= {"shared": study.shared, "calibration": study.root / "calibration.npz"}
     values |= {"pack": study.pack, "held_family": None, "shuffle_targets": None}
     values |= {"pack_subset": None, "exclude_dev_recordings": None, "select_scale": "percentile"}
-    values |= {"out": out, "device": "cpu", "smoke": True}
+    values |= {"out": out, "device": "cpu", "smoke": True, "score_weight": None}
     return SimpleNamespace(**(values | changes))
 
 
@@ -211,6 +213,7 @@ def options(study, group, out, **changes):
     [
         ("S1+dense", "attack5", 105),
         ("S1+dense", "attack1", 101),
+        ("S1+dense", "normal", PACK_NORMAL),
         ("S1+dense", "unseen", PACK_UNSEEN),
         ("S1+dense", "matched", PACK_UNSEEN),
         ("S1+score", "unseen", PACK_UNSEEN),
@@ -240,6 +243,9 @@ def test_trial_training_uses_the_chosen_windows(study, tmp_path, monkeypatch, gr
     want = {"pack_subset": how, "pack_windows": kept} if how else {}
     keep = registered_windows(study, how, kept)
     assert len(keep) == kept
+    if how == "normal":
+        want["pack_attack_windows"] = 0
+        assert not study.attack[keep].any() and len(keep) == (~study.attack).sum()
     if how in fm_train.ATTACK_SHARES:
         want["pack_attack_windows"] = kept - PACK_NORMAL
         families = study.family[keep][study.attack[keep]].tolist()
@@ -264,7 +270,97 @@ def test_trial_training_uses_the_chosen_windows(study, tmp_path, monkeypatch, gr
         assert torch.equal(got, study.windows[i][torch.as_tensor(keep[order])]), field
 
 
-@pytest.mark.parametrize("how", ["unseen", "attack5"])
+def test_teacher_top_weights_of_2_3_23():
+    """登記的 1% 知識包：6,817 窗，最高 341 窗各 3.51845，其他各 0.86739，平均是 1。"""
+    rng = np.random.default_rng(0)
+    score, uids = rng.normal(size=6817), rng.permutation(6817) + 50
+    weights, top = fm_train.teacher_top_weights(score, uids)
+    assert weights.dtype == np.float32 and len(top) == 341
+    assert np.unique(weights).tolist() == pytest.approx([0.86739, 3.51845], abs=5e-6)
+    assert weights.astype(float).mean() == pytest.approx(1.0, abs=1e-6)
+    assert weights[top].astype(float).sum() / 6817 == pytest.approx(0.176, abs=1e-6)
+    assert set(top.tolist()) == set(np.argsort(-score)[:341].tolist())  # 自己排一次
+    # 同分：窗編號小的先進
+    score, uids = np.array([1.0, 5.0, 5.0, 5.0] + [0.0] * 36), np.arange(40)[::-1].copy()
+    weights, top = fm_train.teacher_top_weights(score, uids)
+    assert top.tolist() == [2, 3]  # 40 窗的 5% 是 2 窗；三個同分的，編號 36、37 比 38 小
+    for bad_score, bad_uids in (
+        ([1.0, np.nan] * 20, np.arange(40)),
+        (np.ones(40), np.zeros(40, int)),
+        (np.ones(5), np.arange(5)),  # 5% 不到 1 窗
+        (np.ones(40), np.arange(39)),
+    ):
+        with pytest.raises(ValueError):
+            fm_train.teacher_top_weights(np.asarray(bad_score), np.asarray(bad_uids))
+
+
+def test_weighted_score_loss_of_2_3_23(study, tmp_path, monkeypatch):
+    """加權的那一次：每窗的誤差乘上自己的權重；別的都跟不加權的一樣。"""
+    calls, mse = [], fm_train.F.mse_loss
+
+    def spy(got, goal, reduction="mean"):
+        calls.append((got.detach().clone(), goal.clone(), reduction))
+        return mse(got, goal, reduction=reduction)
+
+    monkeypatch.setattr(fm_train.F, "mse_loss", spy)
+    out = {}
+    for name, how in (("plain", None), ("weighted", "teacher-top")):
+        calls.clear()
+        out[name] = tmp_path / name
+        fm_train.train(
+            options(study, "S1+dense", out[name], pack_subset="attack1", score_weight=how)
+        )
+        out[name + "-calls"] = list(calls)
+    keep = registered_windows(study, "attack1", 101)
+    with np.load(study.pack / "fm_scores.npz") as z:
+        score, uids = z["score_top5"][keep], z["window_uid"][keep]
+    top = np.argsort(-score.astype(float), kind="stable")[:5]  # 101 窗的 5% 是 5 窗
+    weights = np.full(101, 0.824 * 101 / 96, np.float32)
+    weights[top] = 0.176 * 101 / 5
+    plain = json.loads((out["plain"] / "config.json").read_text(encoding="utf-8"))
+    config = json.loads((out["weighted"] / "config.json").read_text(encoding="utf-8"))
+    added = {k: v for k, v in config.items() if k not in plain}
+    assert added == {
+        "score_weight": "teacher-top",
+        "score_weight_top_windows": 5,
+        "score_weight_values": pytest.approx([0.176 * 101 / 5, 0.824 * 101 / 96]),
+        "score_weight_top_uid_sha256": data.uid_digest(np.sort(uids[top])),
+    }
+    assert {k: config[k] for k in plain} == plain | {"pack": config["pack"]}
+    assert all(r == "mean" for _, _, r in out["plain-calls"])
+    assert all(r == "none" for _, _, r in out["weighted-calls"])
+    # 第一步：兩次的模型、窗、答案都一樣，所以加權的損失算得出來
+    order = torch.randperm(101, generator=torch.Generator().manual_seed(30)).numpy()
+    got, goal, _ = out["weighted-calls"][0]
+    first, plain_goal, _ = out["plain-calls"][0]
+    assert torch.equal(goal, plain_goal) and torch.allclose(got, first)
+    got, goal, _ = out["weighted-calls"][1]  # 第 2 步才記損失
+    assert len(got) == data.BATCH
+    batch = torch.as_tensor(weights[order[data.BATCH : 2 * data.BATCH]])
+    want = (((got - goal) ** 2).mean(1) * batch).mean()
+    logged = json.loads((out["weighted"] / "metrics.json").read_text(encoding="utf-8"))["loss"]
+    assert logged[0]["fm_score_msg"] == pytest.approx(float(want), rel=1e-5)
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"group": "S1+dense", "pack_subset": "attack5"},
+        {"group": "S1+dense", "pack_subset": None},
+        {"group": "S1+score", "pack_subset": "attack1"},
+        {"group": "main-dense", "pack_subset": None, "feat": "msg32"},
+        {"group": "S1+dense", "pack_subset": "attack1", "held_family": "fuzzing"},
+    ],
+)
+def test_score_weight_is_refused_outside_its_registration(study, tmp_path, changes):
+    args = options(study, changes.pop("group"), tmp_path / "out", score_weight="teacher-top")
+    vars(args).update(changes)
+    with pytest.raises(ValueError, match="score-weight|pack-subset"):
+        fm_train.train(args)
+    assert not (tmp_path / "out").exists()
+
+
+@pytest.mark.parametrize("how", ["unseen", "attack5", "normal"])
 @pytest.mark.parametrize(
     ("group", "changes"),
     [
@@ -287,7 +383,9 @@ def test_pack_subset_is_refused_for_other_groups(study, tmp_path, how, group, ch
     assert not out.exists()
 
 
-@pytest.mark.parametrize(("how", "file"), [("unseen", "fm_scores"), ("attack5", "labels")])
+@pytest.mark.parametrize(
+    ("how", "file"), [("unseen", "fm_scores"), ("attack5", "labels"), ("normal", "labels")]
+)
 def test_pack_subset_needs_matching_window_uids(study, tmp_path, how, file):
     with np.load(study.pack / f"{file}.npz") as z:
         values = dict(z)
