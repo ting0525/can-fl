@@ -922,7 +922,7 @@ def held_last_names():
 def plan_held_last(base, lock, digest, smoke=False):
     """乙的「完全沒放回」，最後一步也要打分。核對的規則跟沿用的舊模型一樣。
 
-    鎖定檔記了這 30 個的設定、訓練紀錄和挑中的權重；最後一步的權重沒有更早的雜湊，
+    鎖定檔記了這 30 個的設定、訓練紀錄和挑中的權重；最後一步的權重（除非剛好挑中）沒有更早的雜湊，
     靠 ``check_weights``：要打得出訓練當時的開發集分數，而那一份分數要算得出鎖定的訓練紀錄。
     """
     out, wrong, step = {}, [], exam_cli.LAST_STEP[FULL]
@@ -930,9 +930,10 @@ def plan_held_last(base, lock, digest, smoke=False):
         run = name.removesuffix(LAST)
         path, (row, weight) = base / run, lock_row(lock, run)
         chosen = row["step"]
-        files = {f"step-{chosen}.pt": row["checkpoint_sha256"]}
+        # 已知的雜湊後放：挑中的剛好是最後一步時，兩個檔名一樣，不能被 None 蓋掉
+        files = {f"step-{step}.pt": None, f"dev-step-{step}.npz": None}
+        files |= {f"step-{chosen}.pt": row["checkpoint_sha256"]}
         files |= {f"dev-step-{chosen}.npz": weight["dev_step_sha256"]}
-        files |= {f"step-{step}.pt": None, f"dev-step-{step}.npz": None}
         bad = [f"沒有 {path / f}" for f in files if not (path / f).is_file()]
         bad += check_trained(path, FULL, family, seed, row, digest)
         if not bad:
@@ -1070,6 +1071,74 @@ def score(args):
     retest.start(args.out, plan, windows)  # ``score_all`` 會再核對一次，當成接著跑
     retest.write_json(args.out / "weights.json", checked)
     retest.score_all(args.out, plan, windows, retest.scorer(rr, RUNS, sets, vocab, device))
+    check_new_scores(RUNS, args.out)  # 中斷過再接著打的，封存以前也要是對的模型打的
+    write_once(score_seal_path(args.out), describe_scores(args.out))
+
+
+# ---- 打完分封存（只用 numpy） ----
+
+SCORE_FILES = ("plan.json", "result.json", "weights.json", "windows.npz", "scores.json")
+SCORE_KEYS = ("step", "checkpoint_sha256", "dev_step_sha256")
+
+
+def score_seal_path(folder):
+    """放在分數資料夾外面：``$N/mock`` 的封存是 ``$N/seals/scores-mock.json``。"""
+    folder = folder.resolve()
+    return folder.parent / "seals" / f"scores-{folder.name}.json"
+
+
+def describe_scores(folder):
+    """一次打分的全部檔案；每一個存檔（第幾步、哪個權重）綁住它的分數檔。"""
+    runs = retest.read_json(folder / "result.json")["runs"]
+    return {
+        "files": {f: retest.sha(folder / f) for f in SCORE_FILES},
+        "models": {
+            run: {k: info[k] for k in SCORE_KEYS}
+            | {"scores_sha256": retest.sha(folder / retest.score_file(run))}
+            for run, info in runs.items()
+        },
+    }
+
+
+def check_score_seal(folder):
+    """分數資料夾要跟打完分當場封存的一樣。回傳封存檔的 sha256。"""
+    path = score_seal_path(folder)
+    if not path.is_file():
+        raise FollowupError(f"停止：沒有 {path}（打完分當場的封存），這一份分數不能用")
+    try:
+        sealed, now = retest.read_json(path), describe_scores(folder)
+        old = sealed["files"] | {retest.score_file(n): x for n, x in sealed["models"].items()}
+    except (OSError, KeyError, TypeError, ValueError, AttributeError) as e:
+        raise FollowupError(f"停止：{folder} 或 {path} 讀不到或缺欄位：{e!r}") from e
+    new = now["files"] | {retest.score_file(n): x for n, x in now["models"].items()}
+    wrong = [
+        f"{folder / f} 跟 {path} 封存的不一樣" for f in {**old, **new} if old.get(f) != new.get(f)
+    ]
+    if wrong:
+        raise stopped(wrong)
+    return retest.sha(path)
+
+
+def check_new_scores(base, folder):
+    """每一個分數檔裡開發集的部分，要跟那個存檔訓練當時存的 ``dev-step-<步數>.npz`` 一樣。
+
+    分數檔連同所有雜湊一起對調，資料夾自己看不出來；這裡看得出來。
+    """
+    runs, bad = retest.read_json(folder / "result.json")["runs"], []
+    labels = supp.read_windows(folder)[0]
+    for run, info in runs.items():
+        dev = base / info["run"] / f"dev-step-{info['step']}.npz"
+        path = folder / retest.score_file(run)
+        absent = [f"沒有 {p}" for p in (dev, path) if not p.is_file()]
+        if absent:
+            bad += absent
+        elif retest.sha(dev) != info["dev_step_sha256"]:
+            bad.append(f"{dev} 跟打分時記下的不一樣")
+        else:
+            _, wrong = dev_gaps(read_arrays(dev), read_arrays(path), labels, info["group"])
+            bad += [f"{path} 不是這個存檔打的：{x}" for x in wrong]
+    if bad:
+        raise stopped(bad)
 
 
 # ---- 讀分數（只用 numpy） ----
@@ -1078,13 +1147,12 @@ def score(args):
 def check_weight_record(folder, runs):
     """打分以前核對權重的結果，要是對這一批存檔做的，而且都過。"""
     doc = retest.read_json(folder / "weights.json")
-    keys = ("step", "checkpoint_sha256", "dev_step_sha256")
     bad = sorted(set(doc["models"]) ^ set(runs))
     for name in set(doc["models"]) & set(runs):
         row, want = doc["models"][name], set(components(runs[name]["group"]))
         gaps = row["largest_gap"]
         fine = set(gaps) == want and all(g <= exam_cli.WEIGHT_GAP for g in gaps.values())
-        if not fine or any(row[k] != runs[name].get(k) for k in keys):
+        if not fine or any(row[k] != runs[name].get(k) for k in SCORE_KEYS):
             bad.append(name)
     if bad:
         raise FollowupError(f"停止：{folder / 'weights.json'} 的權重核對跟打分的模型不一樣：{bad}")
@@ -1117,13 +1185,15 @@ def load_scores(folder):
 
     out, infos, old = {}, {}, {}
     for run, (name, last) in want.items():
-        info, out[name, last] = read(run, identity(name) | {"last": last})
+        who = identity(name) | {"run": run_name(name), "last": last}
+        who |= {"step": exam_cli.LAST_STEP[FULL]} if last else {}  # 三種的最後一步都一樣
+        info, out[name, last] = read(run, who)
         if last:
             infos[name]["last_step"] = info["step"]
         else:
             infos[name] = info
     for run, (family, seed) in held.items():
-        who = {"group": FULL, "held_family": family, "seed": seed}
+        who = {"run": run.removesuffix(LAST), "group": FULL, "held_family": family, "seed": seed}
         who |= {"last": True, "step": exam_cli.LAST_STEP[FULL]}
         old[family, seed] = read(run, who)[1]
     return out, infos, old
@@ -1427,6 +1497,8 @@ def report(args):
     if folder_hashes(score_folders(args)) != retest.read_json(args.reused)["folders"]:
         raise FollowupError(f"停止：沿用的舊分數跟開跑前記下的不一樣（{args.reused}）")
     lead.same_windows(list(folders.values()))
+    sealed = check_score_seal(args.scores)
+    check_new_scores(RUNS, args.scores)
     models, infos, held_last = load_scores(args.scores)
     base = mock.by_group(*mock.load_scores(args.base))
     base_last = mock.by_group(*mock.load_scores(args.base_last, last=True))
@@ -1454,6 +1526,7 @@ def report(args):
             "model_lock": MODEL_LOCK_SHA,
             "reused": retest.sha(args.reused),
             "weights": retest.sha(args.scores / "weights.json"),
+            "score_seal": sealed,
         },
         "script_sha256": retest.sha(__file__),
     }

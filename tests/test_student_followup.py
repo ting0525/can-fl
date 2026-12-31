@@ -1,6 +1,9 @@
 """2.3-24 定案以後的補充：清單、記檔、放回的規則、模型檢查、判定、五張表。全部是假資料。"""
 
+import ast
+import hashlib
 import importlib
+import importlib.util
 import json
 import os
 import shutil
@@ -889,14 +892,19 @@ def fake_scoring(cli, monkeypatch, root, exam_uids):
         write(folder / f"step-{step}.pt", "weights")
         write(folder / "config.json", {"group": group})
         info = {"run": run, "step": step, "group": group, "held_family": None}
-        info |= {f"{k}_sha256": k for k in ("checkpoint", "dev_step")}
-        return info
+        return info | {"checkpoint_sha256": "checkpoint"}
+
+    def fresh(rows):  # 計畫是打分的時候才算的，測試中途換過的檔也要算進去
+        def digest(x):
+            return cli.retest.sha(cli.RUNS / x["run"] / f"dev-step-{x['step']}.npz")
+
+        return {n: x | {"dev_step_sha256": digest(x)} for n, x in rows.items()}
 
     run = cli.run_name(LONG)
     plan = {run: saved(run, 7, "S1-long"), f"{run}@last": saved(run, 9, "S1-long")}
     held = {OLD_LAST: saved(OLD_LAST.removesuffix("@last"), 12_605, "S1+dense")}
-    monkeypatch.setattr(cli, "plan_models", lambda base, smoke: dict(plan))
-    monkeypatch.setattr(cli, "plan_held_last", lambda base, lock, digest, smoke: held)
+    monkeypatch.setattr(cli, "plan_models", lambda base, smoke: fresh(plan))
+    monkeypatch.setattr(cli, "plan_held_last", lambda base, lock, digest, smoke: fresh(held))
 
     def load_inputs(rr, calibration, lock, smoke):
         assert smoke is True  # 考卷的位置放的是模擬考的窗
@@ -950,7 +958,17 @@ def test_scoring_sees_only_the_mock_exam(cli, tmp_path, monkeypatch):
         assert not any(k.startswith("test") for k in z.files)
     assert (out / cli.retest.score_file(cli.run_name(LONG, True))).is_file()
     assert set(arrays(out / cli.retest.score_file(OLD_LAST))) >= {"dev|fill", "dev|head"}
-    assert set(read(out / "weights.json")["models"]) == set(read(out / "result.json")["runs"])
+    runs = read(out / "result.json")["runs"]
+    assert set(read(out / "weights.json")["models"]) == set(runs)
+    # 打完當場封存，放在分數資料夾外面：每個存檔綁住它自己的分數檔
+    seal, sha = read(tmp_path / "seals/scores-mock.json"), cli.retest.sha
+    assert seal["files"] == {p.name: sha(p) for p in out.iterdir() if p.is_file()}
+    keys = ("step", "checkpoint_sha256", "dev_step_sha256")
+    assert seal["models"] == {
+        n: {k: x[k] for k in keys} | {"scores_sha256": sha(out / cli.retest.score_file(n))}
+        for n, x in runs.items()
+    }
+    cli.check_score_seal(out)
 
 
 @pytest.mark.parametrize(
@@ -1252,14 +1270,15 @@ def world(cli, tmp_path_factory):
     # 12/19 沿用分數的舊模型，有的當時就沒有留開發集的分數
     (root / "runs" / cli.mock.run_path("S1", 0) / f"dev-step-{CHOSEN['S1']}.npz").unlink()
     write_lock(cli, root)
-    write_new_scores(cli, root / "scores", rng)
+    write_new_scores(cli, root, rng)
     old = {k: root / place for k, place in PLACES.items()}
     write(root / "reused.json", {"folders": cli.folder_hashes(old)})
     return root
 
 
-def write_new_scores(cli, folder, rng):
-    runs = {}
+def write_new_scores(cli, root, rng):
+    """這次的 110 份分數、每個存檔訓練當時的開發集分數，和打完分的封存。"""
+    runs, folder = {}, root / "scores"
     for name, (kind, family, _) in cli.names().items():
         for last in (False, True):
             info = cli.identity(name) | {"last": last, "step": 12_605 if last else 11_069}
@@ -1267,23 +1286,31 @@ def write_new_scores(cli, folder, rng):
                 info["windows"] = refill_info(cli, family)
             if kind == "S1+dense-public":
                 info["windows"] = {"fill_windows": 28_909, "fill_path": "x"}
-            runs[cli.run_name(name, last)] = info
+            runs[cli.run_name(name, last)] = info | {"run": cli.run_name(name)}
     for name, (family, seed) in cli.held_last_names().items():
         runs[name] = {"group": "S1+dense", "held_family": family, "seed": seed}
-        runs[name] |= {"last": True, "step": 12_605}
-    weights = {}
+        runs[name] |= {"last": True, "step": 12_605, "run": name.removesuffix("@last")}
+    weights, scores = {}, {}
+    shapes = SHAPES | {"S1+dense": (1, 0)}
     for run, info in runs.items():
-        info |= {f"{k}_sha256": f"{k} {run}" for k in ("checkpoint", "dev_step")}
+        head = info["group"] != "S1-long"
+        z = scores[run] = helper.fake(rng, *shapes[info["group"]], head=head)
+        info |= {"checkpoint_sha256": f"checkpoint {run}"}
+        info["dev_step_sha256"] = write_dev(cli, root / "runs", info, z)
         keys = ("step", "checkpoint_sha256", "dev_step_sha256")
         gaps = dict.fromkeys(cli.components(info["group"]), 1e-7)
         weights[run] = {k: info[k] for k in keys} | {"largest_gap": gaps}
-    shapes = SHAPES | {"S1+dense": (1, 0)}
-    scores = (
-        (run, helper.fake(rng, *shapes[info["group"]], head=info["group"] != "S1-long"))
-        for run, info in runs.items()
-    )
-    write_folder(cli, folder, runs, scores, {"smoke": False})
+    write_folder(cli, folder, runs, scores.items(), {"smoke": False})
     write(folder / "weights.json", {"tolerance": 1e-4, "models": weights})
+    write(root / "seals/scores-scores.json", cli.describe_scores(folder))
+
+
+def write_dev(cli, base, info, z):
+    path = base / info["run"] / f"dev-step-{info['step']}.npz"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    mine = {k.removeprefix("dev|"): v for k, v in z.items() if k.startswith("dev|")}
+    np.savez(path, labels=helper.LABEL, fused=mine["fill"], **mine)
+    return cli.retest.sha(path)
 
 
 def trust(cli, monkeypatch, root):
@@ -1295,6 +1322,7 @@ def trust(cli, monkeypatch, root):
 @pytest.fixture
 def folders(cli, world, monkeypatch):
     trust(cli, monkeypatch, world)
+    monkeypatch.setattr(cli, "RUNS", world / "runs")
     return world
 
 
@@ -1591,6 +1619,8 @@ def test_report_end_to_end(cli, folders, tmp_path):
     assert np.mean(two["first"]) > np.mean(two["second"]) and len(result["判定"]) == 3
     assert "放回 − 完全沒放回（只列，不判）" in text and "沒有存" not in text
     assert result["records_sha256"]["model_lock"] == cli.MODEL_LOCK_SHA
+    seal = cli.retest.sha(folders / "seals/scores-scores.json")
+    assert result["records_sha256"]["score_seal"] == seal
     assert len(result["models"]) == 40 and len(result["reused_models"]) == 80
     assert {f: x["pack_refill_windows"] for f, x in result["放回"].items()} == cli.REFILL_WINDOWS
     assert result["步數"]["S1-long"] == {str(s): 11_069 for s in range(5)}
@@ -1699,6 +1729,318 @@ def test_new_scores_are_checked(cli, folders, tmp_path):
         write(folder / "weights.json", doc | {"models": models})
         with pytest.raises(SystemExit, match="權重核對跟打分的模型不一樣.*refill-fuzzing-M-s1"):
             cli.load_scores(folder)
+
+
+# ---- 新的分數檔跟存檔綁在一起 ----
+
+
+def swap_steps(cli, root):
+    """Codex 重現的那一種：``S1-long`` 五個種子，挑中的和最後一步的分數檔全部對調。"""
+    for s in range(5):
+        name = f"S1-long-M-s{s}"
+        exchange_scores(cli, root / "scores", cli.run_name(name), cli.run_name(name, True))
+
+
+def swap_new(a, b):
+    return lambda cli, root: exchange_scores(
+        cli, root / "scores", *(cli.run_name(n) for n in (a, b))
+    )
+
+
+def swap_parts(cli, root):
+    """甲和丙對調：甲只有填空，丙兩種都有。"""
+    swap_new("S1-long-M-s0", "S1+dense-public-M-s0")(cli, root)
+
+
+def swap_held(cli, root):
+    old = list(cli.held_last_names())[:2]
+    exchange_scores(cli, root / "scores", *old)
+
+
+# 名稱: (怎麼換, 連封存也照換過的檔重寫的時候，要說是哪一個檔)
+SWAPPED = {
+    "挑中的和最後一步對調": (swap_steps, r"S1-long-M-s0\.npz 不是這個存檔打的"),
+    "甲的兩個種子對調": (
+        swap_new("S1-long-M-s0", "S1-long-M-s1"),
+        r"S1-long-M-s1\.npz 不是這個存檔打的",
+    ),
+    "丙的兩個種子對調": (
+        swap_new("S1+dense-public-M-s3", "S1+dense-public-M-s4"),
+        r"S1\+dense-public-M-s4\.npz 不是這個存檔打的",
+    ),
+    "甲和丙對調": (swap_parts, r"S1-long-M-s0\.npz 不是這個存檔打的：分數的種類不對"),
+    "沒放回的兩類對調": (swap_held, r"M-s0@last\.npz 不是這個存檔打的"),
+}
+
+
+def stops(cli, root, out, word):
+    with pytest.raises(SystemExit, match=word):
+        cli.main(report_args(root, out))
+    assert not out.exists()
+
+
+@pytest.mark.parametrize("name", SWAPPED)
+def test_exchanged_new_scores_stop_the_report(cli, folders, tmp_path, monkeypatch, name):
+    """分數檔連同 ``scores.json`` 的雜湊一起對調。以前照樣出報表，甲的判定整個翻過來。"""
+    change, second = SWAPPED[name]
+    root, out = copy_world(folders, tmp_path / "copy"), tmp_path / "out"
+    monkeypatch.setattr(cli, "RUNS", root / "runs")
+    change(cli, root)
+    stops(cli, root, out, r"scores\.json 跟 .*scores-scores\.json 封存的不一樣")
+    put(root / "seals/scores-scores.json", cli.describe_scores(root / "scores"))  # 第二道
+    stops(cli, root, out, second)
+
+
+def test_the_score_seal_is_needed_and_must_fit(cli, folders, tmp_path, monkeypatch):
+    root, out = copy_world(folders, tmp_path / "copy"), tmp_path / "out"
+    monkeypatch.setattr(cli, "RUNS", root / "runs")
+    seal = root / "seals/scores-scores.json"
+    good = read(seal)
+    seal.unlink()
+    stops(cli, root, out, r"沒有 .*scores-scores\.json（打完分當場的封存）")
+    # 另一批的：少一個存檔、換了權重、空的、壞的
+    run = cli.run_name(LONG)
+    less = {k: v for k, v in good["models"].items() if k != run}
+    other = less | {run: good["models"][run] | {"checkpoint_sha256": "other"}}
+    for models in (less, other, {}):
+        put(seal, good | {"models": models})
+        stops(cli, root, out, r"S1-long-M-s2\.npz 跟 .* 封存的不一樣|還有 \d+ 個問題")
+    # 整份都是別的資料夾的
+    files = {k: "0" * 64 for k in good["files"]}
+    models = {k: x | {"scores_sha256": "0" * 64} for k, x in good["models"].items()}
+    put(seal, {"files": files, "models": models})
+    stops(cli, root, out, r"plan\.json 跟 .* 封存的不一樣")
+    for broken in (b"{}", b"[]", b"x"):
+        put(seal, broken)
+        stops(cli, root, out, "讀不到或缺欄位")
+    put(seal, good)
+    # 封存以後只改一個檔。分數檔只動校準窗的部分：跟開發集分數比看不出來，靠封存
+    path = root / "scores" / cli.retest.score_file(run)
+    before, z = path.read_bytes(), arrays(path)
+    put(path, z | {"cal_a|fill": z["cal_a|fill"] + 1})
+    stops(cli, root, out, r"S1-long-M-s2\.npz 跟 .* 封存的不一樣")
+    put(path, before)
+    for file in ("plan.json", "result.json", "weights.json", "scores.json"):
+        before = (root / "scores" / file).read_bytes()
+        put(root / "scores" / file, before + b" ")
+        stops(cli, root, out, rf"{file} 跟 .* 封存的不一樣")
+        put(root / "scores" / file, before)
+    cli.main(report_args(root, out))
+
+
+OTHER_ROWS = {
+    "兩個種子": (("S1-long-M-s0", False), ("S1-long-M-s1", False), "M-s0"),
+    "挑中的和最後一步": (("S1-long-M-s0", False), ("S1-long-M-s0", True), "M-s0@last"),
+}
+
+
+@pytest.mark.parametrize("name", OTHER_ROWS)
+def test_the_rows_must_name_their_own_model(cli, folders, tmp_path, monkeypatch, name):
+    """連打分紀錄裡「是哪個模型資料夾、第幾步」和封存也一起換：名字跟內容對不上，要停。"""
+    a, b, word = OTHER_ROWS[name]
+    root, out = copy_world(folders, tmp_path / "copy"), tmp_path / "out"
+    monkeypatch.setattr(cli, "RUNS", root / "runs")
+    a, b = cli.run_name(*a), cli.run_name(*b)
+    folder, keys = root / "scores", ("run", *cli.SCORE_KEYS)
+    exchange_scores(cli, folder, a, b)
+    doc, weights = read(folder / "result.json"), read(folder / "weights.json")
+    for rows in (doc["runs"], weights["models"]):
+        mine, other = rows[a], rows[b]
+        rows[a] = mine | {k: other[k] for k in keys if k in other}
+        rows[b] = other | {k: mine[k] for k in keys if k in mine}
+    for file, content in (("result", doc), ("plan", doc), ("weights", weights)):
+        put(folder / f"{file}.json", content)
+    put(root / "seals/scores-scores.json", cli.describe_scores(folder))
+    stops(cli, root, out, f"S1-long-{word} 不是登記的那一個")
+
+
+def test_changed_development_scores_stop_the_report(cli, folders, tmp_path, monkeypatch):
+    """訓練當時的 ``dev-step`` 檔，也要是打分時的那一個。"""
+    root, out = copy_world(folders, tmp_path / "copy"), tmp_path / "out"
+    monkeypatch.setattr(cli, "RUNS", root / "runs")
+    path = root / "runs" / cli.run_name(CLOUD) / "dev-step-11069.npz"
+    put(path, path.read_bytes() + b" ")
+    stops(cli, root, out, r"public-M-s3.dev-step-11069\.npz 跟打分時記下的不一樣")
+    path.unlink()
+    stops(cli, root, out, r"沒有 .*public-M-s3.dev-step-11069\.npz")
+
+
+def test_an_existing_score_seal_is_not_overwritten(cli, folders, tmp_path, monkeypatch):
+    """同一個資料夾名重打一次：封存要一樣，不一樣就停，原本的不動。"""
+    monkeypatch.setattr(cli, "TRIAL", tmp_path)
+    fake_scoring(cli, monkeypatch, tmp_path, np.arange(90, 95))
+    args = ["score", "--out", str(tmp_path / "mock"), "--smoke"]
+    cli.main(args)
+    seal = tmp_path / "seals/scores-mock.json"
+    good = seal.read_bytes()
+    shutil.rmtree(tmp_path / "mock")
+    cli.main(args)
+    assert seal.read_bytes() == good
+    shutil.rmtree(tmp_path / "mock")
+    write(seal, read(seal) | {"models": {}})
+    other = seal.read_bytes()
+    with pytest.raises(SystemExit, match="記下的跟現在的不一樣"):
+        cli.main(args)
+    assert seal.read_bytes() == other
+
+
+def test_scoring_that_stopped_before_the_seal_can_be_finished(cli, tmp_path, monkeypatch):
+    """110 份都打完、還沒封存就斷電：拿掉 ``result.json`` 再跑一次，不用重打就會補上封存。"""
+    monkeypatch.setattr(cli, "TRIAL", tmp_path)
+    fake_scoring(cli, monkeypatch, tmp_path, np.arange(90, 95))
+    args = ["score", "--out", str(tmp_path / "mock"), "--smoke"]
+    cli.main(args)
+    seal = tmp_path / "seals/scores-mock.json"
+    good = seal.read_bytes()
+    times = {p: p.stat().st_mtime_ns for p in (tmp_path / "mock/scores").iterdir()}
+    seal.unlink()
+    with pytest.raises(SystemExit, match="已經考完了"):
+        cli.main(args)
+    (tmp_path / "mock/result.json").unlink()
+    cli.main(args)
+    assert seal.read_bytes() == good and times
+    assert all(p.stat().st_mtime_ns == t for p, t in times.items())
+
+
+def test_scores_exchanged_while_scoring_are_not_sealed(cli, tmp_path, monkeypatch):
+    """打到一半中斷，已經打好的兩份連同雜湊被對調，再接著打：不封存。"""
+    monkeypatch.setattr(cli, "TRIAL", tmp_path)
+    fake_scoring(cli, monkeypatch, tmp_path, np.arange(90, 95))
+    out, original = tmp_path / "mock", cli.retest.score_all
+
+    def interrupted(folder, *args):
+        original(folder, *args)
+        exchange_scores(cli, folder, cli.run_name(LONG), cli.run_name(LONG, True))
+
+    monkeypatch.setattr(cli.retest, "score_all", interrupted)
+    with pytest.raises(SystemExit, match="不是這個存檔打的"):
+        cli.main(["score", "--out", str(out), "--smoke"])
+    assert not (tmp_path / "seals").exists()
+
+
+@pytest.mark.parametrize("file", ["step-12605.pt", "dev-step-12605.npz"])
+def test_known_hashes_are_kept_when_the_last_step_was_chosen(cli, folders, tmp_path, file):
+    """乙的舊模型挑中的剛好是第 12,605 步：鎖定檔記的雜湊要比，不能當成不知道。"""
+    root, sha = copy_world(folders / "runs", tmp_path / "copy"), cli.retest.sha
+    lock, run = read(folders / "model-lock.json"), held(cli)
+    folder = root / run
+    metrics = read(folder / "metrics.json")
+    metrics["development"]["12605"]["macro_auc"] = 0.95
+    put(folder / "metrics.json", metrics | {"selected_step": 12_605})
+    lock["selected"][run] |= {
+        "step": 12_605,
+        "selected_step": 12_605,
+        "metrics_sha256": sha(folder / "metrics.json"),
+        "checkpoint_sha256": sha(folder / "step-12605.pt"),
+    }
+    lock["weights"]["models"][run]["dev_step_sha256"] = sha(folder / "dev-step-12605.npz")
+    assert cli.plan_held_last(root, lock, sha)[f"{run}@last"]["step"] == 12_605
+    put(folder / file, (folder / file).read_bytes() + b" ")
+    with pytest.raises(SystemExit, match=f"fuzzing-M-s4.{file} 跟鎖定檔記的不一樣"):
+        cli.plan_held_last(root, lock, sha)
+
+
+# ---- 跟訓練時用的那一版比 ----
+
+FROZEN = Path(__file__).parent / "frozen_2_3_24/student_followup.py"
+FROZEN_SHA = "316e73ede7c04eddd907d71d1e4a4a541cff37cee1df7701fd1ca455982bb317"
+# 第三輪改過、加上的；其他的每一個函式、常數都要跟訓練時用的那一版一模一樣
+CHANGED = {"plan_held_last", "score", "check_weight_record", "load_scores", "report"}
+ADDED = {"SCORE_FILES", "SCORE_KEYS", "score_seal_path", "describe_scores"}
+ADDED |= {"check_score_seal", "check_new_scores"}
+
+
+@pytest.fixture(scope="module")
+def trained_with(cli):
+    """40 次訓練開跑時用的 ``student_followup.py``，原封不動。"""
+    text = FROZEN.read_bytes().replace(b"\r\n", b"\n")
+    assert hashlib.sha256(text).hexdigest() == FROZEN_SHA
+    spec = importlib.util.spec_from_file_location("student_followup_trained_with", FROZEN)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def statements(path):
+    """{名稱: 內容}：檔案最外層的每一個函式、類別、常數；註解和排版不算。"""
+    out = {}
+    for node in ast.parse(path.read_text(encoding="utf-8")).body:
+        name = getattr(node, "name", None)
+        if isinstance(node, ast.Assign):
+            name = ast.unparse(node.targets[0])
+        out[name or ast.unparse(node)] = ast.dump(node)
+    return out
+
+
+def test_only_scoring_and_the_report_were_changed():
+    old, new = statements(FROZEN), statements(SCRIPTS / "student_followup.py")
+    assert set(new) - set(old) == ADDED and not set(old) - set(new)
+    assert {k for k in old if old[k] != new[k]} == CHANGED
+    fixed = {"names", "train_line", "jobs", "make_public", "public", "describe_inputs", "inputs"}
+    fixed |= {"describe_seal", "seal", "check_seal", "expected", "write_once", "check_model"}
+    assert fixed <= set(old) and not fixed & CHANGED
+
+
+def test_the_training_part_gives_the_same_output(cli, trained_with, host, tmp_path, capsys):
+    old, texts = trained_with, []
+    assert list(cli.names().items()) == list(old.names().items())
+    for module in (old, cli):
+        for args in (["jobs"], ["jobs", "--smoke"]):
+            module.main(args)
+        texts.append(capsys.readouterr().out)
+    assert texts[0] == texts[1] and texts[0].count("\n") == 43
+    for name in cli.names():
+        found = [json.dumps(m.describe_inputs(name, host)) for m in (old, cli)]
+        assert found[0] == found[1], name  # 內容、欄位順序都一樣
+        found = [m.expected(name, host, m.describe_inputs(name, host)) for m in (old, cli)]
+        assert json.dumps(found[0]) == json.dumps(found[1]), name
+    for name in KINDS:
+        found = [json.dumps(m.describe_seal(name, host / m.ROOT)) for m in (old, cli)]
+        assert found[0] == found[1], name
+    for name, module in (("old", old), ("new", cli)):
+        module.make_public(FakeRoad(), host, tmp_path / name, "a" * 40)
+    for file in ("windows.npz", "manifest.json"):
+        assert (tmp_path / "old" / file).read_bytes() == (tmp_path / "new" / file).read_bytes()
+
+
+def test_records_of_the_training_version_are_accepted(
+    cli, trained_with, base, tmp_path, monkeypatch, capsys
+):
+    """上一版寫的 ``inputs/*.json``、``seals/*.json``，新版打分前的核對要通過。"""
+    old, home = trained_with, base / cli.ROOT
+    for name in KINDS:
+        for place in ("inputs", "seals"):
+            (home / place / f"{name}.json").unlink()
+        old.write_once(home / "inputs" / f"{name}.json", old.describe_inputs(name, base))
+        old.write_once(home / "seals" / f"{name}.json", old.describe_seal(name, home))
+    first = {n: cli.names()[n] for n in KINDS}
+    monkeypatch.setattr(cli, "names", lambda: first)
+    monkeypatch.setattr(old, "names", lambda: first)
+    assert cli.plan_models(base) == old.plan_models(base) and len(cli.plan_models(base)) == 6
+    # 指令也一樣：上一版封存過的，新版再封存一次是「一樣」
+    for module in (old, cli):
+        monkeypatch.setattr(module, "TRIAL", home)
+    capsys.readouterr()
+    cli.main(["seal", "--name", LONG, "--smoke"])
+    assert "跟上次記的一樣" in capsys.readouterr().out
+
+
+def test_the_report_has_the_same_numbers_as_before(
+    cli, trained_with, folders, tmp_path, monkeypatch
+):
+    """正常的分數：新版的報表跟上一版比，只多了封存的 sha256。"""
+    trust(trained_with, monkeypatch, folders)
+    for name, module in (("old", trained_with), ("new", cli)):
+        module.main(report_args(folders, tmp_path / name))
+    old, new = (read(tmp_path / x / "result.json") for x in ("old", "new"))
+    assert set(new["records_sha256"]) - set(old["records_sha256"]) == {"score_seal"}
+    assert old["判定"] == new["判定"] and set(new["判定"]) == {"甲", "乙", "丙"}
+    for doc in (old, new):
+        doc["records_sha256"].pop("score_seal", None)
+        del doc["script_sha256"]
+    assert old == new
+    texts = [(tmp_path / x / "README.md").read_text(encoding="utf-8") for x in ("old", "new")]
+    assert texts[0] == texts[1]
 
 
 def test_refilled_windows_must_agree_over_seeds(cli):
