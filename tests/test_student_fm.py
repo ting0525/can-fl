@@ -1,6 +1,9 @@
 """2.3-11 FM-guided Student: shapes, parameter budgets, fusion, schedules, PCA and pack nesting."""
 
+import hashlib
+import importlib.util
 import json
+from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
@@ -475,3 +478,398 @@ def test_fedavg_weights_by_window_count():
     states = [{"w": torch.tensor([0.0, 0.0])}, {"w": torch.tensor([4.0, 8.0])}]
     out = fm_fl.average(states, [3, 1])
     assert torch.allclose(out["w"], torch.tensor([1.0, 2.0]))
+
+
+# ---- 2.3-24 ----
+
+OLD_FIELDS = [  # 2.3-24 以前，沒有用選項的組在 config.json 裡的欄位和順序
+    *("group", "size", "feat", "schedule", "seed", "smoke", "commit", "gpu", "parameters"),
+    *("pack", "pack_uid_sha256", "pack_fm_sha256", "held_family", "shuffle_targets_seed"),
+    *("local_fill", "pack_fill", "dense", "select_scale", "exclude_dev_recordings"),
+    *("local_uid_sha256", "steps", "score_from_step", "checkpoints", "loss_weights", "optimizer"),
+    *("seeds", "calibration_seed", "local_windows", "local_batches_per_pass"),
+]
+REFILL_FIELDS = [
+    *("pack_refill", "pack_refill_pack_uid_sha256", "pack_refill_windows"),
+    *("pack_refill_uid_sha256", "pack_removed_uid_sha256", "pack_windows", "pack_used_uid_sha256"),
+]
+
+
+def read(path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+# 2.3-24 以前的訓練程式，原封不動。留一份在這裡：提交以後 ``HEAD`` 就是新的了
+FROZEN = Path(__file__).parent / "frozen_2_3_24/fm_train.py"
+FROZEN_SHA = "030270effdd634fad9a13086efa4593f4f7bdb3f64e219d9008ad666b12f67cf"
+
+
+@pytest.fixture(scope="module")
+def before():
+    text = FROZEN.read_bytes().replace(b"\r\n", b"\n")
+    assert hashlib.sha256(text).hexdigest() == FROZEN_SHA
+    spec = importlib.util.spec_from_file_location("fm_train_before_2_3_24", FROZEN)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    assert not hasattr(module, "REFILL_WINDOWS") and "S1-long" not in module.GROUPS
+    return module
+
+
+def run_files(folder):
+    """一次訓練寫出來的每一個檔的內容；每次都不同的兩個時間不算。"""
+    out = {}
+    for path in sorted(folder.iterdir()):
+        if path.suffix == ".pt":
+            out[path.name] = torch.load(path, weights_only=True)
+        elif path.suffix == ".npz":
+            with np.load(path) as z:
+                out[path.name] = {k: torch.as_tensor(z[k]) for k in z.files}
+        else:
+            out[path.name] = path.read_text(encoding="utf-8")
+    metrics = json.loads(out["metrics.json"])
+    del metrics["seconds"], metrics["cpu_ms_per_window"]
+    return out | {"metrics.json": metrics}
+
+
+OLD_GROUPS = [
+    *((g, {}) for g in ("S1", "S1+score", "S1+dense", "S1+dense-nofill", "S1+pool", "C")),
+    *((g, {}) for g in ("score-only", "LSTM")),
+    ("S1", {"schedule": "J"}),
+    ("S1+dense", {"held_family": "fuzzing"}),
+    ("S1+dense", {"shuffle_targets": 2313}),
+    ("S1+dense", {"pack_subset": "attack5"}),
+    ("S1+dense", {"pack_subset": "normal"}),
+    ("S1+dense", {"pack_subset": "attack1", "score_weight": "teacher-top"}),
+]
+
+
+@pytest.mark.parametrize(("group", "more"), OLD_GROUPS)
+def test_old_groups_are_identical_to_the_version_before(study, before, tmp_path, group, more):
+    """舊的組不給新選項：跟 2.3-24 以前的程式各練一次，寫出來的每一個檔都一模一樣。"""
+    torch.set_num_threads(2)  # 訓練結束時會改成 2；第一次就用 2，兩次才會一模一樣
+    args = options(study, group, tmp_path / "before", **more)
+    assert not {"fill_source", "public_windows", "pack_refill"} & set(vars(args))
+    before.train(args)
+    fm_train.train(options(study, group, tmp_path / "now", **more))
+    # 命令列沒有給新選項的時候，值是 None
+    none = {"fill_source": None, "public_windows": None, "pack_refill": None}
+    fm_train.train(options(study, group, tmp_path / "none", **none, **more))
+    old, now, same = (run_files(tmp_path / x) for x in ("before", "now", "none"))
+    for new in (now, same):
+        assert list(new) == list(old)
+        assert new["config.json"] == old["config.json"]  # 欄位、順序、數值，整個檔一樣
+        assert new["metrics.json"] == old["metrics.json"]
+        for name in (n for n in old if n.endswith((".pt", ".npz"))):
+            assert list(new[name]) == list(old[name]), name
+            assert all(torch.equal(new[name][k], v) for k, v in old[name].items()), name
+    if not more:
+        assert list(json.loads(old["config.json"])) == OLD_FIELDS
+
+
+def test_s1_long_has_the_steps_and_checkpoints_of_schedule_t(study, tmp_path):
+    last, start, steps = fm_train.schedule("S1-long", "T")
+    assert (last, start) == (12_605, None)
+    assert steps == fm_train.schedule("S1+dense", "T")[2] and len(steps) == 17
+    assert (steps[0], steps[-1]) == (10_557, 12_605)
+    assert fm_train.schedule("S1", "T")[0] == 10_557  # 舊的 S1 不變
+    with pytest.raises(ValueError, match="schedule T"):
+        fm_train.schedule("S1-long", "J")
+    assert fm_train.GROUPS["S1-long"] == fm_train.GROUPS["S1"]
+    torch.set_num_threads(2)  # 同上
+    for group in ("S1", "S1-long"):
+        fm_train.train(options(study, group, tmp_path / group, pack=None))
+    long, short = (read(tmp_path / g / "config.json") for g in ("S1-long", "S1"))
+    assert long == short | {"group": "S1-long"} and long["pack"] is None
+    metrics = read(tmp_path / "S1-long/metrics.json")
+    assert set(metrics["loss"][-1]) == {"step", "local_mlm"}
+    assert set(metrics["selected_components"]) == {"fill"}
+    # 同樣的步數裡，練的東西跟 S1 一模一樣
+    a, b = (torch.load(tmp_path / g / "step-4.pt", weights_only=True) for g in ("S1-long", "S1"))
+    assert all(torch.equal(a[k], b[k]) for k in a)
+
+
+@pytest.fixture(scope="module")
+def public(study):
+    """假的公開正常窗：80 窗，照 ``student_followup.py public`` 寫的格式。"""
+    folder, rng = study.root / "public", np.random.default_rng(5)
+    folder.mkdir()
+    windows = raw_windows(rng, 80, 5000)
+    windows["window_uid"] = rng.permutation(windows["window_uid"])
+    np.savez(folder / "windows.npz", **windows)
+    manifest = read(study.shared / "manifest.json") | {"window_table_hash": "table"}
+    shared = study.root / "shared-hashed"  # 正式的 shared 有窗總表的雜湊
+    shared.mkdir()
+    (shared / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+    (shared / "dev.npz").write_bytes((study.shared / "dev.npz").read_bytes())
+    made = {"source": "public_normal", "window_table_hash": "table", "windows": 80}
+    made |= {
+        "id_vocab": [100, 101, 102],
+        "window_uid_sha256": data.uid_digest(windows["window_uid"]),
+    }
+    (folder / "manifest.json").write_text(json.dumps(made), encoding="utf-8")
+    return SimpleNamespace(folder=folder, shared=shared, raw=windows, manifest=made)
+
+
+def fill_options(study, public, out, **changes):
+    values = {"fill_source": "public", "public_windows": public.folder, "shared": public.shared}
+    group = changes.pop("group", "S1+dense")
+    return options(study, group, out, **(values | changes))
+
+
+def test_public_filling_uses_only_the_public_windows(study, public, tmp_path, monkeypatch):
+    seen, masked = [], fm_train.FMStudent.masked_nll
+
+    def spy(self, x, mask):
+        seen.append(x)
+        return masked(self, x, mask)
+
+    monkeypatch.setattr(fm_train.FMStudent, "masked_nll", spy)
+    monkeypatch.setattr(fm_train.FMStudent, "top5_nll", lambda self, x: self.pack_outputs(x)[0])
+    assert not (public.shared / "local.npz").exists()  # 有去讀本地窗就會出錯
+    fm_train.train(fill_options(study, public, tmp_path / "out"))
+    config = read(tmp_path / "out/config.json")
+    assert {k: v for k, v in config.items() if k not in OLD_FIELDS} == {
+        "fill_source": "public",
+        "fill_path": str(public.folder),
+        "fill_windows": 80,
+        "fill_uid_sha256": data.uid_digest(public.raw["window_uid"]),
+        "fill_batches_per_pass": 2,
+    }
+    assert config["local_uid_sha256"] is None and config["local_fill"] is True
+    assert (config["local_windows"], config["local_batches_per_pass"]) == (0, 0)
+    assert set(read(tmp_path / "out/metrics.json")["loss"][-1]) == {
+        "step",
+        "public_mlm",
+        "fm_score_msg",
+    }
+    # 80 窗一輪兩批：前 32 窗、後 48 窗，照檔案裡的順序
+    want = data.encode(public.raw, np.array([100, 101, 102]))
+    for x, part in zip(seen, (slice(0, 32), slice(32, 80)) * 2, strict=True):
+        assert all(torch.equal(got, w[part]) for got, w in zip(x, want, strict=True))
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        *({"group": g} for g in ("S1", "S1-long", "S1+score", "S1+dense-nofill", "C", "S1+pool")),
+        {"group": "main-dense", "feat": "msg32"},
+        *({"pack_subset": x} for x in ("attack5", "normal", "unseen")),
+        {"pack_subset": "attack1", "score_weight": "teacher-top"},
+        {"held_family": "fuzzing"},
+        {"held_family": "fuzzing", "pack_refill": "all"},
+        {"shuffle_targets": 2313},
+        {"public_windows": None},
+        {"fill_source": None},
+    ],
+)
+def test_fill_source_is_refused_outside_its_registration(study, public, tmp_path, changes):
+    with pytest.raises(ValueError, match="fill-source"):
+        fm_train.train(fill_options(study, public, tmp_path / "out", **changes))
+    assert not (tmp_path / "out").exists()
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"source": "local"},
+        {"window_table_hash": "other"},
+        {"id_vocab": [100, 101]},
+        {"windows": 81},
+        {"window_uid_sha256": "other"},
+    ],
+)
+def test_public_windows_must_match_their_manifest(study, public, tmp_path, changes):
+    folder = tmp_path / "public"
+    folder.mkdir()
+    np.savez(folder / "windows.npz", **public.raw)
+    (folder / "manifest.json").write_text(json.dumps(public.manifest | changes), encoding="utf-8")
+    with pytest.raises(ValueError):
+        fm_train.train(fill_options(study, public, tmp_path / "out", public_windows=folder))
+    assert not (tmp_path / "out").exists()
+
+
+# 放回：全部類型的知識包有 1,000 個正常窗、300 個攻擊窗，5% 是 53 個攻擊窗
+
+
+def refill_case(family="fuzzing"):
+    rng = np.random.default_rng(6)
+    all_uids = np.sort(rng.choice(np.arange(10_000, 40_000, 2), 1300, replace=False))  # 都是偶數
+    attack = rng.permutation(np.arange(1300) < 300)
+    families = np.where(attack, rng.choice(["fuzzing", "accelerator"], 1300), "normal")
+    mine = families == family
+    added = rng.permutation(np.arange(10_001, 40_001, 2))[: mine.sum()]  # 補進來的都是奇數
+    held_uids = np.sort(np.concatenate([all_uids[~mine], added]))
+    return held_uids, all_uids, attack, families, np.sort(added)
+
+
+@pytest.mark.parametrize("family", ["fuzzing", "accelerator"])
+def test_refill_puts_back_the_registered_windows(monkeypatch, family):
+    held_uids, all_uids, attack, families, added = refill_case(family)
+    picked = np.random.default_rng(2315).choice(np.flatnonzero(attack), 53, replace=False)
+    want = np.sort(all_uids[picked[families[picked] == family]])
+    monkeypatch.setitem(fm_train.REFILL_WINDOWS, family, len(want))
+    back, keep = fm_train.refill_rows(held_uids, all_uids, attack, families, family)
+    assert np.sort(all_uids[back]).tolist() == want.tolist() and 0 < len(want) < 53
+    # 拿掉的是補進來的窗裡，編號最小的同樣數量；原本就在的一個都不動
+    gone = np.setdiff1d(held_uids, held_uids[keep])
+    assert gone.tolist() == added[: len(want)].tolist()
+    assert len(keep) + len(back) == len(held_uids)
+
+
+def test_refill_stops_when_the_windows_are_wrong(monkeypatch):
+    held_uids, all_uids, attack, families, _ = refill_case()
+    with pytest.raises(ValueError, match="are registered"):  # 登記的是 3 窗，這裡不是
+        fm_train.refill_rows(held_uids, all_uids, attack, families, "fuzzing")
+    picked = np.random.default_rng(2315).choice(np.flatnonzero(attack), 53, replace=False)
+    want = all_uids[picked[families[picked] == "fuzzing"]]
+    monkeypatch.setitem(fm_train.REFILL_WINDOWS, "fuzzing", len(want))
+    inside = np.sort(np.append(held_uids, want[0]))
+    with pytest.raises(ValueError, match="already has"):
+        fm_train.refill_rows(inside, all_uids, attack, families, "fuzzing")
+    few = np.concatenate([held_uids[held_uids % 2 == 0], held_uids[held_uids % 2 == 1][:2]])
+    with pytest.raises(ValueError, match="Only 2 added"):
+        fm_train.refill_rows(few, all_uids, attack, families, "fuzzing")
+
+
+def test_registered_refill_counts():
+    assert fm_train.REFILL_WINDOWS == {
+        "accelerator": 79,
+        "correlated_signal": 45,
+        "fuzzing": 3,
+        "max_speedometer": 141,
+        "reverse_light_off": 40,
+        "reverse_light_on": 47,
+    }
+    assert sum(fm_train.REFILL_WINDOWS.values()) == 355  # 2.3-21 佔 5% 那一份的全部攻擊窗
+    assert set(fm_train.REFILL_WINDOWS) == set(data.FAMILIES)
+
+
+@pytest.fixture
+def two_packs(study, tmp_path, monkeypatch):
+    """全部類型的知識包（``study.pack``）和藏起 fuzzing 的那一份：130 窗，6 個攻擊窗是 5%。"""
+    packs, meta = {}, {"fm_sha256": "fixture", "window_table_hash": "table"}
+    with np.load(study.pack / "windows.npz") as z:
+        windows = dict(z)
+    nll = study.answers["fm_score_msg"]
+    mine = study.family == "fuzzing"
+    rng = np.random.default_rng(9)
+    extra = raw_windows(rng, int(mine.sum()), 900)  # 編號比原本的都小
+    extra_nll = rng.normal(9, 1, (int(mine.sum()), WINDOW)).astype(np.float32)
+    held = {k: np.concatenate([extra[k], v[~mine]]) for k, v in windows.items()}
+    for name, raw, msg, family in (
+        ("all", windows, nll, None),
+        ("held", held, np.concatenate([extra_nll, nll[~mine]]) + 0.25, "fuzzing"),
+    ):
+        folder = packs[name] = tmp_path / name
+        folder.mkdir()
+        uids = raw["window_uid"]
+        np.savez(folder / "windows.npz", **raw)
+        np.savez(folder / "fm_msg_nll.npz", window_uid=uids, msg_nll=msg)
+        made = meta | {"held_family": family, "window_uid_sha256": data.uid_digest(uids)}
+        (folder / "manifest.json").write_text(json.dumps(made), encoding="utf-8")
+        packs[name + "-raw"], packs[name + "-nll"] = raw, msg
+    (packs["all"] / "labels.npz").write_bytes((study.pack / "labels.npz").read_bytes())
+    attack = np.flatnonzero(study.attack)
+    picked = np.random.default_rng(2315).choice(attack, round(100 * 0.05 / 0.95), replace=False)
+    packs["back"] = np.sort(picked[study.family[picked] == "fuzzing"])
+    assert 0 < len(packs["back"]) < mine.sum()
+    monkeypatch.setitem(fm_train.REFILL_WINDOWS, "fuzzing", len(packs["back"]))
+    return packs
+
+
+def refill_options(study, packs, out, **changes):
+    values = {"pack": packs["held"], "held_family": "fuzzing", "pack_refill": packs["all"]}
+    return options(study, changes.pop("group", "S1+dense"), out, **(values | changes))
+
+
+def test_refilled_pack_is_what_the_training_sees(study, two_packs, tmp_path, monkeypatch):
+    goals, seen = [], []
+    mse, outputs = fm_train.F.mse_loss, fm_train.FMStudent.pack_outputs
+
+    def spy(got, goal):
+        goals.append(goal.numpy())
+        return mse(got, goal)
+
+    def spy_windows(self, x, messages=False):
+        if messages:
+            seen.append(x)
+        return outputs(self, x, messages)
+
+    monkeypatch.setattr(fm_train.F, "mse_loss", spy)
+    monkeypatch.setattr(fm_train.FMStudent, "pack_outputs", spy_windows)
+    fm_train.train(refill_options(study, two_packs, tmp_path / "out"))
+    held, back, n = two_packs["held-raw"], two_packs["back"], len(two_packs["back"])
+    # 自己組一次：拿掉編號最小的 n 窗，放回的窗和分數都來自全部類型的那一份，照編號排
+    uids = np.concatenate([held["window_uid"][n:], two_packs["all-raw"]["window_uid"][back]])
+    order = np.argsort(uids)
+    raw = {k: np.concatenate([held[k][n:], two_packs["all-raw"][k][back]])[order] for k in held}
+    answers = np.concatenate([two_packs["held-nll"][n:], two_packs["all-nll"][back]])[order]
+    config = read(tmp_path / "out/config.json")
+    assert list(config) == [*OLD_FIELDS, *REFILL_FIELDS]
+    assert {k: config[k] for k in REFILL_FIELDS} == {
+        "pack_refill": str(two_packs["all"]),
+        "pack_refill_pack_uid_sha256": data.uid_digest(two_packs["all-raw"]["window_uid"]),
+        "pack_refill_windows": n,
+        "pack_refill_uid_sha256": data.uid_digest(two_packs["all-raw"]["window_uid"][back]),
+        "pack_removed_uid_sha256": data.uid_digest(held["window_uid"][:n]),
+        "pack_windows": 130,
+        "pack_used_uid_sha256": data.uid_digest(uids[order]),
+    }
+    assert config["held_family"] == "fuzzing" and config["pack"] == str(two_packs["held"])
+    assert config["pack_uid_sha256"] == data.uid_digest(held["window_uid"])
+    batches = torch.randperm(130, generator=torch.Generator().manual_seed(30)).numpy()[:128]
+    answers = (answers - answers.mean()) / answers.std()  # 整份重新標準化
+    np.testing.assert_allclose(np.concatenate(goals), answers[batches], rtol=1e-5, atol=1e-6)
+    want = data.encode(raw, np.array([100, 101, 102]))
+    for i, field in enumerate(Windows._fields):
+        got = torch.cat([x[i] for x in seen])
+        assert torch.equal(got, want[i][torch.as_tensor(batches)]), field
+
+
+def edit_manifest(folder, **changes):
+    path = folder / "manifest.json"
+    path.write_text(json.dumps(read(path) | changes), encoding="utf-8")
+
+
+@pytest.mark.parametrize(
+    ("which", "changes", "word"),
+    [
+        ("all", {"fm_sha256": "another Teacher"}, "fm_sha256"),
+        ("held", {"fm_sha256": "another Teacher"}, "fm_sha256"),
+        ("all", {"window_table_hash": "other"}, "window_table_hash"),
+        ("all", {"held_family": "accelerator"}, "every family"),
+        ("held", {"held_family": "accelerator"}, "every family"),
+        ("held", {"held_family": None}, "every family"),
+        ("all", {"window_uid_sha256": "other"}, "manifest"),
+        ("held", {"window_uid_sha256": "other"}, "manifest"),
+    ],
+)
+def test_refill_stops_when_the_packs_do_not_match(study, two_packs, tmp_path, which, changes, word):
+    edit_manifest(two_packs[which], **changes)
+    with pytest.raises(ValueError, match=word):
+        fm_train.train(refill_options(study, two_packs, tmp_path / "out"))
+    assert not (tmp_path / "out").exists()
+
+
+def test_refill_stops_when_the_count_is_not_the_registered_one(
+    study, two_packs, tmp_path, monkeypatch
+):
+    monkeypatch.setitem(fm_train.REFILL_WINDOWS, "fuzzing", len(two_packs["back"]) + 1)
+    with pytest.raises(ValueError, match="registered"):
+        fm_train.train(refill_options(study, two_packs, tmp_path / "out"))
+    assert not (tmp_path / "out").exists()
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        *({"group": g} for g in ("S1", "S1-long", "S1+score", "S1+dense-nofill", "C")),
+        {"held_family": None},
+        {"pack_subset": "attack5"},
+        {"shuffle_targets": 2313},
+    ],
+)
+def test_pack_refill_is_refused_outside_its_registration(study, two_packs, tmp_path, changes):
+    with pytest.raises(ValueError, match="pack-refill|pack-subset"):
+        fm_train.train(refill_options(study, two_packs, tmp_path / "out", **changes))
+    assert not (tmp_path / "out").exists()

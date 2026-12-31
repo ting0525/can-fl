@@ -24,6 +24,12 @@ filling, on the schedule of main-dense-nofill), opens ``--pack-subset`` to S1+de
 ``attack5`` and ``attack1``: every normal pack window plus a random part of the attack windows, so
 that attacks are 5% or 1% of the pack. Only the choice of windows reads the pack labels; the
 Student never sees them.
+
+2.3-24 (docs/steps/2.3-24-student-followup.md) adds S1-long (S1 for the 12,605 steps of schedule T,
+no pack), ``--fill-source public`` (S1+dense fills in the public normal windows the FM was trained
+on instead of the local ones) and ``--pack-refill`` (S1+dense with a held-out family: put the
+windows of that family that ``attack5`` keeps back into the held-out pack, in place of as many of
+the windows that had been added to it). Again only the choice of windows reads the pack labels.
 """
 
 import argparse
@@ -56,6 +62,7 @@ GROUPS = {
     "S1+pool": (True, False, False, False),
     "main-dense-nofill": (True, True, False, False),
     "S1+dense-nofill": (True, False, False, False),
+    "S1-long": (False, False, False, False),
 }
 # 2.3-17, 2.3-20, 2.3-21: no local filling; fusion uses the score head only
 NO_LOCAL = ("score-only", "main-dense-nofill", "S1+dense-nofill")
@@ -71,6 +78,17 @@ NORMAL_ONLY = "normal"  # 2.3-23: --pack-subset that keeps no attack window at a
 # 2.3-23: the Teacher's highest-scoring 5% of the pack windows carry 17.6% of the score loss
 WEIGHT_SHARE, WEIGHT_MASS = 0.05, 0.176
 WEIGHTED = ("S1+dense", "attack1")  # the only registered use: (group, --pack-subset)
+LONG_FILL = ("S1-long",)  # 2.3-24: local filling only, for the total steps of schedule T
+FOLLOWUP_GROUP = "S1+dense"  # 2.3-24: the only group with ``--fill-source`` and ``--pack-refill``
+# 2.3-24: windows of the held-out family that ``--pack-refill`` puts back, injected + masquerade
+REFILL_WINDOWS = {
+    "accelerator": 79,
+    "correlated_signal": 45,
+    "fuzzing": 3,
+    "max_speedometer": 141,
+    "reverse_light_off": 40,
+    "reverse_light_on": 47,
+}
 SIZES = {"S": (64, 2), "M": (128, 4)}
 FEATS = {"msg32": 32, "win64": 64}
 LOCAL_PASS = 3519  # 112,613 local windows: 3,518 batches of 32 and a final batch of 37
@@ -229,6 +247,12 @@ def held_labels(family):
 
 
 def schedule(group, name):
+    if group in LONG_FILL:
+        # 2.3-24: the steps and checkpoints of schedule T, but there is no score to start
+        if name != "T":
+            raise ValueError(f"{group} is registered with schedule T only.")
+        last = LONG + PHASE2
+        return last, None, [LONG, *range(LONG + 128, last + 1, 128)]
     if group in NO_LOCAL:
         # 2.3-17: the score head trains from step 1 for the same total steps as schedule T
         last = LONG + PHASE2
@@ -327,9 +351,132 @@ def choose_windows(pack, uids, how):
     return keep, {"pack_subset": how, "pack_windows": len(keep), **extra}
 
 
+def refill_rows(held_uids, all_uids, is_attack, families, family):
+    """2.3-24: (rows of the all-type pack to put back, rows of the held-out pack to keep).
+
+    Put back: the attack windows of ``family`` that ``attack_subset`` keeps for a 5% share. Taken
+    out: as many of the windows that are only in the held-out pack, lowest window uid first.
+    """
+    held_uids, all_uids = np.asarray(held_uids), np.asarray(all_uids)
+    attack, families = np.asarray(is_attack).astype(bool), np.asarray(families).astype(str)
+    chosen = attack_subset(attack, ATTACK_SHARES["attack5"])
+    back = chosen[attack[chosen] & (families[chosen] == family)]
+    if len(back) != REFILL_WINDOWS[family]:
+        raise ValueError(
+            f"{len(back)} windows of {family} to put back; {REFILL_WINDOWS[family]} are registered."
+        )
+    if np.isin(all_uids[back], held_uids).any():
+        raise ValueError(f"The held-out pack already has windows of {family} to put back.")
+    added = np.flatnonzero(~np.isin(held_uids, all_uids))
+    if len(added) < len(back):
+        raise ValueError(f"Only {len(added)} added windows to take out, {len(back)} are needed.")
+    out = added[np.argsort(held_uids[added], kind="stable")[: len(back)]]
+    return back, np.setdiff1d(np.arange(len(held_uids)), out)
+
+
+def read_dense_pack(folder):
+    """(manifest, windows, per-message FM NLL) of one pack, checked against each other."""
+    manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
+    raw = data.read_npz(folder / "windows.npz", ("window_uid", *data.WINDOW_FIELDS))
+    uids = raw["window_uid"]
+    if data.uid_digest(uids) != manifest["window_uid_sha256"]:
+        raise ValueError(f"{folder}: pack windows differ from their manifest.")
+    if len(np.unique(uids)) != len(uids):
+        raise ValueError(f"{folder}: duplicate pack windows.")
+    msg = data.read_npz(folder / "fm_msg_nll.npz", ("window_uid", "msg_nll"))
+    np.testing.assert_array_equal(msg["window_uid"], uids)
+    return manifest, raw, msg["msg_nll"].astype(np.float32)
+
+
+def refill_pack(held, everything, family):
+    """``--pack-refill`` → (windows, per-message FM NLL, config fields to record).
+
+    Windows and scores of a row always come from the same pack; the result is sorted by window
+    uid, like every pack. The scores are not standardised here.
+    """
+    held_meta, held_raw, held_msg = read_dense_pack(held)
+    all_meta, all_raw, all_msg = read_dense_pack(everything)
+    if held_meta["held_family"] != family or all_meta["held_family"] is not None:
+        raise ValueError(
+            f"--pack-refill needs the pack without {family} and the pack with every family, got "
+            f"{held_meta['held_family']} and {all_meta['held_family']}."
+        )
+    for key in ("fm_sha256", "window_table_hash"):
+        if held_meta[key] != all_meta[key]:
+            raise ValueError(f"The two packs have a different {key}.")
+    labels = data.read_npz(
+        everything / "labels.npz", ("window_uid", "is_attack", "family", "recording_group")
+    )
+    held_uids, all_uids = held_raw["window_uid"], all_raw["window_uid"]
+    np.testing.assert_array_equal(labels["window_uid"], all_uids)
+    back, keep = refill_rows(held_uids, all_uids, labels["is_attack"], labels["family"], family)
+    uids = np.concatenate([held_uids[keep], all_uids[back]])
+    order = np.argsort(uids, kind="stable")
+    if len(uids) != len(held_uids) or len(np.unique(uids)) != len(uids):
+        raise ValueError("The refilled pack must keep its size and have no duplicate windows.")
+    raw = {k: np.concatenate([held_raw[k][keep], all_raw[k][back]])[order] for k in held_raw}
+    msg = np.concatenate([held_msg[keep], all_msg[back]])[order]
+    taken_out = np.setdiff1d(held_uids, held_uids[keep])
+    return (
+        raw,
+        msg,
+        {
+            "pack_refill": str(everything),
+            "pack_refill_pack_uid_sha256": all_meta["window_uid_sha256"],
+            "pack_refill_windows": len(back),
+            "pack_refill_uid_sha256": data.uid_digest(np.sort(all_uids[back])),
+            "pack_removed_uid_sha256": data.uid_digest(taken_out),
+            "pack_windows": len(uids),
+            "pack_used_uid_sha256": data.uid_digest(raw["window_uid"]),
+        },
+    )
+
+
 def load_windows(path, vocab, extra=()):
     raw = data.read_npz(path, ("window_uid", *data.WINDOW_FIELDS, *extra))
     return data.encode(raw, vocab), raw
+
+
+def load_public_fill(folder, vocab, shared):
+    """``--fill-source public`` → (windows in training order, config fields to record)."""
+    manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
+    if manifest["source"] != "public_normal":
+        raise ValueError("--public-windows must hold the public normal windows.")
+    for key in ("window_table_hash", "id_vocab"):
+        if manifest[key] != shared[key]:
+            raise ValueError(f"Public and shared windows have a different {key}.")
+    windows, raw = load_windows(folder / "windows.npz", vocab)
+    uids = raw["window_uid"]
+    if len(uids) != manifest["windows"] or len(np.unique(uids)) != len(uids):
+        raise ValueError("Public window count differs from its manifest, or has duplicates.")
+    if data.uid_digest(uids) != manifest["window_uid_sha256"]:
+        raise ValueError("Public window order differs from its manifest.")
+    return windows, {
+        "fill_source": "public",
+        "fill_path": str(folder),
+        "fill_windows": len(uids),
+        "fill_uid_sha256": data.uid_digest(uids),
+        "fill_batches_per_pass": len(uids) // data.BATCH,
+    }
+
+
+def check_followup_options(args):
+    """2.3-24: ``--fill-source`` and ``--pack-refill`` are registered for one use each."""
+    source, refill = getattr(args, "fill_source", None), getattr(args, "pack_refill", None)
+    public = getattr(args, "public_windows", None)
+    if (source is None) != (public is None):
+        raise ValueError("--fill-source and --public-windows go together.")
+    mixed = args.pack_subset or getattr(args, "score_weight", None)
+    mixed = mixed or args.shuffle_targets is not None or args.group != FOLLOWUP_GROUP
+    if source and (mixed or args.held_family or refill):
+        raise ValueError(
+            f"--fill-source is registered for {FOLLOWUP_GROUP} with the whole pack only."
+        )
+    if refill and (mixed or not args.held_family):
+        raise ValueError(
+            f"--pack-refill is registered for {FOLLOWUP_GROUP} with --held-family only."
+        )
+    return source, refill
 
 
 def train(args):
@@ -349,6 +496,7 @@ def train(args):
         raise ValueError(
             "--score-weight is registered for S1+dense with --pack-subset attack1 only."
         )
+    fill_source, refill = check_followup_options(args)
     commit = run.commit()
     if not args.smoke and (len(commit) != 40 or any(c not in "0123456789abcdef" for c in commit)):
         raise ValueError("Formal training requires an exported clean Git commit.")
@@ -359,10 +507,15 @@ def train(args):
     device = torch.device(args.device)
     shared = json.loads((args.shared / "manifest.json").read_text(encoding="utf-8"))
     vocab = np.asarray(shared["id_vocab"])
-    local, local_raw = load_windows(args.shared / "local.npz", vocab)
-    if not args.smoke and data.uid_digest(local_raw["window_uid"]) != shared["local_uid_sha256"]:
-        raise ValueError("Local window order differs from the registered manifest.")
-    del local_raw
+    followup = {}  # 2.3-24: extra config fields; every other run keeps the registered ones
+    if fill_source:  # the local windows are not even read; only filling uses these windows
+        local, followup = load_public_fill(args.public_windows, vocab, shared)
+    else:
+        local, local_raw = load_windows(args.shared / "local.npz", vocab)
+        local_sha = data.uid_digest(local_raw["window_uid"])
+        if not args.smoke and local_sha != shared["local_uid_sha256"]:
+            raise ValueError("Local window order differs from the registered manifest.")
+        del local_raw
     dev, dev_raw = load_windows(args.shared / "dev.npz", vocab, ("label", "recording_group"))
     dev_labels = dev_raw["label"]
     dyno = np.asarray(shared["development_dyno"], dtype=bool)
@@ -379,14 +532,21 @@ def train(args):
     pack_meta, pack, target, feat_target, window_weight = None, None, None, None, None
     if score_on or feat_on or label_on:
         pack_meta = json.loads((args.pack / "manifest.json").read_text(encoding="utf-8"))
-        pack, pack_raw = load_windows(args.pack / "windows.npz", vocab)
+        if refill:
+            pack_raw, refilled, followup = refill_pack(args.pack, refill, args.held_family)
+            pack = data.encode(pack_raw, vocab)
+        else:
+            pack, pack_raw = load_windows(args.pack / "windows.npz", vocab)
         uids = pack_raw["window_uid"]
-        if data.uid_digest(uids) != pack_meta["window_uid_sha256"]:
+        if not refill and data.uid_digest(uids) != pack_meta["window_uid_sha256"]:
             raise ValueError("Pack windows differ from their manifest.")
         if score_on and dense:
-            msg = data.read_npz(args.pack / "fm_msg_nll.npz", ("window_uid", "msg_nll"))
-            np.testing.assert_array_equal(msg["window_uid"], uids)
-            raw_target = msg["msg_nll"].astype(np.float32)
+            if refill:
+                raw_target = refilled
+            else:
+                msg = data.read_npz(args.pack / "fm_msg_nll.npz", ("window_uid", "msg_nll"))
+                np.testing.assert_array_equal(msg["window_uid"], uids)
+                raw_target = msg["msg_nll"].astype(np.float32)
             if not np.isfinite(raw_target).all():
                 raise ValueError("Per-message FM targets must be finite.")
             target = (raw_target - raw_target.mean()) / raw_target.std()
@@ -482,6 +642,9 @@ def train(args):
     }
     if args.pack_subset:  # 2.3-20, 2.3-21: every other run keeps the registered config fields
         config |= subset
+    if fill_source:  # 2.3-24: no local window was used; ``local_fill`` still means "fills in"
+        config |= {"local_uid_sha256": None, "local_windows": 0, "local_batches_per_pass": 0}
+    config |= followup
     args.out.mkdir(parents=True)
     data.write_json(args.out / "config.json", config)
     mask_rng = torch.Generator().manual_seed(args.seed + 10)
@@ -513,7 +676,8 @@ def train(args):
                 terms["local_next"] = model.frame_nll(batch).mean()
             else:
                 mask = random_mask(len(batch.ids), mask_rng, device)
-                terms["local_mlm"] = model.masked_nll(batch, mask).mean()
+                name = "public_mlm" if fill_source else "local_mlm"
+                terms[name] = model.masked_nll(batch, mask).mean()
         if batches is not None:
             idx = next(batches)
             part = pack.take(idx, device)
@@ -654,6 +818,23 @@ def main():
         choices=("teacher-top",),
         help="2.3-23: weight the score loss of each pack window by the Teacher's window score "
         "(top 5%% of the windows carry 17.6%% of the weight); S1+dense with attack1 only",
+    )
+    parser.add_argument(
+        "--fill-source",
+        choices=("public",),
+        help="2.3-24: fill in the public normal windows of --public-windows instead of the local "
+        "ones; S1+dense with the whole pack only",
+    )
+    parser.add_argument(
+        "--public-windows",
+        type=Path,
+        help="folder written by scripts/student_followup.py public (windows.npz, manifest.json)",
+    )
+    parser.add_argument(
+        "--pack-refill",
+        type=Path,
+        help="2.3-24: the pack with every family; put its windows of --held-family that attack5 "
+        "keeps back into --pack, in place of windows only --pack has; S1+dense only",
     )
     parser.add_argument("--exclude-dev-recordings", nargs="*")
     parser.add_argument(
