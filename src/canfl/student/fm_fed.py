@@ -75,14 +75,18 @@ def pack_targets(folder, uids):
     """Standardised Teacher score of every message (same formula as fm_train, S1+dense)."""
     msg = data.read_npz(folder / "fm_msg_nll.npz", ("window_uid", "msg_nll"))
     np.testing.assert_array_equal(msg["window_uid"], uids)
-    raw = msg["msg_nll"].astype(np.float32)
-    if raw.shape != (len(uids), data.WINDOW) or not np.isfinite(raw).all():
+    return standardise(msg["msg_nll"], len(uids))
+
+
+def standardise(scores, windows):
+    raw = scores.astype(np.float32)
+    if raw.shape != (windows, data.WINDOW) or not np.isfinite(raw).all():
         raise ValueError("Per-message Teacher scores must be finite, one per message.")
     return torch.as_tensor((raw - raw.mean()) / raw.std())
 
 
-def steps_per_round(n, smoke=False):
-    return SMOKE_STEPS if smoke else math.ceil(SHARE * n / data.BATCH)
+def steps_per_round(n, smoke=False, share=SHARE):
+    return SMOKE_STEPS if smoke else math.ceil(share * n / data.BATCH)
 
 
 class Car:
@@ -114,13 +118,19 @@ class Car:
         torch.manual_seed(self.seed * 1_000_000 + 500_000 + round_ * 100 + self.index)
 
 
-def one_round(model, car, local, pack, target, device, steps, scores_on, round_):
-    """Local training of one car, starting from the weights that are in ``model`` now."""
+def one_round(model, car, local, pack, target, device, steps, scores_on, round_, go_on=None):
+    """Local training of one car, starting from the weights that are in ``model`` now.
+
+    Returns the mean losses and the number of steps. Only a car on the real platform gives
+    ``go_on``: it is asked before every step but the first, and False ends the round early.
+    """
     optimizer = torch.optim.AdamW(model.parameters(), lr=1e-3, weight_decay=0.01)
     model.train()
     car.noise(round_)
-    sums = {}
+    sums, done = {}, 0
     for _ in range(steps):
+        if done and go_on is not None and not go_on(done):
+            break
         batch = local.take(car.local_batch(), device)
         mask = random_mask(len(batch.ids), car.masks, device)
         terms = {"local_mlm": model.masked_nll(batch, mask).mean()}
@@ -137,7 +147,8 @@ def one_round(model, car, local, pack, target, device, steps, scores_on, round_)
         optimizer.step()
         for k, v in terms.items():
             sums[k] = sums.get(k, 0.0) + float(v.detach())
-    return {k: v / steps for k, v in sums.items()}
+        done += 1
+    return {k: v / done for k, v in sums.items()}, done
 
 
 def state(model):
@@ -218,19 +229,23 @@ def train(args):
         for i, n in enumerate(owned)
     }
     rounds, warm = (SMOKE_ROUNDS, SMOKE_WARM) if args.smoke else (ROUNDS, WARM)
-    steps = {n: steps_per_round(sizes[n], args.smoke) for n in cars}
+    steps, share = {n: steps_per_round(sizes[n], args.smoke) for n in cars}, SHARE
+    if args.short:  # compared with the platform on a CPU, never scored
+        rounds, warm, share = int(args.short[0]), int(args.short[1]), float(args.short[2])
+        steps = {n: steps_per_round(sizes[n], share=share) for n in cars}
     params = sum(p.numel() for p in model.parameters())
     config = {
         "group": args.group,
         "seed": args.seed,
         "smoke": args.smoke,
+        "short": args.short,
         "commit": commit,
         "cars": sizes,
         "car_map": car_map,
         "split_points": points,
         "rounds": rounds,
         "score_from_round": warm + 1 if pack_on else None,
-        "share_per_round": SHARE,
+        "share_per_round": share,
         "steps_per_round": steps,
         "average": average,
         "pack": str(args.pack) if pack_on else None,
@@ -246,7 +261,7 @@ def train(args):
 
     def train_car(net, car, r):
         on = pack_on and r > warm
-        return one_round(net, car, local, pack, target, device, steps[car.name], on, r)
+        return one_round(net, car, local, pack, target, device, steps[car.name], on, r)[0]
 
     def after_round(r, own):
         if not average:
@@ -254,7 +269,7 @@ def train(args):
         merged = own[next(iter(cars))]
         keep(merged, args.out / "rounds" / f"{r:02d}.pt")
         # The curve is only for the figure; it chooses nothing. B would need five models.
-        if r not in CURVE_ROUNDS and r != rounds:
+        if args.short or (r not in CURVE_ROUNDS and r != rounds):
             return
         model.load_state_dict(merged)
         head = pack_on and r > warm
@@ -285,7 +300,11 @@ def main(argv=None):
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--device", default="cuda")
     parser.add_argument("--smoke", action="store_true")
-    train(parser.parse_args(argv))
+    parser.add_argument("--short", nargs=3, metavar=("ROUNDS", "WARM", "SHARE"))
+    args = parser.parse_args(argv)
+    if args.short and not args.smoke:
+        parser.error("--short needs --smoke: a shortened run is never a formal one")
+    train(args)
 
 
 if __name__ == "__main__":

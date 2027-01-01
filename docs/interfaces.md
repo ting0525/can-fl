@@ -4,6 +4,8 @@
 > 依據：`docs/proposal.md` 第 3、4、6 節，決策 D25（研究問題與對照組）、D26（指標與實驗情境）。
 >
 > **D32（2026-11-06）之後這份有多處過時**，寫的還是 POC 的做法：每 10 ms 訊息數和 ROAD 訊號值（第 1、10 節）、MOMENT 老師和軟標籤＋溫度蒸餾（第 2、3、8 節）、`StudentLSTM` 和輸入標準化 buffer（第 0、3、4 節）、每 10 ms 判斷和「超過 10 ms 算漏掉」（第 3、7 節）。現在的做法以 D32 和 `docs/implementation-plan.md` 為準：輸入是報文序列（ID＋位元組＋時間間隔），老師是 ModernBERT 遮蓋填空的異常分數，學生是小 Transformer，每個窗口判斷一次，延遲目標待討論。**平台的部分（第 5、6 節，第 7 節的事件格式）不受影響。** 各節在對應小項定稿時改寫。
+>
+> **2027-01-01：第 0、4、5、6、7 節照實作定稿**（模組 4.1、4.2、4.3a、5.3；紀錄在 `docs/steps/4.1-1-platform.md`）。第 1～3、8、10 節還是舊稿，衝突時以定稿的這幾節為準。
 
 模組之間只靠這 7 個介面溝通。介面定好，每個模組都能用「假的對方」（第 8 節）各自開發，最後用最小幅度的修改串起來。
 
@@ -11,13 +13,13 @@
 
 | 項目 | 約定 |
 |---|---|
-| 權重 | `Weights = dict[str, np.ndarray]`（float32），鍵是學生模型 `state_dict()` 的名字（D32 起是小 Transformer；POC 的 `StudentLSTM` 還有 `mean`、`std` 兩個輸入標準化的 buffer，新學生要不要保留在 2.3 定） |
-| 檔案 | 一律 npz。說明資料放在 `meta` 這個鍵，內容是 JSON 字串（沿用 POC 知識包的做法） |
+| 權重 | `Weights = dict[str, np.ndarray]`（float32），鍵是學生模型 `FMStudent.state_dict()` 的名字 |
+| 檔案 | 一律 npz。說明資料放在 `meta` 這個鍵，內容是 JSON 字串。寫檔時鍵照名字排序，所以同樣的內容會寫出一樣的位元組，一個版本只有一個檢查碼 |
 | 時間 | unix 秒（float）。主機一、主機二都要開 NTP 校時 |
 | 標籤 | `y` 存五類索引：0 normal、1 dos、2 fuzzy、3 gear、4 rpm（ROAD 在 1.2 定）。學生學二分類，`y != 0` 就是攻擊（D23） |
-| 編號 | 車 `car00`–`car09`；輪次 `round` 從 0 起；模型版本 `version` 從 0 起，v0 是初始模型 |
+| 編號 | 車用 `scripts/student_fm_cars.json` 的名字（`car1_road_A`…）；輪次 `round` 從 0 起；模型版本 `version` 從 0 起，v0 是初始模型。單機模擬（2.3-25）的輪次從 1 起，所以模擬的第 1 輪就是平台的第 0 輪 |
 | 檢查碼 | sha256，由模型倉庫算好放在平台 API 的回應裡，車端下載後核對 |
-| 共用型別 | `Weights`、`TrainConfig`、`TrainResult` 放在 `canfl/types.py`，兩邊都從這裡 import |
+| 共用型別 | 放在 `canfl/types.py`：`Weights`；`TrainConfig(share, scores)`＝這一輪練自己幾成的窗、要不要加知識包的分數；`TrainResult(weights, n_held, n_trained, done, train_s, loss)`，`done`＝這一輪的步數做了幾成 |
 
 ## 1. 資料檔格式（資料 → 老師、學生、車端）
 
@@ -111,39 +113,45 @@ class TrainResult:
 
 ## 4. 聚合函式（聚合 → 協調器）
 
-2.4 在 `canfl.fl.aggregate` 提供。
+`canfl.fl.aggregate`，只用 numpy。
 
 ```python
 def aggregate(updates: list[tuple[Weights, int]]) -> Weights:
     """updates 是 (權重, n_held)。每個鍵依 n_held 加權平均（D25）。updates 不能是空的。"""
 ```
 
-`mean`、`std` 也一起平均；每台車都一樣（來自公開資料），平均後不變。一筆更新都沒有的情況由協調器處理（第 5 節）。
+更新照「設定裡車的順序、輪次」排好再加總，不管誰先到，所以同樣的更新一定算出同樣的模型。算法和順序都跟單機模擬（`fm_fl.average`）一樣。一筆更新都沒有的情況由協調器處理（第 5 節）。
 
 ## 5. 平台 API（協調器 ↔ 車端代理）
 
-控制訊息走傳輸層（4.1：先做 HTTP 版，IoTtalk 版最後才換）；模型和知識包一律走 HTTP。
+Python 內建的 HTTP 伺服器，不用框架。沒有登入、沒有加密，只能在實驗室的封閉網路裡用。
 
 | 呼叫 | 方向 | 內容 |
 |---|---|---|
-| `heartbeat` | 車 → 雲 | 送車號、在用的版本；回傳目前的狀態。讀輪次和心跳合成一個呼叫 |
-| `GET /models/{version}`、`GET /packs/{pack_id}` | 雲 → 車 | 下載 npz |
-| `upload` | 車 → 雲 | 一個 npz：權重＋`meta`（車、輪次、基底版本、`n_held`、`n_trained`、`epochs_done`、`train_s`、`loss`）；回傳收或不收 |
-| `alert` | 車 → 雲 | 偵測到攻擊：車、時間、分數。只記錄，不影響訓練 |
+| `POST /heartbeat` | 車 → 雲 | JSON：車號、實驗名稱、種子、在用的版本；回傳目前的狀態。讀輪次和心跳合成一個呼叫 |
+| `GET /models/{version}`、`GET /packs/{pack_id}` | 雲 → 車 | 下載 npz。伺服器的其他檔案都拿不到 |
+| `POST /updates` | 車 → 雲 | 一個 npz：權重＋`meta`（`car`、`run`、`seed`、`round`、`base_version`、`n_held`、`n_trained`、`done`、`train_s`、`loss`）；回傳收或不收 |
+| `POST /alerts` | 車 → 雲 | 偵測到攻擊：車、時間、分數。只記錄，不影響訓練 |
+| `GET /state` | 監看程式 | 跟心跳一樣的狀態，但不算任何一台車的心跳 |
 
 ```json
 // heartbeat 送出
-{"car": "car03", "in_use_version": 4, "t": 1762239000.12}
+{"car": "car1_road_A", "run": "full-s0", "seed": 0, "in_use_version": 4}
 // heartbeat 回傳（狀態）
-{"run": "rq1-car-hacking-S2-platform-seed0", "status": "running",
+{"run": "full-s0", "status": "running",
  "round": 5, "version": 5, "seconds_left": 41.3,
  "model": {"version": 5, "url": "/models/5", "sha256": "..."},
- "pack": {"id": "car-hacking-seed0-t2", "url": "/packs/car-hacking-seed0-t2", "sha256": "..."},
- "train": {"epochs": 1, "batch": 128, "lr": 0.001, "T": 1.0, "lam": 1.0},
+ "pack": {"id": "K-all", "url": "/packs/K-all", "sha256": "..."},
+ "train": {"share": 0.3, "scores": false},
  "check_version": true, "adaptive_work": true, "heartbeat_s": 2}
-// upload 回傳
-{"accepted": false, "reason": "stale"}      // reason：ok、stale、duplicate、finished
+// updates 回傳
+{"accepted": false, "reason": "stale"}
 ```
+
+- `status`：`waiting`（還沒到齊）、`running`、`finished`。`seconds_left` 是這一輪和整場剩下的時間裡比較短的那一個；兩個都沒有限制就是 null。
+- `reason`：`ok`、`stale`、`duplicate`、`finished`、`unknown_car`（車名、實驗名稱或種子不是這一場的）、`invalid`（檔案壞掉、形狀不對、權重裡有 NaN、輪次或版本對不上、窗數跟車隊的檔不一樣、實驗還沒開始）。
+- 伺服器自己出錯（例如硬碟滿了、已經公布的模型讀不到）回 500，整場實驗就此作廢，之後每個呼叫都失敗，不會從寫到一半的狀態接著算。
+- 更新傳到一半斷線，伺服器不回答，車子就會再送一次。
 
 指令是「狀態」不是「事件」：伺服器不主動推，車定時讀狀態，斷線回來讀一次就能跟上。
 
@@ -151,23 +159,30 @@ def aggregate(updates: list[tuple[Weights, int]]) -> Weights:
 
 | 情況 | 處理 |
 |---|---|
-| 開一輪 | 輪次 r、版本 v，截止時間＝開始時間＋`deadline_s` |
-| 收到更新 | `check_version` 開：**只收 `round == r` 的**（同一輪的基底版本一定是 v），其他回 `stale`。關：只要實驗還在跑都收，包括從舊版本訓練出來的 |
-| 同一台車同一輪第二筆 | 回 `duplicate`，只算第一筆 |
+| 開始 | 設定裡的車**同時都在線**才開始，在那之前是 `waiting`，也不收更新 |
+| 開一輪 | 輪次 r、版本 v，截止時間＝開始時間＋`deadline_s`（加知識包的輪次可以另外給 `deadline_scores_s`） |
+| 收到更新 | `check_version` 開：**只收 `round == r` 的**，其他回 `stale`。關：只要實驗還在跑都收，包括從舊版本訓練出來的 |
+| 同一台車、同一個訓練輪次的第二筆 | 回 `duplicate`，整場實驗只算一次。伺服器收了、但回覆在路上不見時，車子會再送，這時可能已經換輪。`check_version` 關的時候，同一台車晚到的舊更新和這一輪的新更新是不同的兩筆，都會算進去 |
 | 剛好在截止那一刻才到 | 以協調器收到的時間為準，截止前收到就算 |
-| 結束一輪 | 截止時間到，或所有在線的車都交了。有更新就 `aggregate` 出 v+1；一筆都沒有就版本不變，直接開 r+1 |
-| 等全部到齊（參考組） | 沒有截止時間，等所有加入過的車都交了才結束；離線的車會卡住整個車隊，這正是要比的 |
+| 結束一輪 | 截止時間到，或所有在線的車都交了**這一輪**的更新。有更新就 `aggregate` 出 v+1；一筆都沒有就版本不變，直接開 r+1 |
+| 等全部到齊（參考組） | 沒有截止時間，等所有的車都交了才結束；離線的車會卡住整個車隊，這正是要比的 |
 | 在線判斷 | 超過 3 次心跳間隔沒收到心跳就算離線 |
-| 實驗結束 | 到 `max_time_s`，狀態回 `finished` |
+| 知識包 | `round >= scores_from` 的輪次，`train.scores` 是 true |
+| 寫檔失敗 | 整場作廢、停下來 |
+| 實驗結束 | 做完 `rounds` 輪，或到 `max_time_s`，狀態回 `finished`。`max_time_s` 到的時候，有截止時間的組把已經收到的平均掉；等全部到齊的組，到齊了才平均。每台車拿到最後一版以後，用心跳說「知道了」（`done`），伺服器才關；最多等 `--linger-s` 秒（預設 120） |
 
 ### 車端代理的規則
 
 | 情況 | 處理 |
 |---|---|
-| 狀態的版本比手上新 | 下載、核對 sha256、背景載入後一次切換 |
-| 這一輪還沒交 | 從狀態的版本開始訓練。`adaptive_work` 開：`max_seconds`＝剩下秒數－上傳預留；關：做完全部輪數 |
+| 心跳 | 自己一條執行緒。下載、載入、訓練都不會擋住它。下載完發現狀態又變了，就照新的狀態重新決定 |
+| 狀態的版本比手上新 | 下載、核對 sha256、載入後一次切換。檢查碼不對就當成沒連上，再抓一次 |
+| 這一輪還沒練過 | 從狀態的版本開始訓練。`adaptive_work` 開：時間上限＝剩下秒數－收到狀態以後已經花掉的－上傳預留，時間快到就停在當下那一步；連一步都來不及（用上一次量到的一步要多久估）就跳過這一輪。關：做完全部步數 |
 | 訓練到一半輪次換了 | `check_version` 開：放棄，下載新模型重來。關：照樣做完上傳 |
-| 連不上 | 下次心跳再試；連回來那一刻記 `reconnect`，是追上時間的起點 |
+| 連不上 | 訓練照常；上傳一直重試到連得上，或這一輪已經沒有人要。連回來那一刻記 `reconnect`。超過 `patience_s` 都連不上就結束 |
+| 實驗結束 | 拿最後一版、等背景的工作停下來、告訴伺服器，才離開。這時候斷線就一直試，大約兩分鐘（`farewell_s`；最後一次呼叫自己的逾時另外算）。背景出過錯就用錯誤結束 |
+| 更新被退回 `invalid` 或 `unknown_car` | 用錯誤結束。安靜地等下去的話，等全部到齊的那一輪永遠不會結束 |
+| 伺服器不是這一場的 | 直接結束，不會混進別的實驗 |
 
 ### 五組實驗設定（D25、D26）
 
@@ -189,86 +204,104 @@ class Transport(Protocol):
     def upload(self, data: bytes) -> dict: ...
     def download(self, path: str) -> bytes: ...
     def alert(self, msg: dict) -> None: ...
-# 連不上時丟 ConnectionError，由車端代理處理
+# 連不上、逾時、伺服器錯誤一律丟 ConnectionError，由車端代理處理
 ```
 
 | 實作 | 用途 |
 |---|---|
-| `MemoryTransport` | 測試用，直接呼叫同一個程序裡的協調器 |
-| `HttpTransport` | 實驗用 |
-| `FaultyTransport`（5.3） | 包在別的傳輸層外面，照故障排程製造斷線和晚到；車端程式不知道自己被注入故障 |
+| `canfl.transport.memory.MemoryTransport` | 測試用，直接呼叫同一個程序裡的協調器 |
+| `canfl.transport.http.HttpTransport` | 實驗用 |
 | `IoTtalkTransport`（4.6） | 最後才做，只換控制訊息，大檔案照走 HTTP |
+
+**故意製造的斷線和晚到先不用（使用者 1/1 決定斷線實驗先不做），程式和測試留著。** 它不在車端的傳輸層做，改在伺服器收到呼叫的地方做（`canfl.fl.faulty.FaultyCoordinator`，5.3）：故障和它的輪次用同一把鎖一起判斷，才不會剛好在換輪的時候錯開。車端看到的就是連線斷掉或很慢，不知道是注入的。
 
 ### 模型倉庫（4.2）
 
-每次實驗一個資料夾 `~/data/can-fl/runs/<run>/`：`models/v{n}.npz`（每個版本都留，2.1 評估、4.5 算指標）、`updates/r{round}-{car}.npz`、`coordinator.jsonl`、`config.yaml`。知識包放 `~/data/can-fl/knowledge/`，不覆蓋 POC 的舊檔。
+每次實驗一個資料夾：`models/v{版本}.npz`（每個版本都留，事後評估用）、`updates/r{收到時的輪次}-{車}-from-r{訓練的輪次}.npz`、`coordinator.jsonl`、`config.json`。先寫暫存檔再改名，已經有的檔不覆蓋。
 
 ## 6. 部署和實驗設定（車隊環境 → 車端代理、協調器）
 
-**車端**：每台一份，5.2 產生、放進 K8s ConfigMap。
+**車隊的檔案**：`python -m canfl.fleet.export` 產生，每台車只拿自己的資料夾。
+
+| 檔案 | 內容 |
+|---|---|
+| `fleet.json` | 有哪些車、窗數、來源的雜湊、知識包和第 0 版模型的 sha256 |
+| `cars/<車>/` | `car.json`（車名、編號、ID 對照表、模型大小、下面兩個檔的 sha256）、`local.npz`、`calibration.npz`，都只有這台車的窗 |
+| `packs/<編號>.npz` | 知識包：窗＋老師模型的逐訊息分數 |
+| `init/seed<s>.npz` | 第 0 版模型，跟單機模擬同一個種子的一樣 |
+
+伺服器和車端啟動時都先核對 sha256，拿錯檔就不啟動。ROAD 只限學術使用：這些檔只留在實驗室的機器，不進 Git。
+
+**車端**：每台一份，`python -m canfl.car --config car.yaml`。
 
 ```yaml
-car: car03
-cpu: 0.25                                # Pod 的 limits.cpu；三級：1、0.5、0.25（D26）
-server: http://<主機一>:8000
-data: /data/cars/noniid-0.1-seed0/car03.npz
-faults: /data/faults/S2-seed0.json       # 沒有就不注入故障
-detect: false                            # RQ3 才開，開的時候要給 replay
-replay: null
-heartbeat_s: 2
-log: /logs/<run>/car03.jsonl
+run: full-s0
+car: car1_road_A
+server: http://server:8000
+data: /data/car                 # 這台車自己的資料夾，別的都不給
+seed: 0
+log: /logs/car1_road_A.jsonl
+threads: 1                      # CPU 執行緒數。要跟單機模擬逐位元比較，兩邊要一樣
+device: cpu
+reserve_s: 5                    # 弱設備少做時，留給上傳的秒數
+patience_s: 900                 # 這麼久都連不上伺服器就結束，不會一直掛著
 ```
 
-**協調器**：每次實驗一份，6.2 的排程器產生。
+**協調器**：每次實驗一份，`python -m canfl.fl --config run.yaml --out runs/<run>`。只要 numpy 和 pyyaml，不用 torch。
 
 ```yaml
-run: rq1-car-hacking-S2-platform-seed0
-mode: deadline                           # deadline 或 wait_all
-deadline_s: 60                           # 6.1 實測後定
+run: full-s0
+fleet: /data/fleet
+pack: K-all                     # null＝不蒸餾
+seed: 0
+rounds: 60
+scores_from: 50                 # 第幾輪（從 0 算）起加知識包的分數
+share: 0.30
+deadline_s: 120                 # 實測後定；null＝等全部到齊
+deadline_scores_s: 240          # 加知識包的那幾輪，工作量約兩倍；不寫就跟 deadline_s 一樣
 check_version: true
 adaptive_work: true
-max_time_s: 1200                         # 6.1 實測後定
-cars: 10
-pack: car-hacking-seed0-t2               # null＝不蒸餾
-train: {epochs: 1, batch: 128, lr: 0.001, T: 1.0, lam: 1.0}
-seed: 0
+heartbeat_s: 2
+max_time_s: null
+faults: /config/faults-s0.json  # 故障排程；沒有就不注入故障
 ```
 
-**故障排程**：5.3 產生，同一個種子產生同一份。
+**故障排程**：`canfl.fleet.faults.plan(車, 輪數, 種子)`，同一個種子產生同一份，所有組別用同一份。
 
 ```json
-[{"car": "car03", "kind": "offline", "start_s": 120.0, "end_s": 300.0},
- {"car": "car07", "kind": "late", "start_s": 60.0, "end_s": 120.0, "delay_s": 45.0}]
+{"seed": 0, "rounds": 60, "share_offline": 0.3, "share_late": 0.2,
+ "offline": {"car1_road_A": [2, 9, 10]}, "late": {"car1_road_A": [4]},
+ "slow": ["car2_road_B", "car5_bench_other"]}
 ```
 
-只有兩種：`offline`（期間所有呼叫都連不上；中途加入＝從 0 秒離線到加入的時間）、`late`（期間的上傳延後 `delay_s` 秒才送出）。時間從實驗開始算；所有組別用同一份排程；「離線 k 輪」＝k × 截止時間（6.1 定），由 5.3 換算（D31）。S0–S9 的參數見提案 3.2。
+- `offline`：伺服器在那一輪的時候，這台車的心跳和上傳全部失敗。
+- `late`：這台車**為那一輪練的更新**，要等伺服器關掉那一輪才送到。心跳照常。
+- `slow`：整場都給比較少 CPU 的車。程式不會讓它變慢，要由開車的人（K8s 的 CPU 上限）照著設。
+- **2027-01-01 的規劃改成照輪次排，不照秒排（原本 D31 是照秒）**：三組每一輪花的時間不一樣，照輪次排，三組才會在同樣的輪次少掉同樣的車。
+- 三組的起始種子一樣，但訓練被中斷以後，用掉的窗和亂數不會退回去。所以有故障的時候，三組不保證每一輪練到同樣的窗。
 
 ## 7. 紀錄格式（協調器、車端代理 → 實驗工具）
 
-JSON Lines，一行一筆事件。共同欄位：`t`（unix 秒）、`run`、`src`（`coordinator` 或車號）、`event`。
+JSON Lines，一行一筆事件。共同欄位：`t`（unix 秒）、`src`（`coordinator` 或車號）、`event`；車的紀錄另外有 `run`。
 
 | event | 誰寫 | 其他欄位 |
 |---|---|---|
 | `run_start` | 協調器 | 完整的實驗設定 |
 | `round_start` | 協調器 | `round`、`version`、`deadline` |
-| `update` | 協調器 | `car`、`round`、`base_version`、`accepted`、`reason`、`n_held`、`n_trained`、`epochs_done`、`train_s` |
-| `aggregate` | 協調器 | `round`、`new_version`（沒有更新時是 null）、`cars` |
-| `car_online`、`car_offline` | 協調器 | `car` |
-| `run_end` | 協調器 | `reason` |
+| `update` | 協調器 | `car`、`round`（收到時的輪次）、`base_round`（訓練的輪次）、`accepted`、`reason`、`n_held`、`n_trained`、`done`、`train_s`、`loss`、`bytes` |
+| `aggregate` | 協調器 | `round`、`new_version`（沒有更新時是 null）、`cars`、`base_rounds` |
+| `car_online`、`car_offline` | 協調器 | `car`、`round` |
+| `fault_plan`、`fault` | 協調器 | 整份排程；每一次注入的 `kind`（`offline`、`late`）、`car`、`round`、`held_s`（晚到被扣住幾秒） |
+| `run_end` | 協調器 | `reason`、`rounds` |
 | `reconnect` | 車 | `offline_s` |
 | `model_switch` | 車 | `from_version`、`to_version`、`download_s`、`load_s` |
-| `train_done` | 車 | `round`、`base_version`、`n_trained`、`epochs_done`、`train_s`、`loss`、`abandoned` |
-| `upload` | 車 | `round`、`accepted`、`reason` |
-| `detect_stats` | 車（`detect` 開） | 每 10 秒一筆：窗口數、p50、p99、最大值（ms）、超過時限的窗口數（時限待討論，D32 前是 10 ms）、換模型時漏掉的窗口數 |
-| `alert` | 車（`detect` 開） | `bin`（重播的第幾格）、`score` |
+| `train_done` | 車 | `round`、`base_version`、`n_held`、`n_trained`、`done`、`train_s`、`loss`、`abandoned`；放棄的那一次只有 `round`、`base_version`、`abandoned` |
+| `upload` | 車 | `round`、`accepted`、`reason`、`upload_s` |
+| `end` | 車 | `version`：正常結束時在用的版本 |
+| `usage` | 車、協調器 | 程式結束時寫一次：`cpu_s`（用掉的 CPU 秒數）、`max_rss_mib`（記憶體最高用量） |
+| `detect_stats`、`alert` | 車（4.3b，還沒做） | 4.3b 定稿時寫 |
 
-```json
-{"t": 1762239012.41, "run": "rq1-car-hacking-S2-platform-seed0", "src": "coordinator",
- "event": "update", "car": "car07", "round": 4, "base_version": 4, "accepted": false,
- "reason": "stale", "n_held": 800, "n_trained": 320, "epochs_done": 0.4, "train_s": 41.8}
-```
-
-**F1 不在實驗中算**：模型倉庫留著每個版本，4.5 事後用 2.1 把每個版本在測試集上評估一次，再配合 `model_switch` 算車隊平均 F1、配合 `reconnect` 算追上時間（定義見提案 3.1）。
+**偵測率和 AUROC 不在實驗中算**：模型倉庫留著每個版本，事後把每個版本在模擬考上評估一次，再配合 `model_switch`、`reconnect` 算每台車幾秒追上。
 
 ## 8. 開發時用的假對方
 
@@ -291,10 +324,10 @@ JSON Lines，一行一筆事件。共同欄位：`t`（unix 秒）、`run`、`sr
 | 小項 | 位置 |
 |---|---|
 | 共用型別 | `canfl/types.py` |
-| 2.4 聚合、單機聯邦模擬 | `canfl.fl.aggregate`、`canfl.fl.simulate` |
+| 2.4 聚合、單機聯邦模擬 | `canfl.fl.aggregate`、`canfl.student.fm_fed` |
 | 4.2 模型倉庫和協調器 | `canfl.fl.store`、`canfl.fl.coordinator` |
-| 4.3 車端代理和偵測 | `canfl.car.agent`、`canfl.car.detector` |
-| 4.1 傳輸層、5.3 故障注入 | `canfl.transport`（`memory`、`http`、`faulty`） |
+| 4.3 車端代理、訓練和偵測 | `canfl.car.agent`、`canfl.car.trainer`、`canfl.car.detector`（還沒做） |
+| 4.1 傳輸層、5.3 故障注入 | `canfl.transport`（`memory`、`http`）、`canfl.fl.server`、`canfl.fl.faulty`、`canfl.fleet.faults` |
 | 1.1、1.2 資料 | `canfl.data`（加 `export`，產生第 1 節的檔案） |
 | 2.2 知識包 | `canfl.distill.pack` 改版 |
 | 2.3 學生 | `canfl.student.api` |
@@ -308,5 +341,4 @@ JSON Lines，一行一筆事件。共同欄位：`t`（unix 秒）、`run`、`sr
 | 10 台車的 Non-IID 怎麼分 | 1.1 |
 | ROAD 注入版和偽裝版成組切分（D32 起不用訊號） | 1.2 |
 | 截止時間、每輪本地 epochs、上傳預留秒數、實驗長度 | 6.1 實測後 |
-| HTTP 用什麼框架 | 4.1 |
 | 主機二的 Pod 怎麼連到主機一的協調器（主機一的協調器跑在 WSL 裡，要從外面連得到） | 4.1、5.2 |

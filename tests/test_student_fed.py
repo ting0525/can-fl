@@ -1,6 +1,8 @@
 """2.3-25：聯邦訓練迴圈的測試，用假資料，不讀 ROAD。"""
 
+import importlib.util
 import json
+from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
@@ -77,7 +79,7 @@ def run_group(average, pack_on, rounds=3, warm=1, cars=2):
     def train_car(net, car, r):
         before = fm_fed.state(net)
         on = pack_on and r > warm
-        row = fm_fed.one_round(net, car, local, pack, target, torch.device("cpu"), 2, on, r)
+        row, _ = fm_fed.one_round(net, car, local, pack, target, torch.device("cpu"), 2, on, r)
         seen.append((r, car.name, before, row))
         return row
 
@@ -165,6 +167,7 @@ def files(tmp_path, monkeypatch):
     context = SimpleNamespace(
         table=np.concatenate([base.table[:55]] * 3),
         recordings=np.concatenate([base.recordings[:55]] * 3),
+        hash="fake",
     )
     local, dev, cal = np.arange(55), np.arange(55, 110), np.arange(110, 165)
     pack = np.arange(55, 75)
@@ -181,8 +184,9 @@ def files(tmp_path, monkeypatch):
     scores = np.random.default_rng(0).random((len(pack), WINDOW)).astype(np.float16)
     np.savez(tmp_path / "pack/fm_msg_nll.npz", window_uid=pack, msg_nll=scores)
     manifest = {"id_vocab": list(range(100, 105)), "local_uid_sha256": data.uid_digest(local)}
+    manifest["window_table_hash"] = "fake"
     (shared / "manifest.json").write_text(json.dumps(manifest))
-    manifest = {"window_uid_sha256": data.uid_digest(pack)}
+    manifest = {"window_uid_sha256": data.uid_digest(pack), "window_table_hash": "fake"}
     (tmp_path / "pack/manifest.json").write_text(json.dumps(manifest))
     (tmp_path / "cars.json").write_text(json.dumps(CARS))
     monkeypatch.setattr(data.RoadWindows, "load", staticmethod(lambda: context))
@@ -190,9 +194,9 @@ def files(tmp_path, monkeypatch):
     return SimpleNamespace(root=tmp_path, context=context, dev=dev)
 
 
-def train_files(files, group, seed=0):
-    out = files.root / f"{group}-s{seed}"
-    fm_fed.main(
+def train_files(files, group, seed=0, program=fm_fed, name=""):
+    out = files.root / f"{group}-s{seed}{name}"
+    program.main(
         f"--group {group} --seed {seed} --device cpu --smoke --cars {files.root}/cars.json "
         f"--shared {files.root}/shared --calibration {files.root}/shared/cal.npz "
         f"--pack {files.root}/pack --out {out}".split()
@@ -249,3 +253,19 @@ def test_seeds_of_masks_pack_and_noise_never_meet():
                 seeds["noise"].add(torch.initial_seed())
     assert [len(v) for v in seeds.values()] == [25, 25, 1500]
     assert len(set().union(*seeds.values(), range(5))) == 1555
+
+
+@pytest.mark.parametrize("group", ["B", "C", "D"])
+def test_options_for_the_platform_did_not_change_the_simulation(files, group):
+    """2.3-25 的 15 次是用凍結的那一版（提交 50f806d）練的。"""
+    path = Path(__file__).parent / "frozen_2_3_25/fm_fed.py"
+    spec = importlib.util.spec_from_file_location("frozen_fm_fed", path)
+    frozen = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(frozen)
+    old = train_files(files, group, program=frozen, name="-old")
+    new = train_files(files, group)
+    saved = sorted(p.relative_to(old) for p in old.rglob("*.pt"))
+    assert saved and saved == sorted(p.relative_to(new) for p in new.rglob("*.pt"))
+    for p in saved:
+        a, b = torch.load(old / p), torch.load(new / p)
+        assert all(torch.equal(a[k], b[k]) for k in a)
