@@ -125,7 +125,8 @@ def prepare():
     windows |= owners(rr.fm_train, fm_fed, context, vocab, *files, windows["dev_uid"])
     check_owners(windows)
 
-    device = rr.torch.device("cuda")
+    # 正式打分用顯示卡；4.4-2 只用 CPU，把顯示卡藏起來就會走這裡
+    device = rr.torch.device("cuda" if rr.torch.cuda.is_available() else "cpu")
     width, layers = rr.fm_train.SIZES["M"]
 
     def score_weights(weights, head):
