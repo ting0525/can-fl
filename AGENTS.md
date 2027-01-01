@@ -8,7 +8,7 @@ Codex 會自動讀這份；Claude Code 透過 repo 根目錄的 `CLAUDE.md` 匯�
 
 ## 專案一句話
 
-碩士論文：車用 CAN 入侵偵測的聯邦學習平台。雲端預訓練的語言模型 ModernBERT 當老師（在正常的 CAN 報文上做遮蓋填空，填不回去的程度＝異常分數），透過知識包把分數送到車上，教車端的小 Transformer 學生；車上只有正常流量、沒有攻擊標籤，各車本地訓練、FedAvg 聚合，原始 CAN 資料不出車。輸入是每條報文的 ID＋位元組＋時間間隔，不解碼訊號。主線是平台優先（D01）：論文要證明平台能把雲端基礎模型的知識穩定送到車端，蒸餾只是平台上的工作負載。資料集 D43 起只用 ROAD（原本 D30、D31 是 Car-Hacking 考平台、ROAD 考模型，要跟指導教授確認），老師、學生、輸入照 D32。IoTtalk 擱置，最後才接（4.6）。
+碩士論文：車用 CAN 入侵偵測的聯邦學習平台。雲端預訓練的語言模型 ModernBERT 當老師（在正常的 CAN 報文上做遮蓋填空，填不回去的程度＝異常分數），透過知識包把分數送到車上，教車端的小 Transformer 學生；車上只有正常流量、沒有攻擊標籤，各車本地訓練、FedAvg 聚合，原始 CAN 資料不出車。輸入是每條報文的 ID＋位元組＋時間間隔，不解碼訊號。主線（D46，2027-01-01，取代 D01 的平台優先）：不變的只有 foundation model、CAN bus 入侵偵測、聯邦式學習；論文回答三題：foundation model 有沒有用、放進聯邦式學習還有沒有用、真的跑不跑得動。現行計畫書是 `docs/proposal.md`。資料集 D43 起只用 ROAD（原本 D30、D31 是 Car-Hacking 考平台、ROAD 考模型，要跟指導教授確認），老師、學生、輸入照 D32。IoTtalk 擱置，最後才接（4.6）。
 
 ## 先讀這些（照順序）
 
@@ -18,12 +18,12 @@ Codex 會自動讀這份；Claude Code 透過 repo 根目錄的 `CLAUDE.md` 匯�
 | 2 | `docs/teacher-handoff.md`、`docs/student-handoff.md` | 定案的老師（2026-12-06）：`scr-data-ep3-s0-20261127`、打分 F0、測試成績與限制、怎麼重現、怎麼接知識蒸餾。定案的集中式學生（2026-12-18）：main-M＋新融合 `q_align_max`、成績與限制、檔案位置、怎麼接聯邦 |
 | 3 | `results/README.md` | 每個結果資料夾對應哪一步、內容是什麼 |
 | 4 | `docs/steps/` 最新的幾份 | 每一步的事前登記、執行紀錄、結果、結論。編號 2.2-* 是老師、2.3-* 是學生。最新：老師 2.2-17～2.2-20（12/03–12/06，定案）；學生 2.3-11（FM 引導 Student 的事前登記，含還沒做的 F 聯邦、Z 最終確認）、2.3-12（集中式執行紀錄）。每份前半是開跑前寫的規則，「結果」「結論」在後半 |
-| 5 | `docs/decisions.md` | 決策 D00–D45。常用：D01 平台優先、D25–D37 新規劃（D32 老師、學生、輸入；D33 模組化）、D42 切分 v2、D43 只用 ROAD、D44 拿掉 POC 和 Car-Hacking、D45 篩選實驗。改方向前先看有沒有相關決策 |
+| 5 | `docs/decisions.md` | 決策 D00–D46。常用：D46 主線和三個研究問題（取代 D01、D25 的研究問題、D26）、D25–D37 新規劃（D32 老師、學生、輸入；D33 模組化）、D42 切分 v2、D43 只用 ROAD、D44 拿掉 POC 和 Car-Hacking、D45 篩選實驗。改方向前先看有沒有相關決策 |
 | 6 | `docs/lit-survey-20261130-road-papers.md` | 最新的文獻整理：用 ROAD 做實驗的論文、做法和成效（逐篇筆記在同名 `-appendix.md`）。前幾版：`lit-survey-20261107-road.md`（ROAD）、`lit-survey-20261113-edge.md`（邊端模型）、`lit-survey-20261116-fm-road.md`（基礎模型＋ROAD） |
 | 7 | `docs/interfaces.md` | 7 個介面和開發用的假對方；模組之間只靠這些溝通（D33） |
 | 8 | `docs/implementation-plan.md` | 模組、介面、驗收、步驟；是使用者「CAN-FL 規劃與進度」看板的文字版。**代理不要改它，也不要改 `docs/plan.html`**：使用者在線上看板改，Claude 同步回 repo 後用 `python scripts/export_plan.py` 重新產生。已完成的實驗以進度頁和結果檔為準 |
 
-**歷史參考**（背景用，跟上面衝突時以上面為準）：`docs/handover.md`（11/04 的交接摘要；裡面給 Codex 的規則已併進這份，「自己開分支」那條已改成直接在 `main` 上做）、`docs/proposal.md`（10/25 的完整規劃）、`docs/lit-survey-20261104.md`（資料集角色 D30 的根據；老師和學生的部分已被 D32 取代）、`docs/status-2026-11-21.md`（11/21 快照）。
+**歷史參考**（背景用，跟上面衝突時以上面為準）：`docs/handover.md`（11/04 的交接摘要；裡面給 Codex 的規則已併進這份，「自己開分支」那條已改成直接在 `main` 上做）、`docs/lit-survey-20261104.md`（資料集角色 D30 的根據；老師和學生的部分已被 D32 取代）、`docs/status-2026-11-21.md`（11/21 快照）。
 
 其他參考：`docs/hosts.md`（主機）、`docs/code-walkthrough.md`（Teacher 程式導讀）、`docs/claims/`（論文論點與證據）、`docs/branches.md`（分支與 tag）、`README.md`（環境和指令）。Markplane 任務與腳本可從 `archive/poc-car-hacking` 查閱。
 
