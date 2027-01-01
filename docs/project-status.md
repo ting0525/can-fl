@@ -12,7 +12,7 @@
 | 老師模型（ModernBERT） | **定案（12/06），1/1 確認不重開** | `scr-data-ep3-s0-20261127`：公開組 28,909 個正常窗，3 epochs，窗分數＝最高 5 條訊息 NLL 的平均。AUROC 0.972，偵測率 76.3%、誤報 2.6%。[Teacher 交接](teacher-handoff.md) · [2.2-20](steps/2.2-20-teacher-field-scoring.md)。重開的標準在 [2.2-28](steps/2.2-28-teacher-freeze-criteria.md)，聯邦做完沒有觸發 |
 | 學生模型，集中練 | **定案（12/31 期末考）** | 主版本 `S1+dense`：車上練填空，再學老師模型每條訊息的分數；不教特徵（使用者 12/31 決定），598,304 個參數。[考試規則和結果 2.3-22](steps/2.3-22-exam-revision.md)。怎麼選出來的：[2.3-19](steps/2.3-19-student-score-per-message.md)～[2.3-21](steps/2.3-21-student-score-only.md)；補充實驗：[2.3-23](steps/2.3-23-student-supplement.md)、[2.3-24](steps/2.3-24-student-followup.md) |
 | 聯邦式學習，單機模擬 | **完成（1/1），只考模擬考** | 15 次，三題都照登記通過。[2.3-25](steps/2.3-25-student-federated.md)，含事後分析「兩個分數拆開看」 |
-| 平台（1 個伺服器＋5 台車，HTTP） | **60 輪做完（1/2）：四條過三條** | 60 輪、2 小時 6 分，每一輪的權重都跟 CPU 模擬逐位元一樣。「AUROC 跟顯示卡練的差 0.01 以內」沒過（0.9945 對 0.9807），原因是 CPU 和顯示卡是兩次不同的隨機訓練（[4.4-2](steps/4.4-2-platform-60-rounds.md)）。先前 4 輪的比對在 [4.4-1](steps/4.4-1-platform-vs-simulation.md)。程式：[4.1-1](steps/4.1-1-platform.md) |
+| 平台（1 個伺服器＋5 台車，HTTP） | **60 輪做完（1/2）：四條過三條** | 60 輪、2 小時 6 分，每一輪的權重都跟 CPU 模擬逐位元一樣。「AUROC 跟顯示卡練的差 0.01 以內」沒過（0.9945 對 0.9807）；平台沒有算錯，比較像是 CPU 和顯示卡等於兩次不同的隨機訓練（[4.4-2](steps/4.4-2-platform-60-rounds.md)）。先前 4 輪的比對在 [4.4-1](steps/4.4-1-platform-vs-simulation.md)。程式：[4.1-1](steps/4.1-1-platform.md) |
 | 斷線實驗 | **程式和登記寫好（1/2），還沒跑**：前提沒有全過，等使用者決定 | 每台車 60 輪裡斷 18 輪、分 4 段；平台 1 場、單機模擬 5 次。[4.4-3](steps/4.4-3-offline.md)（D48） |
 | 車上偵測程式 | 寫好，**只用假資料試過** | [4.3-1](steps/4.3-1-detector.md)。下一步是在主機二用真資料試跑，要使用者同意 |
 | K8s | 設定檔寫好，可做可不做 | 在 k3s 上用假資料試過，沒有在主機二跑。[5.2-1 草稿](steps/5.2-1-k8s-run.md) |
