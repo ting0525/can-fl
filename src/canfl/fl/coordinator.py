@@ -30,6 +30,7 @@ class RunConfig:
     cars: tuple[str, ...]  # also the order of the sum in the average
     rounds: int = 60
     scores_from: int = 50  # first round (counted from 0) that also learns the knowledge pack
+    first_round: int = 0  # go on from the model of an earlier run, which did that many rounds
     share: float = 0.30
     deadline_s: float | None = None  # None: wait for every car (reference)
     deadline_scores_s: float | None = None  # rounds with the pack take about twice the time
@@ -43,8 +44,10 @@ class RunConfig:
         if not self.cars or len(set(self.cars)) != len(self.cars):
             raise ValueError("The cars must have different names.")
         limits = [x for x in (self.deadline_s, self.deadline_scores_s) if x is not None]
-        if self.rounds < 1 or any(x <= 0 for x in limits):
+        if self.rounds <= self.first_round or any(x <= 0 for x in limits):
             raise ValueError("A run needs at least one round and a positive deadline.")
+        if not 0 <= self.first_round <= self.scores_from:
+            raise ValueError("A later start has to be before the knowledge pack is used.")
         if self.deadline_s is None and (limits or self.check_version or self.adaptive_work):
             raise ValueError("Waiting for every car has no deadline, no check and no limit.")
 
@@ -81,17 +84,25 @@ class Update:
 
 class Coordinator:
     def __init__(
-        self, config: RunConfig, store: Store, initial: Weights, pack=None, held=None, clock=None
+        self,
+        config: RunConfig,
+        store: Store,
+        initial: Weights,
+        pack=None,
+        held=None,
+        clock=None,
+        source=None,
     ):
         """``pack``: {"id", "url", "sha256"} of the knowledge pack, or None (no distillation).
-        ``held``: {car: its number of windows}; an update with another number is refused."""
+        ``held``: {car: its number of windows}; an update with another number is refused.
+        ``source``: where the windows came from, only written down."""
         self.config, self.store, self.pack, self.held = config, store, pack, held
         self.clock = clock or time.time
-        self.status, self.round, self.version = WAITING, 0, 0
+        self.status, self.round, self.version = WAITING, config.first_round, config.first_round
         self.shapes = {k: (v.shape, v.dtype) for k, v in initial.items()}
-        self.model = store.save_model(0, initial)
+        self.model = store.save_model(self.version, initial) | {"scores": False}
         self.started = self.round_end = None
-        self.versions: list[int] = []  # the version every round started from
+        self.versions: dict[int, int] = {}  # round -> the version it started from
         self.seen: dict[str, float] = {}  # car -> last heartbeat
         self.online: set[str] = set()
         self.updates: dict[tuple[str, int], tuple[Weights, int]] = {}  # of this round
@@ -99,7 +110,7 @@ class Coordinator:
         self.told: set[str] = set()  # cars that have the last model and have said so
         self.lock = threading.RLock()
         self.broken: Exception | None = None
-        store.save_config(asdict(config) | {"pack": pack, "held": held})
+        store.save_config(asdict(config) | {"pack": pack, "held": held} | (source or {}))
         store.log("run_start", run=config.run, config=asdict(config), pack=pack, held=held)
 
     # ---- called by the cars ----
@@ -191,7 +202,7 @@ class Coordinator:
             return FINISHED
         car, base = update.key
         held = meta.get("n_held")
-        if not 0 <= base < len(self.versions):
+        if base not in self.versions:
             return INVALID  # also everything that comes before the start
         if type(held) is not int or held <= 0 or (self.held and held != self.held[car]):
             return INVALID
@@ -253,7 +264,7 @@ class Coordinator:
             limit = self.config.deadline_scores_s
         self.round_end = None if limit is None else self.clock() + limit
         self.updates = {}
-        self.versions.append(self.version)
+        self.versions[self.round] = self.version
         self.store.log(
             "round_start", round=self.round, version=self.version, deadline=self.round_end
         )
@@ -263,7 +274,10 @@ class Coordinator:
         used = sorted(self.updates, key=lambda key: (place[key[0]], key[1]))  # not by arrival
         if used:
             merged = aggregate([self.updates[key] for key in used])
-            self.model = self.store.save_model(self.version + 1, merged)
+            saved = self.store.save_model(self.version + 1, merged)
+            # the detector may use the second score only if every part of the average learned it
+            learned = self.pack is not None and all(r >= self.config.scores_from for _, r in used)
+            self.model = saved | {"scores": learned}
             self.version += 1
         self.updates = {}
         self.store.log(
@@ -294,7 +308,7 @@ class Coordinator:
             "seconds_left": left if self.status == RUNNING else None,
             "model": self.model,
             "pack": self.pack,
-            "train": asdict(TrainConfig(config.share, self._scores())),
+            "train": asdict(TrainConfig(config.share, self._scores(), config.first_round)),
             "check_version": config.check_version,
             "adaptive_work": config.adaptive_work,
             "heartbeat_s": config.heartbeat_s,

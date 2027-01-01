@@ -38,11 +38,12 @@ def one_thread():
     torch.set_num_threads(before)
 
 
-def export_fleet(root):
-    export.main(
+def export_fleet(root, *more):
+    line = (
         f"--cars {root}/cars.json --shared {root}/shared --calibration {root}/shared/cal.npz "
-        f"--pack {root}/pack --seeds {SEED} --out {root}/fleet".split()
+        f"--pack {root}/pack --seeds {SEED} --out {root}/fleet"
     )
+    export.main([*line.split(), *more])
 
 
 @pytest.fixture
@@ -151,22 +152,27 @@ def test_platform_in_memory_equals_the_simulation(fleet, group):
     same_models(fleet / "run", want)
 
 
-def run_programs(root, name, **changes):
-    """伺服器一個程式、每台車一個程式，走真的 HTTP。回傳每一個的結束碼和伺服器印的字。"""
-    env = os.environ | {"PYTHONPATH": str(REPO / "src"), "PYTHONUNBUFFERED": "1"}
+ENV = os.environ | {"PYTHONPATH": str(REPO / "src"), "PYTHONUNBUFFERED": "1"}
+
+
+def run_programs(root, name, more=None, **changes):
+    """伺服器一個程式、每台車一個程式，走真的 HTTP。回傳每一個的結束碼和伺服器印的字。
+
+    ``more``：{車: 這台車多的設定}。"""
     (root / f"{name}.yaml").write_text(yaml.safe_dump(settings(root, run=name, **changes)))
     command = [sys.executable, "-m", "canfl.fl", "--config", f"{root}/{name}.yaml"]
     command += ["--out", f"{root}/{name}", "--port", "0", "--linger-s", "30"]
-    server = subprocess.Popen(command, env=env, stdout=subprocess.PIPE, text=True)
+    server = subprocess.Popen(command, env=ENV, stdout=subprocess.PIPE, text=True)
     cars = []
     try:
         url = server.stdout.readline().split()[-1]
         for car in CARS:
             config = {"run": name, "car": car, "server": url, "seed": SEED}
             config |= {"data": f"{root}/fleet/cars/{car}", "log": f"{root}/{name}-{car}.jsonl"}
+            config |= (more or {}).get(car, {})
             (root / f"{name}-{car}.yaml").write_text(yaml.safe_dump(config))
             line = [sys.executable, "-m", "canfl.car", "--config", f"{root}/{name}-{car}.yaml"]
-            cars.append(subprocess.Popen(line, env=env))
+            cars.append(subprocess.Popen(line, env=ENV))
         codes = [p.wait(90) for p in cars]
         return codes, server.wait(30), server.stdout.read()
     finally:

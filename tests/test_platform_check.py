@@ -11,23 +11,28 @@ from test_student_fed import files  # noqa: F401  (a fixture)
 from canfl.types import from_npz, to_npz
 
 
-@pytest.fixture
-def done(files):  # noqa: F811
+def whole_check(root, name, *more):
     """整支程式從匯出跑到報表，平台是真的 HTTP 伺服器和三個車端程式。"""
-    before, root = torch.get_num_threads(), files.root
-    check.main(
+    before = torch.get_num_threads()
+    line = (
         f"run --cars {root}/cars.json --shared {root}/shared --calibration {root}/shared/cal.npz "
         f"--pack {root}/pack --share 0.9 --seed 3 --minutes 3 --keep-gib 0 --need-gib 0 "
-        f"--out {root}/check".split()
+        f"--out {root}/{name}"
     )
+    check.main([*line.split(), *more])
     torch.set_num_threads(before)
-    return root / "check"
+    return root / name
+
+
+@pytest.fixture
+def done(files):  # noqa: F811
+    return whole_check(files.root, "check")
 
 
 def test_the_whole_check_passes_and_one_changed_bit_fails(done):
     result = json.loads((done / "result.json").read_text())
     assert result["passed"] and [r["round"] for r in result["rounds"]] == [1, 2, 3, 4]
-    assert set(result["peak_mib"]) == {"server", "car1", "car2", "car3"}
+    assert set(result["peak_mib"]) == {"simulation", "server", "car1", "car2", "car3"}
     assert min(result["peak_mib"].values()) > 10
     assert all(set(v) == {"fill", "pack"} for v in result["seconds_per_step"].values())
     assert "**過**" in (done / "README.md").read_text("utf-8")
@@ -69,6 +74,18 @@ def test_the_whole_check_passes_and_one_changed_bit_fails(done):
     config = done / "sim/config.json"
     config.write_text(config.read_text().replace('"seed": 3', '"seed": 4'))
     refused("設定不一樣", "other-seed")
+
+
+def test_the_simulation_beside_the_platform(files):  # noqa: F811
+    """模擬和平台同時跑，結果一樣；模擬失敗的話要停，不能說過。"""
+    out = whole_check(files.root, "beside", "--together")
+    result = json.loads((out / "result.json").read_text())
+    assert result["passed"] and set(result["peak_mib"]) >= {"simulation", "server", "car1"}
+    assert result["simulation_s"] >= 1 and result["platform_s"] >= 1
+    path = files.root / "shared/dev.npz"  # 只有模擬會讀
+    path.unlink()
+    with pytest.raises(SystemExit, match="程式失敗 {'simulation': 1}"):
+        whole_check(files.root, "broken", "--together")
 
 
 def test_it_keeps_memory_free_for_the_others(tmp_path, monkeypatch):

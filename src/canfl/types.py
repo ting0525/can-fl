@@ -23,6 +23,7 @@ class TrainConfig:
 
     share: float = 0.30  # part of the car's own windows in one round
     scores: bool = False  # this round also learns the Teacher's scores of the knowledge pack
+    first_round: int = 0  # the run goes on from a model that has this many rounds behind it
 
 
 @dataclass

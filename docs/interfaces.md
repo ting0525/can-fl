@@ -67,49 +67,23 @@ json.loads(str(z["meta"]))
 - `pack_id` 例：`car-hacking-seed0-t2`、`car-hacking-seed0-true`、`car-hacking-seed0-t2-x1-gear`。
 - 存 logits 不存機率，溫度由學生端決定（沿用 D23）。
 
-## 3. 訓練和偵測函式（學生 → 車端代理）
+## 3. 訓練和偵測（車端）
 
-> **D32**：學生改成小 Transformer（一條報文一個詞元），`Weights` 的鍵改成新模型的 `state_dict`，`init_weights` 改吃 ID 對照表；`score` 每個窗口呼叫一次（不是每 10 ms 一格）。做 2.3 時改寫定稿。
+> 2027-01-01 照寫好的程式重寫。原本的 `init_weights`、`train_local`、`score`（每 10 ms 一格、五類機率）是 D32 以前的做法，沒有用到。
 
-> **D30 之後**：車端沒有攻擊標籤。`train_local` 的本地資料只有 `x`（正常流量），學生學預測下一格加上老師的異常分數；`y` 只在上限對照和評估用；`score` 輸出異常分數。2.3 定稿時改正式內容。
+`Weights`＝學生模型 `state_dict` 的每個陣列。車端只讀自己的資料夾（第 6 節）。
 
-2.3 在 `canfl.student.api` 提供。只吃 numpy，不碰網路、不依賴 Flower。
+**訓練**：`canfl.car.trainer.StudentTrainer(資料夾, 種子).train(權重, 第幾輪, TrainConfig)`，回傳 `TrainResult`。算的東西全部呼叫單機模擬的 `fm_fed.one_round`，所以跟模擬逐位元一樣。
 
-```python
-def init_weights(n_channels: int, input_stats: tuple[np.ndarray, np.ndarray], seed: int) -> Weights:
-    """v0。input_stats 是公開窗口 log1p 後的平均和標準差（沿用 POC 的 input_stats）。"""
+**偵測是另一個程式**（`python -m canfl.car.detector run --config detector.yaml`），綁在別的核心上。
 
-def train_local(weights: Weights, x: np.ndarray, y: np.ndarray, pack: dict | None,
-                cfg: TrainConfig, max_seconds: float | None = None) -> TrainResult:
-    """從 weights 開始訓練 cfg.epochs 輪。
-    pack 是 None：只用本地資料（FedAvg）。有 pack：本地用交叉熵，公開窗口用 λ·T²·KL。
-    max_seconds 有值：時間快到就停在當下那一批（弱設備少做，D25）。"""
-
-def score(weights: Weights, x: np.ndarray) -> np.ndarray:
-    """x 是 [N, 64, 通道] 的訊息數，回傳 [N] 攻擊機率。"""
-```
-
-```python
-@dataclass
-class TrainConfig:
-    epochs: int
-    batch: int = 128
-    lr: float = 1e-3
-    T: float = 1.0
-    lam: float = 1.0
-    seed: int = 0
-
-@dataclass
-class TrainResult:
-    weights: Weights
-    n_held: int          # 本地窗口數，聚合權重用（D25）
-    n_trained: int       # 實際訓練過的本地窗口次數，一個窗口跑兩輪算 2
-    epochs_done: float   # 0.4 表示只做了 40%
-    train_s: float
-    loss: float
-```
-
-偵測的串流部分（收報文、切窗口、排隊、背景換模型、量延遲）是 4.3 的事；4.3 每個窗口呼叫一次 `score`（D32；原本是每 10 ms 一格）。
+| 步驟 | 誰做 | 做什麼 |
+|---|---|---|
+| 交接 | 訓練的程式，`detector.Calibrator` | 每拿到一版新的全域模型，先用自己的校準窗算好對齊（A 半的第 50、99 百分位）和門檻（B 半的第 99 百分位），跟權重寫成一個檔 `v<版本>.npz`，再改名。算法跟打分的程式一樣（`gates.fuse`、`gates.q99`） |
+| 換模型 | 偵測的程式，`detector.Judge` | 兩窗之間看有沒有新的檔，有就整份換掉。所以新的模型一定配自己的門檻 |
+| 重播 | `detector.Stream` | 這台車自己的行車紀錄，照原本的速度一遍一遍播；錄製中間有洞的地方接起來播，不空等（`joints` 記有幾處）。同一個 ID 隔多久用錄製時算好的，跟訓練時一樣 |
+| 判斷 | `detector.Judge(一窗)` | 填空分數；這一版練過知識包的話，再加第二個分數。各自對齊、取最大值，超過門檻就是警報 |
+| 來不及 | `detector.replay` | 每一窗到的時間在開始時就定好，程式慢了也不會往後延；換模型的時間也算在等待裡。輪到的時候已經等超過 `max_wait_s`（1 秒）就不判斷，記成漏掉。結束的那一刻以前到的每一窗都要有帳 |
 
 ## 4. 聚合函式（聚合 → 協調器）
 
@@ -140,14 +114,16 @@ Python 內建的 HTTP 伺服器，不用框架。沒有登入、沒有加密，�
 // heartbeat 回傳（狀態）
 {"run": "full-s0", "status": "running",
  "round": 5, "version": 5, "seconds_left": 41.3,
- "model": {"version": 5, "url": "/models/5", "sha256": "..."},
+ "model": {"version": 5, "url": "/models/5", "sha256": "...", "scores": false},
  "pack": {"id": "K-all", "url": "/packs/K-all", "sha256": "..."},
- "train": {"share": 0.3, "scores": false},
+ "train": {"share": 0.3, "scores": false, "first_round": 0},
  "check_version": true, "adaptive_work": true, "heartbeat_s": 2}
 // updates 回傳
 {"accepted": false, "reason": "stale"}
 ```
 
+- `model.scores`：這一版有沒有練過知識包的分數。沒有的話，偵測不能用第二個分數。跟 `train.scores`（這一輪要不要練）不一樣：第一個加知識包的輪次，手上的模型還沒練過。
+- `train.first_round`：這一場從第幾輪開始。車子第一次訓練以前，先把前面那幾輪會抽到的窗和遮蓋抽過、丟掉，後面練的窗才會跟從頭跑的模擬一樣。
 - `status`：`waiting`（還沒到齊）、`running`、`finished`。`seconds_left` 是這一輪和整場剩下的時間裡比較短的那一個；兩個都沒有限制就是 null。
 - `reason`：`ok`、`stale`、`duplicate`、`finished`、`unknown_car`（車名、實驗名稱或種子不是這一場的）、`invalid`（檔案壞掉、形狀不對、權重裡有 NaN、輪次或版本對不上、窗數跟車隊的檔不一樣、實驗還沒開始）。
 - 伺服器自己出錯（例如硬碟滿了、已經公布的模型讀不到）回 500，整場實驗就此作廢，之後每個呼叫都失敗，不會從寫到一半的狀態接著算。
@@ -229,6 +205,7 @@ class Transport(Protocol):
 | `cars/<車>/` | `car.json`（車名、編號、ID 對照表、模型大小、下面兩個檔的 sha256）、`local.npz`、`calibration.npz`，都只有這台車的窗 |
 | `packs/<編號>.npz` | 知識包：窗＋老師模型的逐訊息分數 |
 | `init/seed<s>.npz` | 第 0 版模型，跟單機模擬同一個種子的一樣 |
+| `init/round<r>.npz` | 有寫 `--later` 才有：單機模擬第 r 輪的全域模型，給從中間接著跑的實驗 |
 
 伺服器和車端啟動時都先核對 sha256，拿錯檔就不啟動。ROAD 只限學術使用：這些檔只留在實驗室的機器，不進 Git。
 
@@ -245,7 +222,21 @@ threads: 1                      # CPU 執行緒數。要跟單機模擬逐位元
 device: cpu
 reserve_s: 5                    # 弱設備少做時，留給上傳的秒數
 patience_s: 900                 # 這麼久都連不上伺服器就結束，不會一直掛著
+models: /dev/shm/can-fl/run1    # 交接給偵測的資料夾，要是新的；不寫就不交接。放記憶體，不要放 SD 卡
 ```
+
+**偵測**：每台一份，`python -m canfl.car.detector run --config detector.yaml`。用 `taskset` 綁在跟訓練不同的核心上。
+
+```yaml
+data: /data/car                 # 跟訓練的程式同一個資料夾
+models: /dev/shm/can-fl/run1
+out: /logs/detector             # 結束才寫：windows.npz（每一窗一列）、detector.json
+threads: 2
+seconds: 600                    # 跑幾秒；或寫 until: <檔名>，那個檔出現就結束（一開始不能已經有）
+max_wait_s: 1.0
+```
+
+只偵測、不訓練的時候，用 `python -m canfl.car.detector prepare` 做一次交接的檔。
 
 **協調器**：每次實驗一份，`python -m canfl.fl --config run.yaml --out runs/<run>`。只要 numpy 和 pyyaml，不用 torch。
 
@@ -254,7 +245,9 @@ run: full-s0
 fleet: /data/fleet
 pack: K-all                     # null＝不蒸餾
 seed: 0
-rounds: 60
+start: null                     # 接著模擬跑：init/round50.npz（`canfl.fleet.export --later` 匯出的）
+first_round: 0                  # 那個模型已經練了幾輪，要跟檔案裡寫的一樣。只能在加知識包以前接
+rounds: 60                      # 總共到第幾輪，不是再跑幾輪
 scores_from: 50                 # 第幾輪（從 0 算）起加知識包的分數
 share: 0.30
 deadline_s: 120                 # 實測後定；null＝等全部到齊
@@ -282,7 +275,7 @@ faults: /config/faults-s0.json  # 故障排程；沒有就不注入故障
 
 ## 7. 紀錄格式（協調器、車端代理 → 實驗工具）
 
-JSON Lines，一行一筆事件。共同欄位：`t`（unix 秒）、`src`（`coordinator` 或車號）、`event`；車的紀錄另外有 `run`。
+JSON Lines，一行一筆事件。共同欄位：`t`（unix 秒）、`mono`（這台機器開機以來的秒數，不會因為校時跳動；同一台機器上的程式用同一個）、`src`（`coordinator` 或車號）、`event`；車的紀錄另外有 `run`。
 
 | event | 誰寫 | 其他欄位 |
 |---|---|---|
@@ -296,11 +289,13 @@ JSON Lines，一行一筆事件。共同欄位：`t`（unix 秒）、`src`（`co
 | `reconnect` | 車 | `offline_s` |
 | `model_switch` | 車 | `from_version`、`to_version`、`download_s`、`load_s` |
 | `pack` | 車 | `id`、`bytes`、`download_s`、`load_s`：拿到知識包的那一次 |
-| `train_done` | 車 | `round`、`base_version`、`n_held`、`n_trained`、`done`、`train_s`、`loss`、`abandoned`；放棄的那一次只有 `round`、`base_version`、`abandoned` |
+| `calibrated` | 車 | `version`、`seconds`、`threshold`：算好一版模型的對齊和門檻，交給偵測 |
+| `train_done` | 車 | `round`、`base_version`、`n_held`、`n_trained`、`done`、`train_s`、`loss`、`abandoned`；放棄的那一次只有 `round`、`base_version`、`train_s`、`abandoned` |
 | `upload` | 車 | `round`、`accepted`、`reason`、`upload_s` |
 | `end` | 車 | `version`：正常結束時在用的版本 |
 | `usage` | 車、協調器 | 程式結束時寫一次：`cpu_s`（用掉的 CPU 秒數）、`max_rss_mib`（記憶體最高用量）。在容器裡另外有 `pod_cpu_s`、`pod_peak_mib`、`pod_received_mib`、`pod_sent_mib`，算的是整個容器 |
-| `detect_stats`、`alert` | 車（4.3b，還沒做） | 4.3b 定稿時寫 |
+
+偵測的程式不寫這個檔，結束時才寫自己的：`windows.npz`（每一窗：當時的版本；該到、輪到、做完的時間，漏掉的沒有做完；分數；警報）和 `detector.json`（開始的時間、換了哪幾版、用哪幾顆核心、用量）。`scripts/detector_report.py` 配上車的紀錄，分成訓練中、校準中、其他來算。警報先不送伺服器。
 
 **偵測率和 AUROC 不在實驗中算**：模型倉庫留著每個版本，事後把每個版本在模擬考上評估一次，再配合 `model_switch`、`reconnect` 算每台車幾秒追上。
 
@@ -327,7 +322,7 @@ JSON Lines，一行一筆事件。共同欄位：`t`（unix 秒）、`src`（`co
 | 共用型別 | `canfl/types.py` |
 | 2.4 聚合、單機聯邦模擬 | `canfl.fl.aggregate`、`canfl.student.fm_fed` |
 | 4.2 模型倉庫和協調器 | `canfl.fl.store`、`canfl.fl.coordinator` |
-| 4.3 車端代理、訓練和偵測 | `canfl.car.agent`、`canfl.car.trainer`、`canfl.car.detector`（還沒做） |
+| 4.3 車端代理、訓練和偵測 | `canfl.car.agent`、`canfl.car.trainer`、`canfl.car.detector` |
 | 4.1 傳輸層、5.3 故障注入 | `canfl.transport`（`memory`、`http`）、`canfl.fl.server`、`canfl.fl.faulty`、`canfl.fleet.faults` |
 | 1.1、1.2 資料 | `canfl.data`（加 `export`，產生第 1 節的檔案） |
 | 2.2 知識包 | `canfl.distill.pack` 改版 |

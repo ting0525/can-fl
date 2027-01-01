@@ -1,10 +1,13 @@
 """4.4：平台（一個伺服器程式＋每台車一個程式，走 HTTP）跟單機模擬，逐位元比每一輪的全域模型。
 
     PYTHONPATH=src:scripts python scripts/platform_check.py run --out <資料夾>
+    PYTHONPATH=src:scripts python scripts/platform_check.py run --out <資料夾> --together \\
+        --rounds 60 --warm 50 --share 0.30 --minutes 1500          # 4.4-2：完整的 60 輪
     PYTHONPATH=src:scripts python scripts/platform_check.py compare \\
-        --sim <模擬的資料夾> --platform <平台的資料夾> --rounds <比幾輪> --out <資料夾>
+        --sim <模擬的資料夾> --platform <平台的資料夾> --rounds <比到第幾輪> --out <資料夾>
 
-``run``：匯出車隊的檔、跑模擬、跑平台，最後比。``compare``：兩邊都已經跑好，只比。
+``run``：匯出車隊的檔、跑模擬、跑平台，最後比。``--together``：模擬放在旁邊跟平台一起跑（模擬
+只有一條執行緒、五台車輪流練，比平台久很多）。``compare``：兩邊都已經跑好，只比。
 
 只用 CPU，每個程式 1 條執行緒：執行緒數不同，浮點數加總的順序就不同，最後一位會不一樣。
 縮短版：預設 4 輪，後 2 輪加知識包，每輪練 5% 的窗。只拿來確認平台算的跟模擬一樣，不打成績。
@@ -13,6 +16,7 @@
 
 import argparse
 import json
+import multiprocessing
 import os
 import platform as machine
 import subprocess
@@ -59,6 +63,8 @@ def same_settings(sim: Path, platform: Path, rounds: int):
         "每輪練多少": (a["share_per_round"], b["share"]),
         "第幾輪開始加知識包": (a["score_from_round"], pack_from),
         "有沒有知識包": (a["pack"] is not None, b["pack"] is not None),
+        "本地的窗": (a["local_uid_sha256"], b["local_uid_sha256"]),
+        "知識包的窗": (a["pack_uid_sha256"], b["pack"] and b["pack_uid_sha256"]),
     }
     wrong = {k: v for k, v in pairs.items() if v[0] != v[1]}
     if wrong:
@@ -68,15 +74,16 @@ def same_settings(sim: Path, platform: Path, rounds: int):
 
 
 def compare(sim: Path, platform: Path, rounds: int) -> list[dict]:
-    """第 1～``rounds`` 輪，一輪一列：有沒有逐位元一樣、不一樣的陣列、差最多多少。
+    """到第 ``rounds`` 輪為止，一輪一列：有沒有逐位元一樣、不一樣的陣列、差最多多少。
 
-    少一個檔、少一個陣列就停：陣列要跟平台第 0 版（匯出的初始模型）的名稱和形狀一樣。
+    少一個檔、少一個陣列就停：陣列要跟平台的第一個模型（從車隊的檔來的）名稱和形狀一樣。
     """
     same_settings(sim, platform, rounds)
-    first, _ = from_npz((platform / "models/v000.npz").read_bytes())
+    begin = json.loads((platform / "config.json").read_text(encoding="utf-8"))["first_round"]
+    first, _ = from_npz((platform / f"models/v{begin:03d}.npz").read_bytes())
     form = {k: (v.dtype, v.shape) for k, v in first.items()}
     rows = []
-    for r in range(1, rounds + 1):
+    for r in range(begin + 1, rounds + 1):
         want = torch.load(sim / f"rounds/{r:02d}.pt", weights_only=True)
         want = {k: v.numpy() for k, v in want.items()}
         got, meta = from_npz((platform / f"models/v{r:03d}.npz").read_bytes())
@@ -219,19 +226,35 @@ def check(args):
     common += ["--pack", args.pack]
     note("匯出車隊的檔")
     export.main([str(x) for x in (*common, "--seeds", args.seed, "--out", fleet)])
-    note("單機模擬")
     short = ("--short", args.rounds, args.warm, args.share)
     line = (*common, "--group", "D", "--seed", args.seed, "--device", "cpu", "--smoke", *short)
-    start = time.monotonic()
-    fm_fed.main([str(x) for x in (*line, "--out", sim)])
-    times = {"simulation_s": round(time.monotonic() - start)}
-    note("平台")
-    start = time.monotonic()
-    peaks = run_platform(out, fleet, args)
-    times["platform_s"] = round(time.monotonic() - start)
+    note("單機模擬")
+    # 從這個程式分出去，所以套件、資料、執行緒數都一樣；跟平台一樣看著它的記憶體和時間
+    simulation = multiprocessing.get_context("fork").Process(
+        target=fm_fed.main, args=([str(x) for x in (*line, "--out", sim)],)
+    )
+    start, times, limit = time.monotonic(), {}, (args.minutes * 60, args.keep_gib)
+    simulation.start()
+    simulation.poll = lambda: simulation.exitcode
+
+    def simulated():
+        used = wait_all({"simulation": simulation}, *limit)
+        times["simulation_s"] = round(time.monotonic() - start)
+        return used
+
+    try:
+        peaks = {} if args.together else simulated()
+        note("平台")
+        begin = time.monotonic()
+        peaks |= run_platform(out, fleet, args)
+        times["platform_s"] = round(time.monotonic() - begin)
+        note("平台跑完")
+        peaks |= simulated() if args.together else {}
+    finally:
+        simulation.kill()
     extra = {"rounds_warm_share": [args.rounds, args.warm, args.share], "seed": args.seed}
     extra |= times | {"peak_mib": {k: round(v) for k, v in peaks.items()}}
-    extra["seconds_per_step"] = speed(out, [k for k in peaks if k != "server"])
+    extra["seconds_per_step"] = speed(out, [k for k in peaks if k not in ("server", "simulation")])
     note("比")
     return write_report(args.out, compare(sim, out / "server", args.rounds), extra)
 
@@ -249,14 +272,15 @@ def main(argv=None):
     full.add_argument("--cars", type=Path, default=Path(fed.CAR_MAP))
     for name, path in SOURCES.items():
         full.add_argument(f"--{name}", type=Path, default=path)
+    full.set_defaults(do=check)
     full.add_argument("--rounds", type=int, default=4)
     full.add_argument("--warm", type=int, default=2, help="前幾輪不加知識包")
     full.add_argument("--share", type=float, default=0.05)
     full.add_argument("--seed", type=int, default=0)
-    full.add_argument("--minutes", type=float, default=60, help="平台最多跑多久")
+    full.add_argument("--together", action="store_true", help="模擬跟平台同時跑")
+    full.add_argument("--minutes", type=float, default=60, help="模擬、平台各最多跑多久")
     full.add_argument("--keep-gib", type=float, default=7, help="整台機器至少要留多少記憶體")
     full.add_argument("--need-gib", type=float, default=8, help="開始以前另外要有多少")
-    full.set_defaults(do=check)
     part = sub.add_parser("compare")
     part.add_argument("--sim", type=Path, required=True)
     part.add_argument("--platform", type=Path, required=True)

@@ -38,7 +38,7 @@ class Agent:
         patience_s: float | None = None,  # stop after so long without the server
         farewell_s: float = 120.0,  # at the end: as long as the server waits for the last word
         background: bool = True,
-        on_model=None,  # called with (version, weights): the detector changes its model
+        on_model=None,  # called with (version, weights, has it learned the Teacher's scores?)
         clock=time.monotonic,
         sleep=time.sleep,
     ):
@@ -171,8 +171,6 @@ class Agent:
         content = self._fetch(model)
         loaded = self.clock()
         weights, _ = from_npz(content)
-        if self.on_model is not None:
-            self.on_model(model["version"], weights)
         self.log(
             "model_switch",
             from_version=self.version,
@@ -181,6 +179,8 @@ class Agent:
             load_s=self.clock() - loaded,
         )
         self.version, self.weights = model["version"], weights
+        if self.on_model is not None:  # before the next training, on the same cores
+            self.on_model(model["version"], weights, model["scores"])
 
     def _use_pack(self, pack):
         start = self.clock()
@@ -219,10 +219,11 @@ class Agent:
             self.failure, work.busy = error, False
 
     def _do(self, work, version, weights, config, limit):
+        start = self.clock()
         result = self.trainer.train(weights, work.round, config, work.stop.is_set, limit)
         fields = {"round": work.round, "base_version": version}
         if result is None:
-            self.log("train_done", **fields, abandoned=True)
+            self.log("train_done", **fields, abandoned=True, train_s=self.clock() - start)
         else:
             kept = ("n_held", "n_trained", "done", "train_s", "loss")
             fields |= {k: getattr(result, k) for k in kept}

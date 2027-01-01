@@ -7,6 +7,7 @@
     cars/<car>/                 car.json, local.npz, calibration.npz: only this car's windows
     packs/<id>.npz              windows of the knowledge pack with the Teacher's message scores
     init/seed<s>.npz            version 0 of the Student, as in the simulation
+    init/round<r>.npz           with --later: the global model of a simulation after round r
 
 A car gets its own folder and nothing else. ROAD is for academic use only: these files stay on the
 lab's machines and never go into Git.
@@ -99,12 +100,18 @@ def export(args):
         weights = {k: v.numpy() for k, v in model.state_dict().items()}
         (args.out / f"init/seed{seed}.npz").write_bytes(to_npz(weights, {"seed": seed}))
     names = [f"packs/{args.pack_id}.npz", *(f"init/seed{seed}.npz" for seed in args.seeds)]
+    if args.later:
+        weights, done = torch.load(args.later, weights_only=True), int(args.later.stem)
+        weights = {k: v.numpy() for k, v in weights.items()}
+        names.append(f"init/round{done}.npz")
+        (args.out / names[-1]).write_bytes(to_npz(weights, {"version": done}))
     fleet = {
         "cars": sizes,
         "car_map": car_map,
         "window_table_hash": shared["window_table_hash"],
         "local_uid_sha256": shared["local_uid_sha256"],
         "pack": {"id": args.pack_id, "windows": len(pack["window_uid"])},
+        "pack_uid_sha256": manifest["window_uid_sha256"],
         "seeds": args.seeds,
         "files": hashes(args.out, *names),
     }
@@ -120,6 +127,7 @@ def main(argv=None):
     parser.add_argument("--pack", type=Path, required=True)
     parser.add_argument("--pack-id", default="K-all")
     parser.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2, 3, 4])
+    parser.add_argument("--later", type=Path, help="rounds/50.pt of a simulation: to go on from")
     parser.add_argument("--out", type=Path, required=True)
     export(parser.parse_args(argv))
 

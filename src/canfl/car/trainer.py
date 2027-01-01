@@ -15,6 +15,7 @@ import numpy as np
 import torch
 
 from canfl.student import data, fm_fed, fm_train
+from canfl.student.model import random_mask
 from canfl.types import TrainConfig, TrainResult, Weights, from_npz, read_checked
 
 
@@ -32,6 +33,7 @@ class StudentTrainer:
         self.model.to(self.device)
         self.seed, self.pack, self.target = seed, None, None
         self._step_s: dict[bool, float] = {}  # measured: with and without the pack
+        self.passed_over = False
 
     def use_pack(self, content: bytes):
         raw, _ = from_npz(content)
@@ -53,6 +55,13 @@ class StudentTrainer:
         start, given_up = time.monotonic(), False
         self.model.load_state_dict({k: torch.as_tensor(v) for k, v in weights.items()})
         steps = fm_fed.steps_per_round(self.held, share=config.share)
+        if not self.passed_over:
+            # A run that starts later: what the rounds before would have drawn (windows and masks,
+            # none of them used the pack) is thrown away, so this round draws as in a full run.
+            for _ in range(config.first_round * steps):
+                self.car.local_batch()
+                random_mask(data.BATCH, self.car.masks, self.device)
+            self.passed_over = True
 
         def go_on(done):
             nonlocal given_up

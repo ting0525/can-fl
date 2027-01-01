@@ -5,6 +5,8 @@ fleet: /data/fleet                 # folder written by canfl.fleet.export
 cars: [car1_road_A, car2_road_B]   # left out: every car of the fleet
 pack: K-all                        # null: no distillation
 seed: 0
+start: null                        # go on from a later model of the fleet (canfl.fleet.export
+first_round: 0                     # --later), which has this many rounds behind it
 rounds: 60
 scores_from: 50
 share: 0.30
@@ -37,19 +39,23 @@ from canfl.types import from_npz, read_checked, sha256
 def build(settings: dict, out: Path):
     """(coordinator, {pack id: file})"""
     settings = dict(settings)
-    fleet, name, plan = (settings.pop(k, None) for k in ("fleet", "pack", "faults"))
+    fleet, name, plan, start = (settings.pop(k, None) for k in ("fleet", "pack", "faults", "start"))
     fleet = Path(fleet)
     info = json.loads((fleet / "fleet.json").read_text(encoding="utf-8"))
     cars = tuple(settings.pop("cars", None) or info["cars"])
     config = RunConfig(cars=cars, **settings)
-    initial, _ = from_npz(read_checked(fleet, f"init/seed{config.seed}.npz", info["files"]))
+    first = start or f"init/seed{config.seed}.npz"
+    initial, meta = from_npz(read_checked(fleet, first, info["files"]))
+    if meta.get("version", 0) != config.first_round:
+        raise ValueError(f"{first} does not have {config.first_round} rounds behind it.")
     pack, packs = None, {}
     if name is not None:
         content = read_checked(fleet, f"packs/{name}.npz", info["files"])
         packs = {name: fleet / f"packs/{name}.npz"}
         pack = {"id": name, "url": f"/packs/{name}", "sha256": sha256(content)}
     held = {car: info["cars"][car]["local"] for car in cars}
-    server = Coordinator(config, Store(out), initial, pack, held)
+    source = {k: info[k] for k in ("local_uid_sha256", "pack_uid_sha256")} | {"start": first}
+    server = Coordinator(config, Store(out), initial, pack, held, source=source)
     if plan is not None:
         server = FaultyCoordinator(server, json.loads(Path(plan).read_text(encoding="utf-8")))
     return server, packs

@@ -187,6 +187,8 @@ def one(args):
     np.savez_compressed(args.out / "scores.npz", **new)
     retest.write_json(args.out / "result.json", result)
     print(json.dumps({k: result[k] for k in ("passed", "simulation", "platform")}, indent=2))
+    if not result["passed"]:
+        raise SystemExit(f"沒過：10 類 AUROC 差 {result['auroc10_gap']:+.4f}")
 
 
 def compare_one(old, new, windows):

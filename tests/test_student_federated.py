@@ -243,11 +243,14 @@ def platform(folders, monkeypatch):
     sizes = dict.fromkeys(CARS, 100)
     sim, server = folders / fed.ROOT / "runs/D-s0", folders / "server"
     sim.mkdir(parents=True), (server / "models").mkdir(parents=True)
+    windows = {"local_uid_sha256": "a", "pack_uid_sha256": "b"}
     about = {"group": "D", "seed": 0, "cars": sizes, "share_per_round": 0.3, "rounds": 60}
-    (sim / "config.json").write_text(json.dumps(about | {"score_from_round": 51, "pack": "K"}))
+    about |= windows | {"score_from_round": 51, "pack": "K"}
+    (sim / "config.json").write_text(json.dumps(about))
     (sim / "global.pt").write_bytes(b"weights")
     about = {"seed": 0, "cars": list(CARS), "held": sizes, "share": 0.3, "rounds": 60}
-    (server / "config.json").write_text(json.dumps(about | {"scores_from": 50, "pack": {}}))
+    about |= windows | {"scores_from": 50, "pack": {"id": "K"}, "first_round": 0}
+    (server / "config.json").write_text(json.dumps(about))
     content = to_npz({"a": np.ones(3, np.float32)}, {"version": 60})
     (server / "models/v060.npz").write_bytes(content)
     path = folders / "fed/result.json"
@@ -281,7 +284,9 @@ def test_one_platform_model_against_the_simulation(platform, monkeypatch):
     assert result["platform"] == result["simulation"] and given["head"] is True
     assert given["a"].tolist() == [1, 1, 1]
     monkeypatch.setattr(fed, "prepare", scorer(1))
-    result = run("worse")
+    with pytest.raises(SystemExit, match="沒過"):
+        run("worse")
+    result = json.loads((platform / "worse/result.json").read_text())
     assert not result["passed"] and result["auroc10_gap"] < -0.01
 
     def refused(match, path=None, old=None, new=None):
@@ -298,6 +303,9 @@ def test_one_platform_model_against_the_simulation(platform, monkeypatch):
     server = platform / "server"
     refused("只有 60 輪、平台 4 輪", server / "config.json", b'"rounds": 60', b'"rounds": 4')
     refused("設定不一樣", server / "config.json", b'"share": 0.3', b'"share": 0.05')
+    refused(
+        "知識包的窗", server / "config.json", b'"pack_uid_sha256": "b"', b'"pack_uid_sha256": "c"'
+    )
     early = to_npz({"a": np.ones(3, np.float32)}, {"version": 4})
     refused("不是第 60 版", server / "models/v060.npz", None, early)
     refused("正式打分", platform / "fed/result.json", b'"smoke": false', b'"smoke": true')

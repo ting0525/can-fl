@@ -55,7 +55,7 @@ class Team:
     def file(self, car, value, base=None, **other):
         base = self.server.round if base is None else base
         meta = {"car": car, "run": "test", "seed": 0, "round": base, "n_held": HELD[car]}
-        known = 0 <= base < len(self.server.versions)
+        known = base in self.server.versions
         meta["base_version"] = self.server.versions[base] if known else 0
         return to_npz(weights(value), meta | other)
 
@@ -80,12 +80,47 @@ def test_starts_when_every_car_has_said_hello(tmp_path):
     assert t.beat("car1", "car2")["status"] == "waiting"
     state = t.beat("car3")
     assert (state["status"], state["round"], state["version"]) == ("running", 0, 0)
-    assert state["train"] == {"share": 0.30, "scores": False}
+    assert state["train"] == {"share": 0.30, "scores": False, "first_round": 0}
     for other in ({"car": "stranger"}, {"run": "another run"}, {"seed": 1}, {"run": None}):
         assert t.server.heartbeat({"car": "car1", "run": "test", "seed": 0} | other) == {
             "status": "unknown_car",
             "run": "test",
         }
+
+
+def test_the_second_score_counts_only_when_every_part_has_learned_it(tmp_path):
+    """第 2 輪加知識包：照常的話第 3 版能用第二個分數；平均裡混到一筆舊的更新就不能。"""
+    for name, late in (("whole", None), ("mixed", 1)):
+        t = Team(tmp_path / name, rounds=4, **DEADLINE)
+        t.beat(*CARS)
+        for _ in range(2):
+            for car in CARS:
+                t.give(car, 1)
+        assert t.beat("car1")["round"] == 2 and not t.server.model["scores"]
+        for car in CARS[:2]:
+            t.give(car, 1)
+        if late is not None:
+            t.server.taken.discard(("car3", late))
+            assert t.give("car3", 1, base=late) == "ok"
+        t.wait(61)
+        state = t.beat(*CARS)
+        assert state["version"] == 3 and state["model"]["scores"] is (late is None)
+
+
+def test_a_run_can_go_on_from_a_later_model(tmp_path):
+    t = Team(tmp_path, rounds=4, first_round=2)
+    state = t.beat(*CARS)
+    assert (state["round"], state["version"], state["train"]["first_round"]) == (2, 2, 2)
+    assert t.give("car1", 1, base=0) == "invalid"  # 這一場沒有第 0 輪
+    for _ in range(2):
+        for car in CARS:
+            assert t.give(car, 5) == "ok"
+    state = t.beat("car1")
+    assert (state["status"], state["version"]) == ("finished", 4) and t.model() == 5
+    assert [e["round"] for e in t.log("aggregate")] == [2, 3]
+    for wrong in ({"first_round": 3}, {"first_round": -1}, {"rounds": 2, "first_round": 2}):
+        with pytest.raises(ValueError):
+            RunConfig(run="x", cars=CARS, **{"rounds": 4, "scores_from": 2} | wrong)
 
 
 def test_updates_before_the_start_are_refused(tmp_path):

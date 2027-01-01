@@ -81,8 +81,11 @@ def summary(ms):
 
 
 def judge_once(torch, model, x):
+    """車上判斷一窗要算的：8 組遮蓋一批、再一次完整的（``canfl.car.detector``）。"""
+    from canfl.car.detector import top5_at_once
+
     with torch.inference_mode():
-        return model.top5_nll(x), model.pack_outputs(x)[0]
+        return top5_at_once(model, x), model.pack_outputs(x)[0]
 
 
 def detect_only(cores, count, out):

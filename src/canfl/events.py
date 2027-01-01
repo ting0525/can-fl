@@ -13,7 +13,7 @@ class EventLog:
         self._lock = threading.Lock()
 
     def __call__(self, event: str, **fields):
-        row = {"t": self.clock(), **self.common, "event": event, **fields}
+        row = {"t": self.clock(), "mono": time.monotonic(), **self.common, "event": event, **fields}
         line = json.dumps(row, ensure_ascii=False)
         with self._lock, self.path.open("a", encoding="utf-8") as stream:
             stream.write(line + "\n")

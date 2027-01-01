@@ -51,6 +51,10 @@ def rounds(server) -> dict:
     return {r: end[r] - start[r] for r in sorted(end)}, with_pack
 
 
+def all_rounds(config):
+    return range(config["first_round"], config["rounds"])
+
+
 def incomplete(server, config) -> list[int]:
     """設定裡的每一輪都要剛好平均一次，每台車這一輪的更新各算一筆。回傳做不到的輪次。"""
     found = Counter(e["round"] for e in only(server, "aggregate"))
@@ -60,13 +64,21 @@ def incomplete(server, config) -> list[int]:
         if sorted(e["cars"]) == sorted(config["cars"])
         and e["base_rounds"] == [e["round"]] * len(config["cars"])
     }
-    return [r for r in range(config["rounds"]) if found[r] != 1 or r not in full]
+    return [r for r in all_rounds(config) if found[r] != 1 or r not in full]
 
 
 def missing_records(server, cars, config) -> list[str]:
-    """設定裡的車和伺服器，誰沒有留下完整的紀錄（從頭到尾，最後一筆是用量）。"""
-    everyone = {"server": server} | {car: cars.get(car, []) for car in config["cars"]}
-    return [name for name, rows in everyone.items() if not only(rows, "usage")]
+    """設定裡的車和伺服器，誰的紀錄不完整：每一輪的訓練和上傳、正常結束、用量，少一樣就算。"""
+    every, missing = set(all_rounds(config)), []
+    if not (only(server, "run_end") and only(server, "usage")):
+        missing.append("server")
+    for car in config["cars"]:
+        rows = cars.get(car, [])
+        trained = {e["round"] for e in only(rows, "train_done") if not e["abandoned"]}
+        sent = {e["round"] for e in only(rows, "upload") if e["accepted"]}
+        if not (trained == sent == every and only(rows, "end") and only(rows, "usage")):
+            missing.append(car)
+    return missing
 
 
 def car_table(rows, with_pack, batch=32) -> dict:
@@ -140,7 +152,8 @@ def text(result) -> str:
     lines += ["", "| | 只填空的輪次 | 加知識包的輪次 |", "|---|---:|---:|"]
     fill, pack = result["round_s"]["fill"], result["round_s"]["pack"]
     lines.append(f"| 一輪幾秒（平均） | {mean(fill)} | {mean(pack)} |")
-    lines += ["", "| 車 | 一步幾秒（填空／加知識包） | 上傳 MiB | 下載 MiB | CPU 秒 | 記憶體 MiB |"]
+    lines += ["", "上傳是更新的檔，下載是模型和知識包的檔，不含 HTTP 和網路本身的開銷。", ""]
+    lines += ["| 車 | 一步幾秒（填空／加知識包） | 上傳 MiB | 下載 MiB | CPU 秒 | 記憶體 MiB |"]
     lines.append("|---|---|---:|---:|---:|---:|")
     for car, row in result["cars"].items():
         step = "／".join(str(row[k]["s_per_step"]) for k in ("fill", "pack"))
