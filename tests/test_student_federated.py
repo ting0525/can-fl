@@ -145,7 +145,8 @@ def save_scores(folder, runs, windows, plan):
         np.savez(path, **z)
         saved[run] = retest.sha(path)
     (folder / "scores.json").write_text(json.dumps(saved))
-    (folder / "result.json").write_text(json.dumps({"smoke": False, "runs": list(runs)} | plan))
+    who = {run: {} for run in runs}
+    (folder / "result.json").write_text(json.dumps({"smoke": False, "runs": who} | plan))
 
 
 @pytest.fixture
@@ -162,7 +163,10 @@ def folders(tmp_path):
     old = {k: v for k, v in w.items() if not k.endswith("_car")}
     dense = {s: run for (g, s, _), run in mock.all_runs().items() if g == fed.CENTRAL}
     central = {run: fake_scores(w, 4, seed=s) for s, run in dense.items()}
-    save_scores(tmp_path / "last", central, old, {"last": True, "unseen": False})
+    who = {
+        run: {"group": g, "seed": s, "step": 12605} for (g, s, _), run in mock.all_runs().items()
+    }
+    save_scores(tmp_path / "last", central, old, {"last": True, "unseen": False, "runs": who})
     return tmp_path
 
 
@@ -185,9 +189,36 @@ def test_report_from_saved_scores(folders):
 
 def test_report_refuses_other_central_scores(folders):
     path = folders / "last/result.json"
-    path.write_text(path.read_text().replace('"last": true', '"last": false'))
+    good = path.read_text()
+    path.write_text(good.replace('"last": true', '"last": false'))
     with pytest.raises(SystemExit, match="最後一步"):
         make_report(folders)
+    path.write_text(good.replace('"step": 12605', '"step": 12349'))
+    with pytest.raises(SystemExit, match="第 12,605 步"):
+        make_report(folders)
+
+
+def test_every_registered_model_must_be_there(tmp_path):
+    def save(name, commit="a" * 40):
+        group, seed = fed.names()[name]
+        folder = tmp_path / name
+        folder.mkdir(exist_ok=True)
+        config = {"group": group, "seed": seed, "smoke": True, "commit": commit}
+        config["cars"] = dict.fromkeys(CARS, 1)
+        (folder / "config.json").write_text(json.dumps(config))
+        (folder / "metrics.json").write_text("{}")
+        for file in fed.weight_files(name, CARS):
+            (folder / file).write_bytes(name.encode() + file.encode())
+
+    save("B-s0")
+    save("C-s0")
+    with pytest.raises(SystemExit, match="沒有練完"):
+        fed.plan_models(tmp_path, CARS, smoke=True)
+    save("D-s0")
+    assert len(fed.plan_models(tmp_path, CARS, smoke=True)) == 7
+    save("D-s0", commit="b" * 40)
+    with pytest.raises(SystemExit, match="不是同一版程式"):
+        fed.plan_models(tmp_path, CARS, smoke=True)
 
 
 def test_report_refuses_changed_scores_and_windows_without_a_car(folders):

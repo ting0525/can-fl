@@ -27,7 +27,7 @@ ROOT = "student-federated-20270101"
 CAR_MAP = "scripts/student_fm_cars.json"
 PACK = RUNS / "student-fm-guided-20261129/K/all"
 GROUPS, SEEDS = ("B", "C", "D"), G.SEEDS
-CENTRAL = "S1+dense"
+CENTRAL, CENTRAL_STEP = "S1+dense", 12605  # 集中練的最後一步
 CAR_NAMES = tuple(json.loads(Path(CAR_MAP).read_text("utf-8"))) if Path(CAR_MAP).is_file() else ()
 AUROC_MARGIN = -0.01  # 第二題的護欄、第三題：AUROC 最多少 0.01
 KEYS = ("auroc10", "tpr10_at_fpr1", "tpr10_own", "fpr_own", "fpr_home", "fpr_other")
@@ -81,12 +81,15 @@ def weight_files(name, cars):
 
 def plan_models(base, cars, smoke=False):
     """{名稱|權重檔: 是誰、sha256}。少一個檔就停。"""
-    out = {}
+    out, commits = {}, set()
     for name, (group, seed) in names().items():
         folder = base / name
-        if smoke and not folder.exists():
+        if smoke and seed != 0:  # 試跑只有種子 0，三組都要在
             continue
+        if not (folder / "metrics.json").is_file():
+            raise FedError(f"停止：{folder} 沒有練完")
         config = retest.read_json(folder / "config.json")
+        commits.add(config["commit"])
         if (config["group"], config["seed"]) != (group, seed) or config["smoke"] != smoke:
             raise FedError(f"停止：{folder} 的設定不是 {name}")
         if tuple(config["cars"]) != tuple(cars):
@@ -94,8 +97,8 @@ def plan_models(base, cars, smoke=False):
         for file in weight_files(name, cars):
             digest = retest.sha(folder / file)
             out[f"{name}|{file[:-3]}"] = {"run": name, "file": file, "sha256": digest}
-    if not out:
-        raise FedError(f"停止：{base} 裡沒有模型")
+    if len(commits) != 1:
+        raise FedError(f"停止：不是同一版程式練的，{sorted(commits)}")
     return out
 
 
@@ -256,6 +259,9 @@ def report(args):
                 raise FedError(f"停止：集中練的分數用的窗不一樣（{k}）")
     for (group, seed, _), run in mock.all_runs().items():
         if group == CENTRAL:
+            who = plan["runs"].get(run, {})
+            if [who.get(k) for k in ("group", "seed", "step")] != [CENTRAL, seed, CENTRAL_STEP]:
+                raise FedError(f"停止：{run} 不是 {CENTRAL} 種子 {seed} 第 {CENTRAL_STEP:,} 步")
             z = read_scores(args.central, run, old[run])
             rows = [car_metrics(z, windows, c) for c in cars]
             central[seed] = average(rows) | {"cars": dict(zip(cars, rows, strict=True))}
