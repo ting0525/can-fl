@@ -4,6 +4,8 @@
     PYTHONPATH=src:scripts python scripts/student_federated.py score --out <分數>     # 要顯示卡
     PYTHONPATH=src:scripts python scripts/student_federated.py report --scores <分數> \\
         --central <集中練最後一步的分數> --out <結果>
+    PYTHONPATH=src:scripts python scripts/student_federated.py one --platform <伺服器的資料夾> \\
+        --scores <分數> --out <新資料夾>       # 5.2：平台練的跟同一個種子的模擬比，要顯示卡
 
 三組（種子 0～4）：B 每台車自己練、有知識包；C 聯邦、沒有知識包；D 聯邦、有知識包。
 不挑存檔，一律用最後一輪。每一台車用自己路況的校準窗對齊分數（A 半）、定門檻（B 半），
@@ -21,6 +23,7 @@ import student_rerun_jobs as rr_jobs
 import student_retest_eval as retest
 
 from canfl.student import gates as G
+from canfl.types import from_npz
 
 RUNS = rr_jobs.RUNS
 ROOT = "student-federated-20270101"
@@ -30,6 +33,8 @@ GROUPS, SEEDS = ("B", "C", "D"), G.SEEDS
 CENTRAL, CENTRAL_STEP = "S1+dense", 12605  # 集中練的最後一步
 CAR_NAMES = tuple(json.loads(Path(CAR_MAP).read_text("utf-8"))) if Path(CAR_MAP).is_file() else ()
 AUROC_MARGIN = -0.01  # 第二題的護欄、第三題：AUROC 最多少 0.01
+SAME_AUROC = 0.01  # 5.2：CPU 練的和顯示卡練的，AUROC 差這麼多以內算對得上
+ROUNDS = 60
 KEYS = ("auroc10", "tpr10_at_fpr1", "tpr10_own", "fpr_own", "fpr_home", "fpr_other")
 
 
@@ -102,10 +107,8 @@ def plan_models(base, cars, smoke=False):
     return out
 
 
-def score(args):
-    base = RUNS / (f"{ROOT}-smoke" if args.smoke else ROOT) / "runs"
-    models = plan_models(base, CAR_NAMES, args.smoke)
-
+def prepare():
+    """(模擬考的窗, 要打分的窗, 打分的函式)。每一份權重都用同一套。"""
     import student_rerun_eval as rr  # 會匯入 torch
 
     from canfl.student import fm_fed
@@ -125,19 +128,77 @@ def score(args):
     device = rr.torch.device("cuda")
     width, layers = rr.fm_train.SIZES["M"]
 
-    def score_one(_, info):
+    def score_weights(weights, head):
         model = rr.fm_train.FMStudent(len(vocab), width=width, layers=layers, dense=True)
-        path = base / info["run"] / info["file"]
-        model.load_state_dict(rr.torch.load(path, weights_only=True))
+        model.load_state_dict(weights)
         model.to(device)
-        head, saved = names()[info["run"]][0] != "C", {}
+        saved = {}
         for part, x in sets.items():
             values = rr.fm_train.score_windows(model, x, device, head)
             saved |= {f"{part}|{c}": v for c, v in values.items()}
         return saved
 
+    return windows, rr.torch, score_weights
+
+
+def score(args):
+    base = RUNS / (f"{ROOT}-smoke" if args.smoke else ROOT) / "runs"
+    models = plan_models(base, CAR_NAMES, args.smoke)
+    windows, torch, score_weights = prepare()
+
+    def score_one(_, info):
+        weights = torch.load(base / info["run"] / info["file"], weights_only=True)
+        return score_weights(weights, names()[info["run"]][0] != "C")
+
     plan = {"smoke": args.smoke, "runs": models, "script_sha256": retest.sha(__file__)}
     retest.score_all(args.out, plan, windows, score_one)
+
+
+def one(args):
+    """平台最後一輪的全域模型，跟同一個種子的正式模擬（D）比：設定要一樣，同一批窗、同一支程式。"""
+    from platform_check import same_settings  # 會匯入 torch
+
+    if args.out.exists():
+        raise FedError(f"停止：{args.out} 已經存在，不覆蓋")
+    seed = retest.read_json(args.platform / "config.json")["seed"]
+    simulation, key = RUNS / ROOT / f"runs/D-s{seed}", f"D-s{seed}|global"
+    plan, saved = read_formal(args.scores)
+    same_settings(simulation, args.platform, ROUNDS)
+    if plan["runs"][key]["sha256"] != retest.sha(simulation / "global.pt"):
+        raise FedError(f"停止：{simulation} 的權重跟正式打分時不一樣")
+    old = read_scores(args.scores, key, saved[key])
+    windows, torch, score_weights = prepare()
+    with np.load(args.scores / "windows.npz", allow_pickle=False) as z:
+        same = set(z.files) == set(windows)
+        if not same or not all(np.array_equal(z[k], v) for k, v in windows.items()):
+            raise FedError("停止：這次的窗跟 2.3-25 打分時不一樣")
+    path = args.platform / f"models/v{ROUNDS:03d}.npz"
+    weights, meta = from_npz(path.read_bytes())
+    if meta["version"] != ROUNDS:
+        raise FedError(f"停止：{path} 裡面不是第 {ROUNDS} 版")
+    new = score_weights({k: torch.from_numpy(v) for k, v in weights.items()}, True)
+    result = compare_one(old, new, windows) | {
+        "weights": str(path),
+        "sha256": retest.sha(path),
+        "seed": seed,
+        "gpu": torch.cuda.get_device_name() if torch.cuda.is_available() else None,
+    }
+    args.out.mkdir(parents=True)
+    np.savez_compressed(args.out / "scores.npz", **new)
+    retest.write_json(args.out / "result.json", result)
+    print(json.dumps({k: result[k] for k in ("passed", "simulation", "platform")}, indent=2))
+
+
+def compare_one(old, new, windows):
+    """兩份分數各自的成績（5 台車等權平均），和 10 類 AUROC 有沒有差在 0.01 以內。"""
+    sim, platform = (average([car_metrics(z, windows, c) for c in CAR_NAMES]) for z in (old, new))
+    gap = platform["auroc10"] - sim["auroc10"]
+    return {
+        "passed": bool(abs(gap) <= SAME_AUROC + G.TOL),
+        "auroc10_gap": gap,
+        "simulation": {k: sim[k] for k in KEYS},
+        "platform": {k: platform[k] for k in KEYS},
+    }
 
 
 # ---- 報表（只用 numpy） ----
@@ -229,17 +290,23 @@ def read_scores(folder, file, digest):
         return dict(z)
 
 
+def read_formal(folder):
+    """正式打分的（每份權重是誰, 分數檔的 sha256）。試跑的、少一份的都不收。"""
+    plan, saved = (retest.read_json(folder / f"{n}.json") for n in ("result", "scores"))
+    want = {f"{n}|{f[:-3]}" for n in names() for f in weight_files(n, CAR_NAMES)}
+    if plan["smoke"] or set(plan["runs"]) != want:
+        raise FedError(f"停止：{folder} 不是 {len(want)} 份權重的正式打分")
+    return plan, saved
+
+
 def report(args):
     if args.out.exists():
         raise FedError(f"停止：{args.out} 已經存在，不覆蓋")
-    plan, saved = (retest.read_json(args.scores / f"{n}.json") for n in ("result", "scores"))
+    _, saved = read_formal(args.scores)
     with np.load(args.scores / "windows.npz", allow_pickle=False) as z:
         windows = dict(z)
     check_owners(windows)
     cars = CAR_NAMES
-    want = {f"{n}|{f[:-3]}" for n in names() for f in weight_files(n, cars)}
-    if plan["smoke"] or set(plan["runs"]) != want:
-        raise FedError(f"停止：{args.scores} 不是 {len(want)} 份權重的正式打分")
     groups = {g: {} for g in GROUPS}
     for name, (group, seed) in names().items():
         z = {}
@@ -327,16 +394,19 @@ def readme(result):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="what", required=True)
-    for name, run in (("jobs", jobs), ("score", score), ("report", report)):
+    for name, run in (("jobs", jobs), ("score", score), ("report", report), ("one", one)):
         p = sub.add_parser(name)
         p.set_defaults(run=run)
-        if name != "report":
+        if name in ("jobs", "score"):
             p.add_argument("--smoke", action="store_true")
         if name != "jobs":
             p.add_argument("--out", type=Path, required=True)
         if name == "report":
-            p.add_argument("--scores", type=Path, required=True)
             p.add_argument("--central", type=Path, required=True)
+        if name in ("report", "one"):
+            p.add_argument("--scores", type=Path, required=True)
+        if name == "one":
+            p.add_argument("--platform", type=Path, required=True)
     args = parser.parse_args(argv)
     args.run(args)
 

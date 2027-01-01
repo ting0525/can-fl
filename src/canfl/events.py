@@ -19,12 +19,32 @@ class EventLog:
             stream.write(line + "\n")
 
 
-def usage() -> dict:
-    """What this program has used so far: seconds of CPU, and the most memory at one time."""
+def usage(cgroup=Path("/sys/fs/cgroup"), net=Path("/proc/net/dev")) -> dict:
+    """What this program has used so far: seconds of CPU, and the most memory at one time.
+
+    Inside a container there is more: memory and CPU of the whole container, and the bytes that
+    went through its network interfaces (packet headers included). Outside, those would count
+    other programs too, so they are left out.
+    """
     import resource  # not on Windows
 
     used = resource.getrusage(resource.RUSAGE_SELF)
-    return {"cpu_s": used.ru_utime + used.ru_stime, "max_rss_mib": used.ru_maxrss / 1024}
+    out = {"cpu_s": used.ru_utime + used.ru_stime, "max_rss_mib": used.ru_maxrss / 1024}
+    if (cgroup / "memory.peak").is_file():  # the top of a container's own tree, never the host's
+        cpu = dict(line.split() for line in (cgroup / "cpu.stat").read_text().splitlines())
+        out["pod_cpu_s"] = int(cpu["usage_usec"]) / 1e6
+        out["pod_peak_mib"] = int((cgroup / "memory.peak").read_text()) / 2**20
+        rows = [line.partition(":") for line in net.read_text().splitlines()[2:]]
+        counts = [v.split() for name, _, v in rows if name.strip() != "lo"]
+        out["pod_received_mib"] = sum(int(v[0]) for v in counts) / 2**20
+        out["pod_sent_mib"] = sum(int(v[8]) for v in counts) / 2**20
+    return out
+
+
+def memory_left() -> float:
+    """GiB that the whole machine could still give away."""
+    lines = Path("/proc/meminfo").read_text().splitlines()
+    return next(int(x.split()[1]) for x in lines if x.startswith("MemAvailable")) / 2**20
 
 
 def read(path: Path) -> list[dict]:

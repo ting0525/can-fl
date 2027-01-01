@@ -5,6 +5,7 @@
 
 事件的格式在 docs/interfaces.md 第 7 節。一輪的時間＝伺服器開這一輪到平均完；
 車子一輪在做什麼：下載、載入、訓練、上傳，其他時間都在等別的車。
+CPU 和記憶體是整個程式從頭到尾的（啟動、讀資料、等待都算），不是只有訓練。
 """
 
 import argparse
@@ -33,6 +34,13 @@ def only(rows, name):
     return [e for e in rows if e["event"] == name]
 
 
+def used_up(rows) -> dict | None:
+    """程式結束時記的那一筆；在容器裡另外有整個容器的（``pod_``）。"""
+    for e in only(rows, "usage"):
+        return {k: round(v, 1) for k, v in e.items() if k.endswith(("_s", "_mib"))}
+    return None
+
+
 def rounds(server) -> dict:
     """{輪次: 秒}，和哪些輪次加了知識包的分數。"""
     start = {e["round"]: e["t"] for e in only(server, "round_start")}
@@ -41,6 +49,24 @@ def rounds(server) -> dict:
         e["base_round"] for e in only(server, "update") if "fm_score_msg" in (e.get("loss") or {})
     }
     return {r: end[r] - start[r] for r in sorted(end)}, with_pack
+
+
+def incomplete(server, config) -> list[int]:
+    """設定裡的每一輪都要剛好平均一次，每台車這一輪的更新各算一筆。回傳做不到的輪次。"""
+    found = Counter(e["round"] for e in only(server, "aggregate"))
+    full = {
+        e["round"]
+        for e in only(server, "aggregate")
+        if sorted(e["cars"]) == sorted(config["cars"])
+        and e["base_rounds"] == [e["round"]] * len(config["cars"])
+    }
+    return [r for r in range(config["rounds"]) if found[r] != 1 or r not in full]
+
+
+def missing_records(server, cars, config) -> list[str]:
+    """設定裡的車和伺服器，誰沒有留下完整的紀錄（從頭到尾，最後一筆是用量）。"""
+    everyone = {"server": server} | {car: cars.get(car, []) for car in config["cars"]}
+    return [name for name, rows in everyone.items() if not only(rows, "usage")]
 
 
 def car_table(rows, with_pack, batch=32) -> dict:
@@ -59,19 +85,19 @@ def car_table(rows, with_pack, batch=32) -> dict:
     out["download_s"] = summary(e["download_s"] for e in switches)
     out["load_s"] = summary(e["load_s"] for e in switches)
     out["upload_s"] = summary(e["upload_s"] for e in only(rows, "upload"))
-    used = only(rows, "usage")
-    out["usage"] = {k: round(used[-1][k], 1) for k in ("cpu_s", "max_rss_mib")} if used else None
+    out["usage"] = used_up(rows)
     return out
 
 
 def traffic(server_folder: Path, server, cars) -> dict:
-    """每台車上傳、下載多少 MiB：更新照紀錄，模型和知識包照檔案大小。"""
+    """每台車上傳、下載的檔案有多少 MiB，不含 HTTP 和網路本身的開銷。"""
     up, down = defaultdict(int), defaultdict(int)
     for e in only(server, "update"):
         up[e.get("car")] += e.get("bytes") or 0
     sizes = {int(p.stem[1:]): p.stat().st_size for p in (server_folder / "models").glob("v*.npz")}
     for car, rows in cars.items():
         down[car] = sum(sizes[e["to_version"]] for e in only(rows, "model_switch"))
+        down[car] += sum(e["bytes"] for e in only(rows, "pack"))
     return {c: {"up_mib": round(up[c] / MIB, 1), "down_mib": round(down[c] / MIB, 1)} for c in cars}
 
 
@@ -81,25 +107,26 @@ def report(server_folder: Path, car_files) -> dict:
     for path in sorted(car_files):
         rows = events.read(path)
         cars[rows[0]["src"]] = rows
+    config = only(server, "run_start")[0]["config"]
     seconds, with_pack = rounds(server)
     everything = [*server, *(e for rows in cars.values() for e in rows)]
     counts = Counter(e["event"] for e in everything if e["event"] in ODD)
     refused = Counter(e["reason"] for e in only(server, "update") if not e["accepted"])
     end = only(server, "run_end")
-    used = only(server, "usage")
     return {
         "rounds": len(seconds),
         "finished": end[-1]["reason"] if end else None,
+        "incomplete_rounds": incomplete(server, config),
+        "missing_records": missing_records(server, cars, config),
         "total_s": round(server[-1]["t"] - only(server, "round_start")[0]["t"], 1),
+        "seconds_of_every_round": {r: round(s, 2) for r, s in seconds.items()},
         "round_s": {
             "fill": summary(s for r, s in seconds.items() if r not in with_pack),
             "pack": summary(s for r, s in seconds.items() if r in with_pack),
         },
         "cars": {car: car_table(rows, with_pack) for car, rows in cars.items()},
         "traffic": traffic(server_folder, server, cars),
-        "server_usage": {k: round(used[-1][k], 1) for k in ("cpu_s", "max_rss_mib")}
-        if used
-        else None,
+        "server_usage": used_up(server),
         "odd_events": dict(counts),
         "refused_updates": dict(refused),
     }
@@ -121,7 +148,9 @@ def text(result) -> str:
         cells = (car, step, flow["up_mib"], flow["down_mib"])
         cells += (used.get("cpu_s", "—"), used.get("max_rss_mib", "—"))
         lines.append("| " + " | ".join(map(str, cells)) + " |")
-    lines += ["", f"不該有的事件：{result['odd_events'] or '沒有'}"]
+    lines += ["", f"沒有把每台車都算進去的輪次：{result['incomplete_rounds'] or '沒有'}"]
+    lines += [f"紀錄不完整的程式：{result['missing_records'] or '沒有'}"]
+    lines += [f"不該有的事件：{result['odd_events'] or '沒有'}"]
     lines += [f"沒有收下的更新：{result['refused_updates'] or '沒有'}", ""]
     return "\n".join(lines)
 

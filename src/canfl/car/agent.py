@@ -128,8 +128,7 @@ class Agent:
             if state["version"] != self.version:
                 self._switch(state["model"])
             if state["pack"] is not None and state["pack"]["id"] != self.pack_id and not busy:
-                self.trainer.use_pack(self._fetch(state["pack"]))
-                self.pack_id = state["pack"]["id"]
+                self._use_pack(state["pack"])
         except ConnectionError:
             return True  # again after the next heartbeat
         if state is not self.state:
@@ -182,6 +181,15 @@ class Agent:
             load_s=self.clock() - loaded,
         )
         self.version, self.weights = model["version"], weights
+
+    def _use_pack(self, pack):
+        start = self.clock()
+        content = self._fetch(pack)
+        loaded = self.clock()
+        self.trainer.use_pack(content)
+        self.pack_id = pack["id"]
+        times = {"download_s": loaded - start, "load_s": self.clock() - loaded}
+        self.log("pack", id=pack["id"], bytes=len(content), **times)
 
     # ---- training ----
 

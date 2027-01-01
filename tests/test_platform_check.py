@@ -101,9 +101,24 @@ def test_the_report_of_time_and_traffic(done, tmp_path):
     assert (result["rounds"], result["finished"]) == (4, "rounds")
     assert [result["round_s"][k]["n"] for k in ("fill", "pack")] == [2, 2]
     assert result["odd_events"] == {} and result["refused_updates"] == {}
+    assert result["incomplete_rounds"] == result["missing_records"] == []
+    assert len(result["seconds_of_every_round"]) == 4
     sizes = [p.stat().st_size for p in (done / "platform/server/models").glob("*.npz")]
+    sizes += [p.stat().st_size for p in (done / "fleet/packs").glob("*.npz")]
     for car, row in result["cars"].items():
         assert row["fill"]["train_s"]["n"] == row["pack"]["train_s"]["n"] == 2
         assert row["fill"]["s_per_step"] > 0 and row["usage"]["max_rss_mib"] > 50
         assert result["traffic"][car]["down_mib"] == round(sum(sizes) / 2**20, 1)
     assert "| car1 |" in (tmp_path / "r/README.md").read_text("utf-8")
+
+    path = done / "platform/server/coordinator.jsonl"
+    rows = [json.loads(line) for line in path.read_text().splitlines()]
+    first, second, third, last = [e for e in rows if e["event"] == "aggregate"]
+    first["base_rounds"].pop()  # 三台車只有兩筆
+    second["cars"].pop(), second["base_rounds"].pop()  # 少一台車
+    third["base_rounds"][0] = 0  # 一筆舊的更新
+    rows.remove(last)  # 少一輪
+    path.write_text("".join(json.dumps(e) + "\n" for e in rows))
+    platform_report.main([*line[:3], *cars[1:], "--out", f"{tmp_path}/r2"])  # 少一台車的紀錄
+    result = json.loads((tmp_path / "r2/result.json").read_text())
+    assert result["incomplete_rounds"] == [0, 1, 2, 3] and result["missing_records"] == ["car1"]

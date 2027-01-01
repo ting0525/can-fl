@@ -8,8 +8,10 @@ import pytest
 import student_federated as fed
 import student_mock_exam as mock
 import student_retest_eval as retest
+import torch
 
 from canfl.student import gates as G
+from canfl.types import to_npz
 
 CARS = fed.CAR_NAMES
 
@@ -232,3 +234,73 @@ def test_report_refuses_changed_scores_and_windows_without_a_car(folders):
     (folders / "fed" / retest.score_file("D-s0|global")).write_bytes(b"changed")
     with pytest.raises(SystemExit, match="跟打分時記下的不一樣"):
         make_report(folders)
+
+
+@pytest.fixture
+def platform(folders, monkeypatch):
+    """5.2：一場平台（第 60 版），和它要比的那一次正式模擬。"""
+    monkeypatch.setattr(fed, "RUNS", folders)
+    sizes = dict.fromkeys(CARS, 100)
+    sim, server = folders / fed.ROOT / "runs/D-s0", folders / "server"
+    sim.mkdir(parents=True), (server / "models").mkdir(parents=True)
+    about = {"group": "D", "seed": 0, "cars": sizes, "share_per_round": 0.3, "rounds": 60}
+    (sim / "config.json").write_text(json.dumps(about | {"score_from_round": 51, "pack": "K"}))
+    (sim / "global.pt").write_bytes(b"weights")
+    about = {"seed": 0, "cars": list(CARS), "held": sizes, "share": 0.3, "rounds": 60}
+    (server / "config.json").write_text(json.dumps(about | {"scores_from": 50, "pack": {}}))
+    content = to_npz({"a": np.ones(3, np.float32)}, {"version": 60})
+    (server / "models/v060.npz").write_bytes(content)
+    path = folders / "fed/result.json"
+    plan = json.loads(path.read_text())
+    plan["runs"]["D-s0|global"] = {"sha256": retest.sha(sim / "global.pt")}
+    path.write_text(json.dumps(plan))
+    return folders
+
+
+def test_one_platform_model_against_the_simulation(platform, monkeypatch):
+    """分數一樣要算過，差很多要算沒過；窗、設定、輪數、對照的來源不對都要停。"""
+    with np.load(platform / "fed/windows.npz") as z:
+        w = dict(z)
+    given = {}
+
+    def scorer(shift):
+        def score_weights(weights, head):
+            given.update(weights, head=head)
+            return fake_scores(w, shift, seed=0)
+
+        return lambda: (w, torch, score_weights)
+
+    def run(name):
+        line = ["--platform", platform / "server", "--scores", platform / "fed"]
+        fed.main(["one", *map(str, line), "--out", str(platform / name)])
+        return json.loads((platform / name / "result.json").read_text())
+
+    monkeypatch.setattr(fed, "prepare", scorer(4))  # 跟 D-s0 的假分數一樣
+    result = run("same")
+    assert result["passed"] and result["auroc10_gap"] == 0 and result["seed"] == 0
+    assert result["platform"] == result["simulation"] and given["head"] is True
+    assert given["a"].tolist() == [1, 1, 1]
+    monkeypatch.setattr(fed, "prepare", scorer(1))
+    result = run("worse")
+    assert not result["passed"] and result["auroc10_gap"] < -0.01
+
+    def refused(match, path=None, old=None, new=None):
+        good = path.read_bytes() if path else b""
+        if path:
+            path.write_bytes(good.replace(old, new) if old else new)
+        with pytest.raises(SystemExit, match=match):
+            run("refused")
+        if path:
+            path.write_bytes(good)
+
+    with pytest.raises(SystemExit, match="不覆蓋"):
+        run("same")
+    server = platform / "server"
+    refused("只有 60 輪、平台 4 輪", server / "config.json", b'"rounds": 60', b'"rounds": 4')
+    refused("設定不一樣", server / "config.json", b'"share": 0.3', b'"share": 0.05')
+    early = to_npz({"a": np.ones(3, np.float32)}, {"version": 4})
+    refused("不是第 60 版", server / "models/v060.npz", None, early)
+    refused("正式打分", platform / "fed/result.json", b'"smoke": false', b'"smoke": true')
+    refused("權重跟正式", platform / fed.ROOT / "runs/D-s0/global.pt", None, b"others")
+    w["dev_uid"] = w["dev_uid"][::-1]
+    refused("窗跟 2.3-25")

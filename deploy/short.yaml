@@ -1,0 +1,7 @@
+# 5.2-1, the short run: both kinds of rounds, 5 % of the windows. Same settings as 4.4-1.
+run: short
+pack: K-all
+seed: 0
+rounds: 4
+scores_from: 2
+share: 0.05

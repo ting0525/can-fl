@@ -27,6 +27,7 @@ import torch
 import yaml
 
 from canfl import events
+from canfl.events import memory_left
 from canfl.fleet import export
 from canfl.student import data, fm_fed
 from canfl.teacher import run
@@ -101,12 +102,6 @@ def peak_mib(pid):
     except OSError:
         return None
     return next((int(x.split()[1]) / 1024 for x in lines if x.startswith("VmHWM")), None)
-
-
-def memory_left() -> float:
-    """整台機器還有多少 GiB 可以用。"""
-    lines = Path("/proc/meminfo").read_text().splitlines()
-    return next(int(x.split()[1]) for x in lines if x.startswith("MemAvailable")) / 2**20
 
 
 def keep_free(gib: float):

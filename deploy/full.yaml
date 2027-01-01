@@ -1,0 +1,7 @@
+# 5.2-1, the full run: group D of 2.3-25, seed 0.
+run: full
+pack: K-all
+seed: 0
+rounds: 60
+scores_from: 50
+share: 0.30

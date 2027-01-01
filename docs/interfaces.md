@@ -295,10 +295,11 @@ JSON Lines，一行一筆事件。共同欄位：`t`（unix 秒）、`src`（`co
 | `run_end` | 協調器 | `reason`、`rounds` |
 | `reconnect` | 車 | `offline_s` |
 | `model_switch` | 車 | `from_version`、`to_version`、`download_s`、`load_s` |
+| `pack` | 車 | `id`、`bytes`、`download_s`、`load_s`：拿到知識包的那一次 |
 | `train_done` | 車 | `round`、`base_version`、`n_held`、`n_trained`、`done`、`train_s`、`loss`、`abandoned`；放棄的那一次只有 `round`、`base_version`、`abandoned` |
 | `upload` | 車 | `round`、`accepted`、`reason`、`upload_s` |
 | `end` | 車 | `version`：正常結束時在用的版本 |
-| `usage` | 車、協調器 | 程式結束時寫一次：`cpu_s`（用掉的 CPU 秒數）、`max_rss_mib`（記憶體最高用量） |
+| `usage` | 車、協調器 | 程式結束時寫一次：`cpu_s`（用掉的 CPU 秒數）、`max_rss_mib`（記憶體最高用量）。在容器裡另外有 `pod_cpu_s`、`pod_peak_mib`、`pod_received_mib`、`pod_sent_mib`，算的是整個容器 |
 | `detect_stats`、`alert` | 車（4.3b，還沒做） | 4.3b 定稿時寫 |
 
 **偵測率和 AUROC 不在實驗中算**：模型倉庫留著每個版本，事後把每個版本在模擬考上評估一次，再配合 `model_switch`、`reconnect` 算每台車幾秒追上。
