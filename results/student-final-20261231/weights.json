@@ -1,0 +1,2297 @@
+{
+ "rules": "2.3-22",
+ "tolerance": 0.0001,
+ "device": "cuda",
+ "dev_sha256": "5eb4b1f47b705cdc9fe3519c3f29db01e210cd085b3c1f9bf9a7a2ef1bda35e8",
+ "programs": {
+  "scripts/student_retest_eval.py": "ab489d6f790a5d82dd56de4957bfd19254a4231f58a4cafc5aced6775739565b",
+  "scripts/student_exam.py": "a6530632495e57e73f63c2da0b753b930ed9403a9e33a8685c84edf295e6581a",
+  "scripts/student_rerun_eval.py": "df4ed7a039ffd5667d3cf0efd8ea4083cf0ea1aaba4ad96aa2a1654b32736abd",
+  "scripts/student_fm_test.py": "c67d00cd948d393eea4351a74107fe4943cc3ec56902f31393e39df931f5a6e7",
+  "src/canfl/student/fm_train.py": "030270effdd634fad9a13086efa4593f4f7bdb3f64e219d9008ad666b12f67cf",
+  "src/canfl/student/model.py": "6457129f5020597ce92040776331000603d485e25b1fffe3349ab79fecdf508e",
+  "src/canfl/student/data.py": "973987bbbc5d22671e5d6136cb7c3fb8a06886ee33e47d450a8c3570932df7d0",
+  "scripts/student_gates.py": "b7a59cb2eebaea97dbd813c56538d679313c389bf741cabc4b9da7ff01d60e4e",
+  "src/canfl/student/gates.py": "a9f31a9ef337d160a0f6a759b707915f4186702bbf947bbf076c32324ff3e45c",
+  "scripts/student_teacher_compare.py": "893e7e4e161fe311587fe9f34b2d28fc0527775718e5ca03a73610aae4c30fb3",
+  "scripts/student_table_teacher.py": "57fc573892bd16a618931d602cc96a11e624f921e63607890e8ad17200e7fa11",
+  "src/canfl/student/tables.py": "974881f9dbb97c84210261cd6292edff396943810112e51fd88b0466b05d2252",
+  "scripts/student_final.py": "4f6beea5d16a569002f94df35ef4df6bbe032d9293929f091be91749caf042b8",
+  "scripts/student_lead.py": "4bedc189bf5cc1830bb00bf1eb05ed1451a4084cdf82637486a4ecbd97c3ee8a",
+  "scripts/student_mock_exam.py": "e3ce0f011564b56e86676c814112331b2b62cb59757d536b5cbf8a35a5228a16",
+  "scripts/student_rerun_jobs.py": "71600b4233514e58fc7c49c493929d70c71cffe88f67047102a326017b402d97"
+ },
+ "vocab_sha256": "6976529fed71a23f08253a1e54d18500d6503eab4752a62cfbe8195fd1d3ebc9",
+ "models": {
+  "student-dense-20261229/runs/S1+dense-M-s0": {
+   "run": "student-dense-20261229/runs/S1+dense-M-s0",
+   "step": 11709,
+   "checkpoint_sha256": "a3d895b53b05e7f664f58296acd4f22a5ec59b3003df4fb5a5b1923d4d10eacb",
+   "dev_step_sha256": "8fc9fcdc2ab1ec8f931df918078abacb7b468f979abebd52f2340e43ab83c260",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-dense-20261229/runs/S1+dense-M-s1": {
+   "run": "student-dense-20261229/runs/S1+dense-M-s1",
+   "step": 11709,
+   "checkpoint_sha256": "1180459a9c5ea7a5181b4d2bada5682756ae3ad95c7964de84515ee400db58dc",
+   "dev_step_sha256": "108830231fb596aea677df2ee8af9f0940132ad29384b78bba1342ad25f15d55",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-dense-20261229/runs/S1+dense-M-s2": {
+   "run": "student-dense-20261229/runs/S1+dense-M-s2",
+   "step": 11197,
+   "checkpoint_sha256": "ecb1aee2bd285fe9d12714f598d87d2f363a8598b73efd9448480f7d7ae59c32",
+   "dev_step_sha256": "60ae1441f53cc371eb74d82df7adcae83c775792233f8c96b648c85a0c91ed47",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-dense-20261229/runs/S1+dense-M-s3": {
+   "run": "student-dense-20261229/runs/S1+dense-M-s3",
+   "step": 11709,
+   "checkpoint_sha256": "628b0878bb8947cf03d825fb17f447765fb5fde144c110e52f7b0892acbbf267",
+   "dev_step_sha256": "7ed48b39b9d343c2a6ff27a2f1dc053f67c1759fc7e28640728cd9e7daa2993a",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-dense-20261229/runs/S1+dense-M-s4": {
+   "run": "student-dense-20261229/runs/S1+dense-M-s4",
+   "step": 11837,
+   "checkpoint_sha256": "2538290550992bcb3095aa961b5ba60ab70e5cb026db60e6c5a4d8577a86ed08",
+   "dev_step_sha256": "84e8223d6b8700d63d8d947f8c575bcb908e53733ec413cda4025c3ced053fa2",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-dense-20261229/runs/main-dense-M-s3": {
+   "run": "student-dense-20261229/runs/main-dense-M-s3",
+   "step": 12093,
+   "checkpoint_sha256": "b538fc6b5d21b8ea8352b0d03ccbe2ce2502855b327ecf5e472dafd32d92c08a",
+   "dev_step_sha256": "d88b88cc4e60cde488cb75c80409600a34414c2c8f6843c65992d76f3df92b64",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-dense-20261229/runs/main-dense-M-s4": {
+   "run": "student-dense-20261229/runs/main-dense-M-s4",
+   "step": 11581,
+   "checkpoint_sha256": "725e9736de2291d70dfdec22363d7f511b8377066e8fc624d9931bdbe19b99d2",
+   "dev_step_sha256": "b332f08513ae75498368b95ddf78834572172e97e0adde550a1c42ac7ad1601a",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-final-20261231/runs/T-S1+dense-M-s0": {
+   "run": "student-final-20261231/runs/T-S1+dense-M-s0",
+   "step": 12605,
+   "checkpoint_sha256": "bd20a01c972a61413dedd41ca6fa861d42ed4bd7a26f6709f9759896a467d4f5",
+   "dev_step_sha256": "a9ce28a6ef768d1d1713c68cdd4b734112946fe8a63085ad4424f74fb7990d21",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-final-20261231/runs/T-S1+dense-M-s1": {
+   "run": "student-final-20261231/runs/T-S1+dense-M-s1",
+   "step": 11197,
+   "checkpoint_sha256": "862c024044ee2cdca4663f64e14b311c4d7ad80584db63a33a1af361d089f16f",
+   "dev_step_sha256": "faaf72a16ba7f5f339bb3c6991a69f1b323aded7d6dab527086df6d9333fc8bd",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-final-20261231/runs/T-S1+dense-M-s2": {
+   "run": "student-final-20261231/runs/T-S1+dense-M-s2",
+   "step": 11325,
+   "checkpoint_sha256": "addc14fae2fb3d6fc51fafc673a6a5acecbae8c090e88cf76a6d2279e45f0091",
+   "dev_step_sha256": "9195ef4d677b2e5eb5148c967b08faf063a2b79ca17d774ad4df516eb6cf3fa1",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-final-20261231/runs/T-S1+dense-M-s3": {
+   "run": "student-final-20261231/runs/T-S1+dense-M-s3",
+   "step": 12093,
+   "checkpoint_sha256": "38a55bf18935d7ac977c551598c175eeb4b6ca718899839bb8a8ce7711d2c1db",
+   "dev_step_sha256": "f897a8c15bb26c12ee4641bf34f6fb10e1b7114fdbd8223a8735845c035362e1",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-final-20261231/runs/T-S1+dense-M-s4": {
+   "run": "student-final-20261231/runs/T-S1+dense-M-s4",
+   "step": 12605,
+   "checkpoint_sha256": "326782cb7e48205a65c0ec27ca74ee6b4827c1f61ea449cdb23ae264c99af10f",
+   "dev_step_sha256": "1dae28cce9307ad15c4582f32e167c11b48a51c02a5812038a14a98830cf5560",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-final-20261231/runs/T-S1+dense-held-correlated_signal-M-s0": {
+   "run": "student-final-20261231/runs/T-S1+dense-held-correlated_signal-M-s0",
+   "step": 11453,
+   "checkpoint_sha256": "f4698cd5b124536df10fd765c71bcb2f3cd3fd5573f10735feaefd88254f68c0",
+   "dev_step_sha256": "c4768c6a2a735628f17d68318110251c8a96e0c26780cb0235d026393d2d4431",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-final-20261231/runs/T-S1+dense-held-max_speedometer-M-s0": {
+   "run": "student-final-20261231/runs/T-S1+dense-held-max_speedometer-M-s0",
+   "step": 12477,
+   "checkpoint_sha256": "a3c3185edaf84874f7d3c3d3a0af4ae35402065bfe158174b0f5abc0fad259ee",
+   "dev_step_sha256": "c599db1c785bb2c06edb9e6f631389fda5e747823f5fdb930730a941929fcf90",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-final-20261231/runs/T-S1+dense-held-reverse_light_off-M-s0": {
+   "run": "student-final-20261231/runs/T-S1+dense-held-reverse_light_off-M-s0",
+   "step": 11965,
+   "checkpoint_sha256": "19b0b465aba43ec9be6997b09560a160676ff670b3a369f8ce227ab4b9e32f64",
+   "dev_step_sha256": "0ce16692432eecc897c28ddddb6d4064bf740bd8dd9e118c7332a80fe1f650f8",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-final-20261231/runs/T-S1+dense-held-reverse_light_on-M-s0": {
+   "run": "student-final-20261231/runs/T-S1+dense-held-reverse_light_on-M-s0",
+   "step": 12093,
+   "checkpoint_sha256": "defdd8e7ab4b809c1af269b364c96166e32f960a6c73745d14987c755ab68289",
+   "dev_step_sha256": "9c47edba9858be04b7f0b5224fd61f50885e61135082b80b5ec7ec330373c052",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-final-20261231/runs/T-S1+dense-held-fuzzing-M-s0": {
+   "run": "student-final-20261231/runs/T-S1+dense-held-fuzzing-M-s0",
+   "step": 11581,
+   "checkpoint_sha256": "e13f9b712ba199962e90151fe9f57db433ed547e1fd4c201b11e885233bd7f32",
+   "dev_step_sha256": "da87cd44e5d7ff9e7e5d25e105b545b4d3f104e69887fbd07b0261db308ef9e0",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-final-20261231/runs/T-S1+dense-held-accelerator-M-s0": {
+   "run": "student-final-20261231/runs/T-S1+dense-held-accelerator-M-s0",
+   "step": 12093,
+   "checkpoint_sha256": "03d116021434072eb028dca0d818eb4bf5371caaa4c4b26994613963ee211735",
+   "dev_step_sha256": "5087deed148c63f13967e9a25fc0c7a11109cdd24de142b373217df8d302f544",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-final-20261231/runs/T-S1+dense-held-correlated_signal-M-s1": {
+   "run": "student-final-20261231/runs/T-S1+dense-held-correlated_signal-M-s1",
+   "step": 11581,
+   "checkpoint_sha256": "9a69dd5253d3412842f7af6b0b30de80ccacbe8a19022e79a1c91d9356704b84",
+   "dev_step_sha256": "d1626ea90f739d3ca394ddc9485d2111d0a0cd41357d9ffa38d4f135c2c8f7c5",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-final-20261231/runs/T-S1+dense-held-max_speedometer-M-s1": {
+   "run": "student-final-20261231/runs/T-S1+dense-held-max_speedometer-M-s1",
+   "step": 11709,
+   "checkpoint_sha256": "4f04c266d642ec01396c13aa6fb2ee7820c81809fd8050ec5e78bf79a64deff5",
+   "dev_step_sha256": "a069a890e9f946fd9cb9bcc8c7299c01c64746ae2a1a7e3e76cd94658f7e5398",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-final-20261231/runs/T-S1+dense-held-reverse_light_off-M-s1": {
+   "run": "student-final-20261231/runs/T-S1+dense-held-reverse_light_off-M-s1",
+   "step": 12605,
+   "checkpoint_sha256": "387c011ade7a72b53b14753f248c652ebabd517e80e2505914507c6d435c82fc",
+   "dev_step_sha256": "a1ff6b1d356f77606d0d1ef6afecf7aea70f701dc5076193c130f1b026dd7ffc",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-final-20261231/runs/T-S1+dense-held-reverse_light_on-M-s1": {
+   "run": "student-final-20261231/runs/T-S1+dense-held-reverse_light_on-M-s1",
+   "step": 10941,
+   "checkpoint_sha256": "8d636a06ce708510817fed254ba688e0bf9e3730a6e1c5a721364f4e10bff800",
+   "dev_step_sha256": "7891bb81862b97c689beb3c79c0a38476758f504a473ab4448e0631c9aa5c092",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-final-20261231/runs/T-S1+dense-held-fuzzing-M-s1": {
+   "run": "student-final-20261231/runs/T-S1+dense-held-fuzzing-M-s1",
+   "step": 11581,
+   "checkpoint_sha256": "f73305ddc94e08c6e67823188d4e966fa26a483b4dd585494670b1b9a6ec78a7",
+   "dev_step_sha256": "ca77daadc20f17e2f0b7a82c5f11edeb46b924729a26c17e17dd018499887e22",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-final-20261231/runs/T-S1+dense-held-accelerator-M-s1": {
+   "run": "student-final-20261231/runs/T-S1+dense-held-accelerator-M-s1",
+   "step": 12221,
+   "checkpoint_sha256": "e97f8d1ef56195c70eb20f3fb28df116b47c15c4a61113dd2723875963bb1f06",
+   "dev_step_sha256": "fc842f965dc12b7513d0fb24b9f6f2370bfc07ff3ff67324c89fba5903ed1c24",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-final-20261231/runs/T-S1+dense-held-correlated_signal-M-s2": {
+   "run": "student-final-20261231/runs/T-S1+dense-held-correlated_signal-M-s2",
+   "step": 11837,
+   "checkpoint_sha256": "670554f7be57da336da6ad5ed1f50bb7dbf6d03de38bb2b9df2fbafdc99af613",
+   "dev_step_sha256": "3128ee6fef006898ee728be6eacc8bcfdc67c9034d09e88cb22302ed26c9c79b",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-final-20261231/runs/T-S1+dense-held-max_speedometer-M-s2": {
+   "run": "student-final-20261231/runs/T-S1+dense-held-max_speedometer-M-s2",
+   "step": 11837,
+   "checkpoint_sha256": "371d9811a6a99ce61be9a58fa0e6be8b948b05d331dc4371daf27b3779176ab1",
+   "dev_step_sha256": "a0ba90ca3eb259d0c157082b1d70014dd1896ff28eb8aa04e1d97bcb8714f064",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-final-20261231/runs/T-S1+dense-held-reverse_light_off-M-s2": {
+   "run": "student-final-20261231/runs/T-S1+dense-held-reverse_light_off-M-s2",
+   "step": 12605,
+   "checkpoint_sha256": "addcf9823a84516711f1f8c27ca2155b02d1804305fddcd324b6ae766471d4c3",
+   "dev_step_sha256": "3f17cf9bc2f29c103c3e337b0e0cccba699f67eb63cfc380fb02ff28315b4532",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-final-20261231/runs/T-S1+dense-held-reverse_light_on-M-s2": {
+   "run": "student-final-20261231/runs/T-S1+dense-held-reverse_light_on-M-s2",
+   "step": 12093,
+   "checkpoint_sha256": "f671c1157841a3ea9ce9c4b4d43d7164d657e20fba74a723e0c05c9f3c06dc71",
+   "dev_step_sha256": "32472ae3e4d09f9fdab5d34844d98a05c0f610124440aadcdc9cc11c72963072",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-final-20261231/runs/T-S1+dense-held-fuzzing-M-s2": {
+   "run": "student-final-20261231/runs/T-S1+dense-held-fuzzing-M-s2",
+   "step": 12349,
+   "checkpoint_sha256": "b31a9f74e5979254366a9792c36e9df7fb2212089b8b5901e370ac4217cdb0d8",
+   "dev_step_sha256": "607d5b50dcca980d1c06b2e4c4280df99b46446fda322b64a359ff243bb0e09b",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-final-20261231/runs/T-S1+dense-held-accelerator-M-s2": {
+   "run": "student-final-20261231/runs/T-S1+dense-held-accelerator-M-s2",
+   "step": 11581,
+   "checkpoint_sha256": "6adb86bf7410a20efd568a2b29ae9b60dadc3e4afeaa8abf858a249aad9a47b5",
+   "dev_step_sha256": "2d3aa6914a50e46e7a5a27318c926562e7ab0cc376e275e5643759ce444e00fe",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-final-20261231/runs/T-S1+dense-held-correlated_signal-M-s3": {
+   "run": "student-final-20261231/runs/T-S1+dense-held-correlated_signal-M-s3",
+   "step": 11965,
+   "checkpoint_sha256": "f6a82e81bf3e1d1920385763a0e7cfa9083dac467f6a6e5d5af139849fa92a62",
+   "dev_step_sha256": "ac50adc40802b583de742b69a408866fde0a219bfa5d3912599b372e69495305",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-final-20261231/runs/T-S1+dense-held-max_speedometer-M-s3": {
+   "run": "student-final-20261231/runs/T-S1+dense-held-max_speedometer-M-s3",
+   "step": 12349,
+   "checkpoint_sha256": "36dffcc3cfb82936bb857d0aac68a519f3065fb6a7b16dd22cdec219b53c4d8f",
+   "dev_step_sha256": "bdc3283e2af1f9c9f6ff44d051a126471501ce2e3d0e141235899f70b0483ad0",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-final-20261231/runs/T-S1+dense-held-reverse_light_off-M-s3": {
+   "run": "student-final-20261231/runs/T-S1+dense-held-reverse_light_off-M-s3",
+   "step": 12093,
+   "checkpoint_sha256": "92fbf9ebc12a5adb92762cc35f875252b491f68c43558b1ed9d521c3950fa6a8",
+   "dev_step_sha256": "bc8cd94588fd1486ea80d55ba76fd099a4501e5b3327ab48795948e55a7b7708",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-final-20261231/runs/T-S1+dense-held-reverse_light_on-M-s3": {
+   "run": "student-final-20261231/runs/T-S1+dense-held-reverse_light_on-M-s3",
+   "step": 12093,
+   "checkpoint_sha256": "1bfdd1ca9acf3dbfa45c35019247f0110b6ab8f2e8d5d478a7b03a6c796f0e1b",
+   "dev_step_sha256": "9ef9690e2740879de6e0171c55f27ee37df784a99c3b14a851725b3a4adb071f",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-final-20261231/runs/T-S1+dense-held-fuzzing-M-s3": {
+   "run": "student-final-20261231/runs/T-S1+dense-held-fuzzing-M-s3",
+   "step": 12477,
+   "checkpoint_sha256": "02e750fad8aaf9a89c7dc7b34c03e420b6c4227918d338b83567430f0c375faa",
+   "dev_step_sha256": "df827fe02402db25e189b8b88c845e47cfbded462ed100b525904a70482f1197",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-final-20261231/runs/T-S1+dense-held-accelerator-M-s3": {
+   "run": "student-final-20261231/runs/T-S1+dense-held-accelerator-M-s3",
+   "step": 12477,
+   "checkpoint_sha256": "ddbf2669fd41aa16c5c08c03a6be2c97030d662482d212c9ab1c6dd000260716",
+   "dev_step_sha256": "340c71247298f514da805f8e408be04d47bc43bafc5e4e891c0c4f4f64d6c591",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-final-20261231/runs/T-S1+dense-held-correlated_signal-M-s4": {
+   "run": "student-final-20261231/runs/T-S1+dense-held-correlated_signal-M-s4",
+   "step": 11197,
+   "checkpoint_sha256": "bb5e662d467bb4b56471ecc50addb3978e9ad6e022565ca02d9bc7a989159ff0",
+   "dev_step_sha256": "cb7462d82a11499d5adaf079ca51426be9969add83ce2774431d91c9512b0d66",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-final-20261231/runs/T-S1+dense-held-max_speedometer-M-s4": {
+   "run": "student-final-20261231/runs/T-S1+dense-held-max_speedometer-M-s4",
+   "step": 11069,
+   "checkpoint_sha256": "bb5ba3d2cc843c7b4c7bed2cf2f4120023a9d42927b8afcceb2178c8528569bd",
+   "dev_step_sha256": "ec743e00e7bc356ea26a05cc16867e025b8efa70e859ee9929b2389a8a455c27",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-final-20261231/runs/T-S1+dense-held-reverse_light_off-M-s4": {
+   "run": "student-final-20261231/runs/T-S1+dense-held-reverse_light_off-M-s4",
+   "step": 11069,
+   "checkpoint_sha256": "eefe22b86d0faff67f6e2dd58da337f8f2a6cd16ac75c87b5d95d83b45632e4b",
+   "dev_step_sha256": "e903e0d89943fd522390320ac883ba49a282a4dd28c0caee77dfae12ab8e335b",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-final-20261231/runs/T-S1+dense-held-reverse_light_on-M-s4": {
+   "run": "student-final-20261231/runs/T-S1+dense-held-reverse_light_on-M-s4",
+   "step": 11325,
+   "checkpoint_sha256": "0af09cccd16157ff3fe8a08304f33a009522270baae3dba0dec2cdbaa9002cce",
+   "dev_step_sha256": "7106b2e00fd9278f211cb772cc3a790f0062982c2b7814c724b04000ec5b4ad9",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-final-20261231/runs/T-S1+dense-held-fuzzing-M-s4": {
+   "run": "student-final-20261231/runs/T-S1+dense-held-fuzzing-M-s4",
+   "step": 11325,
+   "checkpoint_sha256": "17e744541cb1e3d5971bbfe76e80b3b27ef3b41e7de9e2b60c05afc466cbfc3b",
+   "dev_step_sha256": "2e4f2c44f2c728599ea214063fe8b5106c02e203ac9ad1fbc0b56de8c4aaa86d",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-final-20261231/runs/T-S1+dense-held-accelerator-M-s4": {
+   "run": "student-final-20261231/runs/T-S1+dense-held-accelerator-M-s4",
+   "step": 10685,
+   "checkpoint_sha256": "28a1a64c578f9043ac6b110888629c7887d82e9c1f8c0c939981c0030fd5d06b",
+   "dev_step_sha256": "e38363f110ebb13270a52bbe2adcca2f10b0cfb4b88da8f37011e25a7658316f",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-final-20261231/runs/S1+dense-held-correlated_signal-M-s0": {
+   "run": "student-final-20261231/runs/S1+dense-held-correlated_signal-M-s0",
+   "step": 12221,
+   "checkpoint_sha256": "1e38b12a21920aefe613b3afa567f1d246b684fcd86fee031f24ca90a2fc2fa4",
+   "dev_step_sha256": "a1df3b05f5450c37f56cc1725737a87245e40e1f71454d98b414b9def9499578",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-final-20261231/runs/S1+dense-held-max_speedometer-M-s0": {
+   "run": "student-final-20261231/runs/S1+dense-held-max_speedometer-M-s0",
+   "step": 12605,
+   "checkpoint_sha256": "078b74bc4bef18a284a3f91d25da2fdc9ceedb5f444875b17949f3e0e8132a78",
+   "dev_step_sha256": "64cfe579b6e3907b227b54ba641ca14e75b019fd9d6e5ca5ed6c085d3d6e7dd8",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-final-20261231/runs/S1+dense-held-reverse_light_off-M-s0": {
+   "run": "student-final-20261231/runs/S1+dense-held-reverse_light_off-M-s0",
+   "step": 12477,
+   "checkpoint_sha256": "19d909cb320ae3f507b53bf847cac243e1d20c72316e85954eacae9dd529786a",
+   "dev_step_sha256": "a3cf101ba60ef8af343bd22ac8554f45bcbf070c8ad28ae03ee46fe7cb810e37",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-final-20261231/runs/S1+dense-held-reverse_light_on-M-s0": {
+   "run": "student-final-20261231/runs/S1+dense-held-reverse_light_on-M-s0",
+   "step": 12477,
+   "checkpoint_sha256": "b9db825f92b1e5f5c8468eadb16baaafd595d595972c988ede6e68878fe271fc",
+   "dev_step_sha256": "abc8b6b09d9555626c249cb865a97219b273060f86964ec809356fcf71bb5775",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-final-20261231/runs/S1+dense-held-fuzzing-M-s0": {
+   "run": "student-final-20261231/runs/S1+dense-held-fuzzing-M-s0",
+   "step": 11709,
+   "checkpoint_sha256": "6cc5f97ec589a5b3ffffabd6eb8780fa89cd1104aaeeea36520af4ac02605ab0",
+   "dev_step_sha256": "6f1e4d07fe0ed11c0e732cdc32e460bb80b00f1e1806addc38e57fa8ffadd0c8",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-final-20261231/runs/S1+dense-held-accelerator-M-s0": {
+   "run": "student-final-20261231/runs/S1+dense-held-accelerator-M-s0",
+   "step": 11325,
+   "checkpoint_sha256": "0e9cb122f9856028e3128e6c1509af93cc78117983c9250f27c60dfaa5398ef7",
+   "dev_step_sha256": "9961c3f589375ac73f168e1f0523f5cd21ed4eb6b4a9cb30cbaf0e8fa2c7ed10",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-final-20261231/runs/S1+dense-held-correlated_signal-M-s1": {
+   "run": "student-final-20261231/runs/S1+dense-held-correlated_signal-M-s1",
+   "step": 12605,
+   "checkpoint_sha256": "996805f0817c2d5b0721944a44d06c9a57d07eb44af13db9ad2869c09e73d451",
+   "dev_step_sha256": "5980712c822a3f308bfa6e15ff9959ec264b4f52c9321ed4c92313580582c1d5",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-final-20261231/runs/S1+dense-held-max_speedometer-M-s1": {
+   "run": "student-final-20261231/runs/S1+dense-held-max_speedometer-M-s1",
+   "step": 11837,
+   "checkpoint_sha256": "9958af616052d6433a83e46e10dc2e37369ec2904dd11f8f1d452066fb8c4d13",
+   "dev_step_sha256": "7b8ff7c598b4ab317d05ed09b3ea5af8b8977f514e0a21337f74b07318161edd",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-final-20261231/runs/S1+dense-held-reverse_light_off-M-s1": {
+   "run": "student-final-20261231/runs/S1+dense-held-reverse_light_off-M-s1",
+   "step": 12605,
+   "checkpoint_sha256": "190508b096c72ea4efb6a2180f2bc52e0a3c198b8167179a42cec4646fcce727",
+   "dev_step_sha256": "f7286a5538d912047aeed24261524c8e824c729bb4070099c0592a775db23aaf",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-final-20261231/runs/S1+dense-held-reverse_light_on-M-s1": {
+   "run": "student-final-20261231/runs/S1+dense-held-reverse_light_on-M-s1",
+   "step": 11837,
+   "checkpoint_sha256": "6d84aa7b6c110ee2d7b5967851312fce6c8f3dabdda4af0ab35bb0a107725854",
+   "dev_step_sha256": "bee74de1a9751967c3a9f36e6078cb0ace50ce3d3cfaacce8d35869d841c55c9",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-final-20261231/runs/S1+dense-held-fuzzing-M-s1": {
+   "run": "student-final-20261231/runs/S1+dense-held-fuzzing-M-s1",
+   "step": 12093,
+   "checkpoint_sha256": "6e4c60c94dd0558a1d184ab7deec6139e4ca1dce18aed0193067a8990accf767",
+   "dev_step_sha256": "c35ca5c3167b0a7d2d9cc61d430a989ab7b39a95cf759f3c8ee8a5ac0c81a250",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-final-20261231/runs/S1+dense-held-accelerator-M-s1": {
+   "run": "student-final-20261231/runs/S1+dense-held-accelerator-M-s1",
+   "step": 10941,
+   "checkpoint_sha256": "0c85501a63c2851210dbd1a60eef755425ef53a8b095cfc2f90b844846ebe513",
+   "dev_step_sha256": "b8dabfbbda56134c13713f67d24976d4f1ab15f0e58810f350f864324e08e7d1",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-final-20261231/runs/S1+dense-held-correlated_signal-M-s2": {
+   "run": "student-final-20261231/runs/S1+dense-held-correlated_signal-M-s2",
+   "step": 11709,
+   "checkpoint_sha256": "64e7a700fc541367176674b3e85be37271f99affe6e586decce8966bdd7d9422",
+   "dev_step_sha256": "4d8e9375b5564d1ead2b296f00a42775902dc5a4ab6e5e8942d92d025a4b6cd8",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-final-20261231/runs/S1+dense-held-max_speedometer-M-s2": {
+   "run": "student-final-20261231/runs/S1+dense-held-max_speedometer-M-s2",
+   "step": 11709,
+   "checkpoint_sha256": "2e12d0fd8923c4b478ed00e56ff0753c9eec88736b06b2c942cb057496ca155b",
+   "dev_step_sha256": "43ec599844d3f26a1d890037112443ccfe22ccb2281950dfdcf99c816744517c",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-final-20261231/runs/S1+dense-held-reverse_light_off-M-s2": {
+   "run": "student-final-20261231/runs/S1+dense-held-reverse_light_off-M-s2",
+   "step": 11325,
+   "checkpoint_sha256": "acb58b6e6fbdfe68d6b913876ceb14507ad53eb3ab4f22a4ecebe2f4be1e5f8f",
+   "dev_step_sha256": "0431b21bf63e1847626433d894ae945cfede4acc68c94277aacfea9c5e5d733f",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-final-20261231/runs/S1+dense-held-reverse_light_on-M-s2": {
+   "run": "student-final-20261231/runs/S1+dense-held-reverse_light_on-M-s2",
+   "step": 11581,
+   "checkpoint_sha256": "c313afec66f1219d2984511c0371ae0f8ad81bbd178c988e9091dc771c816f6c",
+   "dev_step_sha256": "cc55a052f224a5f58f5aadee94143ee2e881c5a65f23c0cfbfff5b72a819b211",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-final-20261231/runs/S1+dense-held-fuzzing-M-s2": {
+   "run": "student-final-20261231/runs/S1+dense-held-fuzzing-M-s2",
+   "step": 12221,
+   "checkpoint_sha256": "3bc608ce61e331b7d74e94e5205c6ee7793c22ac7adb0234d276615b3c523c6e",
+   "dev_step_sha256": "5d6f7492d99a0fd0f69444d454e13625a6c920fe34a9a2f84f52595d5036e286",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-final-20261231/runs/S1+dense-held-accelerator-M-s2": {
+   "run": "student-final-20261231/runs/S1+dense-held-accelerator-M-s2",
+   "step": 11069,
+   "checkpoint_sha256": "f2e11af4c109b24a855c85a017bec0d7257d1777b59f6ab1feb22fd777119113",
+   "dev_step_sha256": "db2473478bd3418b8e7116a7405838a7538cc6583e666776c14422da3dbc764c",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-final-20261231/runs/S1+dense-held-correlated_signal-M-s3": {
+   "run": "student-final-20261231/runs/S1+dense-held-correlated_signal-M-s3",
+   "step": 12349,
+   "checkpoint_sha256": "94adfee2672fb63604033ea7be34a2858e6f75fbff391756f53dd75a5131f1d1",
+   "dev_step_sha256": "b6f1a16f7857e11556a1907a6211001f9d7125b7f64cff685f3d14dd027e3087",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-final-20261231/runs/S1+dense-held-max_speedometer-M-s3": {
+   "run": "student-final-20261231/runs/S1+dense-held-max_speedometer-M-s3",
+   "step": 12605,
+   "checkpoint_sha256": "c40e6623f2b99f1443abdb4954560b2a047dc6244468cccd63e0ee44be423cbf",
+   "dev_step_sha256": "42352e5d50b4318e5e6bea24bd2276545ad58b2e9f1655df611a2422e6f88c77",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-final-20261231/runs/S1+dense-held-reverse_light_off-M-s3": {
+   "run": "student-final-20261231/runs/S1+dense-held-reverse_light_off-M-s3",
+   "step": 12605,
+   "checkpoint_sha256": "8d28ce24e567cf232f3a6f3fad42c466548cafb6696b67070a36f1334ac0d9d6",
+   "dev_step_sha256": "a0c48c6e6ed6092aaf521eb2e3c8b32d99766524615377b89766b8d616c6b167",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-final-20261231/runs/S1+dense-held-reverse_light_on-M-s3": {
+   "run": "student-final-20261231/runs/S1+dense-held-reverse_light_on-M-s3",
+   "step": 12221,
+   "checkpoint_sha256": "562a0fb7cdda18e96a41b6a380746da9e6e578303083946a965fb9388c36238c",
+   "dev_step_sha256": "4eda96bb9b59abd69bb93617248eca9c62260522a7475c01c876b1c6a2cdd098",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-final-20261231/runs/S1+dense-held-fuzzing-M-s3": {
+   "run": "student-final-20261231/runs/S1+dense-held-fuzzing-M-s3",
+   "step": 12221,
+   "checkpoint_sha256": "7f819e3a613651629d7863c3dc4e25159e075ff248b5223c0fe482774ff66ef5",
+   "dev_step_sha256": "948b029d7580b58100d1eb36f4d71d9195a8ca876b84e7881944df90c9d841aa",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-final-20261231/runs/S1+dense-held-accelerator-M-s3": {
+   "run": "student-final-20261231/runs/S1+dense-held-accelerator-M-s3",
+   "step": 11197,
+   "checkpoint_sha256": "f0f781381c3302eb275840d588daf254aa441e4b38641e9a6866facc25553bdf",
+   "dev_step_sha256": "450e21118d06b58c942c467f7dad0e9b53e256316cfa1a3410bfebc228cce3bd",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-final-20261231/runs/S1+dense-held-correlated_signal-M-s4": {
+   "run": "student-final-20261231/runs/S1+dense-held-correlated_signal-M-s4",
+   "step": 12093,
+   "checkpoint_sha256": "857ebf6da65fa29f7750a86681c139674f86f6961676e86ff8b600dc061dd7fc",
+   "dev_step_sha256": "916b56b28efdfdf8979f0652a227a45fd71a73d93badad0f83ee7d29e9322e7a",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-final-20261231/runs/S1+dense-held-max_speedometer-M-s4": {
+   "run": "student-final-20261231/runs/S1+dense-held-max_speedometer-M-s4",
+   "step": 12349,
+   "checkpoint_sha256": "3c9dbf983198581d788c18dc6303855a35d4bf5d9c9bb9dc7960656efff96207",
+   "dev_step_sha256": "49011f6e7d365c261bf386a169d639d158b4558dd8dbf18f89b4e7bfcd6c0944",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-final-20261231/runs/S1+dense-held-reverse_light_off-M-s4": {
+   "run": "student-final-20261231/runs/S1+dense-held-reverse_light_off-M-s4",
+   "step": 11453,
+   "checkpoint_sha256": "938f7bd35bb900ece6977018b3b8c63355bf803ac98b726494713035da1da522",
+   "dev_step_sha256": "e123d48ce5359a7a07f43c6268552d550b15cfe58b7f1614af63bb679e9975f7",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-final-20261231/runs/S1+dense-held-reverse_light_on-M-s4": {
+   "run": "student-final-20261231/runs/S1+dense-held-reverse_light_on-M-s4",
+   "step": 11581,
+   "checkpoint_sha256": "5c200727fe9acad43cf24d4ddbdc519c2d7f32638b24735c7f783307b7361b19",
+   "dev_step_sha256": "96646f690995a5789412351cde85a6649c397d356b467ba64045ceb9201d798a",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-final-20261231/runs/S1+dense-held-fuzzing-M-s4": {
+   "run": "student-final-20261231/runs/S1+dense-held-fuzzing-M-s4",
+   "step": 11581,
+   "checkpoint_sha256": "9e10f1ad1d02f129a22dbf03e56652df7735e56d4b008ceb9ebca06fa6eddd5e",
+   "dev_step_sha256": "6b36fe1311275aa016737b559ad18622d8bec990922713e8fae024c1edd7f81e",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-final-20261231/runs/S1+dense-held-accelerator-M-s4": {
+   "run": "student-final-20261231/runs/S1+dense-held-accelerator-M-s4",
+   "step": 11069,
+   "checkpoint_sha256": "416e4e0ba94ca1fcce895804f075fa7104b241b80b848db9b577d5785a7ed5db",
+   "dev_step_sha256": "5a23d70a82ef6e7866cba6a37aa9da729614bd80e0e095df53b45c484f9d678f",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-rerun-20261219/loo/s-correlated_signal-dense-s0": {
+   "run": "student-rerun-20261219/loo/s-correlated_signal-dense-s0",
+   "step": 11709,
+   "checkpoint_sha256": "5422c9ed645d8b4652d64e9159ed53eeb990a8641516d8d6f79fc1c7a28d1662",
+   "dev_step_sha256": "b1be0072fd17d316de3b0a96126b6986cea19be8948af26a76ba562c37b21a84",
+   "largest_gap": {
+    "fill": 4.153128333534414e-07,
+    "head": 4.234854290662612e-07
+   }
+  },
+  "student-rerun-20261219/loo/s-max_speedometer-dense-s0": {
+   "run": "student-rerun-20261219/loo/s-max_speedometer-dense-s0",
+   "step": 12605,
+   "checkpoint_sha256": "cabf76e4240b02ff57ed1f290a09743e5ba6a4d7a31872881ef28d28b0d739db",
+   "dev_step_sha256": "69703ec73a8c336228d54110aff6ad6f6247b474d5fa29a0d13207cd27c43dec",
+   "largest_gap": {
+    "fill": 5.786951220703108e-07,
+    "head": 4.731001665920858e-07
+   }
+  },
+  "student-rerun-20261219/loo/s-reverse_light_off-dense-s0": {
+   "run": "student-rerun-20261219/loo/s-reverse_light_off-dense-s0",
+   "step": 11581,
+   "checkpoint_sha256": "b9aa9971dcf4d046ed64d1efc9e1d8c26ebe9999392feaf509963b96901056b4",
+   "dev_step_sha256": "4b38f8236753602e459d64215ccdf0f3928bf9eb8cb15746952636b58b8a50c0",
+   "largest_gap": {
+    "fill": 6.223635609869224e-07,
+    "head": 5.03706234494393e-07
+   }
+  },
+  "student-rerun-20261219/loo/s-reverse_light_on-dense-s0": {
+   "run": "student-rerun-20261219/loo/s-reverse_light_on-dense-s0",
+   "step": 11837,
+   "checkpoint_sha256": "56b64f3b096cebb963ef78abaef517bcbfd6d413b1bf01b04c626ac6cd9e948f",
+   "dev_step_sha256": "0d33a198299a3e73d9102d8eac619da9274d5eb9f29ea153d6982a88815d2569",
+   "largest_gap": {
+    "fill": 5.415262158256343e-07,
+    "head": 5.051380112817523e-07
+   }
+  },
+  "student-rerun-20261219/loo/s-fuzzing-dense-s0": {
+   "run": "student-rerun-20261219/loo/s-fuzzing-dense-s0",
+   "step": 11325,
+   "checkpoint_sha256": "57ce2a86c41224f3c84dd501d717d6bafb3fd780c83cc8a0630f0f0a7d3b0d41",
+   "dev_step_sha256": "1f9b3a4d9ec76c3412a585d8e8c40aa9bb3b94beed7f1d3ad84e1d18691c2800",
+   "largest_gap": {
+    "fill": 8.551008575017176e-07,
+    "head": 4.938943301227239e-07
+   }
+  },
+  "student-rerun-20261219/loo/s-accelerator-dense-s0": {
+   "run": "student-rerun-20261219/loo/s-accelerator-dense-s0",
+   "step": 10813,
+   "checkpoint_sha256": "ffb56657c483589c4662fdff95cc9425c8722bb643ae909bebea9c658f8d5dbd",
+   "dev_step_sha256": "a0fcae45f72f145430a00ce8d54ed53bc2fa2d6b08f2e04f501b59eccd767b9f",
+   "largest_gap": {
+    "fill": 6.512425418256904e-07,
+    "head": 3.001656571380937e-07
+   }
+  },
+  "student-rerun-20261219/loo/s-correlated_signal-dense-s1": {
+   "run": "student-rerun-20261219/loo/s-correlated_signal-dense-s1",
+   "step": 10941,
+   "checkpoint_sha256": "95f8adf5620787e82073747980ff6bfe62af6dba09657bcd2db56260e1a32708",
+   "dev_step_sha256": "cd07bbd015a4c01d648d1b2296e8526aa26db807479598bda5cce3ffc2531f22",
+   "largest_gap": {
+    "fill": 5.713528730030299e-07,
+    "head": 4.087846847673255e-07
+   }
+  },
+  "student-rerun-20261219/loo/s-max_speedometer-dense-s1": {
+   "run": "student-rerun-20261219/loo/s-max_speedometer-dense-s1",
+   "step": 12221,
+   "checkpoint_sha256": "8fe304f3ab18a532bfd32b984d55e81ae545f03a070ea7ce398b6e341601dff5",
+   "dev_step_sha256": "580fe041f04e01d0f62914cdb8f383f53c7af66f402babf5fbe66640b8204019",
+   "largest_gap": {
+    "fill": 6.869103208809976e-07,
+    "head": 4.0992597488424546e-07
+   }
+  },
+  "student-rerun-20261219/loo/s-reverse_light_off-dense-s1": {
+   "run": "student-rerun-20261219/loo/s-reverse_light_off-dense-s1",
+   "step": 11709,
+   "checkpoint_sha256": "e14b513427b763ca104fb6e331e6acb069ed6deae43f4dfe19672a2261ac9324",
+   "dev_step_sha256": "f96333d3856767c56a54258dd35654e2144baa0dc467f2ed089ab1e1d434e2f7",
+   "largest_gap": {
+    "fill": 1.2035839909052213e-06,
+    "head": 3.5680603224841463e-07
+   }
+  },
+  "student-rerun-20261219/loo/s-reverse_light_on-dense-s1": {
+   "run": "student-rerun-20261219/loo/s-reverse_light_on-dense-s1",
+   "step": 11965,
+   "checkpoint_sha256": "95590c811ad3a21392e31a59dcdb285f551f9d9f780271d5d1a77d2e5805971a",
+   "dev_step_sha256": "9ad5d3453566a84da2b7b5af8cf5ba398909015712a3ec02df8d1bea81814a89",
+   "largest_gap": {
+    "fill": 5.675237762059171e-07,
+    "head": 4.7655139092756437e-07
+   }
+  },
+  "student-rerun-20261219/loo/s-fuzzing-dense-s1": {
+   "run": "student-rerun-20261219/loo/s-fuzzing-dense-s1",
+   "step": 10813,
+   "checkpoint_sha256": "34ab12e573fa557c2f3e25317bd20daeb5cdfc8cc21bafff71adae2c3eae116c",
+   "dev_step_sha256": "17572582b1ea428673dc0d363f4ea3ce7c619c73181d1a60361f2be0c7819c83",
+   "largest_gap": {
+    "fill": 6.766766541885236e-07,
+    "head": 4.062223927453555e-07
+   }
+  },
+  "student-rerun-20261219/loo/s-accelerator-dense-s1": {
+   "run": "student-rerun-20261219/loo/s-accelerator-dense-s1",
+   "step": 10685,
+   "checkpoint_sha256": "3c8dffeaae45c058303be13fb58aa241968dbdcca8268d77520512fb969a86bb",
+   "dev_step_sha256": "d0e733f55f6d2255c3e8ba482e5892bdbfb73287b5b52fb784411d5b005c8084",
+   "largest_gap": {
+    "fill": 6.25872946070797e-07,
+    "head": 3.5494268334843194e-07
+   }
+  },
+  "student-rerun-20261219/loo/s-correlated_signal-dense-s2": {
+   "run": "student-rerun-20261219/loo/s-correlated_signal-dense-s2",
+   "step": 11709,
+   "checkpoint_sha256": "84388ab12d2c6ca383dd102026cc0574de3e013f9902ad83b515ea2ac62a6944",
+   "dev_step_sha256": "40daa755bcf08183d432dd50f418fd704ecc9d1c7675fa7f595e09ff22450cac",
+   "largest_gap": {
+    "fill": 6.418277320775458e-07,
+    "head": 5.111189174384502e-07
+   }
+  },
+  "student-rerun-20261219/loo/s-max_speedometer-dense-s2": {
+   "run": "student-rerun-20261219/loo/s-max_speedometer-dense-s2",
+   "step": 12221,
+   "checkpoint_sha256": "934e0c7246bb60d8fb0fc115050c0100f74f88b3107437c4b052865691113c84",
+   "dev_step_sha256": "2c60878a1937b4c021ded87157ae3a63580477d5edd7e887232b0c5b1f59d1f4",
+   "largest_gap": {
+    "fill": 8.651858422649929e-07,
+    "head": 4.2040108365386e-07
+   }
+  },
+  "student-rerun-20261219/loo/s-reverse_light_off-dense-s2": {
+   "run": "student-rerun-20261219/loo/s-reverse_light_off-dense-s2",
+   "step": 12349,
+   "checkpoint_sha256": "e7415638cd55bf90a881b1a96700f309f91165a47f47eb891d0f04b67db91e43",
+   "dev_step_sha256": "768800648b1ec44b2c8bd9f58350c9f7500de8bf662a36df0d385e98c295b771",
+   "largest_gap": {
+    "fill": 7.976722747505742e-07,
+    "head": 3.8852346883077534e-07
+   }
+  },
+  "student-rerun-20261219/loo/s-reverse_light_on-dense-s2": {
+   "run": "student-rerun-20261219/loo/s-reverse_light_on-dense-s2",
+   "step": 11837,
+   "checkpoint_sha256": "b2c2f2c9d716f2a05627cb5667da2f8ca3417bb31ff73ee9244f503364a58bf7",
+   "dev_step_sha256": "f188092210317951a4079e8a708a6dc3837eac6ee00faccb0f2b8eabe9812a42",
+   "largest_gap": {
+    "fill": 8.274772462145674e-07,
+    "head": 5.6579379065361e-07
+   }
+  },
+  "student-rerun-20261219/loo/s-fuzzing-dense-s2": {
+   "run": "student-rerun-20261219/loo/s-fuzzing-dense-s2",
+   "step": 12605,
+   "checkpoint_sha256": "b52a314b7ad0e54dc4cab0c20c2a10e7104da5f70ec0d039987b3f4c871e99ff",
+   "dev_step_sha256": "1472c9c2232054bddb58857bfffca01b57753d6edacf963b33bae0c34eeaafbf",
+   "largest_gap": {
+    "fill": 7.497996160526099e-07,
+    "head": 6.7382816859484e-07
+   }
+  },
+  "student-rerun-20261219/loo/s-accelerator-dense-s2": {
+   "run": "student-rerun-20261219/loo/s-accelerator-dense-s2",
+   "step": 11069,
+   "checkpoint_sha256": "97df04af7cfb5a2b0c90469caa00c967a134aa51735f753464ce0249b3d16403",
+   "dev_step_sha256": "f0922fe76cb7cb1019a8d3868f5bc88201afdb9b680d99cf1e0b180da4a295dc",
+   "largest_gap": {
+    "fill": 8.499326598353613e-07,
+    "head": 5.632636012994925e-07
+   }
+  },
+  "student-retest-20261228/runs/main-M-s3": {
+   "run": "student-retest-20261228/runs/main-M-s3",
+   "step": 12349,
+   "checkpoint_sha256": "2bcb22e5260a3128dbd1037ddfcd2820de6a252cb1341294a731d170db3d26c1",
+   "dev_step_sha256": "67f5e69b7493f7ebac04d9f8d9c98a3a009d58bda1ba0563322ec3dd0392117f",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-retest-20261228/runs/C-M-s3": {
+   "run": "student-retest-20261228/runs/C-M-s3",
+   "step": 10813,
+   "checkpoint_sha256": "c07cf67f833d689464298fad8522cee33c1a78858cfea12a250f985221e6929b",
+   "dev_step_sha256": "6b6dd195312740363df11d3ba1f3cf1658aa8766084cd09a8ea0c61cd2f3fe27",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-retest-20261228/runs/S1-M-s3": {
+   "run": "student-retest-20261228/runs/S1-M-s3",
+   "step": 10557,
+   "checkpoint_sha256": "b906866a18be05f310d9e9ca3e52b0f770c4332d246b50a069f98c70147ab5b1",
+   "dev_step_sha256": "e281c79448913b48eb1e338a45509e0a46e3a513b48c8f835c2cb9f51594f51f",
+   "largest_gap": {
+    "fill": 0.0
+   }
+  },
+  "student-retest-20261228/runs/S1+score-M-s3": {
+   "run": "student-retest-20261228/runs/S1+score-M-s3",
+   "step": 12349,
+   "checkpoint_sha256": "b866945b1cecf9022f2633ead9dedf6cbfbfbbead4e09150d61725fab7fc88cb",
+   "dev_step_sha256": "08bc8a1b4cd00b7e86c02543662ae4e600b3550f861032c5621f4268d6039a69",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-retest-20261228/runs/main-M-s4": {
+   "run": "student-retest-20261228/runs/main-M-s4",
+   "step": 12093,
+   "checkpoint_sha256": "4573d89f6de3d68af1e55e0f3b81ac24d3a1e308b634b29f7896feab0bbf3354",
+   "dev_step_sha256": "3ea1780d13ba57c553abf6f8e88f8ec8fc34f1632a5dade8ba5ef715dc822d6c",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-retest-20261228/runs/C-M-s4": {
+   "run": "student-retest-20261228/runs/C-M-s4",
+   "step": 11197,
+   "checkpoint_sha256": "03a02974b4cbb4d2a77210965d6d5bf380ef76e6a469639ca215b5584ff9b0dd",
+   "dev_step_sha256": "a681387601eec8e85e7ab706ef17dafb39c80a8a9ed140071f778bc6ff8ee18f",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-retest-20261228/runs/S1-M-s4": {
+   "run": "student-retest-20261228/runs/S1-M-s4",
+   "step": 10548,
+   "checkpoint_sha256": "6b445865c836f99af3dce33649c2ab97125a4e039f02911f4046179007d242ef",
+   "dev_step_sha256": "ca6a160c80410b318c121f04fe78e5fb0ac13db201f4e1e2d7f2654f01d72164",
+   "largest_gap": {
+    "fill": 0.0
+   }
+  },
+  "student-retest-20261228/runs/S1+score-M-s4": {
+   "run": "student-retest-20261228/runs/S1+score-M-s4",
+   "step": 10813,
+   "checkpoint_sha256": "78f43b5f09131ee1899c002601c5c0074c4e04846ba479ca6e9ff6938b694458",
+   "dev_step_sha256": "3e4de0fd12e45a36d187c8cb8473b58a6a2fdbc3d2f2924d296f990f87cfc112",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-retest-20261228/runs/tables-S1+score-M-s0": {
+   "run": "student-retest-20261228/runs/tables-S1+score-M-s0",
+   "step": 12221,
+   "checkpoint_sha256": "ec921820bdbe6a246c1a02f0f1e071a4aeeb8ac7d3526ab27dcfbb0952461541",
+   "dev_step_sha256": "d14a17e858f180b92a4e0fa60c463204eb46f99ff0e6cf0c65f6735a7c22ed4c",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-retest-20261228/runs/tables-S1+score-M-s1": {
+   "run": "student-retest-20261228/runs/tables-S1+score-M-s1",
+   "step": 11965,
+   "checkpoint_sha256": "def6a4b9074df8e13248a009667484f3e59efa8f3fda70fd02cd29474408e571",
+   "dev_step_sha256": "4c8380a1b11dfbc73d595f93c1def718af293630ad3767321d59fae24bd68da7",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-retest-20261228/runs/tables-S1+score-M-s2": {
+   "run": "student-retest-20261228/runs/tables-S1+score-M-s2",
+   "step": 11453,
+   "checkpoint_sha256": "ca59821e6b151446f6b4d71bb5a4b4d0d1c4219ef9881b9218af500e42440db1",
+   "dev_step_sha256": "77699825a7a9224bc72fa02905fc56ab7a9cb5b139639d973802bfa053cdd058",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-retest-20261228/runs/tables-S1+score-M-s3": {
+   "run": "student-retest-20261228/runs/tables-S1+score-M-s3",
+   "step": 11197,
+   "checkpoint_sha256": "375eecdaafdf626cd30ed76b0ff8e7583cafa3ed1da874564c2860070204e8d5",
+   "dev_step_sha256": "ff34ef6d4da8a57a009174698de4e47b090c7e78190bce0cba8718465bdd5642",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-retest-20261228/runs/tables-S1+score-M-s4": {
+   "run": "student-retest-20261228/runs/tables-S1+score-M-s4",
+   "step": 12349,
+   "checkpoint_sha256": "425aeadd1adc3f4bfd4c44057d25c9d790014ecf55fc81a9655edecb8a6ada0d",
+   "dev_step_sha256": "64088aa9f04ca4cef0d2f8d918490e5304050b4be9ea80877c0b7b8c07c23212",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-retest-20261228/runs/correlated_signal-tables-S1+score-M-s0": {
+   "run": "student-retest-20261228/runs/correlated_signal-tables-S1+score-M-s0",
+   "step": 11325,
+   "checkpoint_sha256": "374b6b1c7e4a1ddb8306054465340dd48ddc093da10639b998f8e6fa162d303a",
+   "dev_step_sha256": "3a2c2691e295d8f0b7f017fabb1aba4db9680b259374bd47c1838e803576bfa5",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-retest-20261228/runs/max_speedometer-tables-S1+score-M-s0": {
+   "run": "student-retest-20261228/runs/max_speedometer-tables-S1+score-M-s0",
+   "step": 11581,
+   "checkpoint_sha256": "3b9c472feb70af474753da1335e8943feaf7874693331e6357594da8ea8f8fb9",
+   "dev_step_sha256": "288326399a4600f5182148e0aea8d335376599c4e80d1835dfeebb007ad01402",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-retest-20261228/runs/reverse_light_off-tables-S1+score-M-s0": {
+   "run": "student-retest-20261228/runs/reverse_light_off-tables-S1+score-M-s0",
+   "step": 12477,
+   "checkpoint_sha256": "d63ae5d77ac7b5a7118a23f1d2725868e720abeb828f6552a18f2ce198828840",
+   "dev_step_sha256": "cdf8c8fbf87ada29739fbcb0890677b802f2f611729da755a18bf6a837b44633",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-retest-20261228/runs/reverse_light_on-tables-S1+score-M-s0": {
+   "run": "student-retest-20261228/runs/reverse_light_on-tables-S1+score-M-s0",
+   "step": 12349,
+   "checkpoint_sha256": "8d76d8647dd7b6f982fa483407de411acb7a256db416f69b355714124358992e",
+   "dev_step_sha256": "f12f14f5a1ece276d6e343ba70ebe25ff3ddcb28a12793f318eb16c921c3111d",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-retest-20261228/runs/fuzzing-tables-S1+score-M-s0": {
+   "run": "student-retest-20261228/runs/fuzzing-tables-S1+score-M-s0",
+   "step": 12349,
+   "checkpoint_sha256": "32b260e303a8534889dcc46ed0747a48a93d19285ccb4438f68f4cf9907128c4",
+   "dev_step_sha256": "77d705e8110df23e17d096d5e577b71b6be58e1d18a59ed8c7498497dc01968d",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-retest-20261228/runs/accelerator-tables-S1+score-M-s0": {
+   "run": "student-retest-20261228/runs/accelerator-tables-S1+score-M-s0",
+   "step": 10941,
+   "checkpoint_sha256": "856a8bf77494dad54bae25ab3f611b5d691685336809228d6926e4903af124c2",
+   "dev_step_sha256": "637cde23359d4999716e1ba6bd8e8c1fce24310333917e62f01ec38563704cdf",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-retest-20261228/runs/correlated_signal-tables-S1+score-M-s1": {
+   "run": "student-retest-20261228/runs/correlated_signal-tables-S1+score-M-s1",
+   "step": 11581,
+   "checkpoint_sha256": "ea8c8d57f9bd16780c92ebe7ff7113b97e8657a86296ac680b696b7242969ea3",
+   "dev_step_sha256": "7649eff26b52f60f851dfa16a9add9a2470c5129d777ff4552d2c71ac39e027f",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-retest-20261228/runs/max_speedometer-tables-S1+score-M-s1": {
+   "run": "student-retest-20261228/runs/max_speedometer-tables-S1+score-M-s1",
+   "step": 11837,
+   "checkpoint_sha256": "8bf5a96fa83c7b49361e36eb134ddba53b353fcac69038d0b134e481373a2b02",
+   "dev_step_sha256": "fb879cc340cb95516b774a01309a88695506f0842a238e2b07edc8f1e8a46b9a",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-retest-20261228/runs/reverse_light_off-tables-S1+score-M-s1": {
+   "run": "student-retest-20261228/runs/reverse_light_off-tables-S1+score-M-s1",
+   "step": 12605,
+   "checkpoint_sha256": "a3467c533f2c59c55e0d275c5caaec232e8258ef3a4f3b6045a526b14b95c26b",
+   "dev_step_sha256": "b40243cddebc644f4289d8eb8e37118485a905b6b3bcf77aeab925e39f80457a",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-retest-20261228/runs/reverse_light_on-tables-S1+score-M-s1": {
+   "run": "student-retest-20261228/runs/reverse_light_on-tables-S1+score-M-s1",
+   "step": 11581,
+   "checkpoint_sha256": "4b7eeb7c09e47c9c5b65cc4126f3c6b47584591a8bc1972ffc7641df25184aab",
+   "dev_step_sha256": "f348b60db51e770d750f662e8a904640e6782838a3e5793fe768d5a277eb9717",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-retest-20261228/runs/fuzzing-tables-S1+score-M-s1": {
+   "run": "student-retest-20261228/runs/fuzzing-tables-S1+score-M-s1",
+   "step": 12093,
+   "checkpoint_sha256": "0f404b6334264a32db2e560a6a6f0af8286ea733e65ef9ee291de6b526ba2f0e",
+   "dev_step_sha256": "6e35aba10f432610ca57c0d777f1574be9f2ec101f7690b9bc2bb76630ac7df1",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-retest-20261228/runs/accelerator-tables-S1+score-M-s1": {
+   "run": "student-retest-20261228/runs/accelerator-tables-S1+score-M-s1",
+   "step": 11325,
+   "checkpoint_sha256": "082524cba84ede41a8876b3fc50f81774dc94c295595dc56877eab3fbcf13d57",
+   "dev_step_sha256": "ef932e873a44963333d413343baf17bd1febd25e9f6ace4dc188c7028524887d",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-retest-20261228/runs/correlated_signal-tables-S1+score-M-s2": {
+   "run": "student-retest-20261228/runs/correlated_signal-tables-S1+score-M-s2",
+   "step": 11965,
+   "checkpoint_sha256": "89afb047f6d6574be423ba20279641c70a5ebc65f38fd9f9e4f8e4a8fc0c09b4",
+   "dev_step_sha256": "63b90116556cda468b25b0e57d3d7b316f6c15f6156b91ff2e24abe733b7f33e",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-retest-20261228/runs/max_speedometer-tables-S1+score-M-s2": {
+   "run": "student-retest-20261228/runs/max_speedometer-tables-S1+score-M-s2",
+   "step": 11965,
+   "checkpoint_sha256": "4853f57f50a8f6358a2ddbeb9fd09d79e8bb5ddb6002ed17705a37da51054205",
+   "dev_step_sha256": "c98ad3d198ab459d1c638345a4fb659a83f1d6345cdd21a58107c5118991422d",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-retest-20261228/runs/reverse_light_off-tables-S1+score-M-s2": {
+   "run": "student-retest-20261228/runs/reverse_light_off-tables-S1+score-M-s2",
+   "step": 12093,
+   "checkpoint_sha256": "aaed1a92a9ca55dc2e0cb4eabcc5a965e70cbd502c384eb1c11ca016bc88b36d",
+   "dev_step_sha256": "ea44c78eaccaf5f6f201fa258a2d28abea46455872c2a52406f3ab8b09021c2c",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-retest-20261228/runs/reverse_light_on-tables-S1+score-M-s2": {
+   "run": "student-retest-20261228/runs/reverse_light_on-tables-S1+score-M-s2",
+   "step": 11197,
+   "checkpoint_sha256": "83361576b518dbb0d69df4883e91c115fae74ee202488b43f36330a756ecf464",
+   "dev_step_sha256": "9e22e79932da0ea894bb920ce0b57b5dd678e1f812172aff13666e9263aedfff",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-retest-20261228/runs/fuzzing-tables-S1+score-M-s2": {
+   "run": "student-retest-20261228/runs/fuzzing-tables-S1+score-M-s2",
+   "step": 12605,
+   "checkpoint_sha256": "8fa5093cf1ac8fee39c7f96290260707bfd905197c7bd2ec489683675f002bac",
+   "dev_step_sha256": "7b2546d0cb4d6b96b098d751b21ec8e9fc6bbefde726b7ba92a8ccd1272a444f",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-retest-20261228/runs/accelerator-tables-S1+score-M-s2": {
+   "run": "student-retest-20261228/runs/accelerator-tables-S1+score-M-s2",
+   "step": 10941,
+   "checkpoint_sha256": "4c89629a8e6d76adcb8b2faf43cc060ed6d958204c29693c45e7bb4fcb44bc47",
+   "dev_step_sha256": "28214963d019c23ae88b6b2f2cec0e40f8f9afba362fbcb72f9b501686e2b76b",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-retest-20261228/runs/correlated_signal-tables-S1+score-M-s3": {
+   "run": "student-retest-20261228/runs/correlated_signal-tables-S1+score-M-s3",
+   "step": 11069,
+   "checkpoint_sha256": "06c533c41ba682cfaa9db281c1f80364d078ede1fc8e75c2002400b555fb7b3d",
+   "dev_step_sha256": "d89baeb83cb91aa9c9fb3d95ba24f0b08f3aab79d48983c93e7727243758c813",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-retest-20261228/runs/max_speedometer-tables-S1+score-M-s3": {
+   "run": "student-retest-20261228/runs/max_speedometer-tables-S1+score-M-s3",
+   "step": 11069,
+   "checkpoint_sha256": "19ce7001078225847f77e1fd0ecc651ee1fc9de0af1919688caf578bf08af4ce",
+   "dev_step_sha256": "1835972154218ea7cf71a1024b1827c53c01b12f84a939cf1169d9cca076a887",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-retest-20261228/runs/reverse_light_off-tables-S1+score-M-s3": {
+   "run": "student-retest-20261228/runs/reverse_light_off-tables-S1+score-M-s3",
+   "step": 11581,
+   "checkpoint_sha256": "a47ba744003fa4da4a85b898e11765496566cef7fb51235f90eb33fba7179a23",
+   "dev_step_sha256": "c1b1092a4b99b87b857030ec7de399185cd7f6dc890ed2085348215b2f7189ff",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-retest-20261228/runs/reverse_light_on-tables-S1+score-M-s3": {
+   "run": "student-retest-20261228/runs/reverse_light_on-tables-S1+score-M-s3",
+   "step": 11453,
+   "checkpoint_sha256": "a5d2dd79051d97db310ebe9f9265d246d07403943b661d56107958443a0ae79b",
+   "dev_step_sha256": "58673582b6d2228303a55988a35dc4a53418f43589e6f02e36eafa93850ba7f7",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-retest-20261228/runs/fuzzing-tables-S1+score-M-s3": {
+   "run": "student-retest-20261228/runs/fuzzing-tables-S1+score-M-s3",
+   "step": 12477,
+   "checkpoint_sha256": "51210d72c716a25d74bcaaf4a5213d7323f7a4820870c7e80c25f41d1b68b487",
+   "dev_step_sha256": "a9649d67563e43fe8fcb3063de2aebbf8709d57273389d51abf76cf6b8582319",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-retest-20261228/runs/accelerator-tables-S1+score-M-s3": {
+   "run": "student-retest-20261228/runs/accelerator-tables-S1+score-M-s3",
+   "step": 10941,
+   "checkpoint_sha256": "b866c635776f2039c166b8058d83027d9519035f5e7926525aab9e87ce1ee6b6",
+   "dev_step_sha256": "c9ceba5e6beca4b66756c5fbef3dddd2559afaae8ce73d1cc55c353b48bdff5c",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-retest-20261228/runs/correlated_signal-tables-S1+score-M-s4": {
+   "run": "student-retest-20261228/runs/correlated_signal-tables-S1+score-M-s4",
+   "step": 11197,
+   "checkpoint_sha256": "6f87ac664fb2c0c2fd7ca6bef87ef39d6fbc155a652a8a6abe7f546a0381b1eb",
+   "dev_step_sha256": "705d71c5899d07e69a3742e337b4dcb49cde7cc7eb3d07aabb89ec8ebf5e4201",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-retest-20261228/runs/max_speedometer-tables-S1+score-M-s4": {
+   "run": "student-retest-20261228/runs/max_speedometer-tables-S1+score-M-s4",
+   "step": 11325,
+   "checkpoint_sha256": "2db9f90ce9731325550146a71ea3fe963d71685e634da02e9c213930047e4761",
+   "dev_step_sha256": "ec20df81524c80a30fbf4970d1660c7747a2030689d3fad15d29bb343ac0b38f",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-retest-20261228/runs/reverse_light_off-tables-S1+score-M-s4": {
+   "run": "student-retest-20261228/runs/reverse_light_off-tables-S1+score-M-s4",
+   "step": 11965,
+   "checkpoint_sha256": "93d3345088bdcf44d885676e3f140230aa4658567e824ef0a596ed2a3768fbee",
+   "dev_step_sha256": "5a56df8deb98c6ff9e632c8651b7a7a2ff38def82f57dde6fcaac94745d8e033",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-retest-20261228/runs/reverse_light_on-tables-S1+score-M-s4": {
+   "run": "student-retest-20261228/runs/reverse_light_on-tables-S1+score-M-s4",
+   "step": 11581,
+   "checkpoint_sha256": "84766056bd4897c3c37800eda600f01e95721efadf6130274f9cf617229eafc0",
+   "dev_step_sha256": "9ecf443d12dd27176ac107b9be25239cf5404541c2de2d822e275d23f1be4ec6",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-retest-20261228/runs/fuzzing-tables-S1+score-M-s4": {
+   "run": "student-retest-20261228/runs/fuzzing-tables-S1+score-M-s4",
+   "step": 11581,
+   "checkpoint_sha256": "515018b9518f1009e8e140601230ebc15dd6f554bbd84d376a165fee85a8e552",
+   "dev_step_sha256": "da272c3a9797f31a0883aa509ec8c02b1d98a73c26cd013f544aeb2430010dcb",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-retest-20261228/runs/accelerator-tables-S1+score-M-s4": {
+   "run": "student-retest-20261228/runs/accelerator-tables-S1+score-M-s4",
+   "step": 10813,
+   "checkpoint_sha256": "77a72c1f3e7d94699d87bd90093d654692e372be5b8b7190a28176a0b7d37019",
+   "dev_step_sha256": "c292ca9b0555ed83b47fb795af9533e767ab12e796bbee47ce9db122a3629603",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-fm-guided-20261129/C2-loo/correlated_signal-S1+score-M-s0": {
+   "run": "student-fm-guided-20261129/C2-loo/correlated_signal-S1+score-M-s0",
+   "step": 11837,
+   "checkpoint_sha256": "ba33dd8d3020a8ed5b142347c1ea8eec12196b76c4646df2c2964d7390c7aca8",
+   "dev_step_sha256": "36d88a50f69e46f30e48ff36744a0ea57bca64701770a09b48857d0855540ecf",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-fm-guided-20261129/C2-loo/correlated_signal-S1+score-M-s1": {
+   "run": "student-fm-guided-20261129/C2-loo/correlated_signal-S1+score-M-s1",
+   "step": 12349,
+   "checkpoint_sha256": "ffe01776c9a91ae0454f2430aad95669ea3d7f928c72adf19ca27775534ba8ac",
+   "dev_step_sha256": "ba0678837e635677a2750d79e7b5dfdf55d2440f12a0860b88b4070192ec8522",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-fm-guided-20261129/C2-loo/correlated_signal-S1+score-M-s2": {
+   "run": "student-fm-guided-20261129/C2-loo/correlated_signal-S1+score-M-s2",
+   "step": 12605,
+   "checkpoint_sha256": "916cb6154a689882238b3db022c9a10d687cfcee7657b642ef0aeb87415378c9",
+   "dev_step_sha256": "8df7503b4d776ccdd51f70c0fa94127739fe662bdcd334090a3865986ba3324e",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-fm-guided-20261129/C2-loo/correlated_signal-S1+score-M-s3": {
+   "run": "student-fm-guided-20261129/C2-loo/correlated_signal-S1+score-M-s3",
+   "step": 12221,
+   "checkpoint_sha256": "71f125ba87ec24234d6516e6bc58e5ac9c68d65dc7c3608d5216b8849a373a3f",
+   "dev_step_sha256": "9a98f81c6164d2eddf86f770f141bf86ca5a7288be9d144e6bc437a9e8190733",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-fm-guided-20261129/C2-loo/correlated_signal-S1+score-M-s4": {
+   "run": "student-fm-guided-20261129/C2-loo/correlated_signal-S1+score-M-s4",
+   "step": 10941,
+   "checkpoint_sha256": "906d3b5170fafe932ff4f1f2518518d541dc5b16dc4abf47437e60eaf4d5580e",
+   "dev_step_sha256": "9d5f608f2f3bf0b99a2df453d74027b2bfede6792cbb8988f8f78ef062f34007",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-fm-guided-20261129/C2-loo/max_speedometer-S1+score-M-s0": {
+   "run": "student-fm-guided-20261129/C2-loo/max_speedometer-S1+score-M-s0",
+   "step": 11965,
+   "checkpoint_sha256": "834078b2e5865974e3bc7e8c4b2b53179e6ef97ee6816f52cb35391c2a048f94",
+   "dev_step_sha256": "28513342e49d91d8a29926d8b052bdf39160673b405072ded3112b6822bdc0bc",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-fm-guided-20261129/C2-loo/max_speedometer-S1+score-M-s1": {
+   "run": "student-fm-guided-20261129/C2-loo/max_speedometer-S1+score-M-s1",
+   "step": 12093,
+   "checkpoint_sha256": "9b067a77b28b694f185f1128ff014dc28a1165a427bad452549f93847e76ad13",
+   "dev_step_sha256": "1d09c1253532491dc40b74c4c9d29c90dcb7581681dfa703bfc43d3314d06a75",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-fm-guided-20261129/C2-loo/max_speedometer-S1+score-M-s2": {
+   "run": "student-fm-guided-20261129/C2-loo/max_speedometer-S1+score-M-s2",
+   "step": 12605,
+   "checkpoint_sha256": "b403ac62fae02d433ff8cbc74e8fd297542f0c01b1e66ffad22c4d28154ad674",
+   "dev_step_sha256": "e0c3c8859e026af52727daa7311ac96628ad1f619109cea30f9afcfb6583a1cc",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-fm-guided-20261129/C2-loo/max_speedometer-S1+score-M-s3": {
+   "run": "student-fm-guided-20261129/C2-loo/max_speedometer-S1+score-M-s3",
+   "step": 10941,
+   "checkpoint_sha256": "925bf9e09d4c72b009e1117bd3a993c9b48bc25d58caf7d021e74be16fadade2",
+   "dev_step_sha256": "aa012ba8b86b56b96646d9e97e94197704b5bf0f1a27bdb87fd4a5d48121e273",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-fm-guided-20261129/C2-loo/max_speedometer-S1+score-M-s4": {
+   "run": "student-fm-guided-20261129/C2-loo/max_speedometer-S1+score-M-s4",
+   "step": 11069,
+   "checkpoint_sha256": "0aebfc931846e610c7a7d8115fe2a66114b97ca30f3db2dfdeb77b3d600e26c7",
+   "dev_step_sha256": "efea680161ae31f0d6987eabba75a01a711aff44578f6631ed62a4f3f23f7f13",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-fm-guided-20261129/C2-loo/reverse_light_off-S1+score-M-s0": {
+   "run": "student-fm-guided-20261129/C2-loo/reverse_light_off-S1+score-M-s0",
+   "step": 11709,
+   "checkpoint_sha256": "af4dd9a39b143fe7a4f606a85d877460b723ae47a5af0658d0c444798e02f0aa",
+   "dev_step_sha256": "f1ae8c8f3b206146cb2fd9cefbc3d64239b9a0d190574ee500e5001f0ac52932",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-fm-guided-20261129/C2-loo/reverse_light_off-S1+score-M-s1": {
+   "run": "student-fm-guided-20261129/C2-loo/reverse_light_off-S1+score-M-s1",
+   "step": 12349,
+   "checkpoint_sha256": "683867088320f380a09fc87fe87eb49e3564eca5846c53c686e12ccd8216d12a",
+   "dev_step_sha256": "33606e6508a7028692c8bb0d70780acc44e651887a0172bd0610467145ae0597",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-fm-guided-20261129/C2-loo/reverse_light_off-S1+score-M-s2": {
+   "run": "student-fm-guided-20261129/C2-loo/reverse_light_off-S1+score-M-s2",
+   "step": 12605,
+   "checkpoint_sha256": "1de21a1c4fe3aebf1574263ab3c1a01af516fabc7fed5627824f189644a027d8",
+   "dev_step_sha256": "2a2974cd1b68bcc8b21545719716db9fcd761100381a5b08c3042dbe49c61409",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-fm-guided-20261129/C2-loo/reverse_light_off-S1+score-M-s3": {
+   "run": "student-fm-guided-20261129/C2-loo/reverse_light_off-S1+score-M-s3",
+   "step": 11069,
+   "checkpoint_sha256": "a8f3650dc5a056075084e7078446415ac60686b62c85adfc91ac536eea4762d5",
+   "dev_step_sha256": "03955ba58fab3641565430f8a49970d87a794a0ea40c3ed6474a8f68fa2601f6",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-fm-guided-20261129/C2-loo/reverse_light_off-S1+score-M-s4": {
+   "run": "student-fm-guided-20261129/C2-loo/reverse_light_off-S1+score-M-s4",
+   "step": 12477,
+   "checkpoint_sha256": "1c70c0514e0b22d7e764b137bf0d793e421a910a9bfab551843e7525a89f4c8a",
+   "dev_step_sha256": "554067f98b9bd4ecc1c4630275430148460b51a191f6badc3c334c71ae57b60f",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-fm-guided-20261129/C2-loo/reverse_light_on-S1+score-M-s0": {
+   "run": "student-fm-guided-20261129/C2-loo/reverse_light_on-S1+score-M-s0",
+   "step": 11837,
+   "checkpoint_sha256": "e9f31ce17398622a41396da798f0598ffa1d022d566c386492519872f543371b",
+   "dev_step_sha256": "5cdbb666a28157b02f931567df3b801480fd331586b2152e9d9473c4f2ed75ae",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-fm-guided-20261129/C2-loo/reverse_light_on-S1+score-M-s1": {
+   "run": "student-fm-guided-20261129/C2-loo/reverse_light_on-S1+score-M-s1",
+   "step": 12349,
+   "checkpoint_sha256": "8db0eb469a103059175bdae06e8e220f0716beb3cdaa80f20b6bc322f3ef0ec6",
+   "dev_step_sha256": "a06cb1f86068b7a763b9f56c670463c8052909a809b4ed34de54ce1d6d6c7461",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-fm-guided-20261129/C2-loo/reverse_light_on-S1+score-M-s2": {
+   "run": "student-fm-guided-20261129/C2-loo/reverse_light_on-S1+score-M-s2",
+   "step": 12349,
+   "checkpoint_sha256": "001b5a17e2e81b9bd0f79d621083ce66514c8368db2dccbacb9f3f7721ad262d",
+   "dev_step_sha256": "d014ac67be3d4cb57dcb14aaf357fab920ba33523fbd2379d31c8dba61ae615e",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-fm-guided-20261129/C2-loo/reverse_light_on-S1+score-M-s3": {
+   "run": "student-fm-guided-20261129/C2-loo/reverse_light_on-S1+score-M-s3",
+   "step": 10813,
+   "checkpoint_sha256": "572491dbdfd8c6bdbfa743819f92b2099871321b6ed655f4c1c8f36a3dac3f42",
+   "dev_step_sha256": "1a5e2a3918d55bbadf78cc904aa747d0f658b824dd7149806851c9ffbd535194",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-fm-guided-20261129/C2-loo/reverse_light_on-S1+score-M-s4": {
+   "run": "student-fm-guided-20261129/C2-loo/reverse_light_on-S1+score-M-s4",
+   "step": 10941,
+   "checkpoint_sha256": "9347e3f05c30955ffa1096088b236a590889ef97d25baf61e333b2e9c5aa03cf",
+   "dev_step_sha256": "b5de6d6686a5847eca3d87cd4cb3141da055d0acf0965b3b98bde6e4a5892802",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-fm-guided-20261129/C2-loo/fuzzing-S1+score-M-s0": {
+   "run": "student-fm-guided-20261129/C2-loo/fuzzing-S1+score-M-s0",
+   "step": 11965,
+   "checkpoint_sha256": "dd5d945524cd5654b50733a13a0412436c6a9f98b4bdd0b756ed3ece65bcd390",
+   "dev_step_sha256": "15642f6e5b7dcc6f6c882f2a945c764665d7ef817f2b39d450f0436be82140f5",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-fm-guided-20261129/C2-loo/fuzzing-S1+score-M-s1": {
+   "run": "student-fm-guided-20261129/C2-loo/fuzzing-S1+score-M-s1",
+   "step": 12477,
+   "checkpoint_sha256": "718a91da0db7cd7065fa7e263cdaae79a2e7b0a434e81250d301e7dc1859fba4",
+   "dev_step_sha256": "79f459b79c52990df2c0e8cea77ce77f34166dd77d2736e69b35b74078c52a51",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-fm-guided-20261129/C2-loo/fuzzing-S1+score-M-s2": {
+   "run": "student-fm-guided-20261129/C2-loo/fuzzing-S1+score-M-s2",
+   "step": 12605,
+   "checkpoint_sha256": "8c0f5d3c7987bd410550f77e6c50d5d5edc4a9e2e367140807265549fe51e4c1",
+   "dev_step_sha256": "adddfc6f05f2fdcf30a4beba3817da339e03f9eaadf48295f700ad3a0e498fd5",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-fm-guided-20261129/C2-loo/fuzzing-S1+score-M-s3": {
+   "run": "student-fm-guided-20261129/C2-loo/fuzzing-S1+score-M-s3",
+   "step": 11325,
+   "checkpoint_sha256": "e59eba01add0605f1d8081adacf4f29844c2731d436df74ebb167a419c5fff1b",
+   "dev_step_sha256": "d82a8e8c7dacdf063c9da4330aa95dcc274e1d75d2ba3e138168082ed7fb44c9",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-fm-guided-20261129/C2-loo/fuzzing-S1+score-M-s4": {
+   "run": "student-fm-guided-20261129/C2-loo/fuzzing-S1+score-M-s4",
+   "step": 11709,
+   "checkpoint_sha256": "775a9e1b4e8a95ac3bf8c07161a208799ae34185c05b9f40028fe4750d9d61da",
+   "dev_step_sha256": "3b97a62ec78155d1608b71e9e5e7fa9ba5447d7e6501cb376fbdc8db9b9ea120",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-fm-guided-20261129/C2-loo/accelerator-S1+score-M-s0": {
+   "run": "student-fm-guided-20261129/C2-loo/accelerator-S1+score-M-s0",
+   "step": 10685,
+   "checkpoint_sha256": "09fcc799c40b2638db79978044457033c01a9d43d70fd317cc782814bdb661aa",
+   "dev_step_sha256": "41f65e85148b0775293ca164bf8616bfcdd2208600500c7c03f6ee3741bdc95f",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-fm-guided-20261129/C2-loo/accelerator-S1+score-M-s1": {
+   "run": "student-fm-guided-20261129/C2-loo/accelerator-S1+score-M-s1",
+   "step": 12477,
+   "checkpoint_sha256": "334eaced3c2152cb56a81b6ea67702e3b756784ac701f3f93abef2be3c965eaf",
+   "dev_step_sha256": "61cd7f47664b28b98c65a6397f17ea0943369b45386e5650949074d10a87efac",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-fm-guided-20261129/C2-loo/accelerator-S1+score-M-s2": {
+   "run": "student-fm-guided-20261129/C2-loo/accelerator-S1+score-M-s2",
+   "step": 10813,
+   "checkpoint_sha256": "664c069ce970d0281b22dcdacf696835f9fc8a512c2b3b1a560925be5e591839",
+   "dev_step_sha256": "f9f9272489b98e85408ed030dc959cd7f9e28a43ac09ae52ea0b16e31f838175",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-fm-guided-20261129/C2-loo/accelerator-S1+score-M-s3": {
+   "run": "student-fm-guided-20261129/C2-loo/accelerator-S1+score-M-s3",
+   "step": 11837,
+   "checkpoint_sha256": "7a98683d77fc235ff96c81a94167a18dbe481b21b89af339f6f4ba8d2cc75ac2",
+   "dev_step_sha256": "66bc3645da0295c77001ca111e6f89ff51ffe1e7d0c3606dd37450f8519f62c7",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-fm-guided-20261129/C2-loo/accelerator-S1+score-M-s4": {
+   "run": "student-fm-guided-20261129/C2-loo/accelerator-S1+score-M-s4",
+   "step": 10941,
+   "checkpoint_sha256": "b71d9f177ef4cad8c3d15ccddf100f4763702c15b8ed3dcfa4375bbb887dea48",
+   "dev_step_sha256": "f1e53fb4164b77d72382b7ad95a1c830ca969c31ab6aea04e60aa4f8ebce4778",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-fm-guided-20261129/C2-loo/correlated_signal-main-M-s0": {
+   "run": "student-fm-guided-20261129/C2-loo/correlated_signal-main-M-s0",
+   "step": 11837,
+   "checkpoint_sha256": "0835657dd48e2c14699e7ff17b0f7743e587ce77571ef87979a09dcaa96fdd2f",
+   "dev_step_sha256": "ee0c0458ec268c07353d0f043b25dbbe3bf4c0a18ea8043dd144b2c7bcab768f",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-fm-guided-20261129/C2-loo/correlated_signal-main-M-s1": {
+   "run": "student-fm-guided-20261129/C2-loo/correlated_signal-main-M-s1",
+   "step": 12477,
+   "checkpoint_sha256": "a0c241e23ba143968741a7e7569495ae6109d32281de01ecf65b3d1dd52feb2d",
+   "dev_step_sha256": "f48c34b7f9e45267e334a73300384b41ccb5345b235d10ae882dbee06619034f",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-fm-guided-20261129/C2-loo/correlated_signal-main-M-s2": {
+   "run": "student-fm-guided-20261129/C2-loo/correlated_signal-main-M-s2",
+   "step": 11965,
+   "checkpoint_sha256": "a5b4df7f750400a31e8b602f1807ee7a34504518c78fad74ca72611ec115771c",
+   "dev_step_sha256": "22b897d61334d8a006d3af44e5c6e3b6125eed948357f1fa45731e5f9d97fb11",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-fm-guided-20261129/C2-loo/correlated_signal-main-M-s3": {
+   "run": "student-fm-guided-20261129/C2-loo/correlated_signal-main-M-s3",
+   "step": 11581,
+   "checkpoint_sha256": "7536efd7b6480c2201bfc85565f7b1486d6c9e8581e00d3687c434e62de833a6",
+   "dev_step_sha256": "fea6e0df4f5e189c321eb09fa0b923fb9147b5babb028d46989d00a7206bc6a8",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-fm-guided-20261129/C2-loo/correlated_signal-main-M-s4": {
+   "run": "student-fm-guided-20261129/C2-loo/correlated_signal-main-M-s4",
+   "step": 11453,
+   "checkpoint_sha256": "e64dd29cd0d63e04ec13f0425c573b129545e7c453aa793dbbd41a3ae0e299ee",
+   "dev_step_sha256": "f1396f5bd328120fce0564d01b6b28299fc3a66652a4b9488c92989b66b52593",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-fm-guided-20261129/C2-loo/max_speedometer-main-M-s0": {
+   "run": "student-fm-guided-20261129/C2-loo/max_speedometer-main-M-s0",
+   "step": 10685,
+   "checkpoint_sha256": "ddf5efbf032bbfd3806a2ac827050e5f614f52154639b05ac139a1b9481f5afe",
+   "dev_step_sha256": "757f1f96a1ba22ead56868a5a831b640748880fb047e6acf6e00a461090cf6a6",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-fm-guided-20261129/C2-loo/max_speedometer-main-M-s1": {
+   "run": "student-fm-guided-20261129/C2-loo/max_speedometer-main-M-s1",
+   "step": 12477,
+   "checkpoint_sha256": "d346e7c6cbb0e76d3a46b339a19dd1041a1708f70d807b07a139c2d168528799",
+   "dev_step_sha256": "29120ca7b8bb2634ff7e265d57f02576f79192c46b8e6d745bd449260f3f919c",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-fm-guided-20261129/C2-loo/max_speedometer-main-M-s2": {
+   "run": "student-fm-guided-20261129/C2-loo/max_speedometer-main-M-s2",
+   "step": 11709,
+   "checkpoint_sha256": "dabef51a458e7c40fa92070f6b80494779a4dc43be29b8c138e3ef5d73539acf",
+   "dev_step_sha256": "713a23fea2e124425ac03e28a9bbb981a207291025975adbfd2ef5d892baf0b3",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-fm-guided-20261129/C2-loo/max_speedometer-main-M-s3": {
+   "run": "student-fm-guided-20261129/C2-loo/max_speedometer-main-M-s3",
+   "step": 11069,
+   "checkpoint_sha256": "8d02f3262aa0f6945bde652adfcde4d262f760ad647ed4a3899304acd5811404",
+   "dev_step_sha256": "6d26694c54f3fb4fffd5e8b7c7d2038bc617f5071afb54488dddd8132ebefdd7",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-fm-guided-20261129/C2-loo/max_speedometer-main-M-s4": {
+   "run": "student-fm-guided-20261129/C2-loo/max_speedometer-main-M-s4",
+   "step": 11069,
+   "checkpoint_sha256": "0789b8a55fccb46ef9e2ad6643fb043df5a7f3fd27e4eb5c81fb8feeadae819b",
+   "dev_step_sha256": "99f63a45e8a834b900e4a6d187306d39732ddd450ff050fd7bfe0544d90204c5",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-fm-guided-20261129/C2-loo/reverse_light_off-main-M-s0": {
+   "run": "student-fm-guided-20261129/C2-loo/reverse_light_off-main-M-s0",
+   "step": 12349,
+   "checkpoint_sha256": "81674cf0e651a08a6d49edf67f92da277c528b33d27f3b65d189da9d5745ec48",
+   "dev_step_sha256": "b7bdb8a905a2439c3ee11504618cf582644ab62a394c5ff5917cb609e8f88c0d",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-fm-guided-20261129/C2-loo/reverse_light_off-main-M-s1": {
+   "run": "student-fm-guided-20261129/C2-loo/reverse_light_off-main-M-s1",
+   "step": 11709,
+   "checkpoint_sha256": "920fb47f5bc8d97df47e014cdb70bc9ea21a5b1c72c79bcc6f082f694848cac4",
+   "dev_step_sha256": "af069adce589522ff5fb882e5b7cd9a862cb09288d7f08905226b136ea2e32d8",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-fm-guided-20261129/C2-loo/reverse_light_off-main-M-s2": {
+   "run": "student-fm-guided-20261129/C2-loo/reverse_light_off-main-M-s2",
+   "step": 11709,
+   "checkpoint_sha256": "41a0c4c39f6e5c4af73e3d9f410bd0ea521e3f3d2a78f949054a8b298b84a8dc",
+   "dev_step_sha256": "f630b5ca4b23e3c63f30a87a8ae2d83709b27660654c9cc1dde4adfa4126843f",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-fm-guided-20261129/C2-loo/reverse_light_off-main-M-s3": {
+   "run": "student-fm-guided-20261129/C2-loo/reverse_light_off-main-M-s3",
+   "step": 12221,
+   "checkpoint_sha256": "268a4e4e38ba49f62034c5e619776d91ef161d24ddaff7feb3a99097e2e95315",
+   "dev_step_sha256": "fce2846331adb7356d67f7eaf691a024b7d633bc5bb5fc1dbf6dc795cd059252",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-fm-guided-20261129/C2-loo/reverse_light_off-main-M-s4": {
+   "run": "student-fm-guided-20261129/C2-loo/reverse_light_off-main-M-s4",
+   "step": 12349,
+   "checkpoint_sha256": "ad074a8865429aa3adb28d71f4efd67cf83170d9c96290335a94c5f3e39ee27e",
+   "dev_step_sha256": "7f3007bc1e4bf50b4cfca663d563ac7874c9ac2439f0e255ba98636e745ef4c2",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-fm-guided-20261129/C2-loo/reverse_light_on-main-M-s0": {
+   "run": "student-fm-guided-20261129/C2-loo/reverse_light_on-main-M-s0",
+   "step": 12477,
+   "checkpoint_sha256": "263f458731e4187ccc76a4e9df9fad106cecab696afd878708d52fcba1170ad1",
+   "dev_step_sha256": "f8a2a0dbcf31d3b4f76de7bf26f1598727b47b4f9c48c65d5a8d6fdaab5b81c2",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-fm-guided-20261129/C2-loo/reverse_light_on-main-M-s1": {
+   "run": "student-fm-guided-20261129/C2-loo/reverse_light_on-main-M-s1",
+   "step": 11197,
+   "checkpoint_sha256": "12a77776d503842b06e13f4eadbd0f01fb6232f0406b7f696328ae62b6f2c9d0",
+   "dev_step_sha256": "46bf0dab17ec18c0f83c636d4bc92997e904fbf4046e5f577964987a41f7fad2",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-fm-guided-20261129/C2-loo/reverse_light_on-main-M-s2": {
+   "run": "student-fm-guided-20261129/C2-loo/reverse_light_on-main-M-s2",
+   "step": 12477,
+   "checkpoint_sha256": "adc1131a1bda342e6cbd0fe6a1b542b363bf61567b1e66031929f2f6c000dd62",
+   "dev_step_sha256": "d2bd2fd10b3e584e2933a7456176588983bb95e02f76e981c97dbf54dff7fb34",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-fm-guided-20261129/C2-loo/reverse_light_on-main-M-s3": {
+   "run": "student-fm-guided-20261129/C2-loo/reverse_light_on-main-M-s3",
+   "step": 12093,
+   "checkpoint_sha256": "01078114e868073a259bdb50b433faf83baec90c3a5e5c44157499ff95a851b6",
+   "dev_step_sha256": "d03ddfa5ed4e9b9ead627758a74fcac79e4ac7b7d4bebb553e92fece2a5e891d",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-fm-guided-20261129/C2-loo/reverse_light_on-main-M-s4": {
+   "run": "student-fm-guided-20261129/C2-loo/reverse_light_on-main-M-s4",
+   "step": 11581,
+   "checkpoint_sha256": "9b06e65e0761989c396a3b3d251291c63cb558538ada5523acc752965a1a5634",
+   "dev_step_sha256": "6a32f20ce6930feead0015b0d0c6c0561f63a08ee39440ba7be8fa7281ca59cc",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-fm-guided-20261129/C2-loo/fuzzing-main-M-s0": {
+   "run": "student-fm-guided-20261129/C2-loo/fuzzing-main-M-s0",
+   "step": 12093,
+   "checkpoint_sha256": "a1736aa9e30daa7327078267fc512a955d99acf5c08fa7cdb67cfcc2f3fd73ff",
+   "dev_step_sha256": "c2c279acc82fdcca53f11a0e7d0f0fa2cbffa9de93f636ca4e91a8bb5df286b8",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-fm-guided-20261129/C2-loo/fuzzing-main-M-s1": {
+   "run": "student-fm-guided-20261129/C2-loo/fuzzing-main-M-s1",
+   "step": 10941,
+   "checkpoint_sha256": "f0549408aa07f3667584a167ca8723584c29fbed53c18e098b0240e58ba403e1",
+   "dev_step_sha256": "c247ba33ced5f45d713c72666d844354bcf4b6c9dde297e85a7e75664d79e10f",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-fm-guided-20261129/C2-loo/fuzzing-main-M-s2": {
+   "run": "student-fm-guided-20261129/C2-loo/fuzzing-main-M-s2",
+   "step": 12605,
+   "checkpoint_sha256": "61ca6903ce95a9caf8f3c1f381a855dc3b9182703aa4c45018a707f6049fd8dd",
+   "dev_step_sha256": "5d5985312376373f0c2fbf5506dd4c20e439396306e4ddf95cef43b850e3bdba",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-fm-guided-20261129/C2-loo/fuzzing-main-M-s3": {
+   "run": "student-fm-guided-20261129/C2-loo/fuzzing-main-M-s3",
+   "step": 12221,
+   "checkpoint_sha256": "66af5e491f386669fb5dfac69ae6e29ac4079ac65f9990cd218f6e1825b505d8",
+   "dev_step_sha256": "5171cdaf2e7978b1f9fe90a3f371a145b0aee237d8f46d1f713f5554edbccfbc",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-fm-guided-20261129/C2-loo/fuzzing-main-M-s4": {
+   "run": "student-fm-guided-20261129/C2-loo/fuzzing-main-M-s4",
+   "step": 12477,
+   "checkpoint_sha256": "e403aa09fb52b61b9ab022f09a09bcf9acb478419f85721bec3ea1d0e4ccaf91",
+   "dev_step_sha256": "33d578c40d8ed8e8252e98cb0b9648dfcc71ed35aeb264b5034493197ccc47f4",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-fm-guided-20261129/C2-loo/accelerator-main-M-s0": {
+   "run": "student-fm-guided-20261129/C2-loo/accelerator-main-M-s0",
+   "step": 11197,
+   "checkpoint_sha256": "503471f7f8a5069d7fcfaf2ba51fac13f1c339f742290d8ac68dd507928f2870",
+   "dev_step_sha256": "a0ba7cc4859f7a75d8cf1594885e0d7d8245a12dc2d22bc31d08528299f1c913",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-fm-guided-20261129/C2-loo/accelerator-main-M-s1": {
+   "run": "student-fm-guided-20261129/C2-loo/accelerator-main-M-s1",
+   "step": 11837,
+   "checkpoint_sha256": "946580bdd97ec6a6d8a32d233f651d3a2c123f8d2a1d5a18433ee43c935a9ca7",
+   "dev_step_sha256": "7336bf4151c80cbc2f2819beba07cc8d60cd73ac6e35a8486db76d5bcca27b5c",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-fm-guided-20261129/C2-loo/accelerator-main-M-s2": {
+   "run": "student-fm-guided-20261129/C2-loo/accelerator-main-M-s2",
+   "step": 10813,
+   "checkpoint_sha256": "db6e1c8fbe41aa67342f94a20e4ea703ee6d2572b1869c183aae9a9159cd55ad",
+   "dev_step_sha256": "6fae18714e3e2473d203479768b5ca0af8aade8effb8c4e0e9d8d27bda9cf0c7",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-fm-guided-20261129/C2-loo/accelerator-main-M-s3": {
+   "run": "student-fm-guided-20261129/C2-loo/accelerator-main-M-s3",
+   "step": 10685,
+   "checkpoint_sha256": "b4f39f8d673127f955061399e8b7e6592bed353f3b313493b5ff30d6f91f68b2",
+   "dev_step_sha256": "75eedf36ce3811a5b43f4327b02a0ff1e3ee2279c2c8ff04ee076310c3dfdd8d",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-fm-guided-20261129/C2-loo/accelerator-main-M-s4": {
+   "run": "student-fm-guided-20261129/C2-loo/accelerator-main-M-s4",
+   "step": 12221,
+   "checkpoint_sha256": "686e02bb06e4b10927781eb4fac491bc070156bfe541629681ecbed7c02c5767",
+   "dev_step_sha256": "bd04452f536e2a616896fd3ed0940f5d25af527542800f842f27269646afc197",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-dense-20261229/runs/S1+dense-M-s0@last": {
+   "run": "student-dense-20261229/runs/S1+dense-M-s0",
+   "step": 12605,
+   "checkpoint_sha256": "ae16d6ee5fe23948389bf72663306d07da251e87156a3914e651b5444eb75bbe",
+   "dev_step_sha256": "0119450e0836af917dda46af832cea00cdb99e63ac1501e5afe24304413e2c62",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-dense-20261229/runs/S1+dense-M-s1@last": {
+   "run": "student-dense-20261229/runs/S1+dense-M-s1",
+   "step": 12605,
+   "checkpoint_sha256": "c87095e464f7b870221603906c14a588e981a3fafe10a5a195602c8472d4b67e",
+   "dev_step_sha256": "9d84d45a271ff7b9abe41ac3634569605a7d65195fa12f334509fc923b0205c3",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-dense-20261229/runs/S1+dense-M-s2@last": {
+   "run": "student-dense-20261229/runs/S1+dense-M-s2",
+   "step": 12605,
+   "checkpoint_sha256": "c68895b2a7dd7352a41ad5a01c388ea333aa5853bbbed85a9271a41315dc0031",
+   "dev_step_sha256": "9344d814ed1d4515f1caa0235d107a95f88a5ca4b53fe6d1470b3cccc7ba9d02",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-dense-20261229/runs/S1+dense-M-s3@last": {
+   "run": "student-dense-20261229/runs/S1+dense-M-s3",
+   "step": 12605,
+   "checkpoint_sha256": "71e3e7319b98299d68c3601c38da9ec9fe5239c84d10a47fc9a66edb8c953403",
+   "dev_step_sha256": "dbb303017c2b7b79939dd3072ffd73cfa830a560990463bd67c4560ac627ee43",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-dense-20261229/runs/S1+dense-M-s4@last": {
+   "run": "student-dense-20261229/runs/S1+dense-M-s4",
+   "step": 12605,
+   "checkpoint_sha256": "c4da0fd8e9aac6c9672bce32d65827a6fb411b3309cacbaa318916d0a0502a02",
+   "dev_step_sha256": "38510cdd88aed6dc809c89a1da244350e3b1a7846e7b3c61089f9ce58ed7416d",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-rerun-20261219/seen/s-dense-s0@last": {
+   "run": "student-rerun-20261219/seen/s-dense-s0",
+   "step": 12605,
+   "checkpoint_sha256": "ddd12d6170d93843a12e8f14c4706c9527b16d150ae3acdcdaea44efffcddaea",
+   "dev_step_sha256": "fd97663666eb286133a1a30340e63200f598485fb312b34443cde3fe31fc1551",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-rerun-20261219/seen/s-dense-s1@last": {
+   "run": "student-rerun-20261219/seen/s-dense-s1",
+   "step": 12605,
+   "checkpoint_sha256": "4f17ac6202b7cc3e8c12e41a213a9bf471ac436f39c3c6bfcf34307dfc1722d3",
+   "dev_step_sha256": "529f3a1f9c6ccca3db551a5b9269a31d87b7939b3e796b9965faa6e6b2b691fa",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-rerun-20261219/seen/s-dense-s2@last": {
+   "run": "student-rerun-20261219/seen/s-dense-s2",
+   "step": 12605,
+   "checkpoint_sha256": "ba5c9fb05ec6ee2e87fb4fc528f734363d5313df910af8d1bf33f1c0fcce3ed3",
+   "dev_step_sha256": "bcc76e0298fc9f909437f8a32b54e25abf36553d15a65e58582490501183006f",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-dense-20261229/runs/main-dense-M-s3@last": {
+   "run": "student-dense-20261229/runs/main-dense-M-s3",
+   "step": 12605,
+   "checkpoint_sha256": "f374fb38c3db3e098d185a760487b6a53d9728d50367a969b7ead62645fdcedc",
+   "dev_step_sha256": "cd6e497b81949511b6ad351838433a4b04e11746c01e54965e0827bac93d5b86",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-dense-20261229/runs/main-dense-M-s4@last": {
+   "run": "student-dense-20261229/runs/main-dense-M-s4",
+   "step": 12605,
+   "checkpoint_sha256": "dc91ea74817de7642bb01fb79f9c856057c3676d866520476a3ce639d52e3532",
+   "dev_step_sha256": "75d57521b82888cbf9f89b87649d904e5d429073aef5de31a0c6814186bce41b",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-fm-guided-20261129/C1b/C-M-s0@last": {
+   "run": "student-fm-guided-20261129/C1b/C-M-s0",
+   "step": 12605,
+   "checkpoint_sha256": "6039d6c44b907b4707accfde77689cc2bda27f89a42dbb3a2f7623bc660ed727",
+   "dev_step_sha256": "45dd1199516b9c03e9aacc85a99dcfc17f31916d75cb1dfd4b5f6031259126df",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-fm-guided-20261129/C1b/C-M-s1@last": {
+   "run": "student-fm-guided-20261129/C1b/C-M-s1",
+   "step": 12605,
+   "checkpoint_sha256": "d213d50c0612aa60c017eb493de588f8f2368dc1eca7c5ed53db551a584129e1",
+   "dev_step_sha256": "0c3666af6fd00f12b9e038b948a7c18c4fc177d97941eba292e60fa22c40325c",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-fm-guided-20261129/C1b/C-M-s2@last": {
+   "run": "student-fm-guided-20261129/C1b/C-M-s2",
+   "step": 12605,
+   "checkpoint_sha256": "d9cdcbbb35130775a9310e167c5a83956c6909f9f2b1356b65aad312304bfaeb",
+   "dev_step_sha256": "d56429aa10487e231252987eb1cd28fc77862ee59ecb9a478e56491b36de0f4d",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-retest-20261228/runs/C-M-s3@last": {
+   "run": "student-retest-20261228/runs/C-M-s3",
+   "step": 12605,
+   "checkpoint_sha256": "62da636f8116e1a8c778343c0c5aba88649efb4d3a19160b00873b8786274e6b",
+   "dev_step_sha256": "ef21fbd823a8f1476d1494bbd01d1c96eaa54f97207a982bd1d1c7dfe4bfaa0c",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-retest-20261228/runs/C-M-s4@last": {
+   "run": "student-retest-20261228/runs/C-M-s4",
+   "step": 12605,
+   "checkpoint_sha256": "77e162a117abba4bb485a62b75e65d5f17bdff625688008508367ae07988584e",
+   "dev_step_sha256": "46b6d4b847b344bb296196b813315e73c8bb4c1e2e17a762112258f433775c79",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-fm-guided-20261129/C1b/S1-M-s0@last": {
+   "run": "student-fm-guided-20261129/C1b/S1-M-s0",
+   "step": 10557,
+   "checkpoint_sha256": "8d654792c70691e9b58a2d235ca438ac77008737d71fe0cbe1e7b6e356c7e6b6",
+   "dev_step_sha256": "5eb8fa9caf6d30ac9e7b83940993dbbf765ab55870d7ac50e677ce2db1623816",
+   "largest_gap": {
+    "fill": 0.0
+   }
+  },
+  "student-fm-guided-20261129/C1b/S1-M-s1@last": {
+   "run": "student-fm-guided-20261129/C1b/S1-M-s1",
+   "step": 10557,
+   "checkpoint_sha256": "0e373adf895f6ede2c17a3949b31816a7c46e29e7ea7a38926dcabb140315de5",
+   "dev_step_sha256": "919d11a0deefaa3bf12e6ab932d516d6b47f83ea670e99f5837021ee72638ed2",
+   "largest_gap": {
+    "fill": 0.0
+   }
+  },
+  "student-fm-guided-20261129/C1b/S1-M-s2@last": {
+   "run": "student-fm-guided-20261129/C1b/S1-M-s2",
+   "step": 10557,
+   "checkpoint_sha256": "ef08af68c5c274d44c3c7f7b9c251b39ade8600efdeff3c33314d18d55c71c44",
+   "dev_step_sha256": "a082bb2599147c388f6300904e8371c524f8eabcccd20045b5a919658255b1f8",
+   "largest_gap": {
+    "fill": 0.0
+   }
+  },
+  "student-retest-20261228/runs/S1-M-s3@last": {
+   "run": "student-retest-20261228/runs/S1-M-s3",
+   "step": 10557,
+   "checkpoint_sha256": "b906866a18be05f310d9e9ca3e52b0f770c4332d246b50a069f98c70147ab5b1",
+   "dev_step_sha256": "e281c79448913b48eb1e338a45509e0a46e3a513b48c8f835c2cb9f51594f51f",
+   "largest_gap": {
+    "fill": 0.0
+   }
+  },
+  "student-retest-20261228/runs/S1-M-s4@last": {
+   "run": "student-retest-20261228/runs/S1-M-s4",
+   "step": 10557,
+   "checkpoint_sha256": "569dee95c457c91a26f48b118ea7f1bef26a3807ffc1fed43289489229498a22",
+   "dev_step_sha256": "c8594581413fd669c79bdd2b565ff31dfaddc8d0db233069a25ca018f35ded70",
+   "largest_gap": {
+    "fill": 0.0
+   }
+  },
+  "student-fm-guided-20261129/C1b/C-M-s0": {
+   "run": "student-fm-guided-20261129/C1b/C-M-s0",
+   "step": 10941,
+   "checkpoint_sha256": "30db3ac01552c9f832051e4fb4c5044945363d26feb79684818183ad644c6f5a",
+   "dev_step_sha256": "b40da805d34c21cbaca00462d274f91dcf10810c8a9a9eab951643bb5a49756e",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-fm-guided-20261129/C1b/C-M-s1": {
+   "run": "student-fm-guided-20261129/C1b/C-M-s1",
+   "step": 12349,
+   "checkpoint_sha256": "830356a154a0d6b68821d2f63312ead9d69085e0c018ed2e78595e7198cd6e9e",
+   "dev_step_sha256": "180354fa842892323eadaaa48e7f90df463d8e49705674d805da95318b449b3f",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-fm-guided-20261129/C1b/C-M-s2": {
+   "run": "student-fm-guided-20261129/C1b/C-M-s2",
+   "step": 11581,
+   "checkpoint_sha256": "93440b060fc6cac25b7edc615c90878759a4a1b59c3aa09dc3a7e66db631cf76",
+   "dev_step_sha256": "3e7cd7f7c62201f8adfb26aeda61da568fc73b4e4aded5973cdc2f75e5d80bb0",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-fm-guided-20261129/C1b/S1-M-s0": {
+   "run": "student-fm-guided-20261129/C1b/S1-M-s0",
+   "step": 10557,
+   "checkpoint_sha256": "8d654792c70691e9b58a2d235ca438ac77008737d71fe0cbe1e7b6e356c7e6b6",
+   "dev_step_sha256": "5eb8fa9caf6d30ac9e7b83940993dbbf765ab55870d7ac50e677ce2db1623816",
+   "largest_gap": {
+    "fill": 0.0
+   }
+  },
+  "student-fm-guided-20261129/C1b/S1-M-s1": {
+   "run": "student-fm-guided-20261129/C1b/S1-M-s1",
+   "step": 10557,
+   "checkpoint_sha256": "0e373adf895f6ede2c17a3949b31816a7c46e29e7ea7a38926dcabb140315de5",
+   "dev_step_sha256": "919d11a0deefaa3bf12e6ab932d516d6b47f83ea670e99f5837021ee72638ed2",
+   "largest_gap": {
+    "fill": 0.0
+   }
+  },
+  "student-fm-guided-20261129/C1b/S1-M-s2": {
+   "run": "student-fm-guided-20261129/C1b/S1-M-s2",
+   "step": 10548,
+   "checkpoint_sha256": "48d10a1ad695cbb56d08d3c998c69c1175359bf2fa68f7c509f32127f7782ad0",
+   "dev_step_sha256": "7b049c75708fce782919234e81e1b8104e2f4bfccd13e5c4495afbe524f218b4",
+   "largest_gap": {
+    "fill": 0.0
+   }
+  },
+  "student-rerun-20261219/seen/s-dense-s0": {
+   "run": "student-rerun-20261219/seen/s-dense-s0",
+   "step": 11709,
+   "checkpoint_sha256": "71f526eaa2c729f3bca314c1ed8a976b8e8f44fb20daa007eae3481eda114bd8",
+   "dev_step_sha256": "ec2629f51bdf0c9bd08b0660ea342205de54c1241a35c43e876a16a0a629d041",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-rerun-20261219/seen/s-dense-s1": {
+   "run": "student-rerun-20261219/seen/s-dense-s1",
+   "step": 12093,
+   "checkpoint_sha256": "8f248772838b0a560d14b47d9a46473a8ee558fc0ff30be54d3f6b5256d730b7",
+   "dev_step_sha256": "a0fc4b27cef91c39898b6b46a4a5545a8267ea283627e165537051c811299697",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-rerun-20261219/seen/s-dense-s2": {
+   "run": "student-rerun-20261219/seen/s-dense-s2",
+   "step": 11965,
+   "checkpoint_sha256": "f62fb7943ff2ac14995fead49d90bd76adaab1f705fbff762103f0e2efd770b5",
+   "dev_step_sha256": "4a7951c36d5d372b9212ffa12093fe3922ce8375117a718628227df94a106a9e",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-fm-guided-20261129/C1b/S1+score-M-s0": {
+   "run": "student-fm-guided-20261129/C1b/S1+score-M-s0",
+   "step": 11709,
+   "checkpoint_sha256": "8ff34e272ec91db0275b7ff5d07307a5d4b33e5f1d7af883937cfcd3b8216c0d",
+   "dev_step_sha256": "d139634fa7f36f82bb37358566ad0de216ddc10cbeb0895ab6c32df61df5f60c",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-fm-guided-20261129/C1b/S1+score-M-s1": {
+   "run": "student-fm-guided-20261129/C1b/S1+score-M-s1",
+   "step": 11965,
+   "checkpoint_sha256": "e1b8417766c3c7c5cba792503259921718a568abadc6db6a43805ada33f1befd",
+   "dev_step_sha256": "830ea9ffce498e7f21ebcc254e7226f84fa7ee681ef82c664a48d815f10d66de",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-fm-guided-20261129/C1b/S1+score-M-s2": {
+   "run": "student-fm-guided-20261129/C1b/S1+score-M-s2",
+   "step": 11581,
+   "checkpoint_sha256": "d2c09b4b66d3461f580f2e9a2120847c4103779abdf1bc93762006eb8333495f",
+   "dev_step_sha256": "ec95bc1b2c5562cba9ab5668e3726840308c4e049493170273a97f3936ff8d13",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-fm-guided-20261129/C1b/main-M-s0": {
+   "run": "student-fm-guided-20261129/C1b/main-M-s0",
+   "step": 12221,
+   "checkpoint_sha256": "ee76670e4fe8d0be4c5ecf6e6ab5b8611d9acfd931c574a31692b65ffb94335b",
+   "dev_step_sha256": "875170bb5e750e4ef83772591a60036b4f0229dd64163cc84ced64971ac49a6e",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-fm-guided-20261129/C1b/main-M-s1": {
+   "run": "student-fm-guided-20261129/C1b/main-M-s1",
+   "step": 11965,
+   "checkpoint_sha256": "73e0618fe1496c353bc1268e554a51a58a2d0beccf161f30da5a7ff9133bffe3",
+   "dev_step_sha256": "475161287a6de4c7e655936192c18525657e135d23e8e25a00c1c74c4fa12fa4",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  },
+  "student-fm-guided-20261129/C1b/main-M-s2": {
+   "run": "student-fm-guided-20261129/C1b/main-M-s2",
+   "step": 11837,
+   "checkpoint_sha256": "6228c80fcac3e0567ef7f937571c7f2811c851a076be8a4cd397c0d64508410f",
+   "dev_step_sha256": "c708b8462b2747d624637b6fbfbcd5d60ff31b6d43171c2757be8cb204ea97c8",
+   "largest_gap": {
+    "fill": 0.0,
+    "head": 0.0
+   }
+  }
+ }
+}

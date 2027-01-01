@@ -8,6 +8,16 @@
 
 | 資料夾 | 步驟 | 內容 |
 |---|---|---|
+| [platform-60-rounds-20270101/](platform-60-rounds-20270101/README.md) | 4.4-2 | 平台跑完 60 輪：每輪幾秒、每台車的 CPU、記憶體、流量，和伺服器、五台車的事件紀錄。跟模擬的比對、打分 1/2 補。[紀錄](../docs/steps/4.4-2-platform-60-rounds.md) |
+| [platform-check-20270101/](platform-check-20270101/README.md) | 4.4-1 | 平台跟單機模擬用真資料比 4 輪，逐位元一樣。[紀錄](../docs/steps/4.4-1-platform-vs-simulation.md) |
+| [student-score-parts-20270101/](student-score-parts-20270101/README.md) | 2.3-25 事後分析 | 學生模型的兩個分數拆開看：聯邦幫到的是填空，老師教的分數看不出差別；沒教過的攻擊要靠填空（集中練、藏起一類的證據）。沒有先登記。[紀錄](../docs/steps/2.3-25-student-federated.md) |
+| [student-federated-20270101/](student-federated-20270101/README.md) | 2.3-25 | 五台車的聯邦模擬 15 次（只考模擬考）：知識包在聯邦下有用、一起練讓別台車路況的誤報變少、AUROC 比集中練差不超過事先定的 0.01。`curves.json` 是 `C`、`D` 的曲線（第 5～50 輪每 5 輪一點，51～60 輪六點）。[紀錄](../docs/steps/2.3-25-student-federated.md) |
+| [student-followup-20270101/](student-followup-20270101/README.md) | 2.3-24 | 學生模型定案以後的補充（只考模擬考）：多練填空不能解釋進步、知識包更新有用、只在雲端練看不出差別；另有期末考的逐類對齊表（`tables/`）。[紀錄](../docs/steps/2.3-24-student-followup.md) |
+| [student-supp-20261231/](student-supp-20261231/README.md) | 2.3-23 | 定案前補的數據（只考模擬考）：加權、知識包沒有攻擊、兩個分數各自的貢獻、每分鐘誤報幾次。[紀錄](../docs/steps/2.3-23-student-supplement.md) |
+| [student-final-20261231/](student-final-20261231/README.md) | 2.3-22 | **期末考，只考一次。** `judge/`：新舊規則並列的判定；`teacher-compare/`：老師模型跟兩張表比；模型鎖定檔和權重的雜湊。[紀錄](../docs/steps/2.3-22-exam-revision.md) |
+| [student-lead-20261231/](student-lead-20261231/README.md) | 2.3-21 | 主版本改成只教分數的四組補做（只考模擬考）：128 個答案有用、不學到「老師有沒有練過」、攻擊佔 5% 還行 1% 不行、填空要留。[紀錄](../docs/steps/2.3-21-student-score-only.md) |
+| [student-why-20261230/](student-why-20261230/README.md) | 2.3-20 | 為什麼這樣教：五組解釋用的實驗（只考模擬考）。[紀錄](../docs/steps/2.3-20-student-why.md) |
+| [student-dense-20261229/](student-dense-20261229/README.md) | 2.3-19 | 分數每窗一個還是每條訊息各一個：模擬考版的四關。照規則選 `main-dense`，後來主版本改成 `S1+dense`（2.3-22）。[紀錄](../docs/steps/2.3-19-student-score-per-message.md) |
 | [teacher-road/](teacher-road/) | 2.2-9、2.2-10 | ROAD v1 的模型、遮蓋率、輸入欄位、分段、分數聚合及簡單基準對照。每次訓練保留 `config.json`、`train.json`、`metrics.json`。[結果摘要](teacher-road/summary.md) |
 | [teacher-road-lit/](teacher-road-lit/) | 2.2-11 | v1 Teacher 依 Moriano、Koltai、Blevins 規則重算，含時間間隔消融。[評估紀錄](../docs/steps/2.2-11-literature-comparison.md) |
 | [teacher-road-v2/](teacher-road-v2/) | 2.2-13 | v2 台架＋上路、僅台架、僅 highway_long、簡單基準、29 段錄製逐檔結果、切分統計與誤報稽核。[結果摘要](teacher-road-v2/summary.md) |

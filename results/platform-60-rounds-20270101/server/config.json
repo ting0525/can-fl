@@ -1,0 +1,36 @@
+{
+  "run": "check",
+  "cars": [
+    "car1_road_A",
+    "car2_road_B",
+    "car3_bench_exercise",
+    "car4_bench_driving",
+    "car5_bench_other"
+  ],
+  "rounds": 60,
+  "scores_from": 50,
+  "first_round": 0,
+  "share": 0.3,
+  "deadline_s": null,
+  "deadline_scores_s": null,
+  "check_version": false,
+  "adaptive_work": false,
+  "heartbeat_s": 2.0,
+  "max_time_s": null,
+  "seed": 0,
+  "pack": {
+    "id": "K-all",
+    "url": "/packs/K-all",
+    "sha256": "2596d677a7935539141668fa4640fed78cf02a83259139e4174508e009a6187d"
+  },
+  "held": {
+    "car1_road_A": 20788,
+    "car2_road_B": 25921,
+    "car3_bench_exercise": 20793,
+    "car4_bench_driving": 29013,
+    "car5_bench_other": 16098
+  },
+  "local_uid_sha256": "5c06ca321382bce81851690c0c7b23803f702567951226485589a30e1d3280aa",
+  "pack_uid_sha256": "be03e46ee5c4a165ca30c035aa9b819955de8a5ff4a912ca13c0acda025e7001",
+  "start": "init/seed0.npz"
+}
