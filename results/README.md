@@ -8,7 +8,7 @@
 
 | 資料夾 | 步驟 | 內容 |
 |---|---|---|
-| [platform-60-rounds-20270101/](platform-60-rounds-20270101/README.md) | 4.4-2 | 平台跑完 60 輪：每輪幾秒、每台車的 CPU、記憶體、流量，和伺服器、五台車的事件紀錄。跟模擬的比對、打分 1/2 補。[紀錄](../docs/steps/4.4-2-platform-60-rounds.md) |
+| [platform-60-rounds-20270101/](platform-60-rounds-20270101/README.md) | 4.4-2 | 平台跑完 60 輪：每輪幾秒、每台車的 CPU、記憶體、流量，和伺服器、五台車的事件紀錄；跟 CPU 模擬的比對（60 輪逐位元一樣）、第 60 輪的打分（AUROC 跟顯示卡練的差 0.0138，那一條沒過）。[紀錄](../docs/steps/4.4-2-platform-60-rounds.md) |
 | [platform-check-20270101/](platform-check-20270101/README.md) | 4.4-1 | 平台跟單機模擬用真資料比 4 輪，逐位元一樣。[紀錄](../docs/steps/4.4-1-platform-vs-simulation.md) |
 | [student-score-parts-20270101/](student-score-parts-20270101/README.md) | 2.3-25 事後分析 | 學生模型的兩個分數拆開看：聯邦幫到的是填空，老師教的分數看不出差別；沒教過的攻擊要靠填空（集中練、藏起一類的證據）。沒有先登記。[紀錄](../docs/steps/2.3-25-student-federated.md) |
 | [student-federated-20270101/](student-federated-20270101/README.md) | 2.3-25 | 五台車的聯邦模擬 15 次（只考模擬考）：知識包在聯邦下有用、一起練讓別台車路況的誤報變少、AUROC 比集中練差不超過事先定的 0.01。`curves.json` 是 `C`、`D` 的曲線（第 5～50 輪每 5 輪一點，51～60 輪六點）。[紀錄](../docs/steps/2.3-25-student-federated.md) |

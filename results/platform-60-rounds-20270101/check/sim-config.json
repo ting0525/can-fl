@@ -1,0 +1,71 @@
+{
+  "group": "D",
+  "seed": 0,
+  "smoke": true,
+  "short": [
+    "60",
+    "50",
+    "0.3"
+  ],
+  "commit": "9468f514535b43f927b34a88e4db877660a8ec6f",
+  "cars": {
+    "car1_road_A": 20788,
+    "car2_road_B": 25921,
+    "car3_bench_exercise": 20793,
+    "car4_bench_driving": 29013,
+    "car5_bench_other": 16098
+  },
+  "car_map": {
+    "car1_road_A": [
+      "ambient_highway_street_driving_long:A"
+    ],
+    "car2_road_B": [
+      "ambient_highway_street_driving_long:B",
+      "ambient_highway_street_driving_diagnostics"
+    ],
+    "car3_bench_exercise": [
+      "ambient_dyno_exercise_all_bits"
+    ],
+    "car4_bench_driving": [
+      "ambient_dyno_drive_basic_long",
+      "ambient_dyno_drive_basic_short",
+      "ambient_dyno_drive_extended_long",
+      "ambient_dyno_drive_extended_short"
+    ],
+    "car5_bench_other": [
+      "ambient_dyno_idle_radio_infotainment",
+      "ambient_dyno_drive_radio_infotainment",
+      "ambient_dyno_drive_benign_anomaly",
+      "ambient_dyno_drive_winter",
+      "ambient_dyno_reverse"
+    ]
+  },
+  "split_points": {
+    "ambient_highway_street_driving_long": [
+      18,
+      4384090
+    ]
+  },
+  "rounds": 60,
+  "score_from_round": 51,
+  "share_per_round": 0.3,
+  "steps_per_round": {
+    "car1_road_A": 195,
+    "car2_road_B": 244,
+    "car3_bench_exercise": 195,
+    "car4_bench_driving": 272,
+    "car5_bench_other": 151
+  },
+  "average": true,
+  "pack": "/home/tim/data/can-fl/student-road/runs/student-fm-guided-20261129/K/all",
+  "pack_uid_sha256": "be03e46ee5c4a165ca30c035aa9b819955de8a5ff4a912ca13c0acda025e7001",
+  "local_uid_sha256": "5c06ca321382bce81851690c0c7b23803f702567951226485589a30e1d3280aa",
+  "parameters": 598304,
+  "bytes_per_car_and_round": 4786432,
+  "optimizer": {
+    "name": "AdamW",
+    "lr": 0.001,
+    "weight_decay": 0.01,
+    "clip": 1.0
+  }
+}

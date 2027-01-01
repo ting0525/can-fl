@@ -1,0 +1,1273 @@
+{
+  "seconds": 3108.018136486,
+  "curve": {
+    "5": 0.4652137499999999,
+    "10": 0.5195275,
+    "15": 0.7025475,
+    "20": 0.8389112500000001,
+    "25": 0.88056375,
+    "30": 0.8965712499999998,
+    "35": 0.91309375,
+    "40": 0.9185375,
+    "45": 0.9190474999999999,
+    "50": 0.93145875,
+    "51": 0.986805,
+    "52": 0.996745,
+    "54": 0.99725875,
+    "56": 0.9974149999999999,
+    "58": 0.997105,
+    "60": 0.99565375
+  },
+  "loss": [
+    {
+      "round": 1,
+      "losses": {
+        "car1_road_A": {
+          "local_mlm": 3.9221824205838716
+        },
+        "car2_road_B": {
+          "local_mlm": 3.929870334805035
+        },
+        "car3_bench_exercise": {
+          "local_mlm": 3.6055284512348664
+        },
+        "car4_bench_driving": {
+          "local_mlm": 3.7905110786942875
+        },
+        "car5_bench_other": {
+          "local_mlm": 3.5405694901548475
+        }
+      }
+    },
+    {
+      "round": 2,
+      "losses": {
+        "car1_road_A": {
+          "local_mlm": 3.674623512610411
+        },
+        "car2_road_B": {
+          "local_mlm": 3.7283022530743333
+        },
+        "car3_bench_exercise": {
+          "local_mlm": 3.3397663079775297
+        },
+        "car4_bench_driving": {
+          "local_mlm": 3.594504898085314
+        },
+        "car5_bench_other": {
+          "local_mlm": 3.194440919042423
+        }
+      }
+    },
+    {
+      "round": 3,
+      "losses": {
+        "car1_road_A": {
+          "local_mlm": 3.6428144137064615
+        },
+        "car2_road_B": {
+          "local_mlm": 3.6874284294785045
+        },
+        "car3_bench_exercise": {
+          "local_mlm": 3.2866345356672237
+        },
+        "car4_bench_driving": {
+          "local_mlm": 3.5557293514995014
+        },
+        "car5_bench_other": {
+          "local_mlm": 3.135884185500492
+        }
+      }
+    },
+    {
+      "round": 4,
+      "losses": {
+        "car1_road_A": {
+          "local_mlm": 3.607112153371175
+        },
+        "car2_road_B": {
+          "local_mlm": 3.665279625869188
+        },
+        "car3_bench_exercise": {
+          "local_mlm": 3.2459715207417807
+        },
+        "car4_bench_driving": {
+          "local_mlm": 3.5309244604671703
+        },
+        "car5_bench_other": {
+          "local_mlm": 3.099084298342269
+        }
+      }
+    },
+    {
+      "round": 5,
+      "losses": {
+        "car1_road_A": {
+          "local_mlm": 3.5899492679498133
+        },
+        "car2_road_B": {
+          "local_mlm": 3.6543679667300863
+        },
+        "car3_bench_exercise": {
+          "local_mlm": 3.233115889475896
+        },
+        "car4_bench_driving": {
+          "local_mlm": 3.5069117581143097
+        },
+        "car5_bench_other": {
+          "local_mlm": 3.0932787743625263
+        }
+      }
+    },
+    {
+      "round": 6,
+      "losses": {
+        "car1_road_A": {
+          "local_mlm": 3.5796993451240735
+        },
+        "car2_road_B": {
+          "local_mlm": 3.6418297740279653
+        },
+        "car3_bench_exercise": {
+          "local_mlm": 3.215799666673709
+        },
+        "car4_bench_driving": {
+          "local_mlm": 3.4911837253500435
+        },
+        "car5_bench_other": {
+          "local_mlm": 3.068179676864321
+        }
+      }
+    },
+    {
+      "round": 7,
+      "losses": {
+        "car1_road_A": {
+          "local_mlm": 3.5639927240518423
+        },
+        "car2_road_B": {
+          "local_mlm": 3.6230922448830527
+        },
+        "car3_bench_exercise": {
+          "local_mlm": 3.189951181411743
+        },
+        "car4_bench_driving": {
+          "local_mlm": 3.476932771065656
+        },
+        "car5_bench_other": {
+          "local_mlm": 3.0427169105075054
+        }
+      }
+    },
+    {
+      "round": 8,
+      "losses": {
+        "car1_road_A": {
+          "local_mlm": 3.5416911345261792
+        },
+        "car2_road_B": {
+          "local_mlm": 3.611693910887984
+        },
+        "car3_bench_exercise": {
+          "local_mlm": 3.172326918137379
+        },
+        "car4_bench_driving": {
+          "local_mlm": 3.454559524269665
+        },
+        "car5_bench_other": {
+          "local_mlm": 3.034418674494257
+        }
+      }
+    },
+    {
+      "round": 9,
+      "losses": {
+        "car1_road_A": {
+          "local_mlm": 3.530469629092094
+        },
+        "car2_road_B": {
+          "local_mlm": 3.598161060301984
+        },
+        "car3_bench_exercise": {
+          "local_mlm": 3.182148879613632
+        },
+        "car4_bench_driving": {
+          "local_mlm": 3.4438616431811275
+        },
+        "car5_bench_other": {
+          "local_mlm": 3.014829514042431
+        }
+      }
+    },
+    {
+      "round": 10,
+      "losses": {
+        "car1_road_A": {
+          "local_mlm": 3.512574780293
+        },
+        "car2_road_B": {
+          "local_mlm": 3.556305308811
+        },
+        "car3_bench_exercise": {
+          "local_mlm": 3.125023173063229
+        },
+        "car4_bench_driving": {
+          "local_mlm": 3.405644285328248
+        },
+        "car5_bench_other": {
+          "local_mlm": 2.9869123026235216
+        }
+      }
+    },
+    {
+      "round": 11,
+      "losses": {
+        "car1_road_A": {
+          "local_mlm": 3.4503758846185146
+        },
+        "car2_road_B": {
+          "local_mlm": 3.515374415233487
+        },
+        "car3_bench_exercise": {
+          "local_mlm": 3.085818458214784
+        },
+        "car4_bench_driving": {
+          "local_mlm": 3.3502111987156025
+        },
+        "car5_bench_other": {
+          "local_mlm": 2.922954546694724
+        }
+      }
+    },
+    {
+      "round": 12,
+      "losses": {
+        "car1_road_A": {
+          "local_mlm": 3.3940093602889623
+        },
+        "car2_road_B": {
+          "local_mlm": 3.4374358927617306
+        },
+        "car3_bench_exercise": {
+          "local_mlm": 3.0213990847269696
+        },
+        "car4_bench_driving": {
+          "local_mlm": 3.283943656612845
+        },
+        "car5_bench_other": {
+          "local_mlm": 2.848133148736512
+        }
+      }
+    },
+    {
+      "round": 13,
+      "losses": {
+        "car1_road_A": {
+          "local_mlm": 3.26304803383656
+        },
+        "car2_road_B": {
+          "local_mlm": 3.2664489550668687
+        },
+        "car3_bench_exercise": {
+          "local_mlm": 2.861306458253127
+        },
+        "car4_bench_driving": {
+          "local_mlm": 3.086887021275128
+        },
+        "car5_bench_other": {
+          "local_mlm": 2.7013603267290733
+        }
+      }
+    },
+    {
+      "round": 14,
+      "losses": {
+        "car1_road_A": {
+          "local_mlm": 2.9378353852492114
+        },
+        "car2_road_B": {
+          "local_mlm": 2.9699320099392876
+        },
+        "car3_bench_exercise": {
+          "local_mlm": 2.5354709344032482
+        },
+        "car4_bench_driving": {
+          "local_mlm": 2.786956712603569
+        },
+        "car5_bench_other": {
+          "local_mlm": 2.3821276165791696
+        }
+      }
+    },
+    {
+      "round": 15,
+      "losses": {
+        "car1_road_A": {
+          "local_mlm": 2.7048020485119944
+        },
+        "car2_road_B": {
+          "local_mlm": 2.73893066507871
+        },
+        "car3_bench_exercise": {
+          "local_mlm": 2.310789696375529
+        },
+        "car4_bench_driving": {
+          "local_mlm": 2.5781144981875137
+        },
+        "car5_bench_other": {
+          "local_mlm": 2.1437586901203685
+        }
+      }
+    },
+    {
+      "round": 16,
+      "losses": {
+        "car1_road_A": {
+          "local_mlm": 2.5616676122714312
+        },
+        "car2_road_B": {
+          "local_mlm": 2.5995832261491993
+        },
+        "car3_bench_exercise": {
+          "local_mlm": 2.170342894700857
+        },
+        "car4_bench_driving": {
+          "local_mlm": 2.439561117221327
+        },
+        "car5_bench_other": {
+          "local_mlm": 1.9966935953557097
+        }
+      }
+    },
+    {
+      "round": 17,
+      "losses": {
+        "car1_road_A": {
+          "local_mlm": 2.444617773936345
+        },
+        "car2_road_B": {
+          "local_mlm": 2.4832886965548404
+        },
+        "car3_bench_exercise": {
+          "local_mlm": 2.0381515282850997
+        },
+        "car4_bench_driving": {
+          "local_mlm": 2.34047009927385
+        },
+        "car5_bench_other": {
+          "local_mlm": 1.8775110094752532
+        }
+      }
+    },
+    {
+      "round": 18,
+      "losses": {
+        "car1_road_A": {
+          "local_mlm": 2.3489631506112905
+        },
+        "car2_road_B": {
+          "local_mlm": 2.4026923306652757
+        },
+        "car3_bench_exercise": {
+          "local_mlm": 1.9525706040553557
+        },
+        "car4_bench_driving": {
+          "local_mlm": 2.2428582985611523
+        },
+        "car5_bench_other": {
+          "local_mlm": 1.7925198196575343
+        }
+      }
+    },
+    {
+      "round": 19,
+      "losses": {
+        "car1_road_A": {
+          "local_mlm": 2.281650019914676
+        },
+        "car2_road_B": {
+          "local_mlm": 2.342099432085381
+        },
+        "car3_bench_exercise": {
+          "local_mlm": 1.9030318706463545
+        },
+        "car4_bench_driving": {
+          "local_mlm": 2.175400648046942
+        },
+        "car5_bench_other": {
+          "local_mlm": 1.7089253711384653
+        }
+      }
+    },
+    {
+      "round": 20,
+      "losses": {
+        "car1_road_A": {
+          "local_mlm": 2.229665637627626
+        },
+        "car2_road_B": {
+          "local_mlm": 2.2726507089177117
+        },
+        "car3_bench_exercise": {
+          "local_mlm": 1.8247163644203772
+        },
+        "car4_bench_driving": {
+          "local_mlm": 2.1180854281958412
+        },
+        "car5_bench_other": {
+          "local_mlm": 1.6578245881377467
+        }
+      }
+    },
+    {
+      "round": 21,
+      "losses": {
+        "car1_road_A": {
+          "local_mlm": 2.162569233087393
+        },
+        "car2_road_B": {
+          "local_mlm": 2.2251379172332952
+        },
+        "car3_bench_exercise": {
+          "local_mlm": 1.774264529423836
+        },
+        "car4_bench_driving": {
+          "local_mlm": 2.0630323851809784
+        },
+        "car5_bench_other": {
+          "local_mlm": 1.6139374639814263
+        }
+      }
+    },
+    {
+      "round": 22,
+      "losses": {
+        "car1_road_A": {
+          "local_mlm": 2.1282290648191404
+        },
+        "car2_road_B": {
+          "local_mlm": 2.189837130366779
+        },
+        "car3_bench_exercise": {
+          "local_mlm": 1.7392702830143465
+        },
+        "car4_bench_driving": {
+          "local_mlm": 2.032604400725926
+        },
+        "car5_bench_other": {
+          "local_mlm": 1.5697760960913651
+        }
+      }
+    },
+    {
+      "round": 23,
+      "losses": {
+        "car1_road_A": {
+          "local_mlm": 2.1074268689522375
+        },
+        "car2_road_B": {
+          "local_mlm": 2.149795662672793
+        },
+        "car3_bench_exercise": {
+          "local_mlm": 1.7070765201862041
+        },
+        "car4_bench_driving": {
+          "local_mlm": 1.995857616119525
+        },
+        "car5_bench_other": {
+          "local_mlm": 1.538017804259496
+        }
+      }
+    },
+    {
+      "round": 24,
+      "losses": {
+        "car1_road_A": {
+          "local_mlm": 2.0670282767369197
+        },
+        "car2_road_B": {
+          "local_mlm": 2.1171935019923036
+        },
+        "car3_bench_exercise": {
+          "local_mlm": 1.672630056968102
+        },
+        "car4_bench_driving": {
+          "local_mlm": 1.9680436783853699
+        },
+        "car5_bench_other": {
+          "local_mlm": 1.5094204856859927
+        }
+      }
+    },
+    {
+      "round": 25,
+      "losses": {
+        "car1_road_A": {
+          "local_mlm": 2.024900554999327
+        },
+        "car2_road_B": {
+          "local_mlm": 2.0919653157718847
+        },
+        "car3_bench_exercise": {
+          "local_mlm": 1.6401313402713873
+        },
+        "car4_bench_driving": {
+          "local_mlm": 1.9335171667968525
+        },
+        "car5_bench_other": {
+          "local_mlm": 1.4772349398657185
+        }
+      }
+    },
+    {
+      "round": 26,
+      "losses": {
+        "car1_road_A": {
+          "local_mlm": 2.0162781049043703
+        },
+        "car2_road_B": {
+          "local_mlm": 2.073713760395519
+        },
+        "car3_bench_exercise": {
+          "local_mlm": 1.619971544925983
+        },
+        "car4_bench_driving": {
+          "local_mlm": 1.904865121578469
+        },
+        "car5_bench_other": {
+          "local_mlm": 1.450209887611945
+        }
+      }
+    },
+    {
+      "round": 27,
+      "losses": {
+        "car1_road_A": {
+          "local_mlm": 1.9826217944805438
+        },
+        "car2_road_B": {
+          "local_mlm": 2.0503075015349466
+        },
+        "car3_bench_exercise": {
+          "local_mlm": 1.5849186475460346
+        },
+        "car4_bench_driving": {
+          "local_mlm": 1.8944169111988123
+        },
+        "car5_bench_other": {
+          "local_mlm": 1.425182576211083
+        }
+      }
+    },
+    {
+      "round": 28,
+      "losses": {
+        "car1_road_A": {
+          "local_mlm": 1.9600502692736113
+        },
+        "car2_road_B": {
+          "local_mlm": 2.028967410326004
+        },
+        "car3_bench_exercise": {
+          "local_mlm": 1.572069929807614
+        },
+        "car4_bench_driving": {
+          "local_mlm": 1.8687103377545582
+        },
+        "car5_bench_other": {
+          "local_mlm": 1.4212948502294276
+        }
+      }
+    },
+    {
+      "round": 29,
+      "losses": {
+        "car1_road_A": {
+          "local_mlm": 1.9435568363238604
+        },
+        "car2_road_B": {
+          "local_mlm": 2.0121594330326458
+        },
+        "car3_bench_exercise": {
+          "local_mlm": 1.557486532895993
+        },
+        "car4_bench_driving": {
+          "local_mlm": 1.8440571081112413
+        },
+        "car5_bench_other": {
+          "local_mlm": 1.3953654671346905
+        }
+      }
+    },
+    {
+      "round": 30,
+      "losses": {
+        "car1_road_A": {
+          "local_mlm": 1.9447616357069748
+        },
+        "car2_road_B": {
+          "local_mlm": 1.9958166797630121
+        },
+        "car3_bench_exercise": {
+          "local_mlm": 1.5221291700998942
+        },
+        "car4_bench_driving": {
+          "local_mlm": 1.8311541426707716
+        },
+        "car5_bench_other": {
+          "local_mlm": 1.3797670737007597
+        }
+      }
+    },
+    {
+      "round": 31,
+      "losses": {
+        "car1_road_A": {
+          "local_mlm": 1.9115359825965685
+        },
+        "car2_road_B": {
+          "local_mlm": 1.977031220178135
+        },
+        "car3_bench_exercise": {
+          "local_mlm": 1.5214645012831076
+        },
+        "car4_bench_driving": {
+          "local_mlm": 1.8174981409135986
+        },
+        "car5_bench_other": {
+          "local_mlm": 1.350552594424873
+        }
+      }
+    },
+    {
+      "round": 32,
+      "losses": {
+        "car1_road_A": {
+          "local_mlm": 1.8870009642380934
+        },
+        "car2_road_B": {
+          "local_mlm": 1.9586903853494613
+        },
+        "car3_bench_exercise": {
+          "local_mlm": 1.4989664713541666
+        },
+        "car4_bench_driving": {
+          "local_mlm": 1.7958906608469345
+        },
+        "car5_bench_other": {
+          "local_mlm": 1.339795403133165
+        }
+      }
+    },
+    {
+      "round": 33,
+      "losses": {
+        "car1_road_A": {
+          "local_mlm": 1.881708063223423
+        },
+        "car2_road_B": {
+          "local_mlm": 1.9416495546942851
+        },
+        "car3_bench_exercise": {
+          "local_mlm": 1.4923979209019587
+        },
+        "car4_bench_driving": {
+          "local_mlm": 1.778156564954449
+        },
+        "car5_bench_other": {
+          "local_mlm": 1.3270235409010325
+        }
+      }
+    },
+    {
+      "round": 34,
+      "losses": {
+        "car1_road_A": {
+          "local_mlm": 1.8644736650662543
+        },
+        "car2_road_B": {
+          "local_mlm": 1.9249911391344228
+        },
+        "car3_bench_exercise": {
+          "local_mlm": 1.4626128808046
+        },
+        "car4_bench_driving": {
+          "local_mlm": 1.7735218388192795
+        },
+        "car5_bench_other": {
+          "local_mlm": 1.3173998191656655
+        }
+      }
+    },
+    {
+      "round": 35,
+      "losses": {
+        "car1_road_A": {
+          "local_mlm": 1.848861951705737
+        },
+        "car2_road_B": {
+          "local_mlm": 1.9101942030132795
+        },
+        "car3_bench_exercise": {
+          "local_mlm": 1.4608813560925997
+        },
+        "car4_bench_driving": {
+          "local_mlm": 1.746595384005238
+        },
+        "car5_bench_other": {
+          "local_mlm": 1.3000068064557007
+        }
+      }
+    },
+    {
+      "round": 36,
+      "losses": {
+        "car1_road_A": {
+          "local_mlm": 1.8447958206519102
+        },
+        "car2_road_B": {
+          "local_mlm": 1.89316810887368
+        },
+        "car3_bench_exercise": {
+          "local_mlm": 1.4513611836311144
+        },
+        "car4_bench_driving": {
+          "local_mlm": 1.741786316037178
+        },
+        "car5_bench_other": {
+          "local_mlm": 1.2917387446030875
+        }
+      }
+    },
+    {
+      "round": 37,
+      "losses": {
+        "car1_road_A": {
+          "local_mlm": 1.8293826659520467
+        },
+        "car2_road_B": {
+          "local_mlm": 1.899863698931991
+        },
+        "car3_bench_exercise": {
+          "local_mlm": 1.43030672562428
+        },
+        "car4_bench_driving": {
+          "local_mlm": 1.7326508953290827
+        },
+        "car5_bench_other": {
+          "local_mlm": 1.27624235090041
+        }
+      }
+    },
+    {
+      "round": 38,
+      "losses": {
+        "car1_road_A": {
+          "local_mlm": 1.8044716254258768
+        },
+        "car2_road_B": {
+          "local_mlm": 1.8862667689557935
+        },
+        "car3_bench_exercise": {
+          "local_mlm": 1.420468604259002
+        },
+        "car4_bench_driving": {
+          "local_mlm": 1.720257245004177
+        },
+        "car5_bench_other": {
+          "local_mlm": 1.2797986292681158
+        }
+      }
+    },
+    {
+      "round": 39,
+      "losses": {
+        "car1_road_A": {
+          "local_mlm": 1.800890117425185
+        },
+        "car2_road_B": {
+          "local_mlm": 1.8646861456456731
+        },
+        "car3_bench_exercise": {
+          "local_mlm": 1.424324876222855
+        },
+        "car4_bench_driving": {
+          "local_mlm": 1.7045177063521217
+        },
+        "car5_bench_other": {
+          "local_mlm": 1.2632392384358588
+        }
+      }
+    },
+    {
+      "round": 40,
+      "losses": {
+        "car1_road_A": {
+          "local_mlm": 1.8000545538388766
+        },
+        "car2_road_B": {
+          "local_mlm": 1.8646228059393462
+        },
+        "car3_bench_exercise": {
+          "local_mlm": 1.3950885864404532
+        },
+        "car4_bench_driving": {
+          "local_mlm": 1.7013755580958199
+        },
+        "car5_bench_other": {
+          "local_mlm": 1.2580976478311399
+        }
+      }
+    },
+    {
+      "round": 41,
+      "losses": {
+        "car1_road_A": {
+          "local_mlm": 1.7850215887412046
+        },
+        "car2_road_B": {
+          "local_mlm": 1.8501804148564573
+        },
+        "car3_bench_exercise": {
+          "local_mlm": 1.3908695098681327
+        },
+        "car4_bench_driving": {
+          "local_mlm": 1.689669062547824
+        },
+        "car5_bench_other": {
+          "local_mlm": 1.2481588780485242
+        }
+      }
+    },
+    {
+      "round": 42,
+      "losses": {
+        "car1_road_A": {
+          "local_mlm": 1.7685495015902397
+        },
+        "car2_road_B": {
+          "local_mlm": 1.8418477895807048
+        },
+        "car3_bench_exercise": {
+          "local_mlm": 1.3903422105006682
+        },
+        "car4_bench_driving": {
+          "local_mlm": 1.673882647034
+        },
+        "car5_bench_other": {
+          "local_mlm": 1.2292040783837932
+        }
+      }
+    },
+    {
+      "round": 43,
+      "losses": {
+        "car1_road_A": {
+          "local_mlm": 1.7765714639272445
+        },
+        "car2_road_B": {
+          "local_mlm": 1.8275733277445934
+        },
+        "car3_bench_exercise": {
+          "local_mlm": 1.3789205911831979
+        },
+        "car4_bench_driving": {
+          "local_mlm": 1.6690497998805607
+        },
+        "car5_bench_other": {
+          "local_mlm": 1.2288656574211374
+        }
+      }
+    },
+    {
+      "round": 44,
+      "losses": {
+        "car1_road_A": {
+          "local_mlm": 1.7573879737120408
+        },
+        "car2_road_B": {
+          "local_mlm": 1.8288288292337636
+        },
+        "car3_bench_exercise": {
+          "local_mlm": 1.368121194228148
+        },
+        "car4_bench_driving": {
+          "local_mlm": 1.6627942420103972
+        },
+        "car5_bench_other": {
+          "local_mlm": 1.2266249609309317
+        }
+      }
+    },
+    {
+      "round": 45,
+      "losses": {
+        "car1_road_A": {
+          "local_mlm": 1.7367635549643101
+        },
+        "car2_road_B": {
+          "local_mlm": 1.8147470618857713
+        },
+        "car3_bench_exercise": {
+          "local_mlm": 1.3635146287771371
+        },
+        "car4_bench_driving": {
+          "local_mlm": 1.6506836217115908
+        },
+        "car5_bench_other": {
+          "local_mlm": 1.2068442939133044
+        }
+      }
+    },
+    {
+      "round": 46,
+      "losses": {
+        "car1_road_A": {
+          "local_mlm": 1.7422561706640782
+        },
+        "car2_road_B": {
+          "local_mlm": 1.8064129245085794
+        },
+        "car3_bench_exercise": {
+          "local_mlm": 1.3610334671460664
+        },
+        "car4_bench_driving": {
+          "local_mlm": 1.6382435643497635
+        },
+        "car5_bench_other": {
+          "local_mlm": 1.2002302996370176
+        }
+      }
+    },
+    {
+      "round": 47,
+      "losses": {
+        "car1_road_A": {
+          "local_mlm": 1.7321024955847324
+        },
+        "car2_road_B": {
+          "local_mlm": 1.7930429724396253
+        },
+        "car3_bench_exercise": {
+          "local_mlm": 1.343473586669335
+        },
+        "car4_bench_driving": {
+          "local_mlm": 1.6406535471186918
+        },
+        "car5_bench_other": {
+          "local_mlm": 1.203303226177266
+        }
+      }
+    },
+    {
+      "round": 48,
+      "losses": {
+        "car1_road_A": {
+          "local_mlm": 1.7156089544296265
+        },
+        "car2_road_B": {
+          "local_mlm": 1.7909394478211638
+        },
+        "car3_bench_exercise": {
+          "local_mlm": 1.3367794409776346
+        },
+        "car4_bench_driving": {
+          "local_mlm": 1.6303206853130285
+        },
+        "car5_bench_other": {
+          "local_mlm": 1.192277595302127
+        }
+      }
+    },
+    {
+      "round": 49,
+      "losses": {
+        "car1_road_A": {
+          "local_mlm": 1.7113774959857648
+        },
+        "car2_road_B": {
+          "local_mlm": 1.7792154980487511
+        },
+        "car3_bench_exercise": {
+          "local_mlm": 1.3382337411244711
+        },
+        "car4_bench_driving": {
+          "local_mlm": 1.621010092251441
+        },
+        "car5_bench_other": {
+          "local_mlm": 1.1813029098194956
+        }
+      }
+    },
+    {
+      "round": 50,
+      "losses": {
+        "car1_road_A": {
+          "local_mlm": 1.7075471908618243
+        },
+        "car2_road_B": {
+          "local_mlm": 1.7768332191178056
+        },
+        "car3_bench_exercise": {
+          "local_mlm": 1.3157467897121722
+        },
+        "car4_bench_driving": {
+          "local_mlm": 1.618205549524111
+        },
+        "car5_bench_other": {
+          "local_mlm": 1.1828960957906105
+        }
+      }
+    },
+    {
+      "round": 51,
+      "losses": {
+        "car1_road_A": {
+          "local_mlm": 1.7068422806568635,
+          "fm_score_msg": 0.4305914343931736
+        },
+        "car2_road_B": {
+          "local_mlm": 1.778186373046187,
+          "fm_score_msg": 0.4069658578907857
+        },
+        "car3_bench_exercise": {
+          "local_mlm": 1.3300648004580766,
+          "fm_score_msg": 0.43101969552345765
+        },
+        "car4_bench_driving": {
+          "local_mlm": 1.6194505529368626,
+          "fm_score_msg": 0.4038413709906094
+        },
+        "car5_bench_other": {
+          "local_mlm": 1.1899074000238583,
+          "fm_score_msg": 0.45993871858577856
+        }
+      }
+    },
+    {
+      "round": 52,
+      "losses": {
+        "car1_road_A": {
+          "local_mlm": 1.692049379226489,
+          "fm_score_msg": 0.31329592428146263
+        },
+        "car2_road_B": {
+          "local_mlm": 1.772313531793532,
+          "fm_score_msg": 0.313671563919939
+        },
+        "car3_bench_exercise": {
+          "local_mlm": 1.3239945460588505,
+          "fm_score_msg": 0.3212460417778064
+        },
+        "car4_bench_driving": {
+          "local_mlm": 1.6110806956010706,
+          "fm_score_msg": 0.3132997837246341
+        },
+        "car5_bench_other": {
+          "local_mlm": 1.1764893389695528,
+          "fm_score_msg": 0.3164332779432764
+        }
+      }
+    },
+    {
+      "round": 53,
+      "losses": {
+        "car1_road_A": {
+          "local_mlm": 1.7015630832085242,
+          "fm_score_msg": 0.2946420159859535
+        },
+        "car2_road_B": {
+          "local_mlm": 1.7653497135052916,
+          "fm_score_msg": 0.29306171181016283
+        },
+        "car3_bench_exercise": {
+          "local_mlm": 1.3182942365988708,
+          "fm_score_msg": 0.29064228870929815
+        },
+        "car4_bench_driving": {
+          "local_mlm": 1.6034724861383438,
+          "fm_score_msg": 0.29014461438226347
+        },
+        "car5_bench_other": {
+          "local_mlm": 1.1732986304933661,
+          "fm_score_msg": 0.29731236852162723
+        }
+      }
+    },
+    {
+      "round": 54,
+      "losses": {
+        "car1_road_A": {
+          "local_mlm": 1.6950268182999049,
+          "fm_score_msg": 0.2785526828123973
+        },
+        "car2_road_B": {
+          "local_mlm": 1.7486677453166148,
+          "fm_score_msg": 0.27638293717239726
+        },
+        "car3_bench_exercise": {
+          "local_mlm": 1.313160256239084,
+          "fm_score_msg": 0.2807205313291305
+        },
+        "car4_bench_driving": {
+          "local_mlm": 1.593040150754592,
+          "fm_score_msg": 0.27588820983381834
+        },
+        "car5_bench_other": {
+          "local_mlm": 1.169232835043345,
+          "fm_score_msg": 0.2750259820396537
+        }
+      }
+    },
+    {
+      "round": 55,
+      "losses": {
+        "car1_road_A": {
+          "local_mlm": 1.6821232930207863,
+          "fm_score_msg": 0.2703220850382096
+        },
+        "car2_road_B": {
+          "local_mlm": 1.7449162905333473,
+          "fm_score_msg": 0.26858009501803115
+        },
+        "car3_bench_exercise": {
+          "local_mlm": 1.300541306153322,
+          "fm_score_msg": 0.27021507628453084
+        },
+        "car4_bench_driving": {
+          "local_mlm": 1.5907254867693956,
+          "fm_score_msg": 0.27103470495956783
+        },
+        "car5_bench_other": {
+          "local_mlm": 1.1504796474974677,
+          "fm_score_msg": 0.2733753314673506
+        }
+      }
+    },
+    {
+      "round": 56,
+      "losses": {
+        "car1_road_A": {
+          "local_mlm": 1.6758736897737552,
+          "fm_score_msg": 0.2593286774097345
+        },
+        "car2_road_B": {
+          "local_mlm": 1.7356568477192864,
+          "fm_score_msg": 0.25674617284389795
+        },
+        "car3_bench_exercise": {
+          "local_mlm": 1.3038903621526865,
+          "fm_score_msg": 0.25733503982042655
+        },
+        "car4_bench_driving": {
+          "local_mlm": 1.5775156810003168,
+          "fm_score_msg": 0.25690760195036144
+        },
+        "car5_bench_other": {
+          "local_mlm": 1.1595721521124935,
+          "fm_score_msg": 0.26104390305399106
+        }
+      }
+    },
+    {
+      "round": 57,
+      "losses": {
+        "car1_road_A": {
+          "local_mlm": 1.6666354711239155,
+          "fm_score_msg": 0.2524933085991786
+        },
+        "car2_road_B": {
+          "local_mlm": 1.7234815510570025,
+          "fm_score_msg": 0.2532411594493467
+        },
+        "car3_bench_exercise": {
+          "local_mlm": 1.2920765497745612,
+          "fm_score_msg": 0.25378781434817194
+        },
+        "car4_bench_driving": {
+          "local_mlm": 1.5725906548254631,
+          "fm_score_msg": 0.25149254961048856
+        },
+        "car5_bench_other": {
+          "local_mlm": 1.1441378238185351,
+          "fm_score_msg": 0.25279868843144926
+        }
+      }
+    },
+    {
+      "round": 58,
+      "losses": {
+        "car1_road_A": {
+          "local_mlm": 1.6495193084081015,
+          "fm_score_msg": 0.24734066464962104
+        },
+        "car2_road_B": {
+          "local_mlm": 1.725209432058647,
+          "fm_score_msg": 0.24771359129274478
+        },
+        "car3_bench_exercise": {
+          "local_mlm": 1.2868935267130535,
+          "fm_score_msg": 0.2478475821323884
+        },
+        "car4_bench_driving": {
+          "local_mlm": 1.5657775362624842,
+          "fm_score_msg": 0.24503462219282107
+        },
+        "car5_bench_other": {
+          "local_mlm": 1.151028532855558,
+          "fm_score_msg": 0.24476077955290182
+        }
+      }
+    },
+    {
+      "round": 59,
+      "losses": {
+        "car1_road_A": {
+          "local_mlm": 1.6590246665172088,
+          "fm_score_msg": 0.2422713992687372
+        },
+        "car2_road_B": {
+          "local_mlm": 1.717878835611656,
+          "fm_score_msg": 0.23967487481041033
+        },
+        "car3_bench_exercise": {
+          "local_mlm": 1.2925467472810013,
+          "fm_score_msg": 0.23955524357465596
+        },
+        "car4_bench_driving": {
+          "local_mlm": 1.5593652203679085,
+          "fm_score_msg": 0.24359948215458324
+        },
+        "car5_bench_other": {
+          "local_mlm": 1.1328017166908213,
+          "fm_score_msg": 0.24376538662326258
+        }
+      }
+    },
+    {
+      "round": 60,
+      "losses": {
+        "car1_road_A": {
+          "local_mlm": 1.6459284812976152,
+          "fm_score_msg": 0.2359679124294183
+        },
+        "car2_road_B": {
+          "local_mlm": 1.7166126438828766,
+          "fm_score_msg": 0.2378800741595323
+        },
+        "car3_bench_exercise": {
+          "local_mlm": 1.271494749876169,
+          "fm_score_msg": 0.23830064237117768
+        },
+        "car4_bench_driving": {
+          "local_mlm": 1.5529063484247994,
+          "fm_score_msg": 0.23540664173881798
+        },
+        "car5_bench_other": {
+          "local_mlm": 1.1324850506340431,
+          "fm_score_msg": 0.2369350509730396
+        }
+      }
+    }
+  ]
+}

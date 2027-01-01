@@ -1,0 +1,411 @@
+{
+  "passed": true,
+  "rounds": [
+    {
+      "round": 1,
+      "same": true,
+      "different": [],
+      "max_gap": 0.0
+    },
+    {
+      "round": 2,
+      "same": true,
+      "different": [],
+      "max_gap": 0.0
+    },
+    {
+      "round": 3,
+      "same": true,
+      "different": [],
+      "max_gap": 0.0
+    },
+    {
+      "round": 4,
+      "same": true,
+      "different": [],
+      "max_gap": 0.0
+    },
+    {
+      "round": 5,
+      "same": true,
+      "different": [],
+      "max_gap": 0.0
+    },
+    {
+      "round": 6,
+      "same": true,
+      "different": [],
+      "max_gap": 0.0
+    },
+    {
+      "round": 7,
+      "same": true,
+      "different": [],
+      "max_gap": 0.0
+    },
+    {
+      "round": 8,
+      "same": true,
+      "different": [],
+      "max_gap": 0.0
+    },
+    {
+      "round": 9,
+      "same": true,
+      "different": [],
+      "max_gap": 0.0
+    },
+    {
+      "round": 10,
+      "same": true,
+      "different": [],
+      "max_gap": 0.0
+    },
+    {
+      "round": 11,
+      "same": true,
+      "different": [],
+      "max_gap": 0.0
+    },
+    {
+      "round": 12,
+      "same": true,
+      "different": [],
+      "max_gap": 0.0
+    },
+    {
+      "round": 13,
+      "same": true,
+      "different": [],
+      "max_gap": 0.0
+    },
+    {
+      "round": 14,
+      "same": true,
+      "different": [],
+      "max_gap": 0.0
+    },
+    {
+      "round": 15,
+      "same": true,
+      "different": [],
+      "max_gap": 0.0
+    },
+    {
+      "round": 16,
+      "same": true,
+      "different": [],
+      "max_gap": 0.0
+    },
+    {
+      "round": 17,
+      "same": true,
+      "different": [],
+      "max_gap": 0.0
+    },
+    {
+      "round": 18,
+      "same": true,
+      "different": [],
+      "max_gap": 0.0
+    },
+    {
+      "round": 19,
+      "same": true,
+      "different": [],
+      "max_gap": 0.0
+    },
+    {
+      "round": 20,
+      "same": true,
+      "different": [],
+      "max_gap": 0.0
+    },
+    {
+      "round": 21,
+      "same": true,
+      "different": [],
+      "max_gap": 0.0
+    },
+    {
+      "round": 22,
+      "same": true,
+      "different": [],
+      "max_gap": 0.0
+    },
+    {
+      "round": 23,
+      "same": true,
+      "different": [],
+      "max_gap": 0.0
+    },
+    {
+      "round": 24,
+      "same": true,
+      "different": [],
+      "max_gap": 0.0
+    },
+    {
+      "round": 25,
+      "same": true,
+      "different": [],
+      "max_gap": 0.0
+    },
+    {
+      "round": 26,
+      "same": true,
+      "different": [],
+      "max_gap": 0.0
+    },
+    {
+      "round": 27,
+      "same": true,
+      "different": [],
+      "max_gap": 0.0
+    },
+    {
+      "round": 28,
+      "same": true,
+      "different": [],
+      "max_gap": 0.0
+    },
+    {
+      "round": 29,
+      "same": true,
+      "different": [],
+      "max_gap": 0.0
+    },
+    {
+      "round": 30,
+      "same": true,
+      "different": [],
+      "max_gap": 0.0
+    },
+    {
+      "round": 31,
+      "same": true,
+      "different": [],
+      "max_gap": 0.0
+    },
+    {
+      "round": 32,
+      "same": true,
+      "different": [],
+      "max_gap": 0.0
+    },
+    {
+      "round": 33,
+      "same": true,
+      "different": [],
+      "max_gap": 0.0
+    },
+    {
+      "round": 34,
+      "same": true,
+      "different": [],
+      "max_gap": 0.0
+    },
+    {
+      "round": 35,
+      "same": true,
+      "different": [],
+      "max_gap": 0.0
+    },
+    {
+      "round": 36,
+      "same": true,
+      "different": [],
+      "max_gap": 0.0
+    },
+    {
+      "round": 37,
+      "same": true,
+      "different": [],
+      "max_gap": 0.0
+    },
+    {
+      "round": 38,
+      "same": true,
+      "different": [],
+      "max_gap": 0.0
+    },
+    {
+      "round": 39,
+      "same": true,
+      "different": [],
+      "max_gap": 0.0
+    },
+    {
+      "round": 40,
+      "same": true,
+      "different": [],
+      "max_gap": 0.0
+    },
+    {
+      "round": 41,
+      "same": true,
+      "different": [],
+      "max_gap": 0.0
+    },
+    {
+      "round": 42,
+      "same": true,
+      "different": [],
+      "max_gap": 0.0
+    },
+    {
+      "round": 43,
+      "same": true,
+      "different": [],
+      "max_gap": 0.0
+    },
+    {
+      "round": 44,
+      "same": true,
+      "different": [],
+      "max_gap": 0.0
+    },
+    {
+      "round": 45,
+      "same": true,
+      "different": [],
+      "max_gap": 0.0
+    },
+    {
+      "round": 46,
+      "same": true,
+      "different": [],
+      "max_gap": 0.0
+    },
+    {
+      "round": 47,
+      "same": true,
+      "different": [],
+      "max_gap": 0.0
+    },
+    {
+      "round": 48,
+      "same": true,
+      "different": [],
+      "max_gap": 0.0
+    },
+    {
+      "round": 49,
+      "same": true,
+      "different": [],
+      "max_gap": 0.0
+    },
+    {
+      "round": 50,
+      "same": true,
+      "different": [],
+      "max_gap": 0.0
+    },
+    {
+      "round": 51,
+      "same": true,
+      "different": [],
+      "max_gap": 0.0
+    },
+    {
+      "round": 52,
+      "same": true,
+      "different": [],
+      "max_gap": 0.0
+    },
+    {
+      "round": 53,
+      "same": true,
+      "different": [],
+      "max_gap": 0.0
+    },
+    {
+      "round": 54,
+      "same": true,
+      "different": [],
+      "max_gap": 0.0
+    },
+    {
+      "round": 55,
+      "same": true,
+      "different": [],
+      "max_gap": 0.0
+    },
+    {
+      "round": 56,
+      "same": true,
+      "different": [],
+      "max_gap": 0.0
+    },
+    {
+      "round": 57,
+      "same": true,
+      "different": [],
+      "max_gap": 0.0
+    },
+    {
+      "round": 58,
+      "same": true,
+      "different": [],
+      "max_gap": 0.0
+    },
+    {
+      "round": 59,
+      "same": true,
+      "different": [],
+      "max_gap": 0.0
+    },
+    {
+      "round": 60,
+      "same": true,
+      "different": [],
+      "max_gap": 0.0
+    }
+  ],
+  "about": {
+    "cpu": "Intel(R) Core(TM) i5-14400",
+    "python": "3.11.17",
+    "torch": "2.11.0+cu128",
+    "numpy": "1.26.4",
+    "commit": "9468f514535b43f927b34a88e4db877660a8ec6f"
+  },
+  "rounds_warm_share": [
+    60,
+    50,
+    0.3
+  ],
+  "seed": 0,
+  "platform_s": 7576,
+  "simulation_s": 23647,
+  "peak_mib": {
+    "server": 126,
+    "car1_road_A": 2187,
+    "car2_road_B": 2505,
+    "car3_bench_exercise": 2180,
+    "car4_bench_driving": 2519,
+    "car5_bench_other": 2371,
+    "simulation": 4304
+  },
+  "seconds_per_step": {
+    "car1_road_A": {
+      "fill": 0.413,
+      "pack": 0.848
+    },
+    "car2_road_B": {
+      "fill": 0.4,
+      "pack": 0.816
+    },
+    "car3_bench_exercise": {
+      "fill": 0.414,
+      "pack": 0.846
+    },
+    "car4_bench_driving": {
+      "fill": 0.392,
+      "pack": 0.797
+    },
+    "car5_bench_other": {
+      "fill": 0.416,
+      "pack": 0.859
+    }
+  }
+}

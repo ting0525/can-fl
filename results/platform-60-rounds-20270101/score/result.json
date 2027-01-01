@@ -1,0 +1,24 @@
+{
+ "passed": false,
+ "auroc10_gap": 0.013802387267904503,
+ "simulation": {
+  "auroc10": 0.9806684350132626,
+  "tpr10_at_fpr1": 0.8949999999999999,
+  "tpr10_own": 0.89975,
+  "fpr_own": 0.029708222811671087,
+  "fpr_home": 0.006261865379805834,
+  "fpr_other": 0.018040697399370732
+ },
+ "platform": {
+  "auroc10": 0.9944708222811671,
+  "tpr10_at_fpr1": 0.9092499999999999,
+  "tpr10_own": 0.9317500000000001,
+  "fpr_own": 0.030901856763925727,
+  "fpr_home": 0.007887881639968435,
+  "fpr_other": 0.016282901853743925
+ },
+ "weights": "/home/tim/data/can-fl/student-road/runs/platform-60-rounds-20270101/platform/server/models/v060.npz",
+ "sha256": "0a41c306b5301dc309877e1ca20c6be3042f44c68d6e2e4ab69c52bfae73ecb3",
+ "seed": 0,
+ "gpu": null
+}
