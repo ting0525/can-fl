@@ -34,6 +34,7 @@ class RunConfig:
     share: float = 0.30
     deadline_s: float | None = None  # None: wait for every car (reference)
     deadline_scores_s: float | None = None  # rounds with the pack take about twice the time
+    wait_deadline: bool = False  # never close a round early, even when every online car is in
     check_version: bool = False  # refuse updates of an older round
     adaptive_work: bool = False  # slow cars do fewer steps, to be in time
     heartbeat_s: float = 2.0
@@ -48,7 +49,8 @@ class RunConfig:
             raise ValueError("A run needs at least one round and a positive deadline.")
         if not 0 <= self.first_round <= self.scores_from:
             raise ValueError("A later start has to be before the knowledge pack is used.")
-        if self.deadline_s is None and (limits or self.check_version or self.adaptive_work):
+        needs_it = (limits, self.wait_deadline, self.check_version, self.adaptive_work)
+        if self.deadline_s is None and any(needs_it):
             raise ValueError("Waiting for every car has no deadline, no check and no limit.")
 
 
@@ -256,7 +258,8 @@ class Coordinator:
         fresh = {car for car, base in self.updates if base == self.round}
         if self.config.deadline_s is None:
             return fresh == set(self.config.cars)
-        return now >= self.round_end or (bool(self.online) and self.online <= fresh)
+        all_in = not self.config.wait_deadline and bool(self.online) and self.online <= fresh
+        return now >= self.round_end or all_in
 
     def _open(self):
         limit = self.config.deadline_s

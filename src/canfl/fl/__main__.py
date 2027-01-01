@@ -12,6 +12,7 @@ scores_from: 50
 share: 0.30
 deadline_s: 120                    # null: wait for every car (reference)
 deadline_scores_s: 240             # rounds with the pack; left out: the same as deadline_s
+wait_deadline: false               # true: a round ends only at its deadline, never early
 check_version: true
 adaptive_work: true
 heartbeat_s: 2
@@ -55,10 +56,11 @@ def build(settings: dict, out: Path):
         pack = {"id": name, "url": f"/packs/{name}", "sha256": sha256(content)}
     held = {car: info["cars"][car]["local"] for car in cars}
     source = {k: info[k] for k in ("local_uid_sha256", "pack_uid_sha256")} | {"start": first}
-    server = Coordinator(config, Store(out), initial, pack, held, source=source)
     if plan is not None:
-        server = FaultyCoordinator(server, json.loads(Path(plan).read_text(encoding="utf-8")))
-    return server, packs
+        plan = json.loads(Path(plan).read_text(encoding="utf-8"))
+        source["faults"] = plan
+    server = Coordinator(config, Store(out), initial, pack, held, source=source)
+    return server if plan is None else FaultyCoordinator(server, plan), packs
 
 
 def wait(server, condition, seconds=None):

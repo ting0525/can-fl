@@ -214,6 +214,31 @@ def test_with_the_version_check_an_old_round_is_given_up(car):
     assert server.uploads[0][1]["round"] == 1 and server.uploads[0][0]["w"].tolist() == [2, 2]
 
 
+def test_an_upload_that_nobody_needs_any_more_is_given_up_and_noted(car):
+    """練好了送不出去，連回來已經是別的輪次：自己丟掉，紀錄看得到（4.4-3 的對帳要用）。"""
+    server = FakeServer(check_version=True, seconds_left=50)
+    upload = server.upload
+
+    def line_is_cut_in_round_0(data):
+        if from_npz(data)[1]["round"] == 0:
+            raise ConnectionError("down")
+        return upload(data)
+
+    server.upload = line_is_cut_in_round_0
+    agent = car(server, background=True)
+    agent.step()
+    wait_for(lambda: agent.events("train_done"))
+    assert agent.work.busy and agent.events("upload_given_up") == []
+    server.state |= {"round": 3, "version": 2}
+    agent.step()
+    wait_for(lambda: agent.events("upload_given_up"))
+    wait_for(lambda: agent.step() and server.uploads)
+    assert [meta["round"] for _, meta in server.uploads] == [3]
+    assert [e["round"] for e in agent.events("upload_given_up")] == [0]
+    wait_for(lambda: agent.events("upload"))
+    assert [e["round"] for e in agent.events("upload")] == [3]
+
+
 def test_without_the_check_an_old_round_is_finished_and_sent(car):
     server = FakeServer(seconds_left=50)
     agent = car(server, background=True)
@@ -270,6 +295,26 @@ def test_old_news_is_not_acted_upon(car):
     server.download = slow
     assert agent.step() and agent.trainer.calls == []
     assert not agent.react() and server.uploads == []
+
+
+def test_no_work_starts_from_news_of_a_round_that_is_over(car):
+    """收到狀態以後就斷線，那一輪已經過了：不拿舊的狀態去下載，載到一半過了也不開始練。"""
+    server, now = FakeServer(check_version=True, seconds_left=50), [100.0]
+    agent = car(server, clock=lambda: now[0])
+    agent.beat()
+    now[0] += 51
+    assert agent.react() and agent.version is None and server.downloads == []
+    now[0] -= 2
+    normal = server.download
+
+    def slow(path):
+        now[0] += 5
+        return normal(path)
+
+    server.download = slow
+    assert agent.react() and agent.version == 0 and agent.trainer.calls == []
+    now[0] -= 5  # 還沒過的話就照常開始
+    assert agent.react() and [c[0] for c in agent.trainer.calls] == [0]
 
 
 def test_old_work_stops_even_when_the_new_model_cannot_be_fetched(car):

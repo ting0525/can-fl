@@ -124,6 +124,8 @@ class Agent:
         busy = self.work is not None and self.work.busy
         if busy and state["check_version"] and self.work.round != state["round"]:
             self.work.stop.set()  # before any download: nobody needs this round any more
+        if self._is_over(state):
+            return True
         try:
             if state["version"] != self.version:
                 self._switch(state["model"])
@@ -131,14 +133,19 @@ class Agent:
                 self._use_pack(state["pack"])
         except ConnectionError:
             return True  # again after the next heartbeat
-        if state is not self.state:
-            return True  # the download took long and there is newer news: look at that
+        if state is not self.state or self._is_over(state):
+            return True  # the download took long: look at newer news, or wait for it
         if state["status"] == "finished":
             self._end()
             return False
         if state["status"] == "running":
             self._train(state)
         return True
+
+    def _is_over(self, state) -> bool:
+        """The news is about a round that has ended since, and there is no newer news: the line may
+        be cut. Then nothing new begins, neither a download nor training."""
+        return state["ends"] is not None and self.clock() >= state["ends"]
 
     def _end(self):
         """No thread is left behind, its error is not lost, and the server is told."""
@@ -246,3 +253,4 @@ class Agent:
             if answer["reason"] in ("invalid", "unknown_car"):  # the round would wait for ever
                 raise RuntimeError(f"{self.car}: the server cannot use the update: {answer}")
             return
+        self.log("upload_given_up", round=work.round)

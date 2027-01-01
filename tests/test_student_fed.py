@@ -10,6 +10,7 @@ import pytest
 import student_federated as fed
 import torch
 
+from canfl.fleet import faults
 from canfl.student import data, fm_fed, fm_fl, fm_train
 from canfl.student.model import WINDOW, Windows
 
@@ -69,7 +70,7 @@ def test_steps_and_rounds_are_the_registered_ones():
     assert fm_fed.GROUPS == {"B": (True, False), "C": (False, True), "D": (True, True)}
 
 
-def run_group(average, pack_on, rounds=3, warm=1, cars=2):
+def run_group(average, pack_on, rounds=3, warm=1, cars=2, offline=None):
     local, pack = fake_windows(24, seed=1), fake_windows(40, seed=2)
     target = torch.randn(40, WINDOW, generator=torch.Generator().manual_seed(3))
     parts = {f"car{i}": np.arange(i, 24, cars) for i in range(cars)}
@@ -87,7 +88,7 @@ def run_group(average, pack_on, rounds=3, warm=1, cars=2):
     first = fm_fed.state(model)
     sizes = {"car0": 1, "car1": 3} if cars == 2 else {n: 1 for n in team}
     own, logs = fm_fed.simulate(
-        model, team, sizes, average, train_car, rounds, lambda r, states: None
+        model, team, sizes, average, train_car, rounds, lambda r, states: None, offline
     )
     return own, logs, seen, first
 
@@ -109,6 +110,49 @@ def test_one_car_alone_equals_one_car_federated():
     fed, *_ = run_group(average=True, pack_on=True, cars=1)
     for k, v in alone["car0"].items():
         torch.testing.assert_close(v, fed["car0"][k])
+
+
+def cut_plan(rounds, **gone):
+    """斷線的排程，輪次從 0 算。"""
+    late = {car: [] for car in gone}
+    return {"rounds": rounds, "cut": "upload", "offline": gone, "late": late, "slow": []}
+
+
+def test_offline_cars_train_once_for_nothing_and_then_stand_still():
+    """car0 第 2 輪（編號 1）上傳時斷線、第 3 輪整輪不在；第 2、3 輪 car1 也不在，所以沒有人交。"""
+    plan = cut_plan(5, car0=[1, 2], car1=[1, 2, 3])
+    own, logs, seen, first = run_group(True, True, rounds=5, offline=plan)
+    assert [x["came"] for x in logs] == [["car0", "car1"], [], [], ["car0"], ["car0", "car1"]]
+    trained = [(r, car) for r, car, *_ in seen]
+    both = [(r, f"car{i}") for r in (1, 2) for i in (0, 1)]
+    assert trained == [*both, (4, "car0"), (5, "car0"), (5, "car1")]
+
+    def start_of(r, car):
+        return next(before for a, b, before, _ in seen if (a, b) == (r, car))
+
+    def same(a, b):
+        return all(torch.equal(a[k], b[k]) for k in first)
+
+    # 第 2 輪練的都丟掉了、第 3 輪沒有人在：第 4 輪還是從第 1 輪平均完的模型開始
+    assert same(start_of(2, "car0"), start_of(4, "car0"))
+    assert not same(start_of(4, "car0"), start_of(5, "car0"))
+    assert same(start_of(5, "car0"), start_of(5, "car1")) and same(own["car0"], own["car1"])
+    # 第 4 輪只有 car0 交，平均就是它自己；手動接著練一次要完全一樣，包含斷線前用掉的窗和亂數
+    local, pack = fake_windows(24, seed=1), fake_windows(40, seed=2)
+    target = torch.randn(40, WINDOW, generator=torch.Generator().manual_seed(3))
+    car, model = fm_fed.Car("car0", 0, np.arange(0, 24, 2), 7, 40), small_model()
+    for r, scores in ((1, False), (2, True), (4, True)):  # 沒有第 3 輪
+        model.load_state_dict(start_of(r, "car0"))
+        fm_fed.one_round(model, car, local, pack, target, torch.device("cpu"), 2, scores, r)
+    alone = fm_fl.average([fm_fed.state(model)], [1])
+    assert same(alone, start_of(5, "car0"))
+
+
+def test_a_plan_in_which_nobody_is_ever_offline_changes_nothing():
+    plain, logs, *_ = run_group(True, True)
+    planned, other, *_ = run_group(True, True, offline=cut_plan(3, car0=[], car1=[]))
+    assert all(torch.equal(plain["car0"][k], planned["car0"][k]) for k in plain["car0"])
+    assert [x["losses"] for x in logs] == [x["losses"] for x in other]
 
 
 def test_average_is_weighted_by_windows():
@@ -220,6 +264,34 @@ def test_training_runs_from_files_in_the_real_format(files):
     first = [torch.load(out / "rounds/01.pt") for out in (c, d)]
     assert all(torch.equal(first[0][k], first[1][k]) for k in first[0])
     assert any(not torch.equal(last[k], torch.load(c / "global.pt")[k]) for k in last)
+
+
+def test_training_from_files_with_a_plan(files):
+    def train(name, plan, group="D", short="5 2 0.9"):
+        (files.root / f"{name}.json").write_text(json.dumps(plan))
+        fm_fed.main(
+            f"--group {group} --seed 0 --device cpu --smoke --short {short} "
+            f"--offline {files.root}/{name}.json --cars {files.root}/cars.json "
+            f"--shared {files.root}/shared --calibration {files.root}/shared/cal.npz "
+            f"--pack {files.root}/pack --out {files.root}/{name}".split()
+        )
+        return files.root / name
+
+    plan = cut_plan(5, car1=[2], car2=[1, 2, 3], car3=[2, 3])
+    out = train("planned", plan)
+    assert json.loads((out / "config.json").read_text())["offline"] == plan
+    came = [x["came"] for x in json.loads((out / "metrics.json").read_text())["loss"]]
+    assert came == faults.arrived(plan) and came[2] == []
+    kept = [torch.load(out / f"rounds/{r:02d}.pt") for r in range(1, 6)]
+    same = [all(torch.equal(a[k], b[k]) for k in a) for a, b in zip(kept, kept[1:], strict=False)]
+    assert same == [False, True, False, False]  # 第 3 輪沒有人交，模型不動
+    every_round = {"cut": "round"}
+    for i, (bad, group) in enumerate(
+        ((plan, "B"), (plan | {"rounds": 4}, "D"), (plan | every_round, "D"))
+    ):
+        with pytest.raises(ValueError, match="plan"):
+            train(f"bad{i}", bad, group)
+        assert not (files.root / f"bad{i}").exists()
 
 
 def test_changed_local_windows_stop(files):

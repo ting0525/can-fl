@@ -88,6 +88,159 @@ def test_the_simulation_beside_the_platform(files):  # noqa: F811
         whole_check(files.root, "broken", "--together")
 
 
+GONE = {"car1": [1, 2, 5], "car2": [2], "car3": [2, 4, 5]}  # 第 3 輪（編號 2）沒有人交
+
+
+def events_of(path):
+    return [json.loads(x) for x in path.read_text().splitlines()]
+
+
+def test_the_check_and_the_account_of_a_run_with_cut_lines(files, tmp_path):  # noqa: F811
+    """4.4-3：照同一份排程斷線，逐輪比權重、逐車逐輪對帳；紀錄少一筆、錯一筆都要看得出來。"""
+    import platform_report
+
+    plan = {"rounds": 6, "cut": "upload", "slow": [], "offline": GONE}
+    plan["late"] = {car: [] for car in GONE}
+    (files.root / "plan.json").write_text(json.dumps(plan))
+    more = f"--rounds 6 --offline {files.root}/plan.json --deadline 6 6 --together"
+    out = whole_check(files.root, "cut", *more.split())
+    result = json.loads((out / "result.json").read_text())
+    assert result["passed"] and [r["version"] for r in result["rounds"]] == [1, 2, 2, 3, 4, 5]
+    assert json.loads((out / "platform/server/config.json").read_text())["faults"] == plan
+
+    log = out / "platform/server/coordinator.jsonl"
+    cars = [str(p) for p in sorted((out / "platform").glob("car*.jsonl"))]
+
+    def account(name):
+        line = ["--server", str(log.parent), "--cars", *cars, "--out", str(tmp_path / name)]
+        platform_report.main([*line, "--offline", f"{files.root}/plan.json"])
+        return json.loads((tmp_path / name / "result.json").read_text())
+
+    found = account("good")
+    assert found["incomplete_rounds"] == found["missing_records"] == []
+    assert [found["round_s"][k]["n"] for k in ("fill", "pack")] == [2, 4]
+    for car, gone in GONE.items():
+        row = found["ledger"][car]
+        lost = len([r for r in gone if r - 1 not in gone])
+        assert (row["online"], row["lost"]) == (6 - len(gone), lost)
+        assert (row["away"], row["wrong"], row["unseen"]) == (len(gone) - lost, [], [])
+        assert sum(row["stale"].values()) == lost  # 沒送到的每一份都知道去哪裡了
+    # 第 3 輪沒有人交、版本沒變，所以只有 car1（第 2 輪就斷了）連回來的時候要換模型
+    back = {car: found["ledger"][car]["back"] for car in GONE}
+    assert [(x["round"], x["already"]) for x in back["car1"]] == [(4, False)]
+    assert 0 <= back["car1"][0]["since_contact_s"] <= back["car1"][0]["since_open_s"] < 6
+    assert back["car2"] == back["car3"] == [{"round": 4, "already": True}]
+    assert "**過：跑完，帳對得起來**" in (tmp_path / "good/README.md").read_text("utf-8")
+
+    def broken(path, change, *match):
+        """改一份紀錄，對帳要說出哪裡不對、而且用錯誤結束；看完改回來。"""
+        good = path.read_text()
+        rows = [json.loads(x) for x in good.splitlines()]
+        rows = change(rows) or rows
+        path.write_text("".join(json.dumps(e) + "\n" for e in rows))
+        name = f"broken-{len(list(tmp_path.iterdir()))}"
+        if match:
+            with pytest.raises(SystemExit, match="沒過"):
+                account(name)
+        else:
+            account(name)
+        found = json.loads((tmp_path / name / "result.json").read_text())
+        wrong = platform_report.problems(found)
+        for text in match:
+            assert any(text in x for x in wrong), (text, wrong)
+        path.write_text(good)
+        return found
+
+    def of(rows, name, **want):
+        mine = [e for e in rows if e["event"] == name]
+        return [e for e in mine if all(e.get(k) == v for k, v in want.items())]
+
+    def without(name, **want):
+        return lambda rows: [e for e in rows if e not in of(rows, name, **want)]
+
+    def changed(name, new, **want):
+        return lambda rows: of(rows, name, **want)[0].update(new)
+
+    car1 = out / "platform/car1.jsonl"
+    broken(log, without("fault", car="car1", round=1), "car1 第 2 輪：不是在第一次上傳")
+    broken(car1, without("train_done", round=1), "car1 第 2 輪：沒有從這一輪的模型")
+    for bad in (
+        {"done": 0.5},
+        {"n_trained": 0},
+        {"base_version": 1},
+        {"loss": {}},
+        {"train_s": 99},
+    ):
+        broken(car1, changed("train_done", bad, round=3), "car1 第 4 輪：沒有從這一輪")
+    broken(car1, without("pack"), "car1 第 4 輪：沒有從這一輪的模型（和知識包）")
+    broken(car1, changed("train_done", {"round": 2}, round=1), "car1 第 3 輪：離線的輪次還有訓練")
+    broken(car1, changed("end", {"version": 4}), "car1：結束時是第 [4] 版")
+    broken(log, changed("run_end", {"reason": "max_time"}), "結束原因是 max_time")
+    broken(car1, without("usage"), "car1 的紀錄不完整")
+    twice = {"cars": ["car1", "car1", "car2"], "base_rounds": [3, 4, 4]}
+    broken(
+        log, changed("aggregate", twice, round=4), "car1 第 4 輪：這一輪的更新沒有", "第 5 輪算進去"
+    )
+    stale = {"cars": ["car1", "car2"], "base_rounds": [4, 2]}
+    broken(log, changed("aggregate", stale, round=4), "car2 第 3 輪：斷線的輪次有更新被算進去")
+
+    def one_model_too_many(rows):
+        """離線的時候多裝了一版，開工前又裝回來：看訓練看不出來，要看裝過哪幾版。"""
+        at = next(
+            i for i, e in enumerate(rows) if e["event"] == "model_switch" and e["to_version"] == 2
+        )
+        return [*rows[:at], rows[at] | {"to_version": 1}, *rows[at:]]
+
+    broken(car1, one_model_too_many, "car1：裝過的版本是 [0, 1, 1, 2")
+
+    def too_early(rows):
+        """連回來才該拿到的那一版，離線的那一輪就裝好了：裝過的版本和順序都一樣，只有時間不對。"""
+        opened = next(e["mono"] for e in of(events_of(log), "round_start", round=2))
+        of(rows, "model_switch", to_version=2)[0].update(mono=opened + 0.5)
+
+    broken(car1, too_early, "car1：第 3 輪裝了第 2 版，那時候不該拿到它")
+
+    def lost_without_a_trace(rows):
+        return [e for e in rows if not (e["event"] == "update" and e["reason"] == "stale")]
+
+    good = car1.read_text()
+    kept = [x for x in good.splitlines() if json.loads(x)["event"] != "upload_given_up"]
+    car1.write_text("\n".join(kept) + "\n")
+    broken(log, lost_without_a_trace, "car1 第 2 輪：沒送到的那一份更新不知道去哪裡了")
+    car1.write_text(good)
+
+    # 兩種不算錯：離線的那一輪車子剛好沒有試著連；收下了但回覆不見，再送一次聽到「重複」
+    found = broken(log, without("fault", car="car1", round=2))
+    assert found["ledger"]["car1"]["unseen"] == [3]
+    for reason in ("duplicate", "finished"):
+        again = {"accepted": False, "reason": reason}
+        assert broken(car1, changed("upload", again, round=0))["missing_records"] == []
+    again = {"event": "upload_given_up"}  # 收下了、回覆不見，還沒再送就換輪了
+    assert broken(car1, changed("upload", again, round=0))["missing_records"] == []
+    good = log.read_text()  # 少了排程那一筆，或用了別的排程：不能當成沒有斷線的那一種
+    log.write_text("".join(x + "\n" for x in good.splitlines() if '"fault_plan"' not in x))
+    with pytest.raises(SystemExit, match="不是給的那一份"):
+        account("no-plan")
+    log.write_text(good.replace('"car2": [2]', '"car2": [3]'))
+    with pytest.raises(SystemExit, match="不是給的那一份"):
+        account("other-plan")
+    log.write_text(good)
+
+    path = out / "sim/config.json"  # 兩邊的排程不一樣就不能比
+    config = json.loads(path.read_text())
+    config["offline"]["offline"]["car2"] = [3]
+    path.write_text(json.dumps(config))
+    line = f"compare --sim {out}/sim --platform {log.parent} --rounds 6 --out {out}/again"
+    with pytest.raises(SystemExit, match="斷線的排程"):
+        check.main(line.split())
+
+
+def test_a_plan_needs_its_deadlines(tmp_path, capsys):
+    with pytest.raises(SystemExit):
+        check.main(["run", "--offline", "x.json", "--out", str(tmp_path / "x")])
+    assert "要一起給" in capsys.readouterr().err and not (tmp_path / "x").exists()
+
+
 def test_it_keeps_memory_free_for_the_others(tmp_path, monkeypatch):
     monkeypatch.setattr(check, "memory_left", lambda: 14.0)
     with pytest.raises(SystemExit, match="要留 15"):

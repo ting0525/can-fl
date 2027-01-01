@@ -13,6 +13,10 @@ pack batches and dropout noise in B and D, so B and D differ only in the averagi
 is chosen: the last round is the result. C and D also keep the global model of every round
 (``rounds/``): the reference for the platform with a real server. This file never reads a label
 for training, and it never reads a window of the final test.
+
+``--offline`` (4.4-3) takes a plan of ``canfl.fleet.faults.stretches``: a car that is cut off
+trains one more round for nothing, then it stands still until it is back, and the average of a
+round is over the cars that were there. Without it nothing changes.
 """
 
 import argparse
@@ -25,6 +29,7 @@ import numpy as np
 import torch
 from torch.nn import functional as F
 
+from canfl.fleet import faults
 from canfl.student import data, fm_fl, fm_train
 from canfl.student.model import Windows, random_mask
 from canfl.student.prepare import save_npz
@@ -160,21 +165,33 @@ def keep(weights, path):
     torch.save({k: v.cpu() for k, v in weights.items()}, path)
 
 
-def simulate(model, cars, sizes, average, train_car, rounds, after_round):
-    """The federated loop. ``train_car(model, car, round)`` trains in place and returns losses."""
+def simulate(model, cars, sizes, average, train_car, rounds, after_round, offline=None):
+    """The federated loop. ``train_car(model, car, round)`` trains in place and returns losses.
+
+    ``offline``: a plan (its rounds count from 0). The update of a ``lost`` round is thrown away.
+    In an ``away`` round the car does nothing, so its data order and masks stand still too. When
+    no update arrives, the model stays as it is.
+    """
     start = state(model)
     own = {name: start for name in cars}
+    nothing = (set(), set())
+    gone = dict.fromkeys(cars, nothing) if offline is None else faults.work(offline)
     logs = []
     for r in range(1, rounds + 1):
-        losses = {}
+        losses, came = {}, []
         for name, car in cars.items():
+            lost, away = gone[name]
+            if r - 1 in away:
+                continue
             model.load_state_dict(own[name])
             losses[name] = train_car(model, car, r)
-            own[name] = state(model)
-        if average:
-            merged = fm_fl.average([own[n] for n in cars], [sizes[n] for n in cars])
+            if r - 1 not in lost:
+                own[name] = state(model)
+                came.append(name)
+        if average and came:
+            merged = fm_fl.average([own[n] for n in came], [sizes[n] for n in came])
             own = {name: merged for name in cars}
-        logs.append({"round": r, "losses": losses})
+        logs.append({"round": r, "losses": losses} | ({} if offline is None else {"came": came}))
         after_round(r, own)
     return own, logs
 
@@ -233,6 +250,11 @@ def train(args):
     if args.short:  # compared with the platform on a CPU, never scored
         rounds, warm, share = int(args.short[0]), int(args.short[1]), float(args.short[2])
         steps = {n: steps_per_round(sizes[n], share=share) for n in cars}
+    offline = None
+    if args.offline is not None:
+        offline = faults.by_upload(json.loads(args.offline.read_text(encoding="utf-8")))
+        if not average or list(offline["offline"]) != list(cars) or offline["rounds"] != rounds:
+            raise ValueError("The plan is for other cars or rounds, or nothing is averaged.")
     params = sum(p.numel() for p in model.parameters())
     config = {
         "group": args.group,
@@ -248,6 +270,7 @@ def train(args):
         "share_per_round": share,
         "steps_per_round": steps,
         "average": average,
+        "offline": offline,
         "pack": str(args.pack) if pack_on else None,
         "pack_uid_sha256": meta["window_uid_sha256"] if pack_on else None,
         "local_uid_sha256": data.uid_digest(uids),
@@ -258,6 +281,8 @@ def train(args):
     args.out.mkdir(parents=True)
     data.write_json(args.out / "config.json", config)
     started, curve = time.monotonic(), {}
+    # from this round on the global model has learned the Teacher's scores
+    learned = 1 + (warm if offline is None else faults.learned_in(offline, warm))
 
     def train_car(net, car, r):
         on = pack_on and r > warm
@@ -272,13 +297,13 @@ def train(args):
         if args.short or (r not in CURVE_ROUNDS and r != rounds):
             return
         model.load_state_dict(merged)
-        head = pack_on and r > warm
+        head = pack_on and r >= learned
         scores = fm_train.score_windows(model, dev, device, head)
         ref = fm_train.score_windows(model, cal_a, device, head)
         curve[r] = fm_train.auc_metrics(fm_train.fuse(ref, scores), dev_labels)["macro_auc"]
         print(f"{args.group} seed={args.seed} round={r} macro={curve[r]:.4f}", flush=True)
 
-    own, logs = simulate(model, cars, sizes, average, train_car, rounds, after_round)
+    own, logs = simulate(model, cars, sizes, average, train_car, rounds, after_round, offline)
     for name, weights in ({"global": own[next(iter(cars))]} if average else own).items():
         keep(weights, args.out / f"{name}.pt")
     save_npz(args.out / "car-uids.npz", uid=uids, car=names)
@@ -301,6 +326,7 @@ def main(argv=None):
     parser.add_argument("--device", default="cuda")
     parser.add_argument("--smoke", action="store_true")
     parser.add_argument("--short", nargs=3, metavar=("ROUNDS", "WARM", "SHARE"))
+    parser.add_argument("--offline", type=Path, help="plan of canfl.fleet.faults.stretches")
     args = parser.parse_args(argv)
     if args.short and not args.smoke:
         parser.error("--short needs --smoke: a shortened run is never a formal one")

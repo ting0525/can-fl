@@ -140,7 +140,7 @@ Python 內建的 HTTP 伺服器，不用框架。沒有登入、沒有加密，�
 | 收到更新 | `check_version` 開：**只收 `round == r` 的**，其他回 `stale`。關：只要實驗還在跑都收，包括從舊版本訓練出來的 |
 | 同一台車、同一個訓練輪次的第二筆 | 回 `duplicate`，整場實驗只算一次。伺服器收了、但回覆在路上不見時，車子會再送，這時可能已經換輪。`check_version` 關的時候，同一台車晚到的舊更新和這一輪的新更新是不同的兩筆，都會算進去 |
 | 剛好在截止那一刻才到 | 以協調器收到的時間為準，截止前收到就算 |
-| 結束一輪 | 截止時間到，或所有在線的車都交了**這一輪**的更新。有更新就 `aggregate` 出 v+1；一筆都沒有就版本不變，直接開 r+1 |
+| 結束一輪 | 截止時間到，或所有在線的車都交了**這一輪**的更新。有更新就 `aggregate` 出 v+1；一筆都沒有就版本不變，直接開 r+1。`wait_deadline` 開：一定等到截止時間，不提早結束（4.4-3） |
 | 等全部到齊（參考組） | 沒有截止時間，等所有的車都交了才結束；離線的車會卡住整個車隊，這正是要比的 |
 | 在線判斷 | 超過 3 次心跳間隔沒收到心跳就算離線 |
 | 知識包 | `round >= scores_from` 的輪次，`train.scores` 是 true |
@@ -155,7 +155,8 @@ Python 內建的 HTTP 伺服器，不用框架。沒有登入、沒有加密，�
 | 狀態的版本比手上新 | 下載、核對 sha256、載入後一次切換。檢查碼不對就當成沒連上，再抓一次 |
 | 這一輪還沒練過 | 從狀態的版本開始訓練。`adaptive_work` 開：時間上限＝剩下秒數－收到狀態以後已經花掉的－上傳預留，時間快到就停在當下那一步；連一步都來不及（用上一次量到的一步要多久估）就跳過這一輪。關：做完全部步數 |
 | 訓練到一半輪次換了 | `check_version` 開：放棄，下載新模型重來。關：照樣做完上傳 |
-| 連不上 | 訓練照常；上傳一直重試到連得上，或這一輪已經沒有人要。連回來那一刻記 `reconnect`。超過 `patience_s` 都連不上就結束 |
+| 手上的狀態已經過了那一輪的截止時間 | 不下載、不開工，等下一次心跳（下載很慢、或心跳斷了的時候會遇到） |
+| 連不上 | 訓練照常；上傳一直重試到連得上，或這一輪已經沒有人要（記 `upload_given_up`）。連回來那一刻記 `reconnect`。超過 `patience_s` 都連不上就結束 |
 | 實驗結束 | 拿最後一版、等背景的工作停下來、告訴伺服器，才離開。這時候斷線就一直試，大約兩分鐘（`farewell_s`；最後一次呼叫自己的逾時另外算）。背景出過錯就用錯誤結束 |
 | 更新被退回 `invalid` 或 `unknown_car` | 用錯誤結束。安靜地等下去的話，等全部到齊的那一輪永遠不會結束 |
 | 伺服器不是這一場的 | 直接結束，不會混進別的實驗 |
@@ -189,7 +190,7 @@ class Transport(Protocol):
 | `canfl.transport.http.HttpTransport` | 實驗用 |
 | `IoTtalkTransport`（4.6） | 最後才做，只換控制訊息，大檔案照走 HTTP |
 
-**故意製造的斷線和晚到先不用（使用者 1/1 決定斷線實驗先不做），程式和測試留著。** 它不在車端的傳輸層做，改在伺服器收到呼叫的地方做（`canfl.fl.faulty.FaultyCoordinator`，5.3）：故障和它的輪次用同一把鎖一起判斷，才不會剛好在換輪的時候錯開。車端看到的就是連線斷掉或很慢，不知道是注入的。
+**故意製造的斷線在 4.4-3 用（使用者 1/2 決定加回來）；晚到、慢車還是先不用，程式和測試留著。** 它不在車端的傳輸層做，改在伺服器收到呼叫的地方做（`canfl.fl.faulty.FaultyCoordinator`，5.3）：故障和它的輪次用同一把鎖一起判斷，才不會剛好在換輪的時候錯開。車端看到的就是連線斷掉或很慢，不知道是注入的。
 
 ### 模型倉庫（4.2）
 
@@ -252,6 +253,7 @@ scores_from: 50                 # 第幾輪（從 0 算）起加知識包的分�
 share: 0.30
 deadline_s: 120                 # 實測後定；null＝等全部到齊
 deadline_scores_s: 240          # 加知識包的那幾輪，工作量約兩倍；不寫就跟 deadline_s 一樣
+wait_deadline: false            # true＝一定等到截止時間才平均，在線的車都交了也不提早
 check_version: true
 adaptive_work: true
 heartbeat_s: 2
@@ -259,7 +261,20 @@ max_time_s: null
 faults: /config/faults-s0.json  # 故障排程；沒有就不注入故障
 ```
 
-**故障排程**：`canfl.fleet.faults.plan(車, 輪數, 種子)`，同一個種子產生同一份，所有組別用同一份。
+**故障排程**有兩種，輪次都從 0 算，同一個種子產生同一份。
+
+**一、一段一段斷線**：`canfl.fleet.faults.stretches(車, 輪數, 種子)`，4.4-3 用的。單機模擬可以照著做，所以能逐位元比。
+
+```json
+{"seed": 0, "rounds": 60, "cut": "upload", "away": 18, "stretches": 4,
+ "offline": {"car1_road_A": [4, 5, 6, 7, 8, 9, 15, 32, "…"]}, "late": {"car1_road_A": []}, "slow": []}
+```
+
+- 每台車離線的輪數一樣多（60 輪裡 18 輪），拆成 4 段；每段至少 1 輪，兩段之間至少隔 1 輪，第 1 輪一定在線。段的長短、位置各自均勻抽，每台車自己抽自己的。
+- `"cut": "upload"`：一段的第一輪，車子照常拿到模型、練滿，**第一次上傳這一輪的更新時才斷**，那一份就送不到。之後到這一段結束，心跳和上傳全部失敗。這樣車子在離線前練了什麼只看排程，不看那台機器多快。
+- 兩邊共用的換算都在 `faults.py`：`work`（哪幾輪白練、哪幾輪不做）、`arrived`（每一輪誰的更新算數）、`in_use`（每一輪車上在用第幾輪拿到的模型）、`learned_in`（哪一輪起全域模型學過老師教的分數）。
+
+**二、每一輪各自抽**：`canfl.fleet.faults.plan(車, 輪數, 種子)`，還沒用過。
 
 ```json
 {"seed": 0, "rounds": 60, "share_offline": 0.3, "share_late": 0.2,
@@ -284,7 +299,7 @@ JSON Lines，一行一筆事件。共同欄位：`t`（unix 秒）、`mono`（�
 | `update` | 協調器 | `car`、`round`（收到時的輪次）、`base_round`（訓練的輪次）、`accepted`、`reason`、`n_held`、`n_trained`、`done`、`train_s`、`loss`、`bytes` |
 | `aggregate` | 協調器 | `round`、`new_version`（沒有更新時是 null）、`cars`、`base_rounds` |
 | `car_online`、`car_offline` | 協調器 | `car`、`round` |
-| `fault_plan`、`fault` | 協調器 | 整份排程；每一次注入的 `kind`（`offline`、`late`）、`car`、`round`、`held_s`（晚到被扣住幾秒） |
+| `fault_plan`、`fault` | 協調器 | 整份排程；每一次注入的 `kind`（`offline`、`late`）、`car`、`round`；離線的另外有 `at`（`upload`＝第一次上傳的時候斷的、`round`＝這一輪一開始就連不上），晚到的有 `held_s`（被扣住幾秒） |
 | `run_end` | 協調器 | `reason`、`rounds` |
 | `reconnect` | 車 | `offline_s` |
 | `model_switch` | 車 | `from_version`、`to_version`、`download_s`、`load_s` |
@@ -292,6 +307,7 @@ JSON Lines，一行一筆事件。共同欄位：`t`（unix 秒）、`mono`（�
 | `calibrated` | 車 | `version`、`seconds`、`threshold`：算好一版模型的對齊和門檻，交給偵測 |
 | `train_done` | 車 | `round`、`base_version`、`n_held`、`n_trained`、`done`、`train_s`、`loss`、`abandoned`；放棄的那一次只有 `round`、`base_version`、`train_s`、`abandoned` |
 | `upload` | 車 | `round`、`accepted`、`reason`、`upload_s` |
+| `upload_given_up` | 車 | `round`：練好了但一直送不出去，後來那一輪已經沒有人要，自己丟掉 |
 | `end` | 車 | `version`：正常結束時在用的版本 |
 | `usage` | 車、協調器 | 程式結束時寫一次：`cpu_s`（用掉的 CPU 秒數）、`max_rss_mib`（記憶體最高用量）。在容器裡另外有 `pod_cpu_s`、`pod_peak_mib`、`pod_received_mib`、`pod_sent_mib`，算的是整個容器 |
 

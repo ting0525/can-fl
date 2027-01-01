@@ -1,0 +1,16 @@
+{
+ "seed": 4,
+ "rounds": 6,
+ "cut": "upload",
+ "away": 3,
+ "stretches": 2,
+ "late": {"car1_road_A": [], "car2_road_B": [], "car3_bench_exercise": [], "car4_bench_driving": [], "car5_bench_other": []},
+ "slow": [],
+ "offline": {
+  "car1_road_A": [2, 4, 5],
+  "car2_road_B": [1, 2, 5],
+  "car3_bench_exercise": [2, 3, 5],
+  "car4_bench_driving": [2, 4, 5],
+  "car5_bench_other": [1, 2, 5]
+ }
+}

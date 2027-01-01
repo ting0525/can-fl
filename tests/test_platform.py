@@ -52,14 +52,16 @@ def fleet(files):  # noqa: F811
     return files.root
 
 
-def simulation(root, group="D"):
+def simulation(root, group="D", rounds=ROUNDS, plan=None):
     out = root / f"sim-{group}"
+    more = [] if plan is None else ["--offline", str(plan)]
     fm_fed.main(
-        f"--group {group} --seed {SEED} --device cpu --smoke --short {ROUNDS} {WARM} {SHARE} "
+        f"--group {group} --seed {SEED} --device cpu --smoke --short {rounds} {WARM} {SHARE} "
         f"--cars {root}/cars.json --shared {root}/shared --calibration {root}/shared/cal.npz "
         f"--pack {root}/pack --out {out}".split()
+        + more
     )
-    return [torch.load(out / f"rounds/{r:02d}.pt") for r in range(1, ROUNDS + 1)]
+    return [torch.load(out / f"rounds/{r:02d}.pt") for r in range(1, rounds + 1)]
 
 
 def settings(root, **changes):
@@ -75,9 +77,10 @@ def settings(root, **changes):
     } | changes
 
 
-def same_models(folder, want):
+def same_models(folder, want, versions=None):
     for r, weights in enumerate(want, 1):
-        got, _ = from_npz((folder / f"models/v{r:03d}.npz").read_bytes())
+        version = r if versions is None else versions[r - 1]
+        got, _ = from_npz((folder / f"models/v{version:03d}.npz").read_bytes())
         assert set(got) == set(weights)
         for k, v in weights.items():
             want_k = v.numpy()
@@ -209,6 +212,38 @@ def test_programs_end_when_cars_are_offline_or_late_in_the_last_round(fleet):
     for car in CARS:
         ends = [e["event"] for e in events.read(fleet / f"faults-{car}.jsonl")[-2:]]
         assert ends == ["end", "usage"]
+
+
+def test_programs_with_a_cut_line_equal_the_simulation(fleet):
+    """4.4-3：第一次上傳才斷、斷了就不練、只在時間到才平均。有一輪沒有人交，最後一輪也有車不在。"""
+    gone = {"car1": [1, 2, 5], "car2": [2], "car3": [2, 4, 5]}
+    plan = {"rounds": 6, "cut": "upload", "offline": gone, "slow": []}
+    (fleet / "plan.json").write_text(json.dumps(plan | {"late": {c: [] for c in CARS}}))
+    want = simulation(fleet, rounds=6, plan=fleet / "plan.json")
+    rules = {"deadline_s": 5.0, "wait_deadline": True, "check_version": True, "rounds": 6}
+    codes, code, text = run_programs(fleet, "cut", faults=f"{fleet}/plan.json", **rules)
+    assert (codes, code) == ([0, 0, 0], 0) and "not told: []" in text
+    rows = events.read(fleet / "cut/coordinator.jsonl")
+    closed = [e for e in rows if e["event"] == "aggregate"]
+    assert [e["cars"] for e in closed] == [
+        ["car1", "car2", "car3"],
+        ["car2", "car3"],
+        [],
+        ["car1", "car2", "car3"],
+        ["car1", "car2"],
+        ["car2"],
+    ]
+    same_models(fleet / "cut", want, [1, 2, 2, 3, 4, 5])
+    opened = {e["round"]: e["t"] for e in rows if e["event"] == "round_start"}
+    assert all(e["t"] - opened[e["round"]] >= 5 for e in closed)  # 沒有一輪提早關
+    done = [e for e in events.read(fleet / "cut-car1.jsonl") if e["event"] == "train_done"]
+    assert [(e["round"], e["base_version"]) for e in done] == [
+        (0, 0),
+        (1, 1),
+        (3, 2),
+        (4, 3),
+        (5, 4),
+    ]
 
 
 def test_a_slow_car_stops_in_time_with_fewer_steps(fleet):

@@ -8,6 +8,9 @@
 
 ``run``：匯出車隊的檔、跑模擬、跑平台，最後比。``--together``：模擬放在旁邊跟平台一起跑（模擬
 只有一條執行緒、五台車輪流練，比平台久很多）。``compare``：兩邊都已經跑好，只比。
+``--offline <排程> --deadline <秒> <秒>``（4.4-3）：兩邊照同一份排程斷線，平台每一輪固定時間到
+才平均（只填空的輪次、加知識包的輪次各一個秒數）。沒有人交的那一輪版本不變，所以比的時候照平台的
+紀錄找那一輪是第幾版。
 
 只用 CPU，每個程式 1 條執行緒：執行緒數不同，浮點數加總的順序就不同，最後一位會不一樣。
 縮短版：預設 4 輪，後 2 輪加知識包，每輪練 5% 的窗。只拿來確認平台算的跟模擬一樣，不打成績。
@@ -65,6 +68,7 @@ def same_settings(sim: Path, platform: Path, rounds: int):
         "有沒有知識包": (a["pack"] is not None, b["pack"] is not None),
         "本地的窗": (a["local_uid_sha256"], b["local_uid_sha256"]),
         "知識包的窗": (a["pack_uid_sha256"], b["pack"] and b["pack_uid_sha256"]),
+        "斷線的排程": (a.get("offline"), b.get("faults")),
     }
     wrong = {k: v for k, v in pairs.items() if v[0] != v[1]}
     if wrong:
@@ -73,28 +77,44 @@ def same_settings(sim: Path, platform: Path, rounds: int):
         stop(f"要比 {rounds} 輪，可是模擬只有 {a['rounds']} 輪、平台 {b['rounds']} 輪")
 
 
+def versions(platform: Path, config: dict) -> dict[int, int]:
+    """{第幾輪（從 1 算）: 這一輪平均完是第幾版}。沒有斷線的排程，第幾輪就要是第幾版。"""
+    version, out = config["first_round"], {}
+    for e in events.read(platform / "coordinator.jsonl"):
+        if e["event"] == "aggregate":
+            version = version if e["new_version"] is None else e["new_version"]
+            out[e["round"] + 1] = version
+    if not config.get("faults") and any(r != v for r, v in out.items()):
+        stop(f"沒有斷線的排程，可是有一輪沒有新的版本，{out}")
+    return out
+
+
 def compare(sim: Path, platform: Path, rounds: int) -> list[dict]:
     """到第 ``rounds`` 輪為止，一輪一列：有沒有逐位元一樣、不一樣的陣列、差最多多少。
 
     少一個檔、少一個陣列就停：陣列要跟平台的第一個模型（從車隊的檔來的）名稱和形狀一樣。
     """
     same_settings(sim, platform, rounds)
-    begin = json.loads((platform / "config.json").read_text(encoding="utf-8"))["first_round"]
+    config = json.loads((platform / "config.json").read_text(encoding="utf-8"))
+    begin, version = config["first_round"], versions(platform, config)
     first, _ = from_npz((platform / f"models/v{begin:03d}.npz").read_bytes())
     form = {k: (v.dtype, v.shape) for k, v in first.items()}
     rows = []
     for r in range(begin + 1, rounds + 1):
         want = torch.load(sim / f"rounds/{r:02d}.pt", weights_only=True)
         want = {k: v.numpy() for k, v in want.items()}
-        got, meta = from_npz((platform / f"models/v{r:03d}.npz").read_bytes())
-        if meta != {"version": r}:
-            stop(f"v{r:03d}.npz 不是第 {r} 版")
+        if r not in version:
+            stop(f"平台沒有第 {r} 輪平均完的紀錄")
+        v = version[r]
+        got, meta = from_npz((platform / f"models/v{v:03d}.npz").read_bytes())
+        if meta != {"version": v}:
+            stop(f"v{v:03d}.npz 不是第 {v} 版")
         for side, weights in (("模擬", want), ("平台", got)):
             if {k: (v.dtype, v.shape) for k, v in weights.items()} != form:
                 stop(f"第 {r} 輪，{side}的陣列名稱、型別或形狀跟初始模型不一樣")
         wrong = [k for k, v in want.items() if got[k].tobytes() != v.tobytes()]
         gaps = [np.abs(got[k].astype(np.float64) - want[k]).max() for k in wrong]
-        row = {"round": r, "same": not wrong, "different": wrong}
+        row = {"round": r, "version": v, "same": not wrong, "different": wrong}
         rows.append(row | {"max_gap": float(max(gaps, default=0))})
     return rows
 
@@ -154,6 +174,15 @@ def run_platform(out: Path, fleet: Path, args) -> dict:
     out.mkdir()
     settings = {"run": "check", "fleet": str(fleet), "pack": "K-all", "seed": args.seed}
     settings |= {"rounds": args.rounds, "scores_from": args.warm, "share": args.share}
+    patience = {}
+    if args.offline:
+        plan = json.loads(args.offline.read_text(encoding="utf-8"))
+        settings |= {"faults": str(args.offline.resolve()), "check_version": True}
+        settings |= dict(zip(("deadline_s", "deadline_scores_s"), args.deadline, strict=True))
+        settings["wait_deadline"] = True
+        # 車子要等得比任何一段斷線都久，不然會自己結束；這裡用它全部的離線輪數來算
+        most = max(len(rounds) for rounds in plan["offline"].values())
+        patience = {"patience_s": (most + 2) * max(args.deadline)}
     (out / "run.yaml").write_text(yaml.safe_dump(settings), encoding="utf-8")
     command = [sys.executable, "-m", "canfl.fl", "--config", str(out / "run.yaml")]
     command += ["--out", str(out / "server"), "--port", "0"]
@@ -165,6 +194,7 @@ def run_platform(out: Path, fleet: Path, args) -> dict:
             keep_free(args.keep_gib)
             config = {"run": "check", "car": car, "server": address, "seed": args.seed}
             config |= {"data": str(fleet / "cars" / car), "log": str(out / f"{car}.jsonl")}
+            config |= patience
             (out / f"{car}.yaml").write_text(yaml.safe_dump(config | {"threads": 1}), "utf-8")
             line = [sys.executable, "-m", "canfl.car", "--config", str(out / f"{car}.yaml")]
             programs[car] = subprocess.Popen(line, env=env)
@@ -181,7 +211,7 @@ def speed(out: Path, cars) -> dict:
     for car in cars:
         seconds = {"fill": [0.0, 0], "pack": [0.0, 0]}
         for e in events.read(out / f"{car}.jsonl"):
-            if e["event"] == "train_done":
+            if e["event"] == "train_done" and not e["abandoned"]:
                 kind = seconds["pack" if "fm_score_msg" in e["loss"] else "fill"]
                 kind[0] += e["train_s"]
                 kind[1] += e["n_trained"] // data.BATCH
@@ -207,10 +237,10 @@ def write_report(out: Path, rows, extra: dict) -> bool:
     result = {"passed": passed, "rounds": rows, "about": about} | extra
     data.write_json(out / "result.json", result)
     text = ["# 平台跟單機模擬比（4.4）", "", f"**{'過' if passed else '沒過'}**", ""]
-    text += ["| 輪 | 逐位元一樣 | 不一樣的陣列 | 最大的差 |", "|---:|---|---:|---:|"]
+    text += ["| 輪 | 第幾版 | 逐位元一樣 | 不一樣的陣列 | 最大的差 |", "|---:|---:|---|---:|---:|"]
     for r in rows:
-        yes = "是" if r["same"] else "不是"
-        text.append(f"| {r['round']} | {yes} | {len(r['different'])} | {r['max_gap']:.2e} |")
+        cells = (r["round"], r["version"], "是" if r["same"] else "不是", len(r["different"]))
+        text.append("| " + " | ".join(map(str, cells)) + f" | {r['max_gap']:.2e} |")
     text += ["", "```json", json.dumps(about | extra, ensure_ascii=False, indent=2), "```", ""]
     (out / "README.md").write_text("\n".join(text), encoding="utf-8")
     print("\n".join(text), flush=True)
@@ -227,6 +257,7 @@ def check(args):
     note("匯出車隊的檔")
     export.main([str(x) for x in (*common, "--seeds", args.seed, "--out", fleet)])
     short = ("--short", args.rounds, args.warm, args.share)
+    short += ("--offline", args.offline) if args.offline else ()
     line = (*common, "--group", "D", "--seed", args.seed, "--device", "cpu", "--smoke", *short)
     note("單機模擬")
     # 從這個程式分出去，所以套件、資料、執行緒數都一樣；跟平台一樣看著它的記憶體和時間
@@ -253,6 +284,8 @@ def check(args):
     finally:
         simulation.kill()
     extra = {"rounds_warm_share": [args.rounds, args.warm, args.share], "seed": args.seed}
+    if args.offline:
+        extra |= {"offline": str(args.offline), "deadline_s": args.deadline}
     extra |= times | {"peak_mib": {k: round(v) for k, v in peaks.items()}}
     extra["seconds_per_step"] = speed(out, [k for k in peaks if k not in ("server", "simulation")])
     note("比")
@@ -278,6 +311,8 @@ def main(argv=None):
     full.add_argument("--share", type=float, default=0.05)
     full.add_argument("--seed", type=int, default=0)
     full.add_argument("--together", action="store_true", help="模擬跟平台同時跑")
+    full.add_argument("--offline", type=Path, help="斷線的排程（canfl.fleet.faults.stretches）")
+    full.add_argument("--deadline", type=float, nargs=2, metavar=("填空", "加知識包"), help="秒")
     full.add_argument("--minutes", type=float, default=60, help="模擬、平台各最多跑多久")
     full.add_argument("--keep-gib", type=float, default=7, help="整台機器至少要留多少記憶體")
     full.add_argument("--need-gib", type=float, default=8, help="開始以前另外要有多少")
@@ -289,6 +324,8 @@ def main(argv=None):
     for p in (full, part):
         p.add_argument("--out", type=Path, required=True)
     args = parser.parse_args(argv)
+    if args.do is check and (args.offline is None) != (args.deadline is None):
+        parser.error("--offline 和 --deadline 要一起給")
     if not args.do(args):
         raise SystemExit("沒過：平台跟模擬不一樣")
 

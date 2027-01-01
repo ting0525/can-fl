@@ -215,6 +215,18 @@ def test_a_round_ends_early_when_all_online_cars_are_in(tmp_path):
     assert [e["car"] for e in t.log("car_online")] == [*CARS, "car3"]
 
 
+def test_a_round_can_wait_for_its_deadline(tmp_path):
+    """4.4-3：在線的車都交了也不提早關。"""
+    t = Team(tmp_path, **DEADLINE, wait_deadline=True)
+    t.beat(*CARS)
+    for car in CARS:
+        t.give(car, 1)
+    assert t.beat(*CARS, wait=59)["round"] == 0
+    assert t.beat(*CARS, wait=1)["round"] == 1 and t.model() == 1
+    with pytest.raises(ValueError, match="no deadline"):
+        Team(tmp_path / "b", wait_deadline=True)
+
+
 def test_version_check_refuses_an_old_round(tmp_path):
     t = Team(tmp_path, **DEADLINE, check_version=True)
     t.beat(*CARS)
@@ -410,6 +422,10 @@ def test_an_old_run_is_never_overwritten(tmp_path):
 # ---- 壞掉的網路（模組 5.3） ----
 
 
+CUT = {"cut": "upload", "slow": []}
+RULES = DEADLINE | {"wait_deadline": True, "check_version": True, "rounds": 5, "scores_from": 4}
+
+
 def plan_of(offline=None, late=None, rounds=3):
     empty = {c: [] for c in CARS}
     return {"rounds": rounds, "offline": empty | (offline or {}), "late": empty | (late or {})}
@@ -470,6 +486,27 @@ def test_time_that_passes_inside_one_call_does_not_open_a_gap(tmp_path):
     assert outcomes == {"ok", "offline"}  # 兩種都有發生，才算測到換輪的那一刻
 
 
+@pytest.mark.parametrize("cut", [False, True])
+def test_no_heartbeat_hears_of_a_round_in_which_the_car_is_offline(tmp_path, cut):
+    """檢查的時候還沒換輪、回答的時候剛好換輪（Codex 找到的）：車子不能因此拿到下一輪的模型。
+    ``cut``：這一段的第一輪（編號 1）還沒上傳，下一輪（編號 2）整輪離線。"""
+    gone = {"car1": [1, 2]} if cut else {"car1": [1]}
+    heard = set()
+    for i in range(40):
+        plan = plan_of(gone, rounds=5) | (CUT if cut else {})
+        t = Team(tmp_path / str(i), plan, **RULES)
+        t.beat(*CARS)
+        if cut:
+            t.beat(*CARS, wait=60)
+        t.wait(59.998 + 0.0001 * (i % 20))
+        t.clock.step = 0.0001 * (1 + i // 5)  # 從現在起，每看一次時鐘就過一點點時間
+        try:
+            heard.add(t.hello("car1")["round"])
+        except ConnectionError:
+            heard.add("offline")
+    assert heard == {1 if cut else 0, "offline"}  # 兩種都有發生，才算測到換輪的那一刻
+
+
 def test_an_update_for_a_future_round_is_refused_at_once(tmp_path):
     t = Team(tmp_path, plan_of(late={"car1": [1]}), **DEADLINE)
     t.beat(*CARS)
@@ -512,3 +549,135 @@ def test_a_plan_for_other_cars_or_fewer_rounds_is_refused(tmp_path):
     for i, bad in enumerate((plan_of(rounds=2), {"rounds": 9, "offline": {}, "late": {}})):
         with pytest.raises(ValueError):
             Team(tmp_path / str(i), bad, **DEADLINE)
+
+
+# ---- 一段一段斷線，第一次上傳才斷（4.4-3） ----
+
+
+def test_every_car_is_away_for_the_same_number_of_rounds():
+    cars = [f"car{i}" for i in range(5)]
+    assert faults.stretches(cars, 60, 3) == faults.stretches(cars, 60, 3)
+    first, last, lengths = set(), set(), set()
+    for seed in range(300):
+        for gone in faults.stretches(cars, 60, seed)["offline"].values():
+            starts = sorted(faults.first_rounds(gone))
+            assert len(gone) == len(set(gone)) == 18 and len(starts) == 4
+            assert 0 < min(gone) and max(gone) < 60 and gone == sorted(gone)
+            first.add(starts[0]), last.add(max(gone))
+            lengths |= {
+                len([r for r in gone if a <= r < b])
+                for a, b in zip(starts, [*starts[1:], 60], strict=True)
+            }
+    assert min(first) == 1 and max(last) == 59  # 最早第 2 輪就斷，最晚到結束都沒回來
+    assert lengths >= set(range(1, 13)) and max(lengths) <= 15
+    for bad in ({"away": 3}, {"away": 57}, {"parts": 0}):
+        with pytest.raises(ValueError, match="do not fit"):
+            faults.stretches(cars, 60, 0, **bad)
+
+
+def test_what_follows_from_a_plan():
+    plan = plan_of({"car1": [2, 3, 4, 6], "car2": [3], "car3": [3]}, rounds=8) | {"slow": []}
+    with pytest.raises(ValueError, match="simulated"):
+        faults.work(plan)  # 每一輪一開始就斷的那一種，車子練到哪裡要看時間
+    plan["cut"] = "upload"
+    assert faults.work(plan)["car1"] == ({2, 6}, {3, 4})
+    assert faults.arrived(plan)[2:5] == [["car2", "car3"], [], ["car2", "car3"]]
+    assert faults.in_use(plan)["car1"] == [0, 1, 2, 2, 2, 5, 6, 7]
+    assert [faults.learned_in(plan, r) for r in (2, 3, 5)] == [2, 4, 5]
+    everybody = plan_of({c: [7] for c in CARS}, rounds=8) | {"slow": [], "cut": "upload"}
+    assert faults.learned_in(everybody, 7) == 8  # 到最後都沒有人交
+    for more in ({"slow": ["car1"]}, {"late": {"car1": [1]}}):
+        with pytest.raises(ValueError, match="simulated"):
+            faults.by_upload(plan | more)
+
+
+def test_the_first_upload_cuts_the_line(tmp_path):
+    t = Team(tmp_path, plan_of({"car1": [1, 2]}, rounds=5) | CUT, **RULES)
+    t.beat(*CARS)
+    assert t.give("car1", 1) == "ok"
+    t.beat(*CARS, wait=60)
+    assert t.hello("car1")["round"] == 1  # 這一段的第一輪：還連得上，拿得到模型
+    assert t.hello("car1")["model"]["version"] == 1
+    lost = t.file("car1", 50)
+    for call in (
+        lambda: t.server.upload(lost),
+        lambda: t.hello("car1"),
+        lambda: t.server.upload(lost),
+    ):
+        with pytest.raises(ConnectionError, match="injected"):
+            call()
+    t.give("car2", 2)
+    t.beat("car2", "car3", wait=60)
+    with pytest.raises(ConnectionError):  # 第二輪一開始就連不上
+        t.hello("car1")
+    assert t.model() == 2 and t.server.round == 2
+    t.give("car2", 3)
+    t.beat("car2", "car3", wait=60)
+    assert t.hello("car1")["version"] == 3  # 連回來，直接看到最新的
+    assert t.server.upload(lost)["reason"] == "stale"  # 沒送到的那一份，伺服器不收
+    assert t.give("car1", 4) == "ok"
+    found = [(e["car"], e["round"], e["at"]) for e in t.log("fault")]
+    assert found == [("car1", 1, "upload"), ("car1", 2, "round")]
+    assert [e["cars"] for e in t.log("aggregate")] == [["car1"], ["car2"], ["car2"]]
+
+
+def test_only_an_update_of_this_round_cuts_the_line(tmp_path):
+    """兩段中間只隔一輪：上一段沒送到的舊更新晚一點才送，不能讓下一段提早斷。"""
+    t = Team(tmp_path, plan_of({"car1": [1, 3]}, rounds=5) | CUT, **RULES)
+    t.beat(*CARS, wait=0)
+    t.beat(*CARS, wait=60)
+    old = t.file("car1", 50)
+    with pytest.raises(ConnectionError):
+        t.server.upload(old)
+    t.beat("car2", wait=60)
+    t.beat("car2", wait=60)
+    assert t.server.round == 3
+    assert t.server.upload(old)["reason"] == "stale" and t.hello("car1")["round"] == 3
+    with pytest.raises(ConnectionError):
+        t.give("car1", 1)
+
+
+def test_an_old_round_is_refused_even_when_the_version_is_still_the_same(tmp_path):
+    """上一輪沒有人交，版本沒有變：舊輪次的更新還是要用輪次擋掉，不能只看版本。"""
+    t = Team(tmp_path, plan_of({c: [1] for c in CARS}, rounds=5) | CUT, **RULES)
+    t.beat(*CARS)
+    t.give("car1", 1)
+    t.beat(*CARS, wait=60)
+    files = {c: t.file(c, 50) for c in CARS}
+    for file in files.values():
+        with pytest.raises(ConnectionError):
+            t.server.upload(file)
+    t.wait(60)
+    state = t.beat(*CARS)
+    assert (state["round"], state["version"]) == (2, 1)  # 第 1 輪沒有人交
+    assert t.server.versions[1] == t.server.versions[2] == 1
+    assert [t.server.upload(f)["reason"] for f in files.values()] == ["stale"] * 3
+    assert [t.give(c, 3) for c in CARS] == ["ok"] * 3
+    t.beat(*CARS, wait=60)
+    assert t.model() == 3 and t.log("aggregate")[-1]["base_rounds"] == [2, 2, 2]
+
+
+def test_a_car_that_is_too_slow_to_upload_is_not_cut_at_the_upload(tmp_path):
+    """還沒上傳就換輪了：下一輪照排程離線，紀錄裡少了「上傳時斷掉」那一筆，對帳看得出來。"""
+    t = Team(tmp_path, plan_of({"car1": [1, 2]}, rounds=5) | CUT, **RULES)
+    t.beat(*CARS)
+    t.beat(*CARS, wait=60)
+    late = t.file("car1", 50)
+    t.wait(60)
+    with pytest.raises(ConnectionError):
+        t.server.upload(late)
+    assert [(e["round"], e["at"]) for e in t.log("fault")] == [(2, "round")]
+
+
+def test_the_end_of_the_run_ends_the_stretch(tmp_path):
+    t = Team(tmp_path, plan_of({"car1": [4]}, rounds=5) | CUT, **RULES)
+    t.beat(*CARS)
+    for _ in range(4):
+        t.beat(*CARS, wait=60)
+    last = t.file("car1", 50)
+    with pytest.raises(ConnectionError):
+        t.server.upload(last)
+    t.give("car2", 7)
+    t.wait(60)
+    assert t.hello("car1")["status"] == "finished" and t.model() == 7
+    assert t.server.upload(last)["reason"] == "finished"
