@@ -2,6 +2,8 @@
 跑的時候有一個 Pod 出事就停，不會一直等。叢集是假的。"""
 
 import json
+import subprocess
+import sys
 
 import k8s_run
 import pytest
@@ -202,6 +204,14 @@ def test_nothing_is_left_behind(made):
         assert cluster.calls[-1] == "delete"
     cluster = Cluster(all_in("Running"), old="pod/x")
     assert "上一場" in watch(root, cluster) and cluster.calls == ["get"]
+
+
+def test_usage_does_not_inherit_the_memory_of_the_parent():
+    """4.4-1 找到的：大程式開小程式，``ru_maxrss`` 會記成大程式的用量。"""
+    big = bytearray(400 * 2**20)
+    line = "from canfl.events import usage; print(usage()['max_rss_mib'])"
+    done = subprocess.run([sys.executable, "-c", line], capture_output=True, text=True, check=True)
+    assert len(big) and float(done.stdout) < 200
 
 
 def test_usage_inside_a_container(tmp_path):

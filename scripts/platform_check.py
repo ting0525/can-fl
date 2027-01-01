@@ -2,7 +2,7 @@
 
     PYTHONPATH=src:scripts python scripts/platform_check.py run --out <資料夾>
     PYTHONPATH=src:scripts python scripts/platform_check.py run --out <資料夾> --together \\
-        --rounds 60 --warm 50 --share 0.30 --minutes 1500          # 4.4-2：完整的 60 輪
+        --rounds 60 --warm 50 --share 0.30 --minutes 900 --need-gib 16    # 4.4-2：完整的 60 輪
     PYTHONPATH=src:scripts python scripts/platform_check.py compare \\
         --sim <模擬的資料夾> --platform <平台的資料夾> --rounds <比到第幾輪> --out <資料夾>
 

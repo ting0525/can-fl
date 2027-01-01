@@ -29,7 +29,10 @@ def usage(cgroup=Path("/sys/fs/cgroup"), net=Path("/proc/net/dev")) -> dict:
     import resource  # not on Windows
 
     used = resource.getrusage(resource.RUSAGE_SELF)
-    out = {"cpu_s": used.ru_utime + used.ru_stime, "max_rss_mib": used.ru_maxrss / 1024}
+    # not ``ru_maxrss``: a program that a large program has started inherits the size of that one
+    status = Path("/proc/self/status").read_text().splitlines()
+    peak = next(int(x.split()[1]) for x in status if x.startswith("VmHWM"))
+    out = {"cpu_s": used.ru_utime + used.ru_stime, "max_rss_mib": peak / 1024}
     if (cgroup / "memory.peak").is_file():  # the top of a container's own tree, never the host's
         cpu = dict(line.split() for line in (cgroup / "cpu.stat").read_text().splitlines())
         out["pod_cpu_s"] = int(cpu["usage_usec"]) / 1e6
