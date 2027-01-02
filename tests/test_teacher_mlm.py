@@ -117,3 +117,40 @@ def test_encode_with_fields_marks_every_message_token(monkeypatch):
         chars = [text[i] for i in range(len(text))]
         body = s.fld[1:-1]  # 去掉頭尾的特殊詞元
         assert [c for c, f in zip(chars, body, strict=True) if f == mlm.FIELD_OTHER] == [" "] * 5
+
+
+class _FakeTeacher:
+    """假的老師：被遮住詞元的 NLL 就是它原本的詞元編號，方便核對平均和遮了哪些位置。"""
+
+    mask_id, pad_id = 9999, 0
+
+    class model:  # noqa: N801
+        @staticmethod
+        def eval():
+            pass
+
+    def __init__(self):
+        self.inputs = []
+
+    def masked_nll(self, inp, labels):
+        import torch
+
+        lab = torch.from_numpy(labels)
+        sel = lab != -100
+        self.inputs.append(inp.copy())
+        return lab[sel].float(), sel
+
+
+def test_score_grouped_bytes_masks_only_bytes():
+    windows = [["0350 05 28 10", "02c0 new"]]  # 第二條 DLC 0：沒有位元組
+    seqs = mlm.encode(_char_tok, windows, "modernbert", segments=1, fields="ibg")
+    t = _FakeTeacher()
+    out = mlm.score_grouped_bytes(t, seqs, n_windows=1, n_msgs=2, seqs_per_batch=1)
+    assert out[0, 0] == np.mean([ord(c) for c in "0528"])  # 只有位元組的字
+    assert np.isnan(out[0, 1])
+    s = seqs[0]
+    rows = [r for inp in t.inputs for r in inp]  # 每批是補齊過的二維陣列
+    assert len(rows) == 1  # 只有報文 0（第 0 組）有位元組
+    for r in rows:  # 遮住的位置全是位元組，ID、間隔、空白都留著
+        masked = np.nonzero(r[: len(s.ids)] == t.mask_id)[0]
+        assert len(masked) == 4 and (s.fld[masked] == mlm.FIELD_BYTE).all()

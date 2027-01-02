@@ -1,0 +1,666 @@
+{
+ "preregistration": "docs/steps/2.2-27-teacher-ep5-holdout.md",
+ "held_windows": {
+  "ambient_dyno_drive_basic_short": 495,
+  "ambient_dyno_drive_extended_short": 102,
+  "ambient_highway_street_driving_diagnostics": 505,
+  "ambient_dyno_drive_basic_long": 1007,
+  "ambient_dyno_drive_extended_long": 508
+ },
+ "dev_attack_windows": 760,
+ "bootstrap": {
+  "draws": 2000,
+  "seed": 20261227
+ },
+ "checks": {
+  "same_windows": true,
+  "steps": {
+   "rh-seen-s0-20261204": {
+    "updates": 4314,
+    "stopped_by_time": false,
+    "ok": true
+   },
+   "rh-b1a-s0-20261204": {
+    "updates": 4314,
+    "stopped_by_time": false,
+    "ok": true
+   },
+   "rh-b1b-s0-20261204": {
+    "updates": 4314,
+    "stopped_by_time": false,
+    "ok": true
+   },
+   "rh-seen-s1-20261204": {
+    "updates": 4314,
+    "stopped_by_time": false,
+    "ok": true
+   },
+   "rh-b1a-s1-20261204": {
+    "updates": 4314,
+    "stopped_by_time": false,
+    "ok": true
+   },
+   "rh-b1b-s1-20261204": {
+    "updates": 4314,
+    "stopped_by_time": false,
+    "ok": true
+   },
+   "rh-seen-s2-20261204": {
+    "updates": 4314,
+    "stopped_by_time": false,
+    "ok": true
+   },
+   "rh-b1a-s2-20261204": {
+    "updates": 4314,
+    "stopped_by_time": false,
+    "ok": true
+   },
+   "rh-b1b-s2-20261204": {
+    "updates": 4314,
+    "stopped_by_time": false,
+    "ok": true
+   },
+   "rh5-seen-s0-20261227": {
+    "updates": 7190,
+    "stopped_by_time": false,
+    "ok": true
+   },
+   "rh5-b1a-s0-20261227": {
+    "updates": 7190,
+    "stopped_by_time": false,
+    "ok": true
+   },
+   "rh5-b1b-s0-20261227": {
+    "updates": 7190,
+    "stopped_by_time": false,
+    "ok": true
+   },
+   "rh5-seen-s1-20261227": {
+    "updates": 7190,
+    "stopped_by_time": false,
+    "ok": true
+   },
+   "rh5-b1a-s1-20261227": {
+    "updates": 7190,
+    "stopped_by_time": false,
+    "ok": true
+   },
+   "rh5-b1b-s1-20261227": {
+    "updates": 7190,
+    "stopped_by_time": false,
+    "ok": true
+   },
+   "rh5-seen-s2-20261227": {
+    "updates": 7190,
+    "stopped_by_time": false,
+    "ok": true
+   },
+   "rh5-b1a-s2-20261227": {
+    "updates": 7190,
+    "stopped_by_time": false,
+    "ok": true
+   },
+   "rh5-b1b-s2-20261227": {
+    "updates": 7190,
+    "stopped_by_time": false,
+    "ok": true
+   }
+  },
+  "steps_all_ok": true
+ },
+ "judge_b1": {
+  "ep3_fpr_gap": {
+   "diff": 0.026748184944593047,
+   "ci95": [
+    0.01769687776513715,
+    0.03608773272124458
+   ],
+   "limit": 0.01,
+   "verdict_2218_rule": "不通過"
+  },
+  "ep5_fpr_gap": {
+   "diff": 0.039612788179849694,
+   "ci95": [
+    0.03125398647786707,
+    0.04839939024390244
+   ],
+   "limit": 0.01,
+   "verdict_2218_rule": "不通過"
+  },
+  "extra_fpr": {
+   "diff": 0.012864603235256646,
+   "ci95": [
+    0.008691206543967284,
+    0.016761904761904763
+   ],
+   "limit": 0.01,
+   "verdict": "不通過"
+  },
+  "ep3_auc_gap": {
+   "diff": 0.015826461192303243,
+   "ci95": [
+    0.012421033912032909,
+    0.019226979655777614
+   ],
+   "limit": 0.01,
+   "verdict_2218_rule": "不通過"
+  },
+  "ep5_auc_gap": {
+   "diff": 0.01859754612628132,
+   "ci95": [
+    0.015256101478968323,
+    0.02206733781963765
+   ],
+   "limit": 0.01,
+   "verdict_2218_rule": "不通過"
+  },
+  "extra_auc": {
+   "diff": 0.002771084933978079,
+   "ci95": [
+    0.0012497736576849753,
+    0.004247887493622596
+   ],
+   "limit": 0.01,
+   "verdict": "通過"
+  },
+  "overall": "不通過"
+ },
+ "summary": {
+  "B1": {
+   "name": "同類型新行程（5 段，判定用）",
+   "recordings": [
+    "ambient_dyno_drive_basic_short",
+    "ambient_dyno_drive_extended_short",
+    "ambient_highway_street_driving_diagnostics",
+    "ambient_dyno_drive_basic_long",
+    "ambient_dyno_drive_extended_long"
+   ],
+   "ep3": {
+    "1": {
+     "fpr": 0.018179650125990432,
+     "tpr": 0.7932456140350878
+    },
+    "2": {
+     "fpr": 0.10349419221411445,
+     "tpr": 0.8096491228070177
+    },
+    "3": {
+     "fpr": 0.02716157942907923,
+     "tpr": 0.6073684210526316
+    },
+    "4": {
+     "fpr": 0.02716157942907923,
+     "tpr": 0.723421052631579
+    },
+    "auc_seen": 0.9836009570470878,
+    "auc_unseen": 0.9405347662481529
+   },
+   "ep5": {
+    "1": {
+     "fpr": 0.015632675732902064,
+     "tpr": 0.8585964912280702
+    },
+    "2": {
+     "fpr": 0.1397021863104349,
+     "tpr": 0.8657017543859649
+    },
+    "3": {
+     "fpr": 0.012861740869710734,
+     "tpr": 0.5987719298245615
+    },
+    "4": {
+     "fpr": 0.012861740869710734,
+     "tpr": 0.7671929824561403
+    },
+    "auc_seen": 0.9905360864700317,
+    "auc_unseen": 0.9401560298089789
+   }
+  }
+ },
+ "per_recording": {
+  "ambient_dyno_drive_basic_short": {
+   "fold": "b1a",
+   "held_windows": 495,
+   "ep3": {
+    "1": {
+     "fpr": 0.0,
+     "tpr": 0.7969298245614036
+    },
+    "2": {
+     "fpr": 0.0013468013468013469,
+     "tpr": 0.7999999999999999
+    },
+    "3": {
+     "fpr": 0.0,
+     "tpr": 0.7013157894736842
+    },
+    "4": {
+     "fpr": 0.0,
+     "tpr": 0.8258771929824561
+    },
+    "auc_seen": 0.9950762006025163,
+    "auc_unseen": 0.9939677476519582
+   },
+   "ep5": {
+    "1": {
+     "fpr": 0.0013468013468013469,
+     "tpr": 0.8614035087719297
+    },
+    "2": {
+     "fpr": 0.00404040404040404,
+     "tpr": 0.8609649122807017
+    },
+    "3": {
+     "fpr": 0.0006734006734006734,
+     "tpr": 0.7543859649122808
+    },
+    "4": {
+     "fpr": 0.0006734006734006734,
+     "tpr": 0.8631578947368421
+    },
+    "auc_seen": 0.9976546163388269,
+    "auc_unseen": 0.9950505050505051
+   }
+  },
+  "ambient_dyno_drive_extended_short": {
+   "fold": "b1a",
+   "held_windows": 102,
+   "ep3": {
+    "1": {
+     "fpr": 0.04248366013071895,
+     "tpr": 0.7969298245614036
+    },
+    "2": {
+     "fpr": 0.4150326797385621,
+     "tpr": 0.7999999999999999
+    },
+    "3": {
+     "fpr": 0.11764705882352942,
+     "tpr": 0.4048245614035088
+    },
+    "4": {
+     "fpr": 0.11764705882352942,
+     "tpr": 0.7548245614035087
+    },
+    "auc_seen": 0.9757266941864464,
+    "auc_unseen": 0.7936274509803921
+   },
+   "ep5": {
+    "1": {
+     "fpr": 0.032679738562091505,
+     "tpr": 0.8614035087719297
+    },
+    "2": {
+     "fpr": 0.5686274509803921,
+     "tpr": 0.8609649122807017
+    },
+    "3": {
+     "fpr": 0.04248366013071895,
+     "tpr": 0.34956140350877196
+    },
+    "4": {
+     "fpr": 0.04248366013071895,
+     "tpr": 0.6394736842105263
+    },
+    "auc_seen": 0.9814585483316134,
+    "auc_unseen": 0.7681243550051599
+   }
+  },
+  "ambient_highway_street_driving_diagnostics": {
+   "fold": "b1a",
+   "held_windows": 505,
+   "ep3": {
+    "1": {
+     "fpr": 0.025082508250825083,
+     "tpr": 0.7969298245614036
+    },
+    "2": {
+     "fpr": 0.042244224422442245,
+     "tpr": 0.7999999999999999
+    },
+    "3": {
+     "fpr": 0.005280528052805281,
+     "tpr": 0.6035087719298246
+    },
+    "4": {
+     "fpr": 0.005280528052805281,
+     "tpr": 0.6197368421052633
+    },
+    "auc_seen": 0.9720071217648081,
+    "auc_unseen": 0.9640272711481676
+   },
+   "ep5": {
+    "1": {
+     "fpr": 0.022442244224422443,
+     "tpr": 0.8614035087719297
+    },
+    "2": {
+     "fpr": 0.061386138613861385,
+     "tpr": 0.8609649122807017
+    },
+    "3": {
+     "fpr": 0.009240924092409241,
+     "tpr": 0.6574561403508771
+    },
+    "4": {
+     "fpr": 0.009240924092409241,
+     "tpr": 0.7872807017543858
+    },
+    "auc_seen": 0.9855271842973772,
+    "auc_unseen": 0.9705376063922181
+   }
+  },
+  "ambient_dyno_drive_basic_long": {
+   "fold": "b1b",
+   "held_windows": 1007,
+   "ep3": {
+    "1": {
+     "fpr": 0.004303210857332009,
+     "tpr": 0.787719298245614
+    },
+    "2": {
+     "fpr": 0.013571665011585568,
+     "tpr": 0.8241228070175438
+    },
+    "3": {
+     "fpr": 0.009599470374048328,
+     "tpr": 0.8017543859649123
+    },
+    "4": {
+     "fpr": 0.009599470374048328,
+     "tpr": 0.8526315789473684
+    },
+    "auc_seen": 0.9925037892646213,
+    "auc_unseen": 0.9847688984128644
+   },
+   "ep5": {
+    "1": {
+     "fpr": 0.004634227077126779,
+     "tpr": 0.8543859649122806
+    },
+    "2": {
+     "fpr": 0.017212843429328037,
+     "tpr": 0.8728070175438596
+    },
+    "3": {
+     "fpr": 0.011254551473022179,
+     "tpr": 0.8333333333333334
+    },
+    "4": {
+     "fpr": 0.011254551473022179,
+     "tpr": 0.9052631578947369
+    },
+    "auc_seen": 0.9966419275597135,
+    "auc_unseen": 0.9894222895869266
+   }
+  },
+  "ambient_dyno_drive_extended_long": {
+   "fold": "b1b",
+   "held_windows": 508,
+   "ep3": {
+    "1": {
+     "fpr": 0.019028871391076115,
+     "tpr": 0.787719298245614
+    },
+    "2": {
+     "fpr": 0.045275590551181105,
+     "tpr": 0.8241228070175438
+    },
+    "3": {
+     "fpr": 0.0032808398950131233,
+     "tpr": 0.525438596491228
+    },
+    "4": {
+     "fpr": 0.0032808398950131233,
+     "tpr": 0.5640350877192982
+    },
+    "auc_seen": 0.9826909794170465,
+    "auc_unseen": 0.9662824630473823
+   },
+   "ep5": {
+    "1": {
+     "fpr": 0.01706036745406824,
+     "tpr": 0.8543859649122806
+    },
+    "2": {
+     "fpr": 0.047244094488188976,
+     "tpr": 0.8728070175438596
+    },
+    "3": {
+     "fpr": 0.0006561679790026247,
+     "tpr": 0.3991228070175438
+    },
+    "4": {
+     "fpr": 0.0006561679790026247,
+     "tpr": 0.6407894736842105
+    },
+    "auc_seen": 0.9913981558226274,
+    "auc_unseen": 0.9776453930100842
+   }
+  }
+ },
+ "sanity": {
+  "ep3_b1a": {
+   "seen": {
+    "fpr": 0.006151480199923107,
+    "auc": 0.9896188712843239
+   },
+   "unseen": {
+    "fpr": 0.008842752787389467,
+    "auc": 0.9900427973046805
+   }
+  },
+  "ep3_b1b": {
+   "seen": {
+    "fpr": 0.006786427145708583,
+    "auc": 0.9891028469377035
+   },
+   "unseen": {
+    "fpr": 0.010379241516966068,
+    "auc": 0.9902883706271667
+   }
+  },
+  "ep5_b1a": {
+   "seen": {
+    "fpr": 0.00922722029988466,
+    "auc": 0.9947419008883222
+   },
+   "unseen": {
+    "fpr": 0.008458285274894272,
+    "auc": 0.9942947044658936
+   }
+  },
+  "ep5_b1b": {
+   "seen": {
+    "fpr": 0.00718562874251497,
+    "auc": 0.9947174072906817
+   },
+   "unseen": {
+    "fpr": 0.0075848303393213565,
+    "auc": 0.9948056518541865
+   }
+  }
+ },
+ "teachers": {
+  "rh-seen-s0-20261204": {
+   "seed": 0,
+   "epochs": 3.0,
+   "holdout": "",
+   "max_train": 23000,
+   "gpu": "NVIDIA GeForce RTX 4060 Ti",
+   "updates": 4314,
+   "stopped_by_time": false,
+   "best_val": 0.9909060622694761
+  },
+  "rh-b1a-s0-20261204": {
+   "seed": 0,
+   "epochs": 3.0,
+   "holdout": "ambient_dyno_drive_basic_short,ambient_dyno_drive_extended_short,ambient_highway_street_driving_diagnostics",
+   "max_train": 23000,
+   "gpu": "NVIDIA GeForce RTX 4060 Ti",
+   "updates": 4314,
+   "stopped_by_time": false,
+   "best_val": 0.9769125842208872
+  },
+  "rh-b1b-s0-20261204": {
+   "seed": 0,
+   "epochs": 3.0,
+   "holdout": "ambient_dyno_drive_basic_long,ambient_dyno_drive_extended_long",
+   "max_train": 23000,
+   "gpu": "NVIDIA GeForce RTX 4060 Ti",
+   "updates": 4314,
+   "stopped_by_time": false,
+   "best_val": 0.9835909793404783
+  },
+  "rh-seen-s1-20261204": {
+   "seed": 1,
+   "epochs": 3.0,
+   "holdout": "",
+   "max_train": 23000,
+   "gpu": "NVIDIA GeForce RTX 4060 Ti",
+   "updates": 4314,
+   "stopped_by_time": false,
+   "best_val": 0.9987050367081756
+  },
+  "rh-b1a-s1-20261204": {
+   "seed": 1,
+   "epochs": 3.0,
+   "holdout": "ambient_dyno_drive_basic_short,ambient_dyno_drive_extended_short,ambient_highway_street_driving_diagnostics",
+   "max_train": 23000,
+   "gpu": "NVIDIA GeForce RTX 4060 Ti",
+   "updates": 4314,
+   "stopped_by_time": false,
+   "best_val": 0.9762420455802233
+  },
+  "rh-b1b-s1-20261204": {
+   "seed": 1,
+   "epochs": 3.0,
+   "holdout": "ambient_dyno_drive_basic_long,ambient_dyno_drive_extended_long",
+   "max_train": 23000,
+   "gpu": "NVIDIA GeForce RTX 4060 Ti",
+   "updates": 4314,
+   "stopped_by_time": false,
+   "best_val": 0.9891283270352399
+  },
+  "rh-seen-s2-20261204": {
+   "seed": 2,
+   "epochs": 3.0,
+   "holdout": "",
+   "max_train": 23000,
+   "gpu": "NVIDIA GeForce RTX 4060 Ti",
+   "updates": 4314,
+   "stopped_by_time": false,
+   "best_val": 0.9946703943189398
+  },
+  "rh-b1a-s2-20261204": {
+   "seed": 2,
+   "epochs": 3.0,
+   "holdout": "ambient_dyno_drive_basic_short,ambient_dyno_drive_extended_short,ambient_highway_street_driving_diagnostics",
+   "max_train": 23000,
+   "gpu": "NVIDIA GeForce RTX 4060 Ti",
+   "updates": 4314,
+   "stopped_by_time": false,
+   "best_val": 0.9745251980929818
+  },
+  "rh-b1b-s2-20261204": {
+   "seed": 2,
+   "epochs": 3.0,
+   "holdout": "ambient_dyno_drive_basic_long,ambient_dyno_drive_extended_long",
+   "max_train": 23000,
+   "gpu": "NVIDIA GeForce RTX 4060 Ti",
+   "updates": 4314,
+   "stopped_by_time": false,
+   "best_val": 0.9846993771719621
+  },
+  "rh5-seen-s0-20261227": {
+   "seed": 0,
+   "epochs": 5.0,
+   "holdout": "",
+   "max_train": 23000,
+   "gpu": "NVIDIA GeForce RTX 4060 Ti",
+   "updates": 7190,
+   "stopped_by_time": false,
+   "best_val": 0.9029354094096383
+  },
+  "rh5-b1a-s0-20261227": {
+   "seed": 0,
+   "epochs": 5.0,
+   "holdout": "ambient_dyno_drive_basic_short,ambient_dyno_drive_extended_short,ambient_highway_street_driving_diagnostics",
+   "max_train": 23000,
+   "gpu": "NVIDIA GeForce RTX 4060 Ti",
+   "updates": 7190,
+   "stopped_by_time": false,
+   "best_val": 0.8978513581672808
+  },
+  "rh5-b1b-s0-20261227": {
+   "seed": 0,
+   "epochs": 5.0,
+   "holdout": "ambient_dyno_drive_basic_long,ambient_dyno_drive_extended_long",
+   "max_train": 23000,
+   "gpu": "NVIDIA GeForce RTX 4060 Ti",
+   "updates": 7190,
+   "stopped_by_time": false,
+   "best_val": 0.9118738772928049
+  },
+  "rh5-seen-s1-20261227": {
+   "seed": 1,
+   "epochs": 5.0,
+   "holdout": "",
+   "max_train": 23000,
+   "gpu": "NVIDIA GeForce RTX 4060 Ti",
+   "updates": 7190,
+   "stopped_by_time": false,
+   "best_val": 0.9108173070394574
+  },
+  "rh5-b1a-s1-20261227": {
+   "seed": 1,
+   "epochs": 5.0,
+   "holdout": "ambient_dyno_drive_basic_short,ambient_dyno_drive_extended_short,ambient_highway_street_driving_diagnostics",
+   "max_train": 23000,
+   "gpu": "NVIDIA GeForce RTX 4060 Ti",
+   "updates": 7190,
+   "stopped_by_time": false,
+   "best_val": 0.8976969554129037
+  },
+  "rh5-b1b-s1-20261227": {
+   "seed": 1,
+   "epochs": 5.0,
+   "holdout": "ambient_dyno_drive_basic_long,ambient_dyno_drive_extended_long",
+   "max_train": 23000,
+   "gpu": "NVIDIA GeForce RTX 4060 Ti",
+   "updates": 7190,
+   "stopped_by_time": false,
+   "best_val": 0.9145830244204521
+  },
+  "rh5-seen-s2-20261227": {
+   "seed": 2,
+   "epochs": 5.0,
+   "holdout": "",
+   "max_train": 23000,
+   "gpu": "NVIDIA GeForce RTX 4060 Ti",
+   "updates": 7190,
+   "stopped_by_time": false,
+   "best_val": 0.9130816663315864
+  },
+  "rh5-b1a-s2-20261227": {
+   "seed": 2,
+   "epochs": 5.0,
+   "holdout": "ambient_dyno_drive_basic_short,ambient_dyno_drive_extended_short,ambient_highway_street_driving_diagnostics",
+   "max_train": 23000,
+   "gpu": "NVIDIA GeForce RTX 4060 Ti",
+   "updates": 7190,
+   "stopped_by_time": false,
+   "best_val": 0.8934357467863484
+  },
+  "rh5-b1b-s2-20261227": {
+   "seed": 2,
+   "epochs": 5.0,
+   "holdout": "ambient_dyno_drive_basic_long,ambient_dyno_drive_extended_long",
+   "max_train": 23000,
+   "gpu": "NVIDIA GeForce RTX 4060 Ti",
+   "updates": 7190,
+   "stopped_by_time": false,
+   "best_val": 0.9103605773019865
+  }
+ }
+}

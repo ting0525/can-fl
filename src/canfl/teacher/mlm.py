@@ -453,6 +453,45 @@ def score_grouped_fields(
 
 
 @torch.no_grad()
+def score_grouped_bytes(t: Teacher, seqs: list[Seq], n_windows: int, n_msgs: int, seqs_per_batch=2):
+    """2.2-25：打分時只遮位元組，ID 和間隔留著給模型看（8 組輪流，分組方式同 score_grouped）。
+
+    訓練時是整條報文一起遮；這裡只遮「報文編號 mod 8 == g」那些報文的位元組詞元，讓模型知道
+    要猜的是哪個 ID 的位元組。回傳每條報文位元組詞元的平均 NLL [n_windows, n_msgs]；沒有位元組
+    詞元的報文（DLC 0）是 NaN。`seqs` 要用 encode(..., fields=) 做。
+    """
+    t.model.eval()
+    tot = np.zeros((n_windows, n_msgs))
+    cnt = np.zeros((n_windows, n_msgs))
+    for i in range(0, len(seqs), seqs_per_batch):
+        chunk = seqs[i : i + seqs_per_batch]
+        inps, labs, owner = [], [], []
+        for s in chunk:
+            if s.fld is None:
+                raise ValueError("encode 要給 fields 才有欄位")
+            for g in range(GROUPS):
+                m = (s.msg >= 0) & (s.msg % GROUPS == g) & (s.fld == FIELD_BYTE)
+                if not m.any():
+                    continue
+                inp = s.ids.copy()
+                inp[m] = t.mask_id
+                lab = np.full_like(s.ids, -100)
+                lab[m] = s.ids[m]
+                inps.append(inp), labs.append(lab), owner.append(s)
+        if not inps:
+            continue
+        nll, sel = t.masked_nll(pad(inps, t.pad_id), pad(labs, -100))
+        nll = nll.float().cpu().numpy()
+        rows, cols = np.nonzero(sel.cpu().numpy())
+        msg_ids = np.array([owner[r].msg[c] for r, c in zip(rows, cols, strict=True)])
+        wins = np.array([owner[r].win for r in rows])
+        np.add.at(tot, (wins, msg_ids), nll)
+        np.add.at(cnt, (wins, msg_ids), 1)
+    with np.errstate(invalid="ignore"):
+        return tot / cnt
+
+
+@torch.no_grad()
 def score_pll(t: Teacher, seqs: list[Seq], n_windows: int, n_msgs: int, rows_per_batch=48):
     """逐個遮（PLL）：每次只遮一個詞元。回傳每條報文的平均分數，跟 score_grouped 同形狀。"""
     t.model.eval()

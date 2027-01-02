@@ -1,0 +1,4085 @@
+{
+ "teachers": {
+  "3": [
+   "scr-data-ep3-s0-20261127",
+   "scr-data-ep3-s1-confirm-20261129",
+   "scr-data-ep3-s2-confirm-20261129"
+  ],
+  "5": [
+   "ep5-s0-20261222",
+   "ep5-s1-20261222",
+   "ep5-s2-20261222"
+  ]
+ },
+ "per_teacher": {
+  "3": {
+   "scr-data-ep3-s0-20261127": {
+    "F0": {
+     "threshold": 5.751639245986942,
+     "dev_macro": 0.99376625,
+     "dev_detection": 0.8486842105263158,
+     "dev_fpr": 0.01,
+     "per_class": {
+      "correlated_signal": {
+       "n": 80,
+       "auroc": 0.99935,
+       "detection": 0.975
+      },
+      "max_speedometer": {
+       "n": 80,
+       "auroc": 0.9983625,
+       "detection": 0.925
+      },
+      "reverse_light_off": {
+       "n": 80,
+       "auroc": 0.99975,
+       "detection": 1.0
+      },
+      "reverse_light_on": {
+       "n": 80,
+       "auroc": 0.99635,
+       "detection": 0.8375
+      },
+      "fuzzing": {
+       "n": 40,
+       "auroc": 1.0,
+       "detection": 1.0
+      },
+      "accelerator": {
+       "n": 80,
+       "auroc": 0.972075,
+       "detection": 0.525
+      },
+      "masq_correlated_signal": {
+       "n": 80,
+       "auroc": 0.9725875,
+       "detection": 0.325
+      },
+      "masq_max_speedometer": {
+       "n": 80,
+       "auroc": 0.9995125,
+       "detection": 0.9875
+      },
+      "masq_reverse_light_off": {
+       "n": 80,
+       "auroc": 0.9998,
+       "detection": 0.9875
+      },
+      "masq_reverse_light_on": {
+       "n": 80,
+       "auroc": 0.999875,
+       "detection": 1.0
+      }
+     },
+     "synlow": {
+      "n": 1000,
+      "auroc": 0.514824,
+      "detection": 0.011,
+      "paired_rise": 0.03451629538536072,
+      "top5_hit": 0.28
+     },
+     "synhigh": {
+      "n": 1000,
+      "auroc": 0.5147775,
+      "detection": 0.012,
+      "paired_rise": 0.034978515434265146,
+      "top5_hit": 0.183
+     },
+     "synins": {
+      "n": 1000,
+      "auroc": 0.6697095,
+      "detection": 0.032,
+      "paired_rise": 0.4405219386816025,
+      "top5_hit": 0.803
+     },
+     "coolmasq": {
+      "n": 526,
+      "auroc": 0.4897138783269962,
+      "detection": 0.0076045627376425855,
+      "paired_rise": -0.0002119191245887487,
+      "top5_hit": 0.015209125475285171
+     },
+     "coolins": {
+      "n": 523,
+      "auroc": 0.6252151051625239,
+      "detection": 0.017208413001912046,
+      "paired_rise": 0.34441607390489454,
+      "top5_hit": 0.768642447418738
+     },
+     "cool": 0.55746449174476
+    },
+    "N": {
+     "threshold": 6.1814206266872675,
+     "dev_macro": 0.98589,
+     "dev_detection": 0.7105263157894737,
+     "dev_fpr": 0.012,
+     "per_class": {
+      "correlated_signal": {
+       "n": 80,
+       "auroc": 0.9708875,
+       "detection": 0.2125
+      },
+      "max_speedometer": {
+       "n": 80,
+       "auroc": 0.9929,
+       "detection": 0.8125
+      },
+      "reverse_light_off": {
+       "n": 80,
+       "auroc": 0.994775,
+       "detection": 0.8875
+      },
+      "reverse_light_on": {
+       "n": 80,
+       "auroc": 0.9921125,
+       "detection": 0.7125
+      },
+      "fuzzing": {
+       "n": 40,
+       "auroc": 1.0,
+       "detection": 1.0
+      },
+      "accelerator": {
+       "n": 80,
+       "auroc": 0.9801375,
+       "detection": 0.6
+      },
+      "masq_correlated_signal": {
+       "n": 80,
+       "auroc": 0.9359,
+       "detection": 0.125
+      },
+      "masq_max_speedometer": {
+       "n": 80,
+       "auroc": 0.9965875,
+       "detection": 0.9625
+      },
+      "masq_reverse_light_off": {
+       "n": 80,
+       "auroc": 0.997675,
+       "detection": 0.975
+      },
+      "masq_reverse_light_on": {
+       "n": 80,
+       "auroc": 0.997925,
+       "detection": 0.9625
+      }
+     },
+     "synlow": {
+      "n": 1000,
+      "auroc": 0.526098,
+      "detection": 0.013,
+      "paired_rise": 0.09997253058216103,
+      "top5_hit": 0.315
+     },
+     "synhigh": {
+      "n": 1000,
+      "auroc": 0.5285225,
+      "detection": 0.013,
+      "paired_rise": 0.10574491289894367,
+      "top5_hit": 0.408
+     },
+     "synins": {
+      "n": 1000,
+      "auroc": 0.6601555,
+      "detection": 0.076,
+      "paired_rise": 0.823230051996709,
+      "top5_hit": 0.732
+     },
+     "coolmasq": {
+      "n": 526,
+      "auroc": 0.5146397338403041,
+      "detection": 0.011406844106463879,
+      "paired_rise": 0.028074081866614746,
+      "top5_hit": 0.33079847908745247
+     },
+     "coolins": {
+      "n": 523,
+      "auroc": 0.7298699808795411,
+      "detection": 0.03441682600382409,
+      "paired_rise": 0.9261898958695329,
+      "top5_hit": 0.994263862332696
+     },
+     "cool": 0.6222548573599227
+    },
+    "V": {
+     "threshold": 6.561466386795044,
+     "dev_macro": 0.9223950000000001,
+     "dev_detection": 0.531578947368421,
+     "dev_fpr": 0.01,
+     "per_class": {
+      "correlated_signal": {
+       "n": 80,
+       "auroc": 0.9882,
+       "detection": 0.775
+      },
+      "max_speedometer": {
+       "n": 80,
+       "auroc": 0.757575,
+       "detection": 0.0625
+      },
+      "reverse_light_off": {
+       "n": 80,
+       "auroc": 0.9050875,
+       "detection": 0.275
+      },
+      "reverse_light_on": {
+       "n": 80,
+       "auroc": 0.8261625,
+       "detection": 0.0125
+      },
+      "fuzzing": {
+       "n": 40,
+       "auroc": 1.0,
+       "detection": 1.0
+      },
+      "accelerator": {
+       "n": 80,
+       "auroc": 0.7921375,
+       "detection": 0.1375
+      },
+      "masq_correlated_signal": {
+       "n": 80,
+       "auroc": 0.965875,
+       "detection": 0.5375
+      },
+      "masq_max_speedometer": {
+       "n": 80,
+       "auroc": 0.9948875,
+       "detection": 0.8625
+      },
+      "masq_reverse_light_off": {
+       "n": 80,
+       "auroc": 0.9985,
+       "detection": 0.975
+      },
+      "masq_reverse_light_on": {
+       "n": 80,
+       "auroc": 0.995525,
+       "detection": 0.9125
+      }
+     },
+     "synlow": {
+      "n": 1000,
+      "auroc": 0.5187535,
+      "detection": 0.012,
+      "paired_rise": 0.02905864663124084,
+      "top5_hit": 0.267
+     },
+     "synhigh": {
+      "n": 1000,
+      "auroc": 0.506524,
+      "detection": 0.012,
+      "paired_rise": 0.009928653097152707,
+      "top5_hit": 0.06
+     },
+     "synins": {
+      "n": 1000,
+      "auroc": 0.541726,
+      "detection": 0.024,
+      "paired_rise": 0.0682156012535095,
+      "top5_hit": 0.262
+     },
+     "coolmasq": {
+      "n": 526,
+      "auroc": 0.4909857414448669,
+      "detection": 0.011406844106463879,
+      "paired_rise": 0.0013575486810488153,
+      "top5_hit": 0.0
+     },
+     "coolins": {
+      "n": 523,
+      "auroc": 0.5008757170172085,
+      "detection": 0.01338432122370937,
+      "paired_rise": 0.014971404504137772,
+      "top5_hit": 0.0057361376673040155
+     },
+     "cool": 0.49593072923103765
+    },
+    "VN": {
+     "threshold": 4.596457223643838,
+     "dev_macro": 0.8952499999999999,
+     "dev_detection": 0.15,
+     "dev_fpr": 0.01,
+     "per_class": {
+      "correlated_signal": {
+       "n": 80,
+       "auroc": 0.9475375,
+       "detection": 0.125
+      },
+      "max_speedometer": {
+       "n": 80,
+       "auroc": 0.773325,
+       "detection": 0.0375
+      },
+      "reverse_light_off": {
+       "n": 80,
+       "auroc": 0.8629375,
+       "detection": 0.075
+      },
+      "reverse_light_on": {
+       "n": 80,
+       "auroc": 0.7838125,
+       "detection": 0.0
+      },
+      "fuzzing": {
+       "n": 40,
+       "auroc": 0.998875,
+       "detection": 1.0
+      },
+      "accelerator": {
+       "n": 80,
+       "auroc": 0.804025,
+       "detection": 0.1125
+      },
+      "masq_correlated_signal": {
+       "n": 80,
+       "auroc": 0.92325,
+       "detection": 0.05
+      },
+      "masq_max_speedometer": {
+       "n": 80,
+       "auroc": 0.9450125,
+       "detection": 0.2
+      },
+      "masq_reverse_light_off": {
+       "n": 80,
+       "auroc": 0.96565,
+       "detection": 0.2
+      },
+      "masq_reverse_light_on": {
+       "n": 80,
+       "auroc": 0.948075,
+       "detection": 0.125
+      }
+     },
+     "synlow": {
+      "n": 1000,
+      "auroc": 0.5402975,
+      "detection": 0.01,
+      "paired_rise": 0.08040172673288622,
+      "top5_hit": 0.327
+     },
+     "synhigh": {
+      "n": 1000,
+      "auroc": 0.531544,
+      "detection": 0.011,
+      "paired_rise": 0.06536735971570397,
+      "top5_hit": 0.299
+     },
+     "synins": {
+      "n": 1000,
+      "auroc": 0.5633295,
+      "detection": 0.015,
+      "paired_rise": 0.14180359146348162,
+      "top5_hit": 0.315
+     },
+     "coolmasq": {
+      "n": 526,
+      "auroc": 0.5155722433460076,
+      "detection": 0.009505703422053232,
+      "paired_rise": -0.005512163353316564,
+      "top5_hit": 0.026615969581749048
+     },
+     "coolins": {
+      "n": 523,
+      "auroc": 0.5733919694072658,
+      "detection": 0.0076481835564053535,
+      "paired_rise": 0.10042763569244263,
+      "top5_hit": 0.5564053537284895
+     },
+     "cool": 0.5444821063766367
+    },
+    "NV": {
+     "threshold": 1.1750511978181375,
+     "dev_macro": 0.9766087499999999,
+     "dev_detection": 0.48947368421052634,
+     "dev_fpr": 0.012,
+     "per_class": {
+      "correlated_signal": {
+       "n": 80,
+       "auroc": 0.9583375,
+       "detection": 0.1
+      },
+      "max_speedometer": {
+       "n": 80,
+       "auroc": 0.9825375,
+       "detection": 0.5
+      },
+      "reverse_light_off": {
+       "n": 80,
+       "auroc": 0.985875,
+       "detection": 0.5125
+      },
+      "reverse_light_on": {
+       "n": 80,
+       "auroc": 0.980425,
+       "detection": 0.4125
+      },
+      "fuzzing": {
+       "n": 40,
+       "auroc": 0.999925,
+       "detection": 1.0
+      },
+      "accelerator": {
+       "n": 80,
+       "auroc": 0.961975,
+       "detection": 0.2875
+      },
+      "masq_correlated_signal": {
+       "n": 80,
+       "auroc": 0.9189625,
+       "detection": 0.05
+      },
+      "masq_max_speedometer": {
+       "n": 80,
+       "auroc": 0.9908875,
+       "detection": 0.6625
+      },
+      "masq_reverse_light_off": {
+       "n": 80,
+       "auroc": 0.9932125,
+       "detection": 0.8125
+      },
+      "masq_reverse_light_on": {
+       "n": 80,
+       "auroc": 0.99395,
+       "detection": 0.8125
+      }
+     },
+     "synlow": {
+      "n": 1000,
+      "auroc": 0.5372885,
+      "detection": 0.013,
+      "paired_rise": 0.0381352622189878,
+      "top5_hit": null
+     },
+     "synhigh": {
+      "n": 1000,
+      "auroc": 0.528142,
+      "detection": 0.011,
+      "paired_rise": 0.027778546679374606,
+      "top5_hit": null
+     },
+     "synins": {
+      "n": 1000,
+      "auroc": 0.6305185,
+      "detection": 0.053,
+      "paired_rise": 0.1802116363662102,
+      "top5_hit": null
+     },
+     "coolmasq": {
+      "n": 526,
+      "auroc": 0.5084163498098859,
+      "detection": 0.011406844106463879,
+      "paired_rise": 0.0010182546109050376,
+      "top5_hit": null
+     },
+     "coolins": {
+      "n": 523,
+      "auroc": 0.6722017208413001,
+      "detection": 0.021032504780114723,
+      "paired_rise": 0.17580336741594657,
+      "top5_hit": null
+     },
+     "cool": 0.5903090353255931
+    },
+    "_info": {
+     "id_stats": {
+      "N": {
+       "global_mu": 0.8557871917064404,
+       "global_sd": 1.0145701525025759,
+       "ids_with_own_stats": 105
+      },
+      "VN": {
+       "global_mu": 1.823351588875314,
+       "global_sd": 1.5674277867895308,
+       "ids_with_own_stats": 105
+      }
+     },
+     "align": {
+      "N": [
+       2.699242831192488,
+       6.462139184596731
+      ],
+      "VN": [
+       2.2887862974446347,
+       4.435663640879039
+      ]
+     },
+     "cal_halves": [
+      4167,
+      4167
+     ]
+    }
+   },
+   "scr-data-ep3-s1-confirm-20261129": {
+    "F0": {
+     "threshold": 5.63287366771698,
+     "dev_macro": 0.9933175000000001,
+     "dev_detection": 0.8578947368421053,
+     "dev_fpr": 0.01,
+     "per_class": {
+      "correlated_signal": {
+       "n": 80,
+       "auroc": 0.9996375,
+       "detection": 0.9875
+      },
+      "max_speedometer": {
+       "n": 80,
+       "auroc": 0.9976125,
+       "detection": 0.9625
+      },
+      "reverse_light_off": {
+       "n": 80,
+       "auroc": 0.99955,
+       "detection": 1.0
+      },
+      "reverse_light_on": {
+       "n": 80,
+       "auroc": 0.99565,
+       "detection": 0.9125
+      },
+      "fuzzing": {
+       "n": 40,
+       "auroc": 1.0,
+       "detection": 1.0
+      },
+      "accelerator": {
+       "n": 80,
+       "auroc": 0.9717125,
+       "detection": 0.5375
+      },
+      "masq_correlated_signal": {
+       "n": 80,
+       "auroc": 0.9713375,
+       "detection": 0.3
+      },
+      "masq_max_speedometer": {
+       "n": 80,
+       "auroc": 0.9985,
+       "detection": 0.9625
+      },
+      "masq_reverse_light_off": {
+       "n": 80,
+       "auroc": 0.9995,
+       "detection": 0.9875
+      },
+      "masq_reverse_light_on": {
+       "n": 80,
+       "auroc": 0.999675,
+       "detection": 1.0
+      }
+     },
+     "synlow": {
+      "n": 1000,
+      "auroc": 0.513681,
+      "detection": 0.011,
+      "paired_rise": 0.03157011234760285,
+      "top5_hit": 0.273
+     },
+     "synhigh": {
+      "n": 1000,
+      "auroc": 0.5120285,
+      "detection": 0.011,
+      "paired_rise": 0.02927927358150483,
+      "top5_hit": 0.171
+     },
+     "synins": {
+      "n": 1000,
+      "auroc": 0.6702195,
+      "detection": 0.044,
+      "paired_rise": 0.44316247498989103,
+      "top5_hit": 0.787
+     },
+     "coolmasq": {
+      "n": 526,
+      "auroc": 0.4885,
+      "detection": 0.009505703422053232,
+      "paired_rise": -0.0006009203399542179,
+      "top5_hit": 0.0076045627376425855
+     },
+     "coolins": {
+      "n": 523,
+      "auroc": 0.6353374760994264,
+      "detection": 0.032504780114722756,
+      "paired_rise": 0.3751131072782877,
+      "top5_hit": 0.780114722753346
+     },
+     "cool": 0.5619187380497132
+    },
+    "N": {
+     "threshold": 6.410650285397353,
+     "dev_macro": 0.98337125,
+     "dev_detection": 0.5710526315789474,
+     "dev_fpr": 0.012,
+     "per_class": {
+      "correlated_signal": {
+       "n": 80,
+       "auroc": 0.9691,
+       "detection": 0.1125
+      },
+      "max_speedometer": {
+       "n": 80,
+       "auroc": 0.9895,
+       "detection": 0.5625
+      },
+      "reverse_light_off": {
+       "n": 80,
+       "auroc": 0.992975,
+       "detection": 0.7375
+      },
+      "reverse_light_on": {
+       "n": 80,
+       "auroc": 0.988025,
+       "detection": 0.5375
+      },
+      "fuzzing": {
+       "n": 40,
+       "auroc": 0.999975,
+       "detection": 1.0
+      },
+      "accelerator": {
+       "n": 80,
+       "auroc": 0.978325,
+       "detection": 0.475
+      },
+      "masq_correlated_signal": {
+       "n": 80,
+       "auroc": 0.9315375,
+       "detection": 0.0125
+      },
+      "masq_max_speedometer": {
+       "n": 80,
+       "auroc": 0.9914,
+       "detection": 0.65
+      },
+      "masq_reverse_light_off": {
+       "n": 80,
+       "auroc": 0.996175,
+       "detection": 0.9125
+      },
+      "masq_reverse_light_on": {
+       "n": 80,
+       "auroc": 0.9967,
+       "detection": 0.925
+      }
+     },
+     "synlow": {
+      "n": 1000,
+      "auroc": 0.525777,
+      "detection": 0.013,
+      "paired_rise": 0.09660757927525454,
+      "top5_hit": 0.31
+     },
+     "synhigh": {
+      "n": 1000,
+      "auroc": 0.526148,
+      "detection": 0.011,
+      "paired_rise": 0.09603419346987183,
+      "top5_hit": 0.399
+     },
+     "synins": {
+      "n": 1000,
+      "auroc": 0.664889,
+      "detection": 0.065,
+      "paired_rise": 0.8397524970620975,
+      "top5_hit": 0.727
+     },
+     "coolmasq": {
+      "n": 526,
+      "auroc": 0.5168640684410646,
+      "detection": 0.005703422053231939,
+      "paired_rise": 0.011085127866314113,
+      "top5_hit": 0.19011406844106463
+     },
+     "coolins": {
+      "n": 523,
+      "auroc": 0.7484378585086042,
+      "detection": 0.02676864244741874,
+      "paired_rise": 0.9845089283530039,
+      "top5_hit": 0.9789674952198852
+     },
+     "cool": 0.6326509634748344
+    },
+    "V": {
+     "threshold": 6.6188592224121106,
+     "dev_macro": 0.86122125,
+     "dev_detection": 0.3078947368421053,
+     "dev_fpr": 0.006,
+     "per_class": {
+      "correlated_signal": {
+       "n": 80,
+       "auroc": 0.9845375,
+       "detection": 0.7625
+      },
+      "max_speedometer": {
+       "n": 80,
+       "auroc": 0.666175,
+       "detection": 0.025
+      },
+      "reverse_light_off": {
+       "n": 80,
+       "auroc": 0.706425,
+       "detection": 0.025
+      },
+      "reverse_light_on": {
+       "n": 80,
+       "auroc": 0.78595,
+       "detection": 0.0
+      },
+      "fuzzing": {
+       "n": 40,
+       "auroc": 1.0,
+       "detection": 1.0
+      },
+      "accelerator": {
+       "n": 80,
+       "auroc": 0.791325,
+       "detection": 0.1375
+      },
+      "masq_correlated_signal": {
+       "n": 80,
+       "auroc": 0.916425,
+       "detection": 0.4125
+      },
+      "masq_max_speedometer": {
+       "n": 80,
+       "auroc": 0.9205875,
+       "detection": 0.3625
+      },
+      "masq_reverse_light_off": {
+       "n": 80,
+       "auroc": 0.862025,
+       "detection": 0.2375
+      },
+      "masq_reverse_light_on": {
+       "n": 80,
+       "auroc": 0.9787625,
+       "detection": 0.4625
+      }
+     },
+     "synlow": {
+      "n": 1000,
+      "auroc": 0.5153505,
+      "detection": 0.006,
+      "paired_rise": 0.02292728624343873,
+      "top5_hit": 0.211
+     },
+     "synhigh": {
+      "n": 1000,
+      "auroc": 0.506438,
+      "detection": 0.008,
+      "paired_rise": 0.009783610677719117,
+      "top5_hit": 0.054
+     },
+     "synins": {
+      "n": 1000,
+      "auroc": 0.5425385,
+      "detection": 0.011,
+      "paired_rise": 0.06437663640975953,
+      "top5_hit": 0.253
+     },
+     "coolmasq": {
+      "n": 526,
+      "auroc": 0.5292538022813689,
+      "detection": 0.0076045627376425855,
+      "paired_rise": 0.0004624143752761812,
+      "top5_hit": 0.0
+     },
+     "coolins": {
+      "n": 523,
+      "auroc": 0.5412705544933079,
+      "detection": 0.0076481835564053535,
+      "paired_rise": 0.018733235390190867,
+      "top5_hit": 0.015296367112810707
+     },
+     "cool": 0.5352621783873384
+    },
+    "VN": {
+     "threshold": 4.682945423879864,
+     "dev_macro": 0.8654025000000001,
+     "dev_detection": 0.09342105263157895,
+     "dev_fpr": 0.006,
+     "per_class": {
+      "correlated_signal": {
+       "n": 80,
+       "auroc": 0.9359125,
+       "detection": 0.0375
+      },
+      "max_speedometer": {
+       "n": 80,
+       "auroc": 0.7370625,
+       "detection": 0.0125
+      },
+      "reverse_light_off": {
+       "n": 80,
+       "auroc": 0.766475,
+       "detection": 0.075
+      },
+      "reverse_light_on": {
+       "n": 80,
+       "auroc": 0.77905,
+       "detection": 0.0
+      },
+      "fuzzing": {
+       "n": 40,
+       "auroc": 0.995325,
+       "detection": 0.875
+      },
+      "accelerator": {
+       "n": 80,
+       "auroc": 0.9033875,
+       "detection": 0.1
+      },
+      "masq_correlated_signal": {
+       "n": 80,
+       "auroc": 0.8695625,
+       "detection": 0.0125
+      },
+      "masq_max_speedometer": {
+       "n": 80,
+       "auroc": 0.8720125,
+       "detection": 0.0375
+      },
+      "masq_reverse_light_off": {
+       "n": 80,
+       "auroc": 0.8461,
+       "detection": 0.0625
+      },
+      "masq_reverse_light_on": {
+       "n": 80,
+       "auroc": 0.9491375,
+       "detection": 0.1125
+      }
+     },
+     "synlow": {
+      "n": 1000,
+      "auroc": 0.5373445,
+      "detection": 0.008,
+      "paired_rise": 0.07313139141740019,
+      "top5_hit": 0.309
+     },
+     "synhigh": {
+      "n": 1000,
+      "auroc": 0.532784,
+      "detection": 0.007,
+      "paired_rise": 0.06563061555475588,
+      "top5_hit": 0.291
+     },
+     "synins": {
+      "n": 1000,
+      "auroc": 0.573128,
+      "detection": 0.011,
+      "paired_rise": 0.14788160539717893,
+      "top5_hit": 0.331
+     },
+     "coolmasq": {
+      "n": 526,
+      "auroc": 0.518138783269962,
+      "detection": 0.009505703422053232,
+      "paired_rise": 0.0012578536102731048,
+      "top5_hit": 0.039923954372623575
+     },
+     "coolins": {
+      "n": 523,
+      "auroc": 0.678970363288719,
+      "detection": 0.015296367112810707,
+      "paired_rise": 0.2990187284457708,
+      "top5_hit": 0.9388145315487572
+     },
+     "cool": 0.5985545732793405
+    },
+    "NV": {
+     "threshold": 1.3098281567313017,
+     "dev_macro": 0.9711437500000001,
+     "dev_detection": 0.29342105263157897,
+     "dev_fpr": 0.007,
+     "per_class": {
+      "correlated_signal": {
+       "n": 80,
+       "auroc": 0.95005,
+       "detection": 0.0125
+      },
+      "max_speedometer": {
+       "n": 80,
+       "auroc": 0.978425,
+       "detection": 0.2875
+      },
+      "reverse_light_off": {
+       "n": 80,
+       "auroc": 0.984075,
+       "detection": 0.2125
+      },
+      "reverse_light_on": {
+       "n": 80,
+       "auroc": 0.9755375,
+       "detection": 0.2
+      },
+      "fuzzing": {
+       "n": 40,
+       "auroc": 0.999525,
+       "detection": 1.0
+      },
+      "accelerator": {
+       "n": 80,
+       "auroc": 0.960925,
+       "detection": 0.1125
+      },
+      "masq_correlated_signal": {
+       "n": 80,
+       "auroc": 0.89805,
+       "detection": 0.0
+      },
+      "masq_max_speedometer": {
+       "n": 80,
+       "auroc": 0.9824,
+       "detection": 0.2875
+      },
+      "masq_reverse_light_off": {
+       "n": 80,
+       "auroc": 0.9904625,
+       "detection": 0.5625
+      },
+      "masq_reverse_light_on": {
+       "n": 80,
+       "auroc": 0.9919875,
+       "detection": 0.6125
+      }
+     },
+     "synlow": {
+      "n": 1000,
+      "auroc": 0.536079,
+      "detection": 0.009,
+      "paired_rise": 0.03433386094206212,
+      "top5_hit": null
+     },
+     "synhigh": {
+      "n": 1000,
+      "auroc": 0.526312,
+      "detection": 0.007,
+      "paired_rise": 0.02550565374600496,
+      "top5_hit": null
+     },
+     "synins": {
+      "n": 1000,
+      "auroc": 0.6354215,
+      "detection": 0.032,
+      "paired_rise": 0.17751516185659802,
+      "top5_hit": null
+     },
+     "coolmasq": {
+      "n": 526,
+      "auroc": 0.5150361216730038,
+      "detection": 0.009505703422053232,
+      "paired_rise": 0.0012495324160153984,
+      "top5_hit": null
+     },
+     "coolins": {
+      "n": 523,
+      "auroc": 0.7165143403441683,
+      "detection": 0.015296367112810707,
+      "paired_rise": 0.20852638978759105,
+      "top5_hit": null
+     },
+     "cool": 0.615775231008586
+    },
+    "_info": {
+     "id_stats": {
+      "N": {
+       "global_mu": 0.8580714422383,
+       "global_sd": 1.006116925533674,
+       "ids_with_own_stats": 105
+      },
+      "VN": {
+       "global_mu": 1.8538572982388177,
+       "global_sd": 1.5423066944978723,
+       "ids_with_own_stats": 105
+      }
+     },
+     "align": {
+      "N": [
+       2.6878978224244716,
+       6.532919004203257
+      ],
+      "VN": [
+       2.2076135263111594,
+       4.408274967957077
+      ]
+     },
+     "cal_halves": [
+      4167,
+      4167
+     ]
+    }
+   },
+   "scr-data-ep3-s2-confirm-20261129": {
+    "F0": {
+     "threshold": 5.72142583656311,
+     "dev_macro": 0.992915,
+     "dev_detection": 0.8368421052631579,
+     "dev_fpr": 0.008,
+     "per_class": {
+      "correlated_signal": {
+       "n": 80,
+       "auroc": 0.999125,
+       "detection": 0.975
+      },
+      "max_speedometer": {
+       "n": 80,
+       "auroc": 0.9992125,
+       "detection": 0.975
+      },
+      "reverse_light_off": {
+       "n": 80,
+       "auroc": 0.999775,
+       "detection": 1.0
+      },
+      "reverse_light_on": {
+       "n": 80,
+       "auroc": 0.9945625,
+       "detection": 0.7375
+      },
+      "fuzzing": {
+       "n": 40,
+       "auroc": 1.0,
+       "detection": 1.0
+      },
+      "accelerator": {
+       "n": 80,
+       "auroc": 0.9698,
+       "detection": 0.5125
+      },
+      "masq_correlated_signal": {
+       "n": 80,
+       "auroc": 0.967925,
+       "detection": 0.3
+      },
+      "masq_max_speedometer": {
+       "n": 80,
+       "auroc": 0.9998125,
+       "detection": 0.9875
+      },
+      "masq_reverse_light_off": {
+       "n": 80,
+       "auroc": 0.999325,
+       "detection": 0.975
+      },
+      "masq_reverse_light_on": {
+       "n": 80,
+       "auroc": 0.9996125,
+       "detection": 0.9875
+      }
+     },
+     "synlow": {
+      "n": 1000,
+      "auroc": 0.5146695,
+      "detection": 0.008,
+      "paired_rise": 0.03457646915912628,
+      "top5_hit": 0.282
+     },
+     "synhigh": {
+      "n": 1000,
+      "auroc": 0.512332,
+      "detection": 0.009,
+      "paired_rise": 0.02881858205795288,
+      "top5_hit": 0.18
+     },
+     "synins": {
+      "n": 1000,
+      "auroc": 0.669992,
+      "detection": 0.042,
+      "paired_rise": 0.44664856531620023,
+      "top5_hit": 0.783
+     },
+     "coolmasq": {
+      "n": 526,
+      "auroc": 0.49284885931558936,
+      "detection": 0.0019011406844106464,
+      "paired_rise": 0.00010227622188089684,
+      "top5_hit": 0.0076045627376425855
+     },
+     "coolins": {
+      "n": 523,
+      "auroc": 0.6169741873804971,
+      "detection": 0.0248565965583174,
+      "paired_rise": 0.32068629770844204,
+      "top5_hit": 0.739961759082218
+     },
+     "cool": 0.5549115233480433
+    },
+    "N": {
+     "threshold": 6.246894613326508,
+     "dev_macro": 0.9836349999999999,
+     "dev_detection": 0.6973684210526315,
+     "dev_fpr": 0.01,
+     "per_class": {
+      "correlated_signal": {
+       "n": 80,
+       "auroc": 0.9692875,
+       "detection": 0.175
+      },
+      "max_speedometer": {
+       "n": 80,
+       "auroc": 0.994775,
+       "detection": 0.85
+      },
+      "reverse_light_off": {
+       "n": 80,
+       "auroc": 0.995775,
+       "detection": 0.95
+      },
+      "reverse_light_on": {
+       "n": 80,
+       "auroc": 0.9920875,
+       "detection": 0.675
+      },
+      "fuzzing": {
+       "n": 40,
+       "auroc": 0.999975,
+       "detection": 1.0
+      },
+      "accelerator": {
+       "n": 80,
+       "auroc": 0.9784625,
+       "detection": 0.5375
+      },
+      "masq_correlated_signal": {
+       "n": 80,
+       "auroc": 0.91425,
+       "detection": 0.075
+      },
+      "masq_max_speedometer": {
+       "n": 80,
+       "auroc": 0.996775,
+       "detection": 0.9125
+      },
+      "masq_reverse_light_off": {
+       "n": 80,
+       "auroc": 0.9970625,
+       "detection": 0.975
+      },
+      "masq_reverse_light_on": {
+       "n": 80,
+       "auroc": 0.9979,
+       "detection": 0.975
+      }
+     },
+     "synlow": {
+      "n": 1000,
+      "auroc": 0.527776,
+      "detection": 0.012,
+      "paired_rise": 0.10297105039485102,
+      "top5_hit": 0.318
+     },
+     "synhigh": {
+      "n": 1000,
+      "auroc": 0.526524,
+      "detection": 0.01,
+      "paired_rise": 0.0977178385262305,
+      "top5_hit": 0.397
+     },
+     "synins": {
+      "n": 1000,
+      "auroc": 0.6622475,
+      "detection": 0.068,
+      "paired_rise": 0.8332325731138233,
+      "top5_hit": 0.725
+     },
+     "coolmasq": {
+      "n": 526,
+      "auroc": 0.5217414448669202,
+      "detection": 0.0076045627376425855,
+      "paired_rise": 0.009585999499649304,
+      "top5_hit": 0.18250950570342206
+     },
+     "coolins": {
+      "n": 523,
+      "auroc": 0.7365965583173996,
+      "detection": 0.04206500956022945,
+      "paired_rise": 0.9235664694875203,
+      "top5_hit": 0.988527724665392
+     },
+     "cool": 0.6291690015921598
+    },
+    "V": {
+     "threshold": 6.770678636550904,
+     "dev_macro": 0.8857949999999999,
+     "dev_detection": 0.43157894736842106,
+     "dev_fpr": 0.006,
+     "per_class": {
+      "correlated_signal": {
+       "n": 80,
+       "auroc": 0.9951625,
+       "detection": 0.9
+      },
+      "max_speedometer": {
+       "n": 80,
+       "auroc": 0.661375,
+       "detection": 0.025
+      },
+      "reverse_light_off": {
+       "n": 80,
+       "auroc": 0.8443375,
+       "detection": 0.05
+      },
+      "reverse_light_on": {
+       "n": 80,
+       "auroc": 0.746425,
+       "detection": 0.0
+      },
+      "fuzzing": {
+       "n": 40,
+       "auroc": 1.0,
+       "detection": 1.0
+      },
+      "accelerator": {
+       "n": 80,
+       "auroc": 0.6754125,
+       "detection": 0.1125
+      },
+      "masq_correlated_signal": {
+       "n": 80,
+       "auroc": 0.97745,
+       "detection": 0.6125
+      },
+      "masq_max_speedometer": {
+       "n": 80,
+       "auroc": 0.988375,
+       "detection": 0.6625
+      },
+      "masq_reverse_light_off": {
+       "n": 80,
+       "auroc": 0.9904375,
+       "detection": 0.8
+      },
+      "masq_reverse_light_on": {
+       "n": 80,
+       "auroc": 0.978975,
+       "detection": 0.4375
+      }
+     },
+     "synlow": {
+      "n": 1000,
+      "auroc": 0.5144175,
+      "detection": 0.007,
+      "paired_rise": 0.024314637804031376,
+      "top5_hit": 0.213
+     },
+     "synhigh": {
+      "n": 1000,
+      "auroc": 0.5034735,
+      "detection": 0.007,
+      "paired_rise": 0.005709028434753417,
+      "top5_hit": 0.029
+     },
+     "synins": {
+      "n": 1000,
+      "auroc": 0.537888,
+      "detection": 0.011,
+      "paired_rise": 0.06343432555198669,
+      "top5_hit": 0.233
+     },
+     "coolmasq": {
+      "n": 526,
+      "auroc": 0.5300123574144486,
+      "detection": 0.0038022813688212928,
+      "paired_rise": -0.001628039726286317,
+      "top5_hit": 0.0
+     },
+     "coolins": {
+      "n": 523,
+      "auroc": 0.5369703632887189,
+      "detection": 0.0038240917782026767,
+      "paired_rise": 0.006254056306915576,
+      "top5_hit": 0.0076481835564053535
+     },
+     "cool": 0.5334913603515838
+    },
+    "VN": {
+     "threshold": 4.617357771720319,
+     "dev_macro": 0.89311875,
+     "dev_detection": 0.14342105263157895,
+     "dev_fpr": 0.006,
+     "per_class": {
+      "correlated_signal": {
+       "n": 80,
+       "auroc": 0.9693875,
+       "detection": 0.3
+      },
+      "max_speedometer": {
+       "n": 80,
+       "auroc": 0.8237,
+       "detection": 0.025
+      },
+      "reverse_light_off": {
+       "n": 80,
+       "auroc": 0.7504875,
+       "detection": 0.0375
+      },
+      "reverse_light_on": {
+       "n": 80,
+       "auroc": 0.790775,
+       "detection": 0.0
+      },
+      "fuzzing": {
+       "n": 40,
+       "auroc": 0.99555,
+       "detection": 0.75
+      },
+      "accelerator": {
+       "n": 80,
+       "auroc": 0.859625,
+       "detection": 0.0875
+      },
+      "masq_correlated_signal": {
+       "n": 80,
+       "auroc": 0.92075,
+       "detection": 0.0875
+      },
+      "masq_max_speedometer": {
+       "n": 80,
+       "auroc": 0.9381875,
+       "detection": 0.2125
+      },
+      "masq_reverse_light_off": {
+       "n": 80,
+       "auroc": 0.947825,
+       "detection": 0.0875
+      },
+      "masq_reverse_light_on": {
+       "n": 80,
+       "auroc": 0.9349,
+       "detection": 0.15
+      }
+     },
+     "synlow": {
+      "n": 1000,
+      "auroc": 0.539808,
+      "detection": 0.007,
+      "paired_rise": 0.07997369187940762,
+      "top5_hit": 0.327
+     },
+     "synhigh": {
+      "n": 1000,
+      "auroc": 0.5306495,
+      "detection": 0.009,
+      "paired_rise": 0.059660094900958444,
+      "top5_hit": 0.302
+     },
+     "synins": {
+      "n": 1000,
+      "auroc": 0.5646625,
+      "detection": 0.012,
+      "paired_rise": 0.14154042411555026,
+      "top5_hit": 0.31
+     },
+     "coolmasq": {
+      "n": 526,
+      "auroc": 0.5282062737642585,
+      "detection": 0.0038022813688212928,
+      "paired_rise": -0.005962977936976222,
+      "top5_hit": 0.03802281368821293
+     },
+     "coolins": {
+      "n": 523,
+      "auroc": 0.6090879541108987,
+      "detection": 0.01338432122370937,
+      "paired_rise": 0.16887461297036407,
+      "top5_hit": 0.6118546845124283
+     },
+     "cool": 0.5686471139375786
+    },
+    "NV": {
+     "threshold": 1.2300429657554843,
+     "dev_macro": 0.9775599999999999,
+     "dev_detection": 0.4776315789473684,
+     "dev_fpr": 0.006,
+     "per_class": {
+      "correlated_signal": {
+       "n": 80,
+       "auroc": 0.9644875,
+       "detection": 0.275
+      },
+      "max_speedometer": {
+       "n": 80,
+       "auroc": 0.988075,
+       "detection": 0.3875
+      },
+      "reverse_light_off": {
+       "n": 80,
+       "auroc": 0.9905125,
+       "detection": 0.475
+      },
+      "reverse_light_on": {
+       "n": 80,
+       "auroc": 0.9819125,
+       "detection": 0.4
+      },
+      "fuzzing": {
+       "n": 40,
+       "auroc": 0.99965,
+       "detection": 1.0
+      },
+      "accelerator": {
+       "n": 80,
+       "auroc": 0.9605875,
+       "detection": 0.2125
+      },
+      "masq_correlated_signal": {
+       "n": 80,
+       "auroc": 0.90745,
+       "detection": 0.05
+      },
+      "masq_max_speedometer": {
+       "n": 80,
+       "auroc": 0.9934375,
+       "detection": 0.7
+      },
+      "masq_reverse_light_off": {
+       "n": 80,
+       "auroc": 0.9939,
+       "detection": 0.7375
+      },
+      "masq_reverse_light_on": {
+       "n": 80,
+       "auroc": 0.9955875,
+       "detection": 0.8
+      }
+     },
+     "synlow": {
+      "n": 1000,
+      "auroc": 0.5372365,
+      "detection": 0.008,
+      "paired_rise": 0.03708786391587308,
+      "top5_hit": null
+     },
+     "synhigh": {
+      "n": 1000,
+      "auroc": 0.5262855,
+      "detection": 0.007,
+      "paired_rise": 0.025505734326505113,
+      "top5_hit": null
+     },
+     "synins": {
+      "n": 1000,
+      "auroc": 0.63125,
+      "detection": 0.045,
+      "paired_rise": 0.18056880173667642,
+      "top5_hit": null
+     },
+     "coolmasq": {
+      "n": 526,
+      "auroc": 0.5238450570342206,
+      "detection": 0.0019011406844106464,
+      "paired_rise": -0.0002680885082866284,
+      "top5_hit": null
+     },
+     "coolins": {
+      "n": 523,
+      "auroc": 0.6922973231357552,
+      "detection": 0.019120458891013385,
+      "paired_rise": 0.19032538465707158,
+      "top5_hit": null
+     },
+     "cool": 0.6080711900849879
+    },
+    "_info": {
+     "id_stats": {
+      "N": {
+       "global_mu": 0.8569211936909397,
+       "global_sd": 1.0152155310698523,
+       "ids_with_own_stats": 105
+      },
+      "VN": {
+       "global_mu": 1.8518604729751584,
+       "global_sd": 1.6059193688306834,
+       "ids_with_own_stats": 105
+      }
+     },
+     "align": {
+      "N": [
+       2.7229023691102583,
+       6.429013511455862
+      ],
+      "VN": [
+       2.266708171880386,
+       4.400253542487167
+      ]
+     },
+     "cal_halves": [
+      4167,
+      4167
+     ]
+    }
+   }
+  },
+  "5": {
+   "ep5-s0-20261222": {
+    "F0": {
+     "threshold": 5.7641909751892095,
+     "dev_macro": 0.9965162499999998,
+     "dev_detection": 0.9,
+     "dev_fpr": 0.008,
+     "per_class": {
+      "correlated_signal": {
+       "n": 80,
+       "auroc": 0.9997625,
+       "detection": 0.9875
+      },
+      "max_speedometer": {
+       "n": 80,
+       "auroc": 0.9993625,
+       "detection": 0.975
+      },
+      "reverse_light_off": {
+       "n": 80,
+       "auroc": 0.9999625,
+       "detection": 1.0
+      },
+      "reverse_light_on": {
+       "n": 80,
+       "auroc": 0.9978625,
+       "detection": 0.9375
+      },
+      "fuzzing": {
+       "n": 40,
+       "auroc": 1.0,
+       "detection": 1.0
+      },
+      "accelerator": {
+       "n": 80,
+       "auroc": 0.9882875,
+       "detection": 0.7
+      },
+      "masq_correlated_signal": {
+       "n": 80,
+       "auroc": 0.9807875,
+       "detection": 0.4875
+      },
+      "masq_max_speedometer": {
+       "n": 80,
+       "auroc": 0.9996625,
+       "detection": 0.975
+      },
+      "masq_reverse_light_off": {
+       "n": 80,
+       "auroc": 0.99955,
+       "detection": 0.9875
+      },
+      "masq_reverse_light_on": {
+       "n": 80,
+       "auroc": 0.999925,
+       "detection": 1.0
+      }
+     },
+     "synlow": {
+      "n": 1000,
+      "auroc": 0.515791,
+      "detection": 0.009,
+      "paired_rise": 0.04215184206962584,
+      "top5_hit": 0.303
+     },
+     "synhigh": {
+      "n": 1000,
+      "auroc": 0.515265,
+      "detection": 0.009,
+      "paired_rise": 0.04264796538352967,
+      "top5_hit": 0.229
+     },
+     "synins": {
+      "n": 1000,
+      "auroc": 0.6787675,
+      "detection": 0.035,
+      "paired_rise": 0.5221619748353957,
+      "top5_hit": 0.832
+     },
+     "coolmasq": {
+      "n": 526,
+      "auroc": 0.5012015209125475,
+      "detection": 0.0076045627376425855,
+      "paired_rise": 0.0011875802573142367,
+      "top5_hit": 0.051330798479087454
+     },
+     "coolins": {
+      "n": 523,
+      "auroc": 0.660076481835564,
+      "detection": 0.036328871892925434,
+      "paired_rise": 0.46684007918173676,
+      "top5_hit": 0.8355640535372849
+     },
+     "cool": 0.5806390013740558
+    },
+    "N": {
+     "threshold": 6.466850895872278,
+     "dev_macro": 0.9889149999999999,
+     "dev_detection": 0.7907894736842105,
+     "dev_fpr": 0.014,
+     "per_class": {
+      "correlated_signal": {
+       "n": 80,
+       "auroc": 0.9773875,
+       "detection": 0.4375
+      },
+      "max_speedometer": {
+       "n": 80,
+       "auroc": 0.9961375,
+       "detection": 0.9625
+      },
+      "reverse_light_off": {
+       "n": 80,
+       "auroc": 0.997075,
+       "detection": 0.9875
+      },
+      "reverse_light_on": {
+       "n": 80,
+       "auroc": 0.9923375,
+       "detection": 0.825
+      },
+      "fuzzing": {
+       "n": 40,
+       "auroc": 1.0,
+       "detection": 1.0
+      },
+      "accelerator": {
+       "n": 80,
+       "auroc": 0.9878625,
+       "detection": 0.7625
+      },
+      "masq_correlated_signal": {
+       "n": 80,
+       "auroc": 0.9442,
+       "detection": 0.125
+      },
+      "masq_max_speedometer": {
+       "n": 80,
+       "auroc": 0.997925,
+       "detection": 0.975
+      },
+      "masq_reverse_light_off": {
+       "n": 80,
+       "auroc": 0.9981,
+       "detection": 0.9625
+      },
+      "masq_reverse_light_on": {
+       "n": 80,
+       "auroc": 0.998125,
+       "detection": 0.975
+      }
+     },
+     "synlow": {
+      "n": 1000,
+      "auroc": 0.5290715,
+      "detection": 0.017,
+      "paired_rise": 0.11153573726143072,
+      "top5_hit": 0.346
+     },
+     "synhigh": {
+      "n": 1000,
+      "auroc": 0.5345945,
+      "detection": 0.014,
+      "paired_rise": 0.13044774859028713,
+      "top5_hit": 0.479
+     },
+     "synins": {
+      "n": 1000,
+      "auroc": 0.6755025,
+      "detection": 0.071,
+      "paired_rise": 0.9181949131383976,
+      "top5_hit": 0.752
+     },
+     "coolmasq": {
+      "n": 526,
+      "auroc": 0.5206768060836502,
+      "detection": 0.011406844106463879,
+      "paired_rise": 0.039354078768221855,
+      "top5_hit": 0.2889733840304182
+     },
+     "coolins": {
+      "n": 523,
+      "auroc": 0.7551520076481836,
+      "detection": 0.04206500956022945,
+      "paired_rise": 1.0865014817727543,
+      "top5_hit": 0.9866156787762906
+     },
+     "cool": 0.6379144068659168
+    },
+    "V": {
+     "threshold": 6.78320301437378,
+     "dev_macro": 0.8893662500000001,
+     "dev_detection": 0.3868421052631579,
+     "dev_fpr": 0.006,
+     "per_class": {
+      "correlated_signal": {
+       "n": 80,
+       "auroc": 0.985675,
+       "detection": 0.85
+      },
+      "max_speedometer": {
+       "n": 80,
+       "auroc": 0.7337375,
+       "detection": 0.0375
+      },
+      "reverse_light_off": {
+       "n": 80,
+       "auroc": 0.7528875,
+       "detection": 0.025
+      },
+      "reverse_light_on": {
+       "n": 80,
+       "auroc": 0.701475,
+       "detection": 0.0125
+      },
+      "fuzzing": {
+       "n": 40,
+       "auroc": 1.0,
+       "detection": 1.0
+      },
+      "accelerator": {
+       "n": 80,
+       "auroc": 0.870275,
+       "detection": 0.1625
+      },
+      "masq_correlated_signal": {
+       "n": 80,
+       "auroc": 0.9722625,
+       "detection": 0.5375
+      },
+      "masq_max_speedometer": {
+       "n": 80,
+       "auroc": 0.966275,
+       "detection": 0.5875
+      },
+      "masq_reverse_light_off": {
+       "n": 80,
+       "auroc": 0.9371625,
+       "detection": 0.4125
+      },
+      "masq_reverse_light_on": {
+       "n": 80,
+       "auroc": 0.9739125,
+       "detection": 0.55
+      }
+     },
+     "synlow": {
+      "n": 1000,
+      "auroc": 0.519543,
+      "detection": 0.006,
+      "paired_rise": 0.029931118631362927,
+      "top5_hit": 0.231
+     },
+     "synhigh": {
+      "n": 1000,
+      "auroc": 0.506013,
+      "detection": 0.005,
+      "paired_rise": 0.00858806076049805,
+      "top5_hit": 0.056
+     },
+     "synins": {
+      "n": 1000,
+      "auroc": 0.5442245,
+      "detection": 0.014,
+      "paired_rise": 0.06954029173851012,
+      "top5_hit": 0.272
+     },
+     "coolmasq": {
+      "n": 526,
+      "auroc": 0.5162956273764259,
+      "detection": 0.0076045627376425855,
+      "paired_rise": 0.0012975239481762832,
+      "top5_hit": 0.0
+     },
+     "coolins": {
+      "n": 523,
+      "auroc": 0.5214206500956023,
+      "detection": 0.0076481835564053535,
+      "paired_rise": 0.008489853109501965,
+      "top5_hit": 0.0057361376673040155
+     },
+     "cool": 0.518858138736014
+    },
+    "VN": {
+     "threshold": 4.3847039565313235,
+     "dev_macro": 0.91327625,
+     "dev_detection": 0.18552631578947368,
+     "dev_fpr": 0.007,
+     "per_class": {
+      "correlated_signal": {
+       "n": 80,
+       "auroc": 0.972725,
+       "detection": 0.375
+      },
+      "max_speedometer": {
+       "n": 80,
+       "auroc": 0.86455,
+       "detection": 0.0
+      },
+      "reverse_light_off": {
+       "n": 80,
+       "auroc": 0.887125,
+       "detection": 0.0375
+      },
+      "reverse_light_on": {
+       "n": 80,
+       "auroc": 0.7882375,
+       "detection": 0.0
+      },
+      "fuzzing": {
+       "n": 40,
+       "auroc": 1.0,
+       "detection": 1.0
+      },
+      "accelerator": {
+       "n": 80,
+       "auroc": 0.829425,
+       "detection": 0.1375
+      },
+      "masq_correlated_signal": {
+       "n": 80,
+       "auroc": 0.9539125,
+       "detection": 0.1
+      },
+      "masq_max_speedometer": {
+       "n": 80,
+       "auroc": 0.93835,
+       "detection": 0.2125
+      },
+      "masq_reverse_light_off": {
+       "n": 80,
+       "auroc": 0.9325375,
+       "detection": 0.175
+      },
+      "masq_reverse_light_on": {
+       "n": 80,
+       "auroc": 0.9659,
+       "detection": 0.225
+      }
+     },
+     "synlow": {
+      "n": 1000,
+      "auroc": 0.5424185,
+      "detection": 0.008,
+      "paired_rise": 0.0809040101841424,
+      "top5_hit": 0.326
+     },
+     "synhigh": {
+      "n": 1000,
+      "auroc": 0.5443885,
+      "detection": 0.008,
+      "paired_rise": 0.09144942861561346,
+      "top5_hit": 0.36
+     },
+     "synins": {
+      "n": 1000,
+      "auroc": 0.571989,
+      "detection": 0.014,
+      "paired_rise": 0.1570015857773862,
+      "top5_hit": 0.324
+     },
+     "coolmasq": {
+      "n": 526,
+      "auroc": 0.5193659695817491,
+      "detection": 0.0038022813688212928,
+      "paired_rise": -0.006706066129569988,
+      "top5_hit": 0.009505703422053232
+     },
+     "coolins": {
+      "n": 523,
+      "auroc": 0.5608288718929254,
+      "detection": 0.0038240917782026767,
+      "paired_rise": 0.07305051635614387,
+      "top5_hit": 0.2198852772466539
+     },
+     "cool": 0.5400974207373372
+    },
+    "NV": {
+     "threshold": 1.159745992627409,
+     "dev_macro": 0.98627375,
+     "dev_detection": 0.6355263157894737,
+     "dev_fpr": 0.011,
+     "per_class": {
+      "correlated_signal": {
+       "n": 80,
+       "auroc": 0.9782375,
+       "detection": 0.3375
+      },
+      "max_speedometer": {
+       "n": 80,
+       "auroc": 0.99205,
+       "detection": 0.7
+      },
+      "reverse_light_off": {
+       "n": 80,
+       "auroc": 0.9931875,
+       "detection": 0.8125
+      },
+      "reverse_light_on": {
+       "n": 80,
+       "auroc": 0.98535,
+       "detection": 0.3625
+      },
+      "fuzzing": {
+       "n": 40,
+       "auroc": 1.0,
+       "detection": 1.0
+      },
+      "accelerator": {
+       "n": 80,
+       "auroc": 0.9802625,
+       "detection": 0.575
+      },
+      "masq_correlated_signal": {
+       "n": 80,
+       "auroc": 0.946675,
+       "detection": 0.1
+      },
+      "masq_max_speedometer": {
+       "n": 80,
+       "auroc": 0.995375,
+       "detection": 0.875
+      },
+      "masq_reverse_light_off": {
+       "n": 80,
+       "auroc": 0.99575,
+       "detection": 0.9125
+      },
+      "masq_reverse_light_on": {
+       "n": 80,
+       "auroc": 0.99585,
+       "detection": 0.8625
+      }
+     },
+     "synlow": {
+      "n": 1000,
+      "auroc": 0.538899,
+      "detection": 0.014,
+      "paired_rise": 0.03821334952896952,
+      "top5_hit": null
+     },
+     "synhigh": {
+      "n": 1000,
+      "auroc": 0.53756,
+      "detection": 0.012,
+      "paired_rise": 0.03875677609854589,
+      "top5_hit": null
+     },
+     "synins": {
+      "n": 1000,
+      "auroc": 0.6460465,
+      "detection": 0.051,
+      "paired_rise": 0.1951468918623295,
+      "top5_hit": null
+     },
+     "coolmasq": {
+      "n": 526,
+      "auroc": 0.5217937262357415,
+      "detection": 0.009505703422053232,
+      "paired_rise": 0.002781921760825242,
+      "top5_hit": null
+     },
+     "coolins": {
+      "n": 523,
+      "auroc": 0.7027313575525813,
+      "detection": 0.0248565965583174,
+      "paired_rise": 0.20121335334146864,
+      "top5_hit": null
+     },
+     "cool": 0.6122625418941614
+    },
+    "_info": {
+     "id_stats": {
+      "N": {
+       "global_mu": 0.7915529177723185,
+       "global_sd": 0.9925971999080906,
+       "ids_with_own_stats": 105
+      },
+      "VN": {
+       "global_mu": 1.726309615162404,
+       "global_sd": 1.5722621923006084,
+       "ids_with_own_stats": 105
+      }
+     },
+     "align": {
+      "N": [
+       2.6959140044685284,
+       6.64305233999644
+      ],
+      "VN": [
+       2.2668431166990923,
+       4.242010562237994
+      ]
+     },
+     "cal_halves": [
+      4167,
+      4167
+     ]
+    }
+   },
+   "ep5-s1-20261222": {
+    "F0": {
+     "threshold": 5.720507440567019,
+     "dev_macro": 0.9968675000000001,
+     "dev_detection": 0.9210526315789473,
+     "dev_fpr": 0.012,
+     "per_class": {
+      "correlated_signal": {
+       "n": 80,
+       "auroc": 0.9997625,
+       "detection": 1.0
+      },
+      "max_speedometer": {
+       "n": 80,
+       "auroc": 0.9997875,
+       "detection": 1.0
+      },
+      "reverse_light_off": {
+       "n": 80,
+       "auroc": 0.999925,
+       "detection": 1.0
+      },
+      "reverse_light_on": {
+       "n": 80,
+       "auroc": 0.9977375,
+       "detection": 0.925
+      },
+      "fuzzing": {
+       "n": 40,
+       "auroc": 1.0,
+       "detection": 1.0
+      },
+      "accelerator": {
+       "n": 80,
+       "auroc": 0.9913875,
+       "detection": 0.8125
+      },
+      "masq_correlated_signal": {
+       "n": 80,
+       "auroc": 0.980575,
+       "detection": 0.525
+      },
+      "masq_max_speedometer": {
+       "n": 80,
+       "auroc": 0.9998125,
+       "detection": 1.0
+      },
+      "masq_reverse_light_off": {
+       "n": 80,
+       "auroc": 0.9996875,
+       "detection": 0.9875
+      },
+      "masq_reverse_light_on": {
+       "n": 80,
+       "auroc": 1.0,
+       "detection": 1.0
+      }
+     },
+     "synlow": {
+      "n": 1000,
+      "auroc": 0.515509,
+      "detection": 0.014,
+      "paired_rise": 0.04090448350906371,
+      "top5_hit": 0.297
+     },
+     "synhigh": {
+      "n": 1000,
+      "auroc": 0.512446,
+      "detection": 0.012,
+      "paired_rise": 0.034481834840774536,
+      "top5_hit": 0.204
+     },
+     "synins": {
+      "n": 1000,
+      "auroc": 0.6786465,
+      "detection": 0.054,
+      "paired_rise": 0.5129268807172775,
+      "top5_hit": 0.824
+     },
+     "coolmasq": {
+      "n": 526,
+      "auroc": 0.5049572243346008,
+      "detection": 0.005703422053231939,
+      "paired_rise": 0.0008380629717170625,
+      "top5_hit": 0.03612167300380228
+     },
+     "coolins": {
+      "n": 523,
+      "auroc": 0.6511414913957935,
+      "detection": 0.03441682600382409,
+      "paired_rise": 0.42489957845917625,
+      "top5_hit": 0.7992351816443595
+     },
+     "cool": 0.5780493578651971
+    },
+    "N": {
+     "threshold": 6.440975254073487,
+     "dev_macro": 0.9905650000000001,
+     "dev_detection": 0.7894736842105263,
+     "dev_fpr": 0.008,
+     "per_class": {
+      "correlated_signal": {
+       "n": 80,
+       "auroc": 0.9819125,
+       "detection": 0.3625
+      },
+      "max_speedometer": {
+       "n": 80,
+       "auroc": 0.99645,
+       "detection": 0.975
+      },
+      "reverse_light_off": {
+       "n": 80,
+       "auroc": 0.9967625,
+       "detection": 0.9875
+      },
+      "reverse_light_on": {
+       "n": 80,
+       "auroc": 0.9956625,
+       "detection": 0.8875
+      },
+      "fuzzing": {
+       "n": 40,
+       "auroc": 0.99995,
+       "detection": 1.0
+      },
+      "accelerator": {
+       "n": 80,
+       "auroc": 0.990625,
+       "detection": 0.725
+      },
+      "masq_correlated_signal": {
+       "n": 80,
+       "auroc": 0.950575,
+       "detection": 0.125
+      },
+      "masq_max_speedometer": {
+       "n": 80,
+       "auroc": 0.9979625,
+       "detection": 1.0
+      },
+      "masq_reverse_light_off": {
+       "n": 80,
+       "auroc": 0.997175,
+       "detection": 0.95
+      },
+      "masq_reverse_light_on": {
+       "n": 80,
+       "auroc": 0.998575,
+       "detection": 0.9875
+      }
+     },
+     "synlow": {
+      "n": 1000,
+      "auroc": 0.5289925,
+      "detection": 0.01,
+      "paired_rise": 0.11413914076034504,
+      "top5_hit": 0.346
+     },
+     "synhigh": {
+      "n": 1000,
+      "auroc": 0.530344,
+      "detection": 0.009,
+      "paired_rise": 0.114624877684745,
+      "top5_hit": 0.456
+     },
+     "synins": {
+      "n": 1000,
+      "auroc": 0.670518,
+      "detection": 0.074,
+      "paired_rise": 0.9174313780284405,
+      "top5_hit": 0.761
+     },
+     "coolmasq": {
+      "n": 526,
+      "auroc": 0.5353127376425856,
+      "detection": 0.0076045627376425855,
+      "paired_rise": 0.05023634222810675,
+      "top5_hit": 0.3669201520912547
+     },
+     "coolins": {
+      "n": 523,
+      "auroc": 0.7763709369024857,
+      "detection": 0.05353728489483748,
+      "paired_rise": 1.1575850284083953,
+      "top5_hit": 0.9961759082217974
+     },
+     "cool": 0.6558418372725356
+    },
+    "V": {
+     "threshold": 6.722297275543214,
+     "dev_macro": 0.9025350000000001,
+     "dev_detection": 0.45657894736842103,
+     "dev_fpr": 0.011,
+     "per_class": {
+      "correlated_signal": {
+       "n": 80,
+       "auroc": 0.9844125,
+       "detection": 0.825
+      },
+      "max_speedometer": {
+       "n": 80,
+       "auroc": 0.7223125,
+       "detection": 0.075
+      },
+      "reverse_light_off": {
+       "n": 80,
+       "auroc": 0.7756625,
+       "detection": 0.0375
+      },
+      "reverse_light_on": {
+       "n": 80,
+       "auroc": 0.8276875,
+       "detection": 0.025
+      },
+      "fuzzing": {
+       "n": 40,
+       "auroc": 1.0,
+       "detection": 1.0
+      },
+      "accelerator": {
+       "n": 80,
+       "auroc": 0.8361125,
+       "detection": 0.2375
+      },
+      "masq_correlated_signal": {
+       "n": 80,
+       "auroc": 0.9574,
+       "detection": 0.475
+      },
+      "masq_max_speedometer": {
+       "n": 80,
+       "auroc": 0.978,
+       "detection": 0.725
+      },
+      "masq_reverse_light_off": {
+       "n": 80,
+       "auroc": 0.94755,
+       "detection": 0.5
+      },
+      "masq_reverse_light_on": {
+       "n": 80,
+       "auroc": 0.9962125,
+       "detection": 0.9375
+      }
+     },
+     "synlow": {
+      "n": 1000,
+      "auroc": 0.5160215,
+      "detection": 0.014,
+      "paired_rise": 0.029381758117675787,
+      "top5_hit": 0.217
+     },
+     "synhigh": {
+      "n": 1000,
+      "auroc": 0.5059035,
+      "detection": 0.01,
+      "paired_rise": 0.010394273948669434,
+      "top5_hit": 0.061
+     },
+     "synins": {
+      "n": 1000,
+      "auroc": 0.5421705,
+      "detection": 0.022,
+      "paired_rise": 0.07479598879814148,
+      "top5_hit": 0.264
+     },
+     "coolmasq": {
+      "n": 526,
+      "auroc": 0.5183298479087453,
+      "detection": 0.011406844106463879,
+      "paired_rise": -0.0002983898264373515,
+      "top5_hit": 0.0
+     },
+     "coolins": {
+      "n": 523,
+      "auroc": 0.5252074569789675,
+      "detection": 0.009560229445506692,
+      "paired_rise": 0.011570569434083888,
+      "top5_hit": 0.0038240917782026767
+     },
+     "cool": 0.5217686524438564
+    },
+    "VN": {
+     "threshold": 4.706590090588921,
+     "dev_macro": 0.9176612499999999,
+     "dev_detection": 0.11973684210526316,
+     "dev_fpr": 0.006,
+     "per_class": {
+      "correlated_signal": {
+       "n": 80,
+       "auroc": 0.96765,
+       "detection": 0.175
+      },
+      "max_speedometer": {
+       "n": 80,
+       "auroc": 0.8845625,
+       "detection": 0.0375
+      },
+      "reverse_light_off": {
+       "n": 80,
+       "auroc": 0.83895,
+       "detection": 0.05
+      },
+      "reverse_light_on": {
+       "n": 80,
+       "auroc": 0.8454375,
+       "detection": 0.0
+      },
+      "fuzzing": {
+       "n": 40,
+       "auroc": 0.999625,
+       "detection": 1.0
+      },
+      "accelerator": {
+       "n": 80,
+       "auroc": 0.9001625,
+       "detection": 0.1
+      },
+      "masq_correlated_signal": {
+       "n": 80,
+       "auroc": 0.9459125,
+       "detection": 0.05
+      },
+      "masq_max_speedometer": {
+       "n": 80,
+       "auroc": 0.9334,
+       "detection": 0.075
+      },
+      "masq_reverse_light_off": {
+       "n": 80,
+       "auroc": 0.9044125,
+       "detection": 0.0625
+      },
+      "masq_reverse_light_on": {
+       "n": 80,
+       "auroc": 0.9565,
+       "detection": 0.0875
+      }
+     },
+     "synlow": {
+      "n": 1000,
+      "auroc": 0.541808,
+      "detection": 0.008,
+      "paired_rise": 0.08284882083446947,
+      "top5_hit": 0.343
+     },
+     "synhigh": {
+      "n": 1000,
+      "auroc": 0.539188,
+      "detection": 0.007,
+      "paired_rise": 0.08155614531944567,
+      "top5_hit": 0.351
+     },
+     "synins": {
+      "n": 1000,
+      "auroc": 0.574792,
+      "detection": 0.009,
+      "paired_rise": 0.1683375134643735,
+      "top5_hit": 0.334
+     },
+     "coolmasq": {
+      "n": 526,
+      "auroc": 0.5274705323193917,
+      "detection": 0.005703422053231939,
+      "paired_rise": 0.008286874558000243,
+      "top5_hit": 0.09695817490494296
+     },
+     "coolins": {
+      "n": 523,
+      "auroc": 0.556876673040153,
+      "detection": 0.0057361376673040155,
+      "paired_rise": 0.06466097991066878,
+      "top5_hit": 0.21223709369024857
+     },
+     "cool": 0.5421736026797723
+    },
+    "NV": {
+     "threshold": 1.164399933902001,
+     "dev_macro": 0.98699875,
+     "dev_detection": 0.6276315789473684,
+     "dev_fpr": 0.008,
+     "per_class": {
+      "correlated_signal": {
+       "n": 80,
+       "auroc": 0.97685,
+       "detection": 0.1625
+      },
+      "max_speedometer": {
+       "n": 80,
+       "auroc": 0.99395,
+       "detection": 0.7125
+      },
+      "reverse_light_off": {
+       "n": 80,
+       "auroc": 0.9942625,
+       "detection": 0.775
+      },
+      "reverse_light_on": {
+       "n": 80,
+       "auroc": 0.9926375,
+       "detection": 0.5625
+      },
+      "fuzzing": {
+       "n": 40,
+       "auroc": 0.99995,
+       "detection": 1.0
+      },
+      "accelerator": {
+       "n": 80,
+       "auroc": 0.9848375,
+       "detection": 0.5375
+      },
+      "masq_correlated_signal": {
+       "n": 80,
+       "auroc": 0.938275,
+       "detection": 0.0625
+      },
+      "masq_max_speedometer": {
+       "n": 80,
+       "auroc": 0.9964875,
+       "detection": 0.8625
+      },
+      "masq_reverse_light_off": {
+       "n": 80,
+       "auroc": 0.9952375,
+       "detection": 0.8625
+      },
+      "masq_reverse_light_on": {
+       "n": 80,
+       "auroc": 0.9975,
+       "detection": 0.925
+      }
+     },
+     "synlow": {
+      "n": 1000,
+      "auroc": 0.538787,
+      "detection": 0.011,
+      "paired_rise": 0.03658291454753648,
+      "top5_hit": null
+     },
+     "synhigh": {
+      "n": 1000,
+      "auroc": 0.5319835,
+      "detection": 0.009,
+      "paired_rise": 0.030256776678137663,
+      "top5_hit": null
+     },
+     "synins": {
+      "n": 1000,
+      "auroc": 0.639797,
+      "detection": 0.054,
+      "paired_rise": 0.1926886283577158,
+      "top5_hit": null
+     },
+     "coolmasq": {
+      "n": 526,
+      "auroc": 0.5292937262357414,
+      "detection": 0.0076045627376425855,
+      "paired_rise": 0.006637215277017631,
+      "top5_hit": null
+     },
+     "coolins": {
+      "n": 523,
+      "auroc": 0.7192485659655832,
+      "detection": 0.0248565965583174,
+      "paired_rise": 0.2163163534477062,
+      "top5_hit": null
+     },
+     "cool": 0.6242711461006623
+    },
+    "_info": {
+     "id_stats": {
+      "N": {
+       "global_mu": 0.7916660700549835,
+       "global_sd": 0.9913617304420005,
+       "ids_with_own_stats": 105
+      },
+      "VN": {
+       "global_mu": 1.6411696090134247,
+       "global_sd": 1.5260786346355297,
+       "ids_with_own_stats": 105
+      }
+     },
+     "align": {
+      "N": [
+       2.688823704179816,
+       6.593488162312579
+      ],
+      "VN": [
+       2.2811915875135917,
+       4.642303581627706
+      ]
+     },
+     "cal_halves": [
+      4167,
+      4167
+     ]
+    }
+   },
+   "ep5-s2-20261222": {
+    "F0": {
+     "threshold": 5.7088693990707435,
+     "dev_macro": 0.9976162500000001,
+     "dev_detection": 0.9381578947368421,
+     "dev_fpr": 0.011,
+     "per_class": {
+      "correlated_signal": {
+       "n": 80,
+       "auroc": 0.9999375,
+       "detection": 1.0
+      },
+      "max_speedometer": {
+       "n": 80,
+       "auroc": 0.9997625,
+       "detection": 1.0
+      },
+      "reverse_light_off": {
+       "n": 80,
+       "auroc": 0.9999875,
+       "detection": 1.0
+      },
+      "reverse_light_on": {
+       "n": 80,
+       "auroc": 0.9983,
+       "detection": 0.95
+      },
+      "fuzzing": {
+       "n": 40,
+       "auroc": 1.0,
+       "detection": 1.0
+      },
+      "accelerator": {
+       "n": 80,
+       "auroc": 0.9872875,
+       "detection": 0.75
+      },
+      "masq_correlated_signal": {
+       "n": 80,
+       "auroc": 0.9911375,
+       "detection": 0.7125
+      },
+      "masq_max_speedometer": {
+       "n": 80,
+       "auroc": 0.99995,
+       "detection": 1.0
+      },
+      "masq_reverse_light_off": {
+       "n": 80,
+       "auroc": 0.9998375,
+       "detection": 1.0
+      },
+      "masq_reverse_light_on": {
+       "n": 80,
+       "auroc": 0.9999625,
+       "detection": 1.0
+      }
+     },
+     "synlow": {
+      "n": 1000,
+      "auroc": 0.5169105,
+      "detection": 0.012,
+      "paired_rise": 0.044321650409698495,
+      "top5_hit": 0.299
+     },
+     "synhigh": {
+      "n": 1000,
+      "auroc": 0.5165455,
+      "detection": 0.011,
+      "paired_rise": 0.04355728816986084,
+      "top5_hit": 0.229
+     },
+     "synins": {
+      "n": 1000,
+      "auroc": 0.687391,
+      "detection": 0.043,
+      "paired_rise": 0.5312974055171014,
+      "top5_hit": 0.844
+     },
+     "coolmasq": {
+      "n": 526,
+      "auroc": 0.4981254752851711,
+      "detection": 0.0019011406844106464,
+      "paired_rise": 0.0017377420070053614,
+      "top5_hit": 0.03802281368821293
+     },
+     "coolins": {
+      "n": 523,
+      "auroc": 0.63134034416826,
+      "detection": 0.030592734225621414,
+      "paired_rise": 0.37176325859120884,
+      "top5_hit": 0.8183556405353728
+     },
+     "cool": 0.5647329097267155
+    },
+    "N": {
+     "threshold": 6.441631323349869,
+     "dev_macro": 0.9905537499999999,
+     "dev_detection": 0.7986842105263158,
+     "dev_fpr": 0.015,
+     "per_class": {
+      "correlated_signal": {
+       "n": 80,
+       "auroc": 0.983275,
+       "detection": 0.425
+      },
+      "max_speedometer": {
+       "n": 80,
+       "auroc": 0.99645,
+       "detection": 0.975
+      },
+      "reverse_light_off": {
+       "n": 80,
+       "auroc": 0.9962375,
+       "detection": 0.9875
+      },
+      "reverse_light_on": {
+       "n": 80,
+       "auroc": 0.9940875,
+       "detection": 0.8625
+      },
+      "fuzzing": {
+       "n": 40,
+       "auroc": 1.0,
+       "detection": 1.0
+      },
+      "accelerator": {
+       "n": 80,
+       "auroc": 0.9873125,
+       "detection": 0.7125
+      },
+      "masq_correlated_signal": {
+       "n": 80,
+       "auroc": 0.95565,
+       "detection": 0.175
+      },
+      "masq_max_speedometer": {
+       "n": 80,
+       "auroc": 0.9977875,
+       "detection": 0.9875
+      },
+      "masq_reverse_light_off": {
+       "n": 80,
+       "auroc": 0.9964625,
+       "detection": 0.9625
+      },
+      "masq_reverse_light_on": {
+       "n": 80,
+       "auroc": 0.998275,
+       "detection": 1.0
+      }
+     },
+     "synlow": {
+      "n": 1000,
+      "auroc": 0.5278905,
+      "detection": 0.02,
+      "paired_rise": 0.10941794860076055,
+      "top5_hit": 0.34
+     },
+     "synhigh": {
+      "n": 1000,
+      "auroc": 0.5342935,
+      "detection": 0.015,
+      "paired_rise": 0.13131351892486656,
+      "top5_hit": 0.467
+     },
+     "synins": {
+      "n": 1000,
+      "auroc": 0.6755125,
+      "detection": 0.068,
+      "paired_rise": 0.9031570065542298,
+      "top5_hit": 0.767
+     },
+     "coolmasq": {
+      "n": 526,
+      "auroc": 0.5266188212927757,
+      "detection": 0.013307984790874524,
+      "paired_rise": 0.045500520160349396,
+      "top5_hit": 0.34790874524714827
+     },
+     "coolins": {
+      "n": 523,
+      "auroc": 0.7457954110898661,
+      "detection": 0.040152963671128104,
+      "paired_rise": 1.0099779042585064,
+      "top5_hit": 0.9961759082217974
+     },
+     "cool": 0.636207116191321
+    },
+    "V": {
+     "threshold": 7.333957208633424,
+     "dev_macro": 0.8325250000000001,
+     "dev_detection": 0.2513157894736842,
+     "dev_fpr": 0.004,
+     "per_class": {
+      "correlated_signal": {
+       "n": 80,
+       "auroc": 0.9826125,
+       "detection": 0.775
+      },
+      "max_speedometer": {
+       "n": 80,
+       "auroc": 0.7179375,
+       "detection": 0.0125
+      },
+      "reverse_light_off": {
+       "n": 80,
+       "auroc": 0.588975,
+       "detection": 0.0
+      },
+      "reverse_light_on": {
+       "n": 80,
+       "auroc": 0.7295875,
+       "detection": 0.0
+      },
+      "fuzzing": {
+       "n": 40,
+       "auroc": 1.0,
+       "detection": 1.0
+      },
+      "accelerator": {
+       "n": 80,
+       "auroc": 0.7472125,
+       "detection": 0.1125
+      },
+      "masq_correlated_signal": {
+       "n": 80,
+       "auroc": 0.9092,
+       "detection": 0.3125
+      },
+      "masq_max_speedometer": {
+       "n": 80,
+       "auroc": 0.9081125,
+       "detection": 0.35
+      },
+      "masq_reverse_light_off": {
+       "n": 80,
+       "auroc": 0.7978125,
+       "detection": 0.0875
+      },
+      "masq_reverse_light_on": {
+       "n": 80,
+       "auroc": 0.9438,
+       "detection": 0.2375
+      }
+     },
+     "synlow": {
+      "n": 1000,
+      "auroc": 0.512076,
+      "detection": 0.006,
+      "paired_rise": 0.02665544881820679,
+      "top5_hit": 0.195
+     },
+     "synhigh": {
+      "n": 1000,
+      "auroc": 0.504292,
+      "detection": 0.004,
+      "paired_rise": 0.009466677331924437,
+      "top5_hit": 0.045
+     },
+     "synins": {
+      "n": 1000,
+      "auroc": 0.5330795,
+      "detection": 0.008,
+      "paired_rise": 0.0647197988986969,
+      "top5_hit": 0.219
+     },
+     "coolmasq": {
+      "n": 526,
+      "auroc": 0.5165998098859316,
+      "detection": 0.0038022813688212928,
+      "paired_rise": -8.511434489781605e-05,
+      "top5_hit": 0.0
+     },
+     "coolins": {
+      "n": 523,
+      "auroc": 0.5184875717017209,
+      "detection": 0.0038240917782026767,
+      "paired_rise": 0.006647384690964894,
+      "top5_hit": 0.0497131931166348
+     },
+     "cool": 0.5175436907938262
+    },
+    "VN": {
+     "threshold": 4.367230267123888,
+     "dev_macro": 0.89287,
+     "dev_detection": 0.19473684210526315,
+     "dev_fpr": 0.01,
+     "per_class": {
+      "correlated_signal": {
+       "n": 80,
+       "auroc": 0.985625,
+       "detection": 0.65
+      },
+      "max_speedometer": {
+       "n": 80,
+       "auroc": 0.8844,
+       "detection": 0.075
+      },
+      "reverse_light_off": {
+       "n": 80,
+       "auroc": 0.7592625,
+       "detection": 0.05
+      },
+      "reverse_light_on": {
+       "n": 80,
+       "auroc": 0.7681875,
+       "detection": 0.0
+      },
+      "fuzzing": {
+       "n": 40,
+       "auroc": 0.9992,
+       "detection": 1.0
+      },
+      "accelerator": {
+       "n": 80,
+       "auroc": 0.8931375,
+       "detection": 0.1
+      },
+      "masq_correlated_signal": {
+       "n": 80,
+       "auroc": 0.9392375,
+       "detection": 0.15
+      },
+      "masq_max_speedometer": {
+       "n": 80,
+       "auroc": 0.9181125,
+       "detection": 0.175
+      },
+      "masq_reverse_light_off": {
+       "n": 80,
+       "auroc": 0.8484375,
+       "detection": 0.0375
+      },
+      "masq_reverse_light_on": {
+       "n": 80,
+       "auroc": 0.9331,
+       "detection": 0.1125
+      }
+     },
+     "synlow": {
+      "n": 1000,
+      "auroc": 0.543777,
+      "detection": 0.012,
+      "paired_rise": 0.07782178271502041,
+      "top5_hit": 0.313
+     },
+     "synhigh": {
+      "n": 1000,
+      "auroc": 0.5444235,
+      "detection": 0.012,
+      "paired_rise": 0.0883930964412292,
+      "top5_hit": 0.368
+     },
+     "synins": {
+      "n": 1000,
+      "auroc": 0.565261,
+      "detection": 0.013,
+      "paired_rise": 0.12778279487701782,
+      "top5_hit": 0.32
+     },
+     "coolmasq": {
+      "n": 526,
+      "auroc": 0.5015418250950571,
+      "detection": 0.0076045627376425855,
+      "paired_rise": -0.003903551868012879,
+      "top5_hit": 0.02091254752851711
+     },
+     "coolins": {
+      "n": 523,
+      "auroc": 0.566782982791587,
+      "detection": 0.009560229445506692,
+      "paired_rise": 0.1115952141291859,
+      "top5_hit": 0.372848948374761
+     },
+     "cool": 0.534162403943322
+    },
+    "NV": {
+     "threshold": 1.1995125921715935,
+     "dev_macro": 0.9866662500000001,
+     "dev_detection": 0.6407894736842106,
+     "dev_fpr": 0.01,
+     "per_class": {
+      "correlated_signal": {
+       "n": 80,
+       "auroc": 0.9854375,
+       "detection": 0.525
+      },
+      "max_speedometer": {
+       "n": 80,
+       "auroc": 0.992975,
+       "detection": 0.675
+      },
+      "reverse_light_off": {
+       "n": 80,
+       "auroc": 0.9925875,
+       "detection": 0.725
+      },
+      "reverse_light_on": {
+       "n": 80,
+       "auroc": 0.988425,
+       "detection": 0.5
+      },
+      "fuzzing": {
+       "n": 40,
+       "auroc": 0.999925,
+       "detection": 1.0
+      },
+      "accelerator": {
+       "n": 80,
+       "auroc": 0.9774125,
+       "detection": 0.4875
+      },
+      "masq_correlated_signal": {
+       "n": 80,
+       "auroc": 0.945275,
+       "detection": 0.1125
+      },
+      "masq_max_speedometer": {
+       "n": 80,
+       "auroc": 0.9954875,
+       "detection": 0.875
+      },
+      "masq_reverse_light_off": {
+       "n": 80,
+       "auroc": 0.9928625,
+       "detection": 0.7875
+      },
+      "masq_reverse_light_on": {
+       "n": 80,
+       "auroc": 0.996275,
+       "detection": 0.9
+      }
+     },
+     "synlow": {
+      "n": 1000,
+      "auroc": 0.538963,
+      "detection": 0.012,
+      "paired_rise": 0.03749435709027209,
+      "top5_hit": null
+     },
+     "synhigh": {
+      "n": 1000,
+      "auroc": 0.537529,
+      "detection": 0.011,
+      "paired_rise": 0.038385576279569754,
+      "top5_hit": null
+     },
+     "synins": {
+      "n": 1000,
+      "auroc": 0.6419575,
+      "detection": 0.045,
+      "paired_rise": 0.18529354780095023,
+      "top5_hit": null
+     },
+     "coolmasq": {
+      "n": 526,
+      "auroc": 0.5090807984790875,
+      "detection": 0.009505703422053232,
+      "paired_rise": 0.002847043482566172,
+      "top5_hit": null
+     },
+     "coolins": {
+      "n": 523,
+      "auroc": 0.6846634799235182,
+      "detection": 0.019120458891013385,
+      "paired_rise": 0.18922488632727533,
+      "top5_hit": null
+     },
+     "cool": 0.5968721392013028
+    },
+    "_info": {
+     "id_stats": {
+      "N": {
+       "global_mu": 0.7918424803309952,
+       "global_sd": 0.9898397516342956,
+       "ids_with_own_stats": 105
+      },
+      "VN": {
+       "global_mu": 1.7941694518157294,
+       "global_sd": 1.6116856231331969,
+       "ids_with_own_stats": 105
+      }
+     },
+     "align": {
+      "N": [
+       2.7067971178448222,
+       6.5713938263305085
+      ],
+      "VN": [
+       2.2434068138617613,
+       4.220114176845059
+      ]
+     },
+     "cal_halves": [
+      4167,
+      4167
+     ]
+    }
+   }
+  }
+ },
+ "judged": {
+  "3": {
+   "variants": {
+    "N": {
+     "delta_mean": {
+      "dev_macro": -0.009034166666666676,
+      "cool": 0.06992668976146683,
+      "synlow_det": 0.0026666666666666666,
+      "synhigh_det": 0.0006666666666666666,
+      "accelerator": 0.00777916666666667,
+      "masq_correlated_signal": -0.04338750000000002
+     },
+     "delta_seeds": {
+      "dev_macro": [
+       -0.007876249999999918,
+       -0.009946250000000045,
+       -0.009280000000000066
+      ],
+      "cool": [
+       0.06479036561516271,
+       0.07073222542512125,
+       0.07425747824411655
+      ],
+      "synlow_det": [
+       0.002,
+       0.002,
+       0.004
+      ],
+      "synhigh_det": [
+       0.0009999999999999992,
+       0.0,
+       0.0010000000000000009
+      ],
+      "accelerator": [
+       0.008062499999999972,
+       0.006612500000000021,
+       0.008662500000000017
+      ],
+      "masq_correlated_signal": [
+       -0.036687500000000095,
+       -0.03979999999999995,
+       -0.05367500000000003
+      ]
+     },
+     "dev_fpr_mean": 0.011333333333333334,
+     "gates": {
+      "dev_macro": false,
+      "dev_fpr": true,
+      "synlow_det": true,
+      "synhigh_det": true,
+      "accelerator": true,
+      "masq_correlated_signal": false
+     },
+     "effect": true,
+     "effective": false,
+     "cool_mean": 0.6280249408089723
+    },
+    "V": {
+     "delta_mean": {
+      "dev_macro": -0.10352916666666667,
+      "cool": -0.036536828390852184,
+      "synlow_det": -0.0016666666666666661,
+      "synhigh_det": -0.0016666666666666661,
+      "accelerator": -0.2182375,
+      "masq_correlated_signal": -0.01736666666666664
+     },
+     "delta_seeds": {
+      "dev_macro": [
+       -0.07137124999999989,
+       -0.13209625000000003,
+       -0.1071200000000001
+      ],
+      "cool": [
+       -0.061533762513722334,
+       -0.02665655966237479,
+       -0.021420162996459435
+      ],
+      "synlow_det": [
+       0.0010000000000000009,
+       -0.004999999999999999,
+       -0.001
+      ],
+      "synhigh_det": [
+       0.0,
+       -0.002999999999999999,
+       -0.001999999999999999
+      ],
+      "accelerator": [
+       -0.17993749999999997,
+       -0.18038750000000003,
+       -0.2943875
+      ],
+      "masq_correlated_signal": [
+       -0.00671250000000001,
+       -0.05491249999999992,
+       0.009525000000000006
+      ]
+     },
+     "dev_fpr_mean": 0.007333333333333333,
+     "gates": {
+      "dev_macro": false,
+      "dev_fpr": true,
+      "synlow_det": true,
+      "synhigh_det": true,
+      "accelerator": false,
+      "masq_correlated_signal": false
+     },
+     "effect": false,
+     "effective": false,
+     "cool_mean": 0.5215614226566533
+    },
+    "VN": {
+     "delta_mean": {
+      "dev_macro": -0.10874250000000003,
+      "cool": 0.012463013483679805,
+      "synlow_det": -0.0016666666666666661,
+      "synhigh_det": -0.0016666666666666668,
+      "accelerator": -0.11551666666666667,
+      "masq_correlated_signal": -0.06609583333333335
+     },
+     "delta_seeds": {
+      "dev_macro": [
+       -0.09851625000000008,
+       -0.127915,
+       -0.09979625000000003
+      ],
+      "cool": [
+       -0.01298238536812324,
+       0.03663583522962732,
+       0.01373559058953533
+      ],
+      "synlow_det": [
+       -0.0009999999999999992,
+       -0.002999999999999999,
+       -0.001
+      ],
+      "synhigh_det": [
+       -0.0010000000000000009,
+       -0.003999999999999999,
+       0.0
+      ],
+      "accelerator": [
+       -0.16805000000000003,
+       -0.06832499999999997,
+       -0.11017500000000002
+      ],
+      "masq_correlated_signal": [
+       -0.049337500000000034,
+       -0.10177499999999995,
+       -0.04717500000000008
+      ]
+     },
+     "dev_fpr_mean": 0.007333333333333333,
+     "gates": {
+      "dev_macro": false,
+      "dev_fpr": true,
+      "synlow_det": true,
+      "synhigh_det": true,
+      "accelerator": false,
+      "masq_correlated_signal": false
+     },
+     "effect": false,
+     "effective": false,
+     "cool_mean": 0.5705612645311853
+    },
+    "NV": {
+     "delta_mean": {
+      "dev_macro": -0.018228750000000054,
+      "cool": 0.04662023442555019,
+      "synlow_det": 0.0,
+      "synhigh_det": -0.002333333333333333,
+      "accelerator": -0.010033333333333302,
+      "masq_correlated_signal": -0.06246250000000001
+     },
+     "delta_seeds": {
+      "dev_macro": [
+       -0.017157500000000048,
+       -0.022173749999999992,
+       -0.015355000000000119
+      ],
+      "cool": [
+       0.03284454358083311,
+       0.05385649295887285,
+       0.05315966673694461
+      ],
+      "synlow_det": [
+       0.002,
+       -0.002,
+       0.0
+      ],
+      "synhigh_det": [
+       -0.0010000000000000009,
+       -0.003999999999999999,
+       -0.001999999999999999
+      ],
+      "accelerator": [
+       -0.010099999999999998,
+       -0.01078749999999995,
+       -0.009212499999999957
+      ],
+      "masq_correlated_signal": [
+       -0.053625000000000034,
+       -0.07328749999999995,
+       -0.060475000000000056
+      ]
+     },
+     "dev_fpr_mean": 0.008333333333333333,
+     "gates": {
+      "dev_macro": false,
+      "dev_fpr": true,
+      "synlow_det": true,
+      "synhigh_det": true,
+      "accelerator": false,
+      "masq_correlated_signal": false
+     },
+     "effect": false,
+     "effective": false,
+     "cool_mean": 0.6047184854730556
+    }
+   },
+   "chosen": "F0"
+  },
+  "5": {
+   "variants": {
+    "N": {
+     "delta_mean": {
+      "dev_macro": -0.006988750000000025,
+      "cool": 0.06884736378793503,
+      "synlow_det": 0.004000000000000001,
+      "synhigh_det": 0.002,
+      "accelerator": -0.0003874999999999851,
+      "masq_correlated_signal": -0.03402500000000001
+     },
+     "delta_seeds": {
+      "dev_macro": [
+       -0.007601249999999893,
+       -0.006302499999999989,
+       -0.007062500000000194
+      ],
+      "cool": [
+       0.05727540549186105,
+       0.07779247940733858,
+       0.07147420646460545
+      ],
+      "synlow_det": [
+       0.008000000000000002,
+       -0.004,
+       0.008
+      ],
+      "synhigh_det": [
+       0.005000000000000001,
+       -0.003000000000000001,
+       0.004
+      ],
+      "accelerator": [
+       -0.0004250000000000087,
+       -0.0007624999999999993,
+       2.5000000000052758e-05
+      ],
+      "masq_correlated_signal": [
+       -0.036587499999999995,
+       -0.030000000000000027,
+       -0.035487500000000005
+      ]
+     },
+     "dev_fpr_mean": 0.012333333333333333,
+     "gates": {
+      "dev_macro": false,
+      "dev_fpr": true,
+      "synlow_det": true,
+      "synhigh_det": true,
+      "accelerator": true,
+      "masq_correlated_signal": false
+     },
+     "effect": true,
+     "effective": false,
+     "cool_mean": 0.6433211201099245
+    },
+    "V": {
+     "delta_mean": {
+      "dev_macro": -0.1221912499999999,
+      "cool": -0.055083595664090566,
+      "synlow_det": -0.0029999999999999996,
+      "synhigh_det": -0.004333333333333332,
+      "accelerator": -0.1711208333333333,
+      "masq_correlated_signal": -0.03787916666666665
+     },
+     "delta_seeds": {
+      "dev_macro": [
+       -0.10714999999999963,
+       -0.09433250000000004,
+       -0.16509125000000002
+      ],
+      "cool": [
+       -0.06178086263804172,
+       -0.05628070542134067,
+       -0.0471892189328893
+      ],
+      "synlow_det": [
+       -0.002999999999999999,
+       0.0,
+       -0.006
+      ],
+      "synhigh_det": [
+       -0.003999999999999999,
+       -0.002,
+       -0.006999999999999999
+      ],
+      "accelerator": [
+       -0.11801249999999996,
+       -0.15527499999999994,
+       -0.24007500000000004
+      ],
+      "masq_correlated_signal": [
+       -0.008525000000000005,
+       -0.023174999999999946,
+       -0.0819375
+      ]
+     },
+     "dev_fpr_mean": 0.007,
+     "gates": {
+      "dev_macro": false,
+      "dev_fpr": true,
+      "synlow_det": true,
+      "synhigh_det": true,
+      "accelerator": false,
+      "masq_correlated_signal": false
+     },
+     "effect": false,
+     "effective": false,
+     "cool_mean": 0.5193901606578989
+    },
+    "VN": {
+     "delta_mean": {
+      "dev_macro": -0.08906416666666668,
+      "cool": -0.03566261386851225,
+      "synlow_det": -0.002333333333333333,
+      "synhigh_det": -0.0016666666666666661,
+      "accelerator": -0.11474583333333332,
+      "masq_correlated_signal": -0.03781249999999999
+     },
+     "delta_seeds": {
+      "dev_macro": [
+       -0.08323999999999976,
+       -0.07920625000000026,
+       -0.10474625000000004
+      ],
+      "cool": [
+       -0.04054158063671853,
+       -0.03587575518542474,
+       -0.030570505783393487
+      ],
+      "synlow_det": [
+       -0.0009999999999999992,
+       -0.006,
+       0.0
+      ],
+      "synhigh_det": [
+       -0.0009999999999999992,
+       -0.005,
+       0.0010000000000000009
+      ],
+      "accelerator": [
+       -0.15886250000000002,
+       -0.091225,
+       -0.09414999999999996
+      ],
+      "masq_correlated_signal": [
+       -0.026874999999999982,
+       -0.03466249999999993,
+       -0.05190000000000006
+      ]
+     },
+     "dev_fpr_mean": 0.007666666666666666,
+     "gates": {
+      "dev_macro": false,
+      "dev_fpr": true,
+      "synlow_det": true,
+      "synhigh_det": true,
+      "accelerator": false,
+      "masq_correlated_signal": false
+     },
+     "effect": false,
+     "effective": false,
+     "cool_mean": 0.5388111424534773
+    },
+    "NV": {
+     "delta_mean": {
+      "dev_macro": -0.010353749999999976,
+      "cool": 0.03666151941005269,
+      "synlow_det": 0.0006666666666666666,
+      "synhigh_det": 0.0,
+      "accelerator": -0.008149999999999954,
+      "masq_correlated_signal": -0.04075833333333334
+     },
+     "delta_seeds": {
+      "dev_macro": [
+       -0.010242499999999821,
+       -0.009868750000000093,
+       -0.010950000000000015
+      ],
+      "cool": [
+       0.03162354052010563,
+       0.04622178823546519,
+       0.03213922947458725
+      ],
+      "synlow_det": [
+       0.005000000000000001,
+       -0.003000000000000001,
+       0.0
+      ],
+      "synhigh_det": [
+       0.003000000000000001,
+       -0.003000000000000001,
+       0.0
+      ],
+      "accelerator": [
+       -0.008024999999999949,
+       -0.006549999999999945,
+       -0.009874999999999967
+      ],
+      "masq_correlated_signal": [
+       -0.03411249999999999,
+       -0.042300000000000004,
+       -0.04586250000000003
+      ]
+     },
+     "dev_fpr_mean": 0.009666666666666665,
+     "gates": {
+      "dev_macro": false,
+      "dev_fpr": true,
+      "synlow_det": true,
+      "synhigh_det": true,
+      "accelerator": true,
+      "masq_correlated_signal": false
+     },
+     "effect": false,
+     "effective": false,
+     "cool_mean": 0.6111352757320422
+    }
+   },
+   "chosen": "F0"
+  }
+ },
+ "epochs_diff": {
+  "F0": {
+   "dev_macro": 0.003667083333333321,
+   "dev_detection": 0.07192982456140347,
+   "dev_fpr": 0.0009999999999999998,
+   "cool": 0.016375505274483986,
+   "synins_auroc": 0.011628000000000008
+  },
+  "N": {
+   "dev_macro": 0.005712499999999972,
+   "dev_detection": 0.13333333333333333,
+   "dev_fpr": 0.0009999999999999998,
+   "cool": 0.015296179300952173,
+   "synins_auroc": 0.011413666666666655
+  },
+  "V": {
+   "dev_macro": -0.014994999999999906,
+   "dev_detection": -0.05877192982456142,
+   "dev_fpr": -0.00033333333333333365,
+   "cool": -0.0021712619987543924,
+   "synins_auroc": -0.0008926666666666897
+  },
+  "VN": {
+   "dev_macro": 0.023345416666666674,
+   "dev_detection": 0.037719298245614034,
+   "dev_fpr": 0.0003333333333333333,
+   "cool": -0.031750122077708075,
+   "synins_auroc": 0.0036406666666666623
+  },
+  "NV": {
+   "dev_macro": 0.011542083333333397,
+   "dev_detection": 0.21447368421052634,
+   "dev_fpr": 0.001333333333333333,
+   "cool": 0.006416790258986486,
+   "synins_auroc": 0.010203666666666647
+  }
+ },
+ "checks": {
+  "F0 種子 0 coolmasq AUROC 跟 2.3-13 差": "+0.0000（一致）",
+  "F0 種子 0 coolins AUROC 跟 2.3-13 差": "+0.0000（一致）",
+  "scr-data-ep3-s0-20261127 開發集 F0 跟舊 msgscores-dev 最大差": 0.0,
+  "scr-data-ep3-s0-20261127 窗數": {
+   "dev": 1760,
+   "cal": 8334,
+   "synlow": 1000,
+   "synhigh": 1000,
+   "synins": 1000,
+   "coolmasq": 526,
+   "coolins": 523
+  },
+  "scr-data-ep3-s1-confirm-20261129 窗數": {
+   "dev": 1760,
+   "cal": 8334,
+   "synlow": 1000,
+   "synhigh": 1000,
+   "synins": 1000,
+   "coolmasq": 526,
+   "coolins": 523
+  },
+  "scr-data-ep3-s2-confirm-20261129 窗數": {
+   "dev": 1760,
+   "cal": 8334,
+   "synlow": 1000,
+   "synhigh": 1000,
+   "synins": 1000,
+   "coolmasq": 526,
+   "coolins": 523
+  },
+  "ep5-s0-20261222 窗數": {
+   "dev": 1760,
+   "cal": 8334,
+   "synlow": 1000,
+   "synhigh": 1000,
+   "synins": 1000,
+   "coolmasq": 526,
+   "coolins": 523
+  },
+  "ep5-s1-20261222 窗數": {
+   "dev": 1760,
+   "cal": 8334,
+   "synlow": 1000,
+   "synhigh": 1000,
+   "synins": 1000,
+   "coolmasq": 526,
+   "coolins": 523
+  },
+  "ep5-s2-20261222 窗數": {
+   "dev": 1760,
+   "cal": 8334,
+   "synlow": 1000,
+   "synhigh": 1000,
+   "synins": 1000,
+   "coolmasq": 526,
+   "coolins": 523
+  }
+ },
+ "meta": {
+  "scr-data-ep3-s0-20261127": {
+   "msg": {
+    "name": "scr-data-ep3-s0-20261127",
+    "mode": "msg",
+    "commit": "1483d65+dirty",
+    "sha256": {
+     "script": "16c3fea47f3cb06e413d1691c409b6951ffaeba9cf8f6d9e20a053076a54acb5",
+     "mlm.py": "be61c2850de18d8bc9bf332ceb35c5bcd89e557cb68966d8f918d37cc42b249e",
+     "weights": "9973f76e97fe8710c4c272a73b6313c8c266b238ea0ad7a0e547e24fef856e28"
+    },
+    "sets": {
+     "dev": 1760,
+     "cal": 8334,
+     "synlow": 1000,
+     "synhigh": 1000,
+     "synins": 1000,
+     "coolmasq": 526,
+     "coolins": 523
+    },
+    "cool_rate_per_s": 9.466163867750364,
+    "host": "wmnet-RTX-4060Ti",
+    "gpu": "NVIDIA GeForce RTX 4060 Ti",
+    "check_2313_sets": {
+     "coolmasq": [
+      526,
+      526
+     ],
+     "coolins": [
+      523,
+      523
+     ]
+    },
+    "check_dev_vs_msgscores_dev_maxdiff": 0.0,
+    "seconds": {
+     "dev": 374.2604968547821,
+     "cal": 1778.0654022693634,
+     "synlow": 213.32713675498962,
+     "synhigh": 213.32410502433777,
+     "synins": 213.34657073020935,
+     "coolmasq": 112.243891954422,
+     "coolins": 111.55469036102295,
+     "total": 3021.2579259872437
+    }
+   },
+   "bytes": {
+    "name": "scr-data-ep3-s0-20261127",
+    "mode": "bytes",
+    "commit": "1483d65+dirty",
+    "sha256": {
+     "script": "16c3fea47f3cb06e413d1691c409b6951ffaeba9cf8f6d9e20a053076a54acb5",
+     "mlm.py": "be61c2850de18d8bc9bf332ceb35c5bcd89e557cb68966d8f918d37cc42b249e",
+     "weights": "9973f76e97fe8710c4c272a73b6313c8c266b238ea0ad7a0e547e24fef856e28"
+    },
+    "sets": {
+     "dev": 1760,
+     "cal": 8334,
+     "synlow": 1000,
+     "synhigh": 1000,
+     "synins": 1000,
+     "coolmasq": 526,
+     "coolins": 523
+    },
+    "cool_rate_per_s": 9.466163867750364,
+    "host": "wmnet-RTX-4060Ti",
+    "gpu": "NVIDIA GeForce RTX 4060 Ti",
+    "check_2313_sets": {
+     "coolmasq": [
+      526,
+      526
+     ],
+     "coolins": [
+      523,
+      523
+     ]
+    },
+    "seconds": {
+     "dev": 371.4427127838135,
+     "cal": 1763.4878103733063,
+     "synlow": 211.6355893611908,
+     "synhigh": 211.47844552993774,
+     "synins": 211.58990097045898,
+     "coolmasq": 111.65588140487671,
+     "coolins": 110.57211256027222,
+     "total": 2999.585067987442
+    }
+   }
+  },
+  "scr-data-ep3-s1-confirm-20261129": {
+   "msg": {
+    "name": "scr-data-ep3-s1-confirm-20261129",
+    "mode": "msg",
+    "commit": "1483d65+dirty",
+    "sha256": {
+     "script": "16c3fea47f3cb06e413d1691c409b6951ffaeba9cf8f6d9e20a053076a54acb5",
+     "mlm.py": "be61c2850de18d8bc9bf332ceb35c5bcd89e557cb68966d8f918d37cc42b249e",
+     "weights": "3d2fc1c7f3ea67d3875a9974cdb613240e47869b2c54a6d231b7e7e325f01e79"
+    },
+    "sets": {
+     "dev": 1760,
+     "cal": 8334,
+     "synlow": 1000,
+     "synhigh": 1000,
+     "synins": 1000,
+     "coolmasq": 526,
+     "coolins": 523
+    },
+    "cool_rate_per_s": 9.466163867750364,
+    "host": "wmnet-RTX-4060Ti",
+    "gpu": "NVIDIA GeForce RTX 4060 Ti",
+    "check_2313_sets": {
+     "coolmasq": [
+      526,
+      526
+     ],
+     "coolins": [
+      523,
+      523
+     ]
+    },
+    "seconds": {
+     "dev": 372.6599519252777,
+     "cal": 1766.8060438632965,
+     "synlow": 212.1696593761444,
+     "synhigh": 211.80406188964844,
+     "synins": 211.97720098495483,
+     "coolmasq": 111.91763043403625,
+     "coolins": 110.78147077560425,
+     "total": 3005.1283628940582
+    }
+   },
+   "bytes": {
+    "name": "scr-data-ep3-s1-confirm-20261129",
+    "mode": "bytes",
+    "commit": "1483d65+dirty",
+    "sha256": {
+     "script": "16c3fea47f3cb06e413d1691c409b6951ffaeba9cf8f6d9e20a053076a54acb5",
+     "mlm.py": "be61c2850de18d8bc9bf332ceb35c5bcd89e557cb68966d8f918d37cc42b249e",
+     "weights": "3d2fc1c7f3ea67d3875a9974cdb613240e47869b2c54a6d231b7e7e325f01e79"
+    },
+    "sets": {
+     "dev": 1760,
+     "cal": 8334,
+     "synlow": 1000,
+     "synhigh": 1000,
+     "synins": 1000,
+     "coolmasq": 526,
+     "coolins": 523
+    },
+    "cool_rate_per_s": 9.466163867750364,
+    "host": "wmnet-RTX-4060Ti",
+    "gpu": "NVIDIA GeForce RTX 4060 Ti",
+    "check_2313_sets": {
+     "coolmasq": [
+      526,
+      526
+     ],
+     "coolins": [
+      523,
+      523
+     ]
+    },
+    "seconds": {
+     "dev": 372.2726397514343,
+     "cal": 1768.3088600635529,
+     "synlow": 211.98703503608704,
+     "synhigh": 211.84028816223145,
+     "synins": 212.06141757965088,
+     "coolmasq": 111.83025002479553,
+     "coolins": 110.83416414260864,
+     "total": 3004.312527656555
+    }
+   }
+  },
+  "scr-data-ep3-s2-confirm-20261129": {
+   "msg": {
+    "name": "scr-data-ep3-s2-confirm-20261129",
+    "mode": "msg",
+    "commit": "1483d65+dirty",
+    "sha256": {
+     "script": "16c3fea47f3cb06e413d1691c409b6951ffaeba9cf8f6d9e20a053076a54acb5",
+     "mlm.py": "be61c2850de18d8bc9bf332ceb35c5bcd89e557cb68966d8f918d37cc42b249e",
+     "weights": "0613f955ebc9b213cd8d0482ca65a64c68b559305c99716afa9a8a62674cd63e"
+    },
+    "sets": {
+     "dev": 1760,
+     "cal": 8334,
+     "synlow": 1000,
+     "synhigh": 1000,
+     "synins": 1000,
+     "coolmasq": 526,
+     "coolins": 523
+    },
+    "cool_rate_per_s": 9.466163867750364,
+    "host": "wmnet-RTX-4060Ti",
+    "gpu": "NVIDIA GeForce RTX 4060 Ti",
+    "check_2313_sets": {
+     "coolmasq": [
+      526,
+      526
+     ],
+     "coolins": [
+      523,
+      523
+     ]
+    },
+    "seconds": {
+     "dev": 374.0322103500366,
+     "cal": 1774.8501336574554,
+     "synlow": 212.77412700653076,
+     "synhigh": 213.1833837032318,
+     "synins": 212.82721376419067,
+     "coolmasq": 111.9900290966034,
+     "coolins": 111.51040482521057,
+     "total": 3016.5930054187775
+    }
+   },
+   "bytes": {
+    "name": "scr-data-ep3-s2-confirm-20261129",
+    "mode": "bytes",
+    "commit": "1483d65+dirty",
+    "sha256": {
+     "script": "16c3fea47f3cb06e413d1691c409b6951ffaeba9cf8f6d9e20a053076a54acb5",
+     "mlm.py": "be61c2850de18d8bc9bf332ceb35c5bcd89e557cb68966d8f918d37cc42b249e",
+     "weights": "0613f955ebc9b213cd8d0482ca65a64c68b559305c99716afa9a8a62674cd63e"
+    },
+    "sets": {
+     "dev": 1760,
+     "cal": 8334,
+     "synlow": 1000,
+     "synhigh": 1000,
+     "synins": 1000,
+     "coolmasq": 526,
+     "coolins": 523
+    },
+    "cool_rate_per_s": 9.466163867750364,
+    "host": "wmnet-RTX-4060Ti",
+    "gpu": "NVIDIA GeForce RTX 4060 Ti",
+    "check_2313_sets": {
+     "coolmasq": [
+      526,
+      526
+     ],
+     "coolins": [
+      523,
+      523
+     ]
+    },
+    "seconds": {
+     "dev": 370.4534914493561,
+     "cal": 1758.7883503437042,
+     "synlow": 210.5295422077179,
+     "synhigh": 210.40431714057922,
+     "synins": 211.02312564849854,
+     "coolmasq": 110.87290740013123,
+     "coolins": 110.31599950790405,
+     "total": 2987.5704867839813
+    }
+   }
+  },
+  "ep5-s0-20261222": {
+   "msg": {
+    "name": "ep5-s0-20261222",
+    "mode": "msg",
+    "commit": "1483d65+dirty",
+    "sha256": {
+     "script": "16c3fea47f3cb06e413d1691c409b6951ffaeba9cf8f6d9e20a053076a54acb5",
+     "mlm.py": "be61c2850de18d8bc9bf332ceb35c5bcd89e557cb68966d8f918d37cc42b249e",
+     "weights": "360583f310a29a7ea2bc0c3ec3b35b8c187c90f8b9b0cadeeb57d6bab92855d3"
+    },
+    "sets": {
+     "dev": 1760,
+     "cal": 8334,
+     "synlow": 1000,
+     "synhigh": 1000,
+     "synins": 1000,
+     "coolmasq": 526,
+     "coolins": 523
+    },
+    "cool_rate_per_s": 9.466163867750364,
+    "host": "wmnet-RTX-4060Ti",
+    "gpu": "NVIDIA GeForce RTX 4060 Ti",
+    "check_2313_sets": {
+     "coolmasq": [
+      526,
+      526
+     ],
+     "coolins": [
+      523,
+      523
+     ]
+    },
+    "seconds": {
+     "dev": 375.19681453704834,
+     "cal": 1779.0152025222778,
+     "synlow": 213.25670886039734,
+     "synhigh": 213.14569783210754,
+     "synins": 213.62509679794312,
+     "coolmasq": 112.17190337181091,
+     "coolins": 111.53728556632996,
+     "total": 3023.409590482712
+    }
+   },
+   "bytes": {
+    "name": "ep5-s0-20261222",
+    "mode": "bytes",
+    "commit": "1483d65+dirty",
+    "sha256": {
+     "script": "16c3fea47f3cb06e413d1691c409b6951ffaeba9cf8f6d9e20a053076a54acb5",
+     "mlm.py": "be61c2850de18d8bc9bf332ceb35c5bcd89e557cb68966d8f918d37cc42b249e",
+     "weights": "360583f310a29a7ea2bc0c3ec3b35b8c187c90f8b9b0cadeeb57d6bab92855d3"
+    },
+    "sets": {
+     "dev": 1760,
+     "cal": 8334,
+     "synlow": 1000,
+     "synhigh": 1000,
+     "synins": 1000,
+     "coolmasq": 526,
+     "coolins": 523
+    },
+    "cool_rate_per_s": 9.466163867750364,
+    "host": "wmnet-RTX-4060Ti",
+    "gpu": "NVIDIA GeForce RTX 4060 Ti",
+    "check_2313_sets": {
+     "coolmasq": [
+      526,
+      526
+     ],
+     "coolins": [
+      523,
+      523
+     ]
+    },
+    "seconds": {
+     "dev": 371.6773405075073,
+     "cal": 1765.144119501114,
+     "synlow": 211.37350010871887,
+     "synhigh": 211.5391092300415,
+     "synins": 211.48362588882446,
+     "coolmasq": 111.355295419693,
+     "coolins": 110.54452729225159,
+     "total": 2998.2969043254852
+    }
+   }
+  },
+  "ep5-s1-20261222": {
+   "msg": {
+    "name": "ep5-s1-20261222",
+    "mode": "msg",
+    "commit": "1483d65+dirty",
+    "sha256": {
+     "script": "16c3fea47f3cb06e413d1691c409b6951ffaeba9cf8f6d9e20a053076a54acb5",
+     "mlm.py": "be61c2850de18d8bc9bf332ceb35c5bcd89e557cb68966d8f918d37cc42b249e",
+     "weights": "de35bc9e57584be1d28eab9c8bee2c64fb6e64aed4e645ab3ea3f943b45077aa"
+    },
+    "sets": {
+     "dev": 1760,
+     "cal": 8334,
+     "synlow": 1000,
+     "synhigh": 1000,
+     "synins": 1000,
+     "coolmasq": 526,
+     "coolins": 523
+    },
+    "cool_rate_per_s": 9.466163867750364,
+    "host": "wmnet-RTX-4060Ti",
+    "gpu": "NVIDIA GeForce RTX 4060 Ti",
+    "check_2313_sets": {
+     "coolmasq": [
+      526,
+      526
+     ],
+     "coolins": [
+      523,
+      523
+     ]
+    },
+    "seconds": {
+     "dev": 372.9653842449188,
+     "cal": 1768.5406651496887,
+     "synlow": 211.8921253681183,
+     "synhigh": 211.85419607162476,
+     "synins": 211.9561026096344,
+     "coolmasq": 111.51759767532349,
+     "coolins": 110.98333978652954,
+     "total": 3005.2020678520203
+    }
+   },
+   "bytes": {
+    "name": "ep5-s1-20261222",
+    "mode": "bytes",
+    "commit": "1483d65+dirty",
+    "sha256": {
+     "script": "16c3fea47f3cb06e413d1691c409b6951ffaeba9cf8f6d9e20a053076a54acb5",
+     "mlm.py": "be61c2850de18d8bc9bf332ceb35c5bcd89e557cb68966d8f918d37cc42b249e",
+     "weights": "de35bc9e57584be1d28eab9c8bee2c64fb6e64aed4e645ab3ea3f943b45077aa"
+    },
+    "sets": {
+     "dev": 1760,
+     "cal": 8334,
+     "synlow": 1000,
+     "synhigh": 1000,
+     "synins": 1000,
+     "coolmasq": 526,
+     "coolins": 523
+    },
+    "cool_rate_per_s": 9.466163867750364,
+    "host": "wmnet-RTX-4060Ti",
+    "gpu": "NVIDIA GeForce RTX 4060 Ti",
+    "check_2313_sets": {
+     "coolmasq": [
+      526,
+      526
+     ],
+     "coolins": [
+      523,
+      523
+     ]
+    },
+    "seconds": {
+     "dev": 372.21432542800903,
+     "cal": 1767.3122625350952,
+     "synlow": 212.16968274116516,
+     "synhigh": 212.19195532798767,
+     "synins": 212.1335072517395,
+     "coolmasq": 111.59959149360657,
+     "coolins": 110.82688760757446,
+     "total": 3003.661658525467
+    }
+   }
+  },
+  "ep5-s2-20261222": {
+   "msg": {
+    "name": "ep5-s2-20261222",
+    "mode": "msg",
+    "commit": "1483d65+dirty",
+    "sha256": {
+     "script": "16c3fea47f3cb06e413d1691c409b6951ffaeba9cf8f6d9e20a053076a54acb5",
+     "mlm.py": "be61c2850de18d8bc9bf332ceb35c5bcd89e557cb68966d8f918d37cc42b249e",
+     "weights": "9223ed1c3ee612c9ee6ebd6fd799e8eabe246ccdd10abe1f2d5ca1c364f3bab9"
+    },
+    "sets": {
+     "dev": 1760,
+     "cal": 8334,
+     "synlow": 1000,
+     "synhigh": 1000,
+     "synins": 1000,
+     "coolmasq": 526,
+     "coolins": 523
+    },
+    "cool_rate_per_s": 9.466163867750364,
+    "host": "wmnet-RTX-4060Ti",
+    "gpu": "NVIDIA GeForce RTX 4060 Ti",
+    "check_2313_sets": {
+     "coolmasq": [
+      526,
+      526
+     ],
+     "coolins": [
+      523,
+      523
+     ]
+    },
+    "seconds": {
+     "dev": 373.9808268547058,
+     "cal": 1775.028065443039,
+     "synlow": 213.06893157958984,
+     "synhigh": 213.03242897987366,
+     "synins": 213.01234436035156,
+     "coolmasq": 112.0754644870758,
+     "coolins": 111.36383581161499,
+     "total": 3016.86257648468
+    }
+   },
+   "bytes": {
+    "name": "ep5-s2-20261222",
+    "mode": "bytes",
+    "commit": "1483d65+dirty",
+    "sha256": {
+     "script": "16c3fea47f3cb06e413d1691c409b6951ffaeba9cf8f6d9e20a053076a54acb5",
+     "mlm.py": "be61c2850de18d8bc9bf332ceb35c5bcd89e557cb68966d8f918d37cc42b249e",
+     "weights": "9223ed1c3ee612c9ee6ebd6fd799e8eabe246ccdd10abe1f2d5ca1c364f3bab9"
+    },
+    "sets": {
+     "dev": 1760,
+     "cal": 8334,
+     "synlow": 1000,
+     "synhigh": 1000,
+     "synins": 1000,
+     "coolmasq": 526,
+     "coolins": 523
+    },
+    "cool_rate_per_s": 9.466163867750364,
+    "host": "wmnet-RTX-4060Ti",
+    "gpu": "NVIDIA GeForce RTX 4060 Ti",
+    "check_2313_sets": {
+     "coolmasq": [
+      526,
+      526
+     ],
+     "coolins": [
+      523,
+      523
+     ]
+    },
+    "seconds": {
+     "dev": 370.3974096775055,
+     "cal": 1757.9806904792786,
+     "synlow": 210.74559617042542,
+     "synhigh": 210.7351861000061,
+     "synins": 210.83687210083008,
+     "coolmasq": 110.80468368530273,
+     "coolins": 110.25395131111145,
+     "total": 2987.0412261486053
+    }
+   }
+  }
+ },
+ "constants": {
+  "cal_seed": 2312,
+  "min_count": 50,
+  "sigma_floor": 0.1,
+  "k": 5
+ }
+}
