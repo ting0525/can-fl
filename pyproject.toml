@@ -63,3 +63,4 @@ select = ["E", "F", "I", "B", "UP"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["scripts"]  # 有些測試直接 import scripts/ 裡的程式
